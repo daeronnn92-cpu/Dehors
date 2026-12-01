@@ -29,6 +29,7 @@ create table if not exists private.spot_cities (
   qlng    double precision
 );
 alter table public.spots add column if not exists site_by text;
+alter table public.spots add column if not exists heritage boolean not null default false;
 
 create table if not exists private.spot_sites (
   id     text primary key,
@@ -92,7 +93,7 @@ set search_path = ''
 as $f$
 select format($q$SELECT ?item (SAMPLE(?lab) AS ?l) (SAMPLE(?labe) AS ?le) (SAMPLE(?ds) AS ?d) ?sl
  (SAMPLE(?lat) AS ?la) (SAMPLE(?lon) AS ?lo) (SAMPLE(?frt) AS ?fr) (SAMPLE(?ent) AS ?en) (SAMPLE(?im) AS ?img)
- (SAMPLE(?cc) AS ?com) (MAX(?ar) AS ?area) (SAMPLE(?kl) AS ?kind) (SAMPLE(?nat) AS ?n) (SAMPLE(?spo) AS ?s) (SAMPLE(?foo) AS ?f)
+ (SAMPLE(?cc) AS ?com) (MAX(?ar) AS ?area) (SAMPLE(?kl) AS ?kind) (SAMPLE(?nat) AS ?n) (SAMPLE(?spo) AS ?s) (SAMPLE(?foo) AS ?f) (SAMPLE(?her) AS ?h)
 WHERE {
   { SELECT ?item ?sl ?coord WHERE {
       { SELECT ?item ?sl ?coord WHERE {
@@ -115,6 +116,7 @@ WHERE {
   BIND(EXISTS { ?item wdt:P31/wdt:P279* ?nn . VALUES ?nn { wd:Q22698 wd:Q40080 wd:Q23442 wd:Q8502 wd:Q46831 wd:Q473972 wd:Q35666 wd:Q23397 wd:Q34038 wd:Q39816 wd:Q4421 wd:Q1107656 wd:Q167346 wd:Q43501 wd:Q185113 wd:Q33837 wd:Q35509 wd:Q54050 wd:Q133056 wd:Q2281788 } } AS ?nat)
   BIND(EXISTS { ?item wdt:P31/wdt:P279* ?ss . VALUES ?ss { wd:Q1076486 wd:Q483110 wd:Q2338524 wd:Q130003 } } AS ?spo)
   BIND(EXISTS { ?item wdt:P31/wdt:P279* ?ff . VALUES ?ff { wd:Q330284 wd:Q11707 } } AS ?foo)
+  BIND(EXISTS { ?item wdt:P1435 ?hh } AS ?her)
   BIND(geof:latitude(?coord) AS ?lat) BIND(geof:longitude(?coord) AS ?lon)
 } GROUP BY ?item ?sl ORDER BY DESC(?sl)$q$, p_lng, p_lat, p_r, p_min, greatest(150, p_lim * 5), private.wd_bad(), p_lim)
 $f$;
@@ -143,10 +145,11 @@ begin
            (x -> 'area' ->> 'value')::float8 as area,
            coalesce(x -> 'n' ->> 'value', 'false') = 'true' as nat,
            coalesce(x -> 's' ->> 'value', 'false') = 'true' as spo,
-           coalesce(x -> 'f' ->> 'value', 'false') = 'true' as foo
+           coalesce(x -> 'f' ->> 'value', 'false') = 'true' as foo,
+           coalesce(x -> 'h' ->> 'value', 'false') = 'true' as her
       from jsonb_array_elements(b) x
   ), v as (
-    select qid, upper(left(lab, 1)) || substr(lab, 2) as name, descr, kind, sl, lat, lng, fr, en, img, commons,
+    select qid, upper(left(lab, 1)) || substr(lab, 2) as name, descr, kind, sl, lat, lng, fr, en, img, commons, her,
            case when spo then 'sport' when foo then 'food' when nat then 'nature' else 'culture' end as cat,
            case when nat then least(2500, greatest(300, coalesce(sqrt(area / pi()), 400)))::int
                 when spo then 250
@@ -159,15 +162,15 @@ begin
      where lab is not null and qid ~ '^Q[0-9]{1,12}$' and lat is not null and lng is not null
   )
   insert into public.spots as s (qid, name, name_norm, descr, kind, cat, lat, lng, radius, tier, sl, city,
-                                 fr, en, img, commons, updated_at)
+                                 fr, en, img, commons, heritage, updated_at)
   select qid, left(name, 160), private.norm(name), left(descr, 250), left(kind, 80), cat, lat, lng, radius, tier, sl,
-         p_city, left(fr, 200), left(en, 200), left(img, 250), left(commons, 200), now()
+         p_city, left(fr, 200), left(en, 200), left(img, 250), left(commons, 200), her, now()
     from v
   on conflict (qid) do update
      set name = excluded.name, name_norm = excluded.name_norm, descr = excluded.descr, kind = excluded.kind,
          cat = excluded.cat, lat = excluded.lat, lng = excluded.lng, radius = excluded.radius, tier = excluded.tier,
          sl = excluded.sl, fr = excluded.fr, en = excluded.en, img = excluded.img, commons = excluded.commons,
-         city = coalesce(s.city, excluded.city), updated_at = now();
+         heritage = excluded.heritage, city = coalesce(s.city, excluded.city), updated_at = now();
   get diagnostics v_n = row_count;
   return v_n;
 end
@@ -218,7 +221,8 @@ end
 $$;
 
 -- Termine : chaque lieu va à la ville la plus proche, on écarte les doublons
--- des lieux mythiques de l'app, puis on numérote du plus connu au moins connu.
+-- des lieux mythiques de l'app, puis on numérote du plus connu au moins connu
+-- (un monument protégé ou un lieu avec photo passe un peu devant).
 create or replace function private.spots_finish()
 returns text
 language plpgsql
@@ -261,7 +265,9 @@ begin
 
   update public.spots s
      set rank = r.rk
-    from (select qid, row_number() over (partition by city order by sl desc, qid) as rk
+    from (select qid, row_number() over (partition by city
+                                         order by sl + case when heritage then 10 else 0 end
+                                                     + case when img is not null then 2 else 0 end desc, qid) as rk
             from public.spots where not hidden) r
    where r.qid = s.qid;
 
