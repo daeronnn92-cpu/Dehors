@@ -532,6 +532,75 @@ dialog input::placeholder{color:var(--faint)}
 .urow b{display:block;font-weight:600;font-size:16px}
 .urow>div>span{font-size:13.5px;color:var(--muted)}
 
+/* Recherche en haut de l'accueil */
+.hsearch{display:flex;align-items:center;gap:12px;width:100%;height:54px;padding:0 18px;border:0;border-radius:20px;background:var(--s1);color:var(--faint);font-size:16px;text-align:left}
+.hsearch .svgi{width:21px;height:21px;color:var(--muted)}
+.hsearch:active{transform:scale(.985)}
+/* Ma liste */
+.lcard{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;padding:16px 14px;border:0;border-radius:26px;background:var(--s1);color:var(--ink);text-align:left}
+.lcard .lci{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:var(--lemon);color:#0A0A0A}
+.lcard .lci .svgi{width:24px;height:24px}
+.lcard b{display:block;font-weight:700;font-size:16.5px;line-height:1.25}
+.lcard span{display:block;font-size:13.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lcard .pbar{margin-top:9px;max-width:none}
+.tiles+.lcard,.lcard+.tiles{margin-top:10px}
+#view>div>.lcard{margin-top:14px}
+.chead h2.ph,.chead .pd{padding-right:64px}
+.chead .lbar{margin-top:14px;max-width:none;height:8px;background:rgba(0,0,0,.14)}
+.ladd{display:flex;gap:8px;margin-top:12px}
+.ladd input{flex:1;min-width:0;height:52px;border:0;border-radius:18px;background:var(--s1);padding:0 16px;font-size:16px;color:var(--ink)}
+.ladd input::placeholder{color:var(--faint)}
+.ladd button{flex:none;height:52px;padding:0 18px;border:0;border-radius:18px;background:var(--act);color:var(--act-ink);font-weight:700;font-size:15px}
+.ladd+.ghost,.linkbtn+.ladd{margin-top:10px}
+.ladd+.ghost{margin-top:10px}
+.packs{display:grid;gap:8px}
+.pack{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;padding:12px 16px 12px 12px;border:0;border-radius:22px;background:var(--s1);color:var(--ink);text-align:left}
+.pack .pki{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--c1);color:var(--on)}
+.pack .pki .svgi{width:22px;height:22px}
+.pack b{display:block;font-weight:600;font-size:15.5px;line-height:1.25}
+.pack span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.pack .addp{font-weight:700;font-size:13.5px;color:var(--gold-txt)}
+.pack.done .addp{color:var(--faint)}
+.ghost.inlist{background:var(--c1);color:var(--on)}
+.addl{margin-top:12px}
+/* Incontournables : cartes avec photo */
+.pcards{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 10px;padding:0 16px 4px;scroll-snap-type:x proximity}
+.pcards::-webkit-scrollbar{display:none}
+.pcard{flex:none;width:164px;scroll-snap-align:start;border:0;background:var(--s1);border-radius:22px;padding:0 0 12px;text-align:left;color:var(--ink);overflow:hidden;display:grid;gap:3px;align-content:start}
+.pcard .pimg{position:relative;height:116px;background:var(--c1);display:grid;place-items:center;overflow:hidden}
+.pcard .pimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pcard .pimg .gl{width:42px;height:42px;color:var(--on);opacity:.55}
+.pcard .pok{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;background:var(--lemon);display:grid;place-items:center;color:#0A0A0A;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.pcard .pok .svgi{width:16px;height:16px}
+.pcard .pok.pl{background:var(--s1);color:var(--ink)}
+.pcard b{padding:8px 12px 0;font-weight:600;font-size:14.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em}
+.pcard>span{padding:0 12px;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcard.on b{color:var(--ink)}
+.pcard.skel .pimg{background:var(--s2)}
+.pcard.skel .skl{margin:10px 12px 0}
+/* La fiche d'un lieu */
+.pgal{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:-4px -22px 16px;padding:0 22px;scroll-snap-type:x mandatory}
+.pgal::-webkit-scrollbar{display:none}
+.pgal figure{position:relative;flex:none;width:100%;height:214px;margin:0;border-radius:22px;overflow:hidden;background:var(--s2);scroll-snap-align:center}
+.pgal.multi figure{width:86%}
+.pgal a{display:block;width:100%;height:100%}
+.pgal img{width:100%;height:100%;object-fit:cover;display:block}
+.pgal figcaption{position:absolute;left:0;right:0;bottom:0;padding:20px 12px 7px;font-size:11px;line-height:1.3;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.62));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.pgal.skel figure,.skl{animation:skpulse 1.2s ease-in-out infinite}
+@keyframes skpulse{50%{opacity:.45}}
+.skl{display:block;height:12px;border-radius:6px;background:var(--s2);margin:8px 0}
+.skl.s{width:60%}
+.pinfo{margin-top:4px}
+.wdesc{font-size:15px;line-height:1.5;color:var(--ink2);margin:14px 2px 4px}
+.wsrc{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;color:var(--muted);margin:4px 2px 14px;text-decoration:none}
+.wsrc .svgi{width:15px;height:15px}
+.pdist{font-size:14px;color:var(--muted);margin:6px 2px 10px}
+.mapw{position:relative;display:block;height:172px;border-radius:20px;overflow:hidden;background:var(--s2);margin:4px 0 10px}
+.mapw iframe{width:100%;height:100%;border:0;pointer-events:none}
+.mapw small{position:absolute;right:8px;bottom:6px;font-size:10.5px;color:#333;background:rgba(255,255,255,.85);padding:1px 6px;border-radius:6px}
+.mapbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.mapbtns .ghost{text-decoration:none;font-size:15px;padding:0 10px;height:50px}
+
 @media (min-width:560px){.tiles{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:370px){.tile{min-height:120px;padding:14px}.tile .gl{width:42px;height:42px}.rtile b,.uhero b{font-size:29px}.chead h2.ph{font-size:27px}.big,.go{font-size:17px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -747,7 +816,7 @@ const RANKS=[[0,"Touriste"],[250,"Randonneur"],[1000,"Explorateur"],[3000,"Avent
 
 /* ---------- État ---------- */
 const KEY="dehors_v1";
-const fresh=()=>({pseudo:"",unlocked:{},earned:{},checkins:[],home:null,days:[],profile:{avatar:"🧭",color:"#C8B8F6",title:"",bio:"",showcase:[],_t:0}});
+const fresh=()=>({pseudo:"",unlocked:{},earned:{},checkins:[],home:null,days:[],list:[],listName:"",spots:{},hrs:0,profile:{avatar:"🧭",color:"#C8B8F6",title:"",bio:"",showcase:[],_t:0}});
 const AVATARS=["🧭","🦊","🐺","🦅","🐻","🦁","🐯","🐼","🐸","🐙","🦉","🐢","🦄","🐉","🌵","🌊","🔥","⚡","🌙","☀️","🏔️","🚀","🎒","🛹","🎧","📸","🍜","🏄","🧗","👑"];
 const COLORS=[["Lavande","#C8B8F6"],["Ciel","#B5CCEC"],["Menthe","#80CB9E"],["Citron","#F3EF5C"],["Rose","#F4C5DF"],["Orange","#F27A3D"],["Corail","#F2645A"],["Cobalt","#5B7CF6"]];
 // Titres débloqués par certains hauts faits (affichés sous le pseudo)
@@ -768,7 +837,8 @@ let tab=(()=>{try{return sessionStorage.getItem("dehors_tab")||"recap"}catch(e){
 let filt="tous",query="",openSecs={};
 let db=null,user=null,uid=null,canEdit=false,boardReadOnly=false,pendingTag=null;
 
-function load(){try{const f=fresh(),o=Object.assign(f,JSON.parse(localStorage.getItem(KEY)||"{}"));o.profile=Object.assign(fresh().profile,o.profile||{});return o}catch(e){return fresh()}}
+function load(){try{const f=fresh(),o=Object.assign(f,JSON.parse(localStorage.getItem(KEY)||"{}"));o.profile=Object.assign(fresh().profile,o.profile||{});
+  if(!Array.isArray(o.list))o.list=[];if(!o.spots||typeof o.spots!=="object"||Array.isArray(o.spots))o.spots={};if(typeof o.hrs!=="number")o.hrs=0;if(typeof o.listName!=="string")o.listName="";return o}catch(e){return fresh()}}
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
 /* ---------- Outils ---------- */
@@ -781,6 +851,161 @@ function slug(s){return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowe
 function ago(t){const m=Math.round((Date.now()-t)/60000);if(m<1)return"à l'instant";if(m<60)return"il y a "+m+" min";const h=Math.round(m/60);if(h<24)return"il y a "+h+" h";return"il y a "+Math.round(h/24)+" j"}
 let snackT=null;
 function status(msg){const s=$("status");if(!s)return;s.textContent=msg||"";s.classList.toggle("show",!!msg);clearTimeout(snackT);if(msg)snackT=setTimeout(()=>s.classList.remove("show"),4000)}
+
+/* ---------- Incontournables : les lieux les plus connus de chaque ville (Wikidata) ---------- */
+// Une ligne compacte venue du serveur : [qid, nom, lat, lng, catégorie, palier, rayon, type, ville, article fr, article en, photo, description, catégorie Commons]
+const spotMem={},spotSearchMem={};let CITY_COUNTRY=null;
+function spotFrom(r){
+  if(!Array.isArray(r)||!/^Q\d{1,12}$/.test(String(r[0]))||!isFinite(+r[2])||!isFinite(+r[3]))return null;
+  const t=x=>typeof x==="string"?x:"";
+  return{qid:r[0],name:t(r[1]).slice(0,120)||r[0],lat:+r[2],lng:+r[3],cat:["culture","nature","sport","food"].includes(r[4])?r[4]:"culture",
+    tier:Math.min(5,Math.max(1,Math.round(+r[5])||1)),r:Math.min(5000,Math.max(50,+r[6]||150)),kind:t(r[7]).slice(0,60),city:t(r[8]).slice(0,80),
+    fr:t(r[9]).slice(0,200),en:t(r[10]).slice(0,200),img:/^[^\s"'<>\\]{1,250}$/.test(t(r[11]))?r[11]:"",descr:t(r[12]).slice(0,200),com:t(r[13]).slice(0,200)};
+}
+function spotRow(s){return[s.qid,s.name,s.lat,s.lng,s.cat,s.tier,s.r,s.kind,s.city,s.fr,s.en,s.img]}
+function capFirst(t){t=String(t||"");return t?t[0].toUpperCase()+t.slice(1):t}
+function spotDesc(s){const k=s.kind&&!/^(élément|entité|lieu|bâtiment)$/i.test(s.kind)?capFirst(s.kind):"Incontournable";return s.city?k+" · "+s.city:k}
+function spotAch(s){return{id:"spot:"+s.qid,cat:s.cat,sub:"Incontournables",title:s.name,desc:spotDesc(s),tier:s.tier,pts:TIER_PTS[s.tier],gps:true,spot:s}}
+function rememberSpot(s){if(!S.spots||typeof S.spots!=="object")S.spots={};S.spots[s.qid]=spotRow(s)}
+function knownSpot(q){const m=S.spots&&S.spots[q];return m?spotFrom(m):null}
+function spotIcon(s){const k=normTxt(s.kind||"");
+  if(s.cat==="sport")return"stadium";if(s.cat==="food")return"bowl";
+  if(s.cat==="nature")return/plage|ile|archipel|baie|lac|cap|cote|lagon|lagune/.test(k)?"wave":/mont|massif|sommet|volcan|grotte|colline|falaise|gorge|glacier|chaine/.test(k)?"mountain":"tree";
+  if(/musee|galerie|bibliotheque/.test(k))return"columns";
+  if(/place|rue|avenue|boulevard|quartier|quai|promenade|port|gratte|immeuble|gare|habitat/.test(k))return"city";
+  if(/theatre|opera|salle|cinema/.test(k))return"mask";return"monument"}
+function thumb(img,w){return"https://commons.wikimedia.org/wiki/Special:FilePath/"+img+"?width="+w}
+function spotCache(){try{const o=JSON.parse(localStorage.getItem("dehors_spots")||"{}");return o&&typeof o==="object"?o:{}}catch(e){return{}}}
+function spotCacheSet(k,rows){try{const o=spotCache();o[k]={at:Date.now(),rows};Object.keys(o).sort((a,b)=>o[b].at-o[a].at).slice(30).forEach(x=>delete o[x]);localStorage.setItem("dehors_spots",JSON.stringify(o))}catch(e){}}
+function spotsCached(k){if(spotMem[k])return spotMem[k];const c=spotCache()[k];if(c&&Array.isArray(c.rows)){spotMem[k]=c.rows.map(spotFrom).filter(Boolean);return spotMem[k]}return null}
+// Une liste vide n'est gardée que 6 heures : de nouveaux lieux peuvent arriver
+async function spotsLoad(k,fn,args){
+  const c=spotCache()[k],ttl=c&&Array.isArray(c.rows)&&c.rows.length?7*864e5:6*36e5,fresh1=c&&Array.isArray(c.rows)&&Date.now()-c.at<ttl;
+  if(spotMem[k]&&(fresh1||!SUPA_ON))return spotMem[k];
+  if(c&&Array.isArray(c.rows)){spotMem[k]=c.rows.map(spotFrom).filter(Boolean);if(fresh1||!SUPA_ON)return spotMem[k]}
+  if(!SUPA_ON)return spotMem[k]||[];
+  try{const rows=await rpc(fn,args);if(Array.isArray(rows)){spotCacheSet(k,rows);spotMem[k]=rows.map(spotFrom).filter(Boolean)}}catch(e){}
+  return spotMem[k]||null;
+}
+const spotsCity=name=>spotsLoad("c:"+name,"spots_city",{p_city:name});
+const nearKey=(lat,lng)=>"n:"+(Math.round(lat*100)/100)+","+(Math.round(lng*100)/100);
+// La position est arrondie à environ 1 km avant de partir : la position exacte reste sur le téléphone
+const spotsNear=(lat,lng)=>spotsLoad(nearKey(lat,lng),"spots_near",{p_lat:Math.round(lat*100)/100,p_lng:Math.round(lng*100)/100});
+async function spotsSearch(q){
+  q=normTxt(q).slice(0,60);if(q.length<2||!SUPA_ON)return[];if(spotSearchMem[q])return spotSearchMem[q];
+  const last=S.checkins[S.checkins.length-1],args={p_q:q};if(last){args.p_lat=Math.round(last.lat*10)/10;args.p_lng=Math.round(last.lng*10)/10}
+  try{const rows=await rpc("spots_search",args);spotSearchMem[q]=(Array.isArray(rows)?rows:[]).map(spotFrom).filter(Boolean);return spotSearchMem[q]}catch(e){return null}
+}
+
+/* ---------- Défis détectés par le téléphone : soleil, lune, altitude, vitesse, lignes du globe ---------- */
+const PHONE=[
+ ["lever","Premier rayon","Valider ta position au lever du soleil","sun",2],
+ ["coucher","Dernier rayon","Valider ta position au coucher du soleil","sun",2],
+ ["lune","Nuit de pleine lune","Valider ta position une nuit de pleine lune","moon",2],
+ ["solstice_ete","Le jour le plus long","Sortir le jour du solstice d'été","sun",2],
+ ["solstice_hiver","La nuit la plus longue","Sortir le jour du solstice d'hiver","moon",2],
+ ["equinoxe","Équinoxe","Sortir un jour d'équinoxe, quand le jour égale la nuit","clock",2],
+ ["alt1000","Haut perché","Valider ta position à plus de 1 000 m d'altitude","mountain",2],
+ ["alt2000","Au-dessus des nuages","Valider ta position à plus de 2 000 m d'altitude","mountain",3],
+ ["alt3000","Haute montagne","Valider ta position à plus de 3 000 m d'altitude","mountain",4],
+ ["grandecart","Grand écart","Être à plus de 1 000 m et à moins de 100 m d'altitude le même jour","mountain",3],
+ ["sousmer","Sous la mer","Valider ta position sous le niveau de la mer","wave",4],
+ ["vol","En plein ciel","Valider ta position à plus de 8 000 m, depuis un avion","plane",3],
+ ["v250","Grande vitesse","Dépasser 250 km/h, mesuré par le compteur","gauge",3],
+ ["v600","Vitesse de croisière","Dépasser 600 km/h, mesuré par le compteur","gauge",3],
+ ["greenwich","Méridien zéro","Te tenir sur le méridien de Greenwich","globe",3],
+ ["equateur","Sur la ligne","Te tenir sur l'équateur","globe",5],
+ ["tropiques","Sous les tropiques","Valider ta position entre les deux tropiques","sun",3],
+ ["polaire","Cercle polaire","Passer au-delà du cercle polaire","snow",5],
+ ["sud","Tête en bas","Valider ta position dans l'hémisphère sud","globe",4],
+ ["deuxpays","Deux pays, un jour","Découvrir des villes de deux pays le même jour","flag",3],
+ ["zoneblanche","Zone blanche","Valider ta position sans aucun réseau","signal",2],
+ ["horloge","Tour du cadran","Valider ta position à chacune des 24 heures de la journée","clock",4]
+];
+// Hauteur du soleil (degrés) et part éclairée de la lune (0 à 1), d'après les formules de SunCalc
+function sunMoon(t,lat,lng){
+  const R=Math.PI/180,d=t/864e5-10957.5,e=R*23.4397,M=R*(357.5291+.98560028*d),
+    L=M+R*(1.9148*Math.sin(M)+.02*Math.sin(2*M)+.0003*Math.sin(3*M))+R*102.9372+Math.PI,
+    dec=Math.asin(Math.sin(e)*Math.sin(L)),ra=Math.atan2(Math.sin(L)*Math.cos(e),Math.cos(L)),
+    H=R*(280.16+360.9856235*d)-R*-lng-ra,phi=R*lat,
+    alt=Math.asin(Math.sin(phi)*Math.sin(dec)+Math.cos(phi)*Math.cos(dec)*Math.cos(H)),
+    Lm=R*(218.316+13.176396*d),Mm=R*(134.963+13.064993*d),F=R*(93.272+13.229350*d),
+    l=Lm+R*6.289*Math.sin(Mm),b=R*5.128*Math.sin(F),dist=385001-20905*Math.cos(Mm),
+    mdec=Math.asin(Math.sin(b)*Math.cos(e)+Math.cos(b)*Math.sin(e)*Math.sin(l)),
+    mra=Math.atan2(Math.sin(l)*Math.cos(e)-Math.tan(b)*Math.sin(e),Math.cos(l)),
+    ph=Math.acos(Math.max(-1,Math.min(1,Math.sin(dec)*Math.sin(mdec)+Math.cos(dec)*Math.cos(mdec)*Math.cos(ra-mra)))),
+    inc=Math.atan2(149598000*Math.sin(ph),dist-149598000*Math.cos(ph));
+  return{sun:alt/R,moon:(1+Math.cos(inc))/2};
+}
+function phoneChecks(c,now,L){
+  const u=k=>unlock("tel:"+k,L),lat=c.latitude,lng=c.longitude,acc=Math.min(c.accuracy||0,100);
+  try{if(navigator.onLine===false)u("zoneblanche")}catch(e){}
+  S.hrs=((S.hrs|0)|(1<<new Date(now).getHours()));
+  const sm=sunMoon(now,lat,lng),sm2=sunMoon(now+15*60000,lat,lng);
+  if(sm.sun>=-1.5&&sm.sun<=6)u(sm2.sun>sm.sun?"lever":"coucher");
+  if(sm.moon>=.97&&sm.sun<-6)u("lune");
+  const d=new Date(now),m=d.getMonth(),j=d.getDate(),nord=lat>=0;
+  if(m===5&&j>=20&&j<=22)u(nord?"solstice_ete":"solstice_hiver");
+  if(m===11&&j>=20&&j<=22)u(nord?"solstice_hiver":"solstice_ete");
+  if((m===2&&j>=19&&j<=21)||(m===8&&j>=21&&j<=23))u("equinoxe");
+  if(Math.abs(lng)*111320*Math.cos(lat*Math.PI/180)<=150+acc)u("greenwich");
+  if(Math.abs(lat)*110574<=2000+acc)u("equateur");
+  if(Math.abs(lat)<=23.436)u("tropiques");
+  if(Math.abs(lat)>=66.563)u("polaire");
+  if(lat<0)u("sud");
+  // L'altitude ne compte que si le téléphone donne une mesure assez précise
+  if(typeof c.altitude==="number"&&typeof c.altitudeAccuracy==="number"&&c.altitudeAccuracy<=60){
+    const a=c.altitude;if(a>=1000)u("alt1000");if(a>=2000)u("alt2000");if(a>=3000)u("alt3000");if(a>=8000)u("vol");
+    if(a<=-10&&a+c.altitudeAccuracy<0)u("sousmer");
+  }
+  if(typeof c.speed==="number"&&c.speed>0&&(c.accuracy||999)<=50){const v=c.speed*3.6;if(v>=250)u("v250");if(v>=600)u("v600")}
+}
+// Le compteur : on suit la position quelques secondes et on garde la vitesse la plus haute
+let speedRun=null;
+function measureSpeed(btn){
+  if(speedRun!=null)return;if(!navigator.geolocation)return fail("Ton navigateur ne donne pas accès à la position.");
+  let max=0,prev=null,tm=null,id=null;const lab=btn&&btn.querySelector("span:last-child");
+  const show=()=>{if(lab)lab.textContent=max>=1?"En cours · "+Math.round(max)+" km/h":"Mesure en cours…"};
+  const win=k=>{if(S.unlocked["tel:"+k])return;const L=catalog();unlock("tel:"+k,L);commit()};
+  const done=()=>{if(id!=null)navigator.geolocation.clearWatch(id);clearTimeout(tm);speedRun=null;if($("sheet").open)$("sheet").close();
+    status(max>=1?"Vitesse la plus haute : "+Math.round(max)+" km/h.":"Pas de mesure : réessaie près d'une fenêtre, en mouvement.")};
+  id=navigator.geolocation.watchPosition(p=>{const c=p.coords;let v=typeof c.speed==="number"&&c.speed>=0&&(c.accuracy||999)<=50?c.speed*3.6:0;
+      if(prev&&(c.accuracy||999)<=30&&(prev.c.accuracy||999)<=30){const dt=(p.timestamp-prev.t)/1000;if(dt>=5){const vv=km(prev.c.latitude,prev.c.longitude,c.latitude,c.longitude)/(dt/3600);if(vv<1200)v=Math.max(v,vv)}}
+      if(!prev||(p.timestamp-prev.t)>=5000)prev={c,t:p.timestamp};if(v<1300)max=Math.max(max,v);show();
+      if(max>=250)win("v250");if(max>=600){win("v600");done()}},
+    ()=>{},{enableHighAccuracy:true,maximumAge:0,timeout:20000});
+  speedRun=id;tm=setTimeout(done,20000);show();
+}
+
+/* ---------- Ma liste : tout ce que tu veux vivre ---------- */
+function listKey(x){return x&&typeof x==="object"?(typeof x.id==="string"&&x.id?"a|"+x.id:typeof x.t==="string"&&x.t.trim()?"t|"+x.t.trim().toLowerCase():null):null}
+function inList(id){return(S.list||[]).some(x=>x.id===id)}
+function listTitle(){return(S.listName||"").trim()||"Ma liste"}
+function listAdd(a){if(!a||!a.id)return false;if(!Array.isArray(S.list))S.list=[];if(inList(a.id)||S.list.length>=300)return false;
+  if(a.spot)rememberSpot(a.spot);S.list.push({id:a.id,at:Date.now()});return true}
+function listRemove(id){S.list=(S.list||[]).filter(x=>x.id!==id);if(id.startsWith("spot:")&&!S.unlocked[id]&&S.spots)delete S.spots[id.slice(5)]}
+function listAddText(t){t=String(t||"").replace(/\s+/g," ").trim().slice(0,80);if(!t)return false;if(!Array.isArray(S.list))S.list=[];
+  if(S.list.length>=300||S.list.some(x=>listKey(x)==="t|"+t.toLowerCase()))return false;S.list.push({t,at:Date.now()});return true}
+function listItemDone(x){return x.id?!!S.unlocked[x.id]:!!x.done}
+function listStats(byId){let total=0,done=0;(S.list||[]).forEach(x=>{if(x.id&&!byId[x.id])return;if(!x.id&&!x.t)return;total++;if(listItemDone(x))done++});return{total,done}}
+// Les packs d'idées : on les ajoute d'un coup à sa liste
+const LIST_PACKS=[
+ {k:"vie",t:"100 choses à faire dans sa vie",d:"Les grands classiques à cocher un jour",ic:"star",ids:[
+  "honneur:nature:aurore","honneur:nature:etoiles","honneur:nature:bivouac","honneur:nature:volcan","honneur:nature:glacier","honneur:nature:desert","honneur:nature:dauphin","honneur:nature:baleine","honneur:nature:safari","honneur:nature:cascade",
+  "honneur:nature:lever","honneur:nature:ile","honneur:nature:lac","honneur:nature:ocean","honneur:nature:arbre","honneur:sport:saut","honneur:sport:parapente","honneur:sport:saut_elastique","honneur:sport:marathon","honneur:sport:semi",
+  "honneur:sport:sommet","honneur:sport:4000","honneur:sport:kili","honneur:sport:plongee","honneur:sport:surf","honneur:sport:ski","honneur:sport:velo100","honneur:sport:triathlon","honneur:sport:traversee","honneur:sport:escalade",
+  "honneur:sport:via","honneur:sport:equitation","honneur:sport:gr20","honneur:sport:wingsuit","honneur:sport:stade","honneur:culture:merveille","honneur:culture:unesco","honneur:culture:opera","honneur:culture:festival","honneur:culture:langue",
+  "honneur:culture:instrument","honneur:culture:chateau","honneur:culture:concert","honneur:food:etoile","honneur:food:omakase","honneur:food:ramen","honneur:food:pizza","honneur:food:truffe","honneur:food:huitres","honneur:food:vin",
+  "honneur:food:cours","honneur:food:streetfood","honneur:social:solo","honneur:social:voyage_amis","honneur:social:benevolat","honneur:social:don","honneur:social:surprise","honneur:social:lettre","honneur:mental:retraite","honneur:mental:med30",
+  "honneur:mental:digital","honneur:mental:peur","honneur:luxe:helico","honneur:luxe:croisiere","honneur:luxe:orient","honneur:luxe:palace","honneur:luxe:business","honneur:luxe:yacht","honneur:defis:nuit","honneur:defis:autostop",
+  "honneur:defis:couchsurfing","honneur:defis:continent","honneur:defis:5continents","honneur:defis:equateur","honneur:defis:nouvel_an","honneur:defis:dernier_minute","honneur:carriere:entreprise","honneur:carriere:conference","honneur:carriere:diplome","honneur:argent:immo",
+  "site:gizeh","site:tajmahal","site:machupicchu","site:muraille","site:christ","site:colisee","site:eiffel","site:grandcanyon","site:niagara","site:liberte",
+  "site:msm","site:pilat","site:bluelagoon","site:geiranger","site:merzouga","site:opera_sydney","site:burj","tel:polaire","tel:lune","tel:vol"]},
+ {k:"merveilles",t:"Les merveilles du monde",d:"Les lieux qui font rêver, de Gizeh à Rio",ic:"globe",ids:["site:gizeh","site:tajmahal","site:machupicchu","site:muraille","site:christ","site:colisee","site:acropole","site:grandcanyon","site:niagara","site:goldengate","site:opera_sydney","site:liberte","site:sagrada","site:alhambra","site:eiffel","site:msm"]},
+ {k:"france",t:"Le tour de France",d:"Les plus beaux coins de France",ic:"flag",ids:["site:msm","site:chambord","site:pontdugard","site:carcassonne","site:verdon","site:pilat","site:falaises","site:calanques","site:gavarnie","site:montblanc","site:versailles","site:papes","site:cathstras","site:alpedhuez","site:tourmalet","site:bonnemere"]},
+ {k:"saveurs",t:"Le tour du monde des saveurs",d:"Les spécialités à goûter sur place",ic:"bowl",ids:["honneur:food:bouillabaisse","honneur:food:socca","honneur:food:cassoulet","honneur:food:canele","honneur:food:flammekueche","honneur:food:quenelle","honneur:food:kouign","honneur:food:gaufre","honneur:food:nata","honneur:food:tapas","honneur:food:paella","honneur:food:gelato","honneur:food:pizza","honneur:food:tea","honneur:food:bagel","honneur:food:poutine","honneur:food:ramen","honneur:food:marche_nuit"]},
+ {k:"ciel",t:"Les yeux vers le ciel",d:"Soleil, lune et altitude, mesurés par ton téléphone",ic:"moon",ids:["tel:lever","tel:coucher","tel:lune","tel:solstice_ete","tel:solstice_hiver","tel:equinoxe","tel:alt1000","tel:alt2000","tel:vol","tel:greenwich","tel:tropiques","tel:horloge"]}
+];
 
 /* ---------- Catalogue des hauts faits ---------- */
 
@@ -854,10 +1079,69 @@ function setCol(n,c){n.style.setProperty("--c1",c[0]);n.style.setProperty("--c2"
 let lastCat=(()=>{try{return sessionStorage.getItem("dehors_cat")||"voyage"}catch(e){return"voyage"}})();
 const CAT_ICON={recap:"trophy",profil:"user",voyage:"compass",nature:"leaf",food:"bowl",culture:"mask",social:"heart",sport:"shoe",mental:"lotus",defis:"bolt",carriere:"briefcase",createurs:"play",argent:"coin",luxe:"diamond",secrets:"lock",communaute:"people"};
 const SEASON_SVG={hiver:"snow",printemps:"flower",ete:"sun",automne:"leaf"};
-const SUB_ICON={"Course":"shoe","Vélo":"bike","Eau":"wave","Glisse":"snow","Montagne et marche":"mountain","Salle et fitness":"dumbbell","Combat":"glove","Sports collectifs":"ball","Raquettes":"racket","Sensations fortes":"parachute","Endurance":"stopwatch","Découverte":"spark",
+// Spécialités et expériences à vivre sur place (sur l'honneur), rattachées à leurs villes
+const LOCAL=[
+ ["food","bouillabaisse","Bouillabaisse","Manger une bouillabaisse à Marseille","🍲",2,["Marseille"]],
+ ["food","panisse","Panisses","Goûter des panisses à Marseille","🍟",1,["Marseille"]],
+ ["culture","ferryboat","Ferry boat","Traverser le Vieux-Port en ferry boat","⛴️",1,["Marseille"]],
+ ["sport","calanque_kayak","Calanques en kayak","Pagayer jusqu'à une calanque","🛶",2,["Marseille","Toulon"]],
+ ["food","socca","Socca","Manger une socca dans le Vieux-Nice","🫓",1,["Nice","Menton"]],
+ ["food","cassoulet","Cassoulet","Manger un cassoulet dans le Sud-Ouest","🍲",1,["Toulouse","Carcassonne"]],
+ ["food","canele","Canelé","Goûter un canelé à Bordeaux","🧁",1,["Bordeaux"]],
+ ["food","flammekueche","Tarte flambée","Manger une tarte flambée en Alsace","🍕",1,["Strasbourg","Colmar","Mulhouse"]],
+ ["culture","marche_noel","Marché de Noël","Flâner dans un marché de Noël alsacien","🎄",2,["Strasbourg","Colmar","Mulhouse"]],
+ ["food","welsh","Welsh","Manger un welsh dans le Nord","🧀",1,["Lille","Dunkerque","Calais"]],
+ ["culture","bateau_seine","Au fil de la Seine","Faire une croisière sur la Seine","🛳️",1,["Paris","Rouen"]],
+ ["food","croissant","Terrasse parisienne","Prendre un croissant en terrasse à Paris","🥐",1,["Paris"]],
+ ["culture","eiffel_nuit","Paris scintille","Voir la tour Eiffel scintiller la nuit","✨",1,["Paris"]],
+ ["food","quenelle","Quenelle","Goûter une quenelle à Lyon","🥟",1,["Lyon"]],
+ ["culture","lumieres","Fête des Lumières","Vivre la Fête des Lumières à Lyon","🕯️",3,["Lyon"]],
+ ["food","kouign","Kouign-amann","Goûter un kouign-amann en Bretagne","🥐",1,["Brest","Quimper","Rennes","Vannes","Lorient","Saint-Malo"]],
+ ["food","calisson","Calisson","Goûter un calisson à Aix","🍬",1,["Aix-en-Provence"]],
+ ["culture","festival_avignon","Festival d'Avignon","Voir un spectacle au festival d'Avignon","🎭",3,["Avignon"]],
+ ["culture","marches_cannes","Montée des marches","Monter les marches du Palais des festivals","🎬",2,["Cannes"]],
+ ["food","fondue","Fondue savoyarde","Manger une fondue à la montagne","🫕",1,["Annecy","Chamonix","Grenoble","Genève"]],
+ ["sport","surf_basque","Vague basque","Surfer sur la côte basque","🏄",2,["Biarritz","Bayonne"]],
+ ["food","pintxos","Pintxos","Manger des pintxos au Pays basque","🍢",1,["Biarritz","Bayonne"]],
+ ["food","gaufre","Gaufre","Manger une vraie gaufre en Belgique","🧇",1,["Bruxelles","Liège","Bruges","Anvers"]],
+ ["food","frites_belges","Frites belges","Manger des frites dans une friterie belge","🍟",1,["Bruxelles","Liège","Bruges","Anvers"]],
+ ["food","nata","Pastel de nata","Goûter un pastel de nata au Portugal","🥧",1,["Lisbonne","Porto"]],
+ ["culture","tram28","Tram 28","Monter dans le tram 28 de Lisbonne","🚋",1,["Lisbonne"]],
+ ["culture","fado","Fado","Écouter du fado au Portugal","🎶",2,["Lisbonne","Porto"]],
+ ["food","tapas","Tournée de tapas","Faire une tournée de tapas en Espagne","🍢",1,["Madrid","Barcelone","Séville","Valence","Malaga"]],
+ ["food","paella","Paella","Manger une paella à Valence","🥘",2,["Valence"]],
+ ["food","churros","Churros","Tremper des churros dans du chocolat chaud","🍫",1,["Madrid","Barcelone","Séville"]],
+ ["culture","flamenco","Flamenco","Assister à un spectacle de flamenco","💃",2,["Séville","Madrid"]],
+ ["food","gelato","Gelato","Manger une glace artisanale en Italie","🍨",1,["Rome","Florence","Venise","Milan","Naples"]],
+ ["culture","trevi","Une pièce dans la fontaine","Lancer une pièce dans la fontaine de Trevi","🪙",1,["Rome"]],
+ ["culture","gondole","Gondole","Faire un tour en gondole","🛶",3,["Venise"]],
+ ["food","tea","Afternoon tea","Prendre un afternoon tea à Londres","🫖",2,["Londres"]],
+ ["food","fishchips","Fish and chips","Manger un fish and chips","🐟",1,["Londres","Édimbourg","Manchester","Dublin"]],
+ ["food","pub","Pinte au pub","Boire une pinte dans un vrai pub","🍺",1,["Dublin","Londres","Édimbourg","Manchester"]],
+ ["sport","velo_canaux","Le long des canaux","Faire du vélo le long des canaux d'Amsterdam","🚲",1,["Amsterdam"]],
+ ["food","biergarten","Biergarten","Trinquer dans un biergarten","🍺",1,["Munich","Berlin","Hambourg"]],
+ ["culture","concert_vienne","Valse viennoise","Assister à un concert classique en Europe centrale","🎻",2,["Vienne","Prague","Budapest"]],
+ ["mental","bains","Bains thermaux","Te détendre dans des bains thermaux","♨️",2,["Budapest","Reykjavik"]],
+ ["mental","hammam","Hammam","Passer au hammam","🧖",2,["Istanbul","Marrakech","Casablanca","Rabat","Tunis","Alger"]],
+ ["food","the_menthe","Thé à la menthe","Boire un thé à la menthe sur une place animée","🍵",1,["Marrakech","Casablanca","Rabat","Tunis","Alger"]],
+ ["food","bagel","Bagel new-yorkais","Manger un bagel à New York","🥯",1,["New York"]],
+ ["sport","central_park","Central Park à vélo","Faire le tour de Central Park","🚲",1,["New York"]],
+ ["food","poutine","Poutine","Manger une poutine au Québec","🍟",1,["Montréal","Québec"]],
+ ["mental","onsen","Onsen","Te baigner dans un onsen","♨️",3,["Tokyo","Kyoto"]],
+ ["culture","torii","Mille torii","Marcher sous les torii de Fushimi Inari","⛩️",3,["Kyoto"]],
+ ["food","marche_nuit","Marché de nuit","Manger dans un marché de nuit en Asie","🍜",2,["Bangkok","Hong Kong","Singapour","Séoul"]],
+ ["nature","lagon","Lagon turquoise","Nager dans un lagon","🏝️",3,["Papeete","Nouméa","Maldives (Malé)","Bali (Denpasar)"]],
+ ["food","tipunch","Ti-punch","Goûter un ti-punch aux Antilles","🍹",1,["Fort-de-France","Pointe-à-Pitre"]],
+ ["food","carry","Carry","Manger un carry à La Réunion","🍛",1,["Saint-Denis (La Réunion)"]]
+];
+LOCAL.forEach(([cat,k,t,d,ic,tr,cities])=>{(HONOR[cat]=HONOR[cat]||[]).push([k,t,d,ic,cat==="food"?"Spécialités locales":"Expériences locales",tr])});
+const SUB_ICON={"Spécialités locales":"cutlery","Expériences locales":"compass","Course":"shoe","Vélo":"bike","Eau":"wave","Glisse":"snow","Montagne et marche":"mountain","Salle et fitness":"dumbbell","Combat":"glove","Sports collectifs":"ball","Raquettes":"racket","Sensations fortes":"parachute","Endurance":"stopwatch","Découverte":"spark",
  "YouTube":"play","TikTok":"play","Instagram":"camera","Twitch":"play","LinkedIn":"briefcase","Viralité":"chart","Business":"briefcase","Débuts":"camera"};
 function iconKey(a){
   const id=a.id,k=id.split(":").pop(),has=(...w)=>w.some(x=>k.startsWith(x));
+  if(id.startsWith("spot:"))return spotIcon(a.spot||{});
+  if(id.startsWith("tel:"))return a.icon&&ICONS[a.icon]?a.icon:"bolt";
+  if(id.startsWith("liste:"))return"list";
   if(id.startsWith("ville:"))return(a.desc||"").startsWith("Capitale")?"columns":"city";
   if(id.startsWith("pays:"))return"flag";
   if(id.startsWith("site:"))return{culture:"monument",nature:"mountain",sport:"stadium",luxe:"diamond",food:"bowl"}[a.cat]||"monument";
@@ -984,6 +1268,8 @@ function catalog(){
   // Voyage
   CITIES.forEach(c=>L.push({id:"ville:"+c[0],cat:"voyage",sub:"Villes",title:c[0],desc:(c[5]?"Capitale · ":"")+c[1],tier:c[1]==="France"?1:(EU.includes(c[1])?2:3),pts:TIER_PTS[c[1]==="France"?1:(EU.includes(c[1])?2:3)],icon:c[5]?"🏛️":"🏙️"}));
   SITES.forEach(x=>L.push({id:"site:"+x[0],cat:x[2],sub:"Lieux mythiques · validés par GPS",title:x[1],desc:x[8],tier:x[6],pts:TIER_PTS[x[6]],icon:x[7],gps:true}));
+  // Incontournables déjà découverts ou mis dans ta liste (les autres se chargent ville par ville)
+  Object.keys(S.spots||{}).forEach(q=>{const sp=knownSpot(q);if(sp)L.push(spotAch(sp))});
   countries.forEach(n=>L.push({id:"pays:"+n,cat:"voyage",sub:"Pays",title:n,desc:"Poser le pied dans ce pays",tier:n==="France"?1:(EU.includes(n)?3:4),pts:TIER_PTS[n==="France"?1:(EU.includes(n)?3:4)],icon:FLAGS[n]||"🏳️"}));
   [[1,"Premier pas","Découvrir ta première ville"],[5,"Globe-trotteur en herbe","Découvrir 5 villes"],[15,"Routard","Découvrir 15 villes"],[30,"Cartographe","Découvrir 30 villes"]]
     .forEach(([n,t,d])=>L.push({id:"villes:"+n,cat:"voyage",sub:"Jalons",title:t,desc:d,tier:n>=30?4:n>=15?3:n>=5?2:1,pts:TIER_PTS[n>=30?4:n>=15?3:n>=5?2:1],icon:"🗺️",test:x=>x.cities>=n,prog:x=>[x.cities,n]}));
@@ -1032,6 +1318,12 @@ function catalog(){
   // Méta-hauts faits
   METAS.forEach(([k,t,cat,d,ic,tr,crit])=>L.push({id:"meta:"+k,cat,sub:"Grands accomplissements",title:t,desc:d,tier:tr,pts:TIER_PTS[tr],icon:ic,crit,
     test:()=>crit.every(c=>S.unlocked[c]),prog:()=>[crit.filter(c=>S.unlocked[c]).length,crit.length]}));
+  // Défis détectés par le téléphone
+  PHONE.forEach(([k,t,d,ic,tr])=>L.push({id:"tel:"+k,cat:"defis",sub:"Détectés par ton téléphone",title:t,desc:d,tier:tr,pts:TIER_PTS[tr],icon:ic,phone:true,
+    test:k==="horloge"?x=>x.hours>=24:k==="deuxpays"?x=>x.twoCountries:k==="grandecart"?x=>x.altSwing:null,prog:k==="horloge"?x=>[x.hours,24]:null}));
+  // Ma liste
+  [["n10",10,"Rêveur","Mettre 10 idées dans ta liste",1,"listN"],["d10",10,"Coché !","Réaliser 10 choses de ta liste",3,"listDone"],["d100",100,"Cent choses","Réaliser 100 choses de ta liste",5,"listDone"]]
+    .forEach(([k,n,t,d,tr,m])=>L.push({id:"liste:"+k,cat:"defis",sub:"Ma liste",title:t,desc:d,tier:tr,pts:TIER_PTS[tr],test:x=>x[m]>=n,prog:x=>[Math.min(x[m],n),n]}));
   return L;
 }
 
@@ -1068,7 +1360,15 @@ function facts(L){
   const perDay={};Object.values(u).forEach(v=>{const k=dayKey(v.at);perDay[k]=(perDay[k]||0)+1});
   const maxPerDay=Math.max(0,...Object.values(perDay));
   let points=0;L.forEach(a=>{if(u[a.id])points+=a.pts});
-  return{cities,countries,maxDist,venues:venuesBy,citiesSameDay,weekend,streak,count,allOthers,season,cityWeeks,seasonTypes,years,countryYears,memberDays,maxPerDay,activeDays:S.days.length,points,secured:!!acctEmail,seasonPlus};
+  // Téléphone : heures de la journée, deux pays le même jour, grand écart d'altitude
+  let hours=0;for(let i=0;i<24;i++)if((S.hrs|0)&(1<<i))hours++;
+  if(!CITY_COUNTRY)CITY_COUNTRY=Object.fromEntries(CITIES.map(x=>[x[0],x[1]]));
+  const cc={},ad={};S.checkins.forEach(c=>{const k=dayKey(c.at);const co=c.city&&CITY_COUNTRY[c.city];if(co)(cc[k]=cc[k]||new Set()).add(co);
+    if(typeof c.alt==="number"){const o=ad[k]=ad[k]||{};if(c.alt>=1000)o.hi=1;if(c.alt<=100)o.lo=1}});
+  const twoCountries=Object.values(cc).some(x=>x.size>=2),altSwing=Object.values(ad).some(o=>o.hi&&o.lo);
+  // Ma liste : ce qui a été fait après avoir été ajouté
+  const lst=Array.isArray(S.list)?S.list:[];const listN=lst.length,listDone=lst.filter(x=>x.id?(u[x.id]&&u[x.id].at>=(x.at||0)):!!x.done).length;
+  return{cities,countries,maxDist,venues:venuesBy,citiesSameDay,weekend,streak,count,allOthers,season,cityWeeks,seasonTypes,years,countryYears,memberDays,maxPerDay,activeDays:S.days.length,points,secured:!!acctEmail,seasonPlus,hours,twoCountries,altSwing,listN,listDone};
 }
 function totals(L){
   const sp=seasonPlusOK();let pts=0,got=0,total=0;L.forEach(a=>{const on=!!S.unlocked[a.id];if(on)pts+=a.pts;if(!a.legacy&&(!a.plus||sp||on)){total++;if(on)got++}});
@@ -1137,11 +1437,16 @@ async function checkin(auto){
     const c=await locate(),L=catalog(),now=Date.now();geoState="ok";
     let best=null,bd=1e9;CITIES.forEach(x=>{const d=km(c.latitude,c.longitude,x[2],x[3]);if(d<=x[4]&&d<bd){bd=d;best=x}});
     if(!S.home)S.home={lat:c.latitude,lng:c.longitude};
-    S.checkins.push({city:best?best[0]:null,lat:+c.latitude.toFixed(3),lng:+c.longitude.toFixed(3),at:now});
+    {const ck={city:best?best[0]:null,lat:+c.latitude.toFixed(3),lng:+c.longitude.toFixed(3),at:now};
+     if(typeof c.altitude==="number"&&typeof c.altitudeAccuracy==="number"&&c.altitudeAccuracy<=60)ck.alt=Math.round(c.altitude);S.checkins.push(ck)}
     if(S.checkins.length>300)S.checkins=S.checkins.slice(-300);
     const before=toastQ.length,h=new Date(now).getHours();
     if(best){unlock("ville:"+best[0],L);unlock("pays:"+best[1],L)}else unlock("offmap",L);
     SITES.forEach(x=>{if(km(c.latitude,c.longitude,x[3],x[4])*1000<=x[5]+Math.min(c.accuracy||0,150))unlock("site:"+x[0],L)});
+    // Les incontournables autour de toi
+    try{const ns=await spotsNear(+c.latitude.toFixed(3),+c.longitude.toFixed(3));(ns||[]).forEach(sp=>{const id="spot:"+sp.qid;
+      if(!S.unlocked[id]&&km(c.latitude,c.longitude,sp.lat,sp.lng)*1000<=sp.r+Math.min(c.accuracy||0,150)){rememberSpot(sp);if(!L.some(x=>x.id===id))L.push(spotAch(sp));unlock(id,L)}})}catch(e){}
+    phoneChecks(c,now,L);
     if(h>=5&&h<8)unlock("levetot",L);
     if(h>=22||h<2)unlock("noctambule",L);
     {const dd=new Date(now);if(h===0&&dd.getMinutes()<5)unlock("minuit",L);if(dd.getDay()===5&&dd.getDate()===13)unlock("vendredi13",L);
@@ -1189,7 +1494,15 @@ Object.assign(ICONS,{
  chevron:'<path d="m9 5 7 7-7 7"/>',
  back:'<path d="m15 5-7 7 7 7"/>',
  check:'<path d="M5 12.5 10 17.5 19 7"/>',
- hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11M11 10.5V4a1.5 1.5 0 0 1 3 0v6.5M14 10.5V5.5a1.5 1.5 0 0 1 3 0V13c0 4-2.5 8-7 8-3 0-4.5-1.5-6-4l-2-3.5a1.5 1.5 0 0 1 2.5-1.5L8 14"/>'
+ hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11M11 10.5V4a1.5 1.5 0 0 1 3 0v6.5M14 10.5V5.5a1.5 1.5 0 0 1 3 0V13c0 4-2.5 8-7 8-3 0-4.5-1.5-6-4l-2-3.5a1.5 1.5 0 0 1 2.5-1.5L8 14"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+ list:'<path d="M10 6h10M10 12h10M10 18h10"/><path d="m3.5 6 1.5 1.5L8 4.5M3.5 12l1.5 1.5L8 10.5M3.5 18l1.5 1.5L8 16.5"/>',
+ bookmark:'<path d="M6 3.5h12v17l-6-4.2-6 4.2z"/>',
+ gauge:'<path d="M4.2 17.5a8.5 8.5 0 1 1 15.6 0"/><path d="m12 15 4.5-5.5"/><circle cx="12" cy="15" r="1.4"/>',
+ signal:'<path d="M5 20v-2M10 20v-5M15 20v-8M20 20V8"/><path d="m3 4 18 16"/>',
+ route:'<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/>',
+ ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+ edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>'
 });
 function shield(n){return el("div","shield",String(n))}
 const RANK_ICON=["camera","shoe","compass","mountain","crown"];
@@ -1216,12 +1529,13 @@ function render(){renderLater=false;
   const tt=titleOf(S.profile.title);
   $("hTitle").textContent=tt||R.cur[1];
   $("score").textContent=fmt(T.pts);
-  const isCats=tab==="cats"||CATS.some(c=>c.id===tab);
+  const isCats=tab==="cats"||tab==="liste"||CATS.some(c=>c.id===tab);
   document.querySelectorAll("#tabbar [data-tab]").forEach(b=>{const act=b.dataset.tab==="cats"?isCats:tab===b.dataset.tab;if(act)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   const v=$("view");v.textContent="";
   if(tab==="communaute")return renderCommunity(v);
   if(tab==="profil")return renderProfile(v,L,T,byId);
   if(tab==="cats")return renderCats(v,L,T,F);
+  if(tab==="liste")return renderList(v,L,T,F,byId);
   if(CATS.some(c=>c.id===tab))return renderCategory(v,L,F);
   return renderHome(v,L,T,F,byId,R);
 }
@@ -1229,6 +1543,9 @@ function render(){renderLater=false;
 /* Accueil : une action principale, le reste en douceur */
 function renderHome(v,L,T,F,byId,R){
   const st=el("div","stack");
+  // 0. Une recherche bien en vue : où aller, quoi faire
+  {const hs=el("button","hsearch");hs.type="button";hs.setAttribute("aria-label","Rechercher une ville, un lieu ou une envie");
+   hs.append(svgIcon("search"),el("span",null,"Une ville, un lieu, une envie…"));hs.onclick=()=>openSearch("");st.append(hs)}
   // 1. Ton rang
   const rc=el("section","rtile");rc.style.setProperty("--c1",safeColor(S.profile.color));
   const rg=svgIcon(RANK_ICON[R.i]||"star",true);rg.classList.add("rglyph");
@@ -1252,6 +1569,8 @@ function renderHome(v,L,T,F,byId,R){
     ar.append(c,locateBtn(off?"Réessayer":"Activer ma position"));
   }
   st.append(ar);
+  // 2 bis. Ma liste
+  st.append(listCard(byId));
   // 3. Saison
   st.append(seasonCard(L));
   // 4. Presque débloqués
@@ -1268,6 +1587,7 @@ function nearby(byId,n){
   const last=S.checkins[S.checkins.length-1];if(!last)return null;
   const out=[];
   SITES.forEach(x=>{const a=byId["site:"+x[0]];if(!a||S.unlocked[a.id])return;out.push({a,d:km(last.lat,last.lng,x[3],x[4])})});
+  (spotsCached(nearKey(last.lat,last.lng))||[]).forEach(sp=>{if(S.unlocked["spot:"+sp.qid])return;out.push({a:byId["spot:"+sp.qid]||spotAch(sp),d:km(last.lat,last.lng,sp.lat,sp.lng)})});
   CITIES.forEach(x=>{const a=byId["ville:"+x[0]];if(!a||S.unlocked[a.id])return;out.push({a,d:Math.max(.05,km(last.lat,last.lng,x[2],x[3])-x[4])})});
   return out.sort((p,q)=>p.d-q.d).slice(0,n);
 }
@@ -1302,6 +1622,7 @@ const CITY_HONOR={
  "Rome":["honneur:culture:merveille"],"Le Caire":["honneur:culture:merveille"],"Rio de Janeiro":["honneur:culture:merveille"],"New Delhi":["honneur:culture:merveille"],"Pékin":["honneur:culture:merveille"],
  "Saint-Tropez":["honneur:luxe:yacht"],"Cannes":["honneur:luxe:yacht"],"Paris":["honneur:sport:marathon"],"New York":["honneur:sport:marathon"]
 };
+LOCAL.forEach(([cat,k,,,,,cities])=>cities.forEach(c=>{(CITY_HONOR[c]=CITY_HONOR[c]||[]).push("honneur:"+cat+":"+k)}));
 function cityByName(n){const q=normTxt(n);return CITIES.find(c=>normTxt(c[0])===q)||null}
 function nearestCity(lat,lng,extra){let best=null,bd=1e9;CITIES.forEach(c=>{const d=km(lat,lng,c[2],c[3])-c[4];if(d<bd){bd=d;best=c}});return best&&bd<=extra?best:null}
 function lastCity(){const last=S.checkins[S.checkins.length-1];if(!last)return null;if(last.city)return last.city;const c=nearestCity(last.lat,last.lng,60);return c?c[0]:null}
@@ -1329,6 +1650,7 @@ function universe(kind,ref,L,byId){
   return out;
 }
 function universeFor(a){
+  if(a.spot&&a.spot.city&&cityByName(a.spot.city))return a.spot.city;
   if(a.id.startsWith("ville:"))return a.id.slice(6);
   if(a.id.startsWith("pays:"))return a.id.slice(5);
   if(a.id.startsWith("site:")){const x=SITES.find(s=>"site:"+s[0]===a.id);if(x){const c=nearestCity(x[3],x[4],30);if(c)return c[0]}}
@@ -1356,9 +1678,10 @@ function renderUniverse(box,kind,ref,L,byId,F){
     el("span","ust"+(on?" ok":""),on?"Découvert"+(kind==="city"?"e":"")+" le "+new Date(S.unlocked[head.id].at).toLocaleDateString("fr-FR",{day:"numeric",month:"long"}):"À découvrir · +"+head.pts+" pts"));
   const last=S.checkins[S.checkins.length-1];
   if(kind==="city"&&last){const d=Math.max(0,km(last.lat,last.lng,ref[2],ref[3])-ref[4]);tx.append(el("span","udist",d<.5?"Tu y es":"À "+fmtDist(d)+" de toi"))}
-  const pr=el("div","uprog");pr.append(bar(places.length?gotP/places.length:0),el("span",null,gotP+" sur "+places.length+" lieux découverts"));
+  const pr=el("div","uprog"),prog=(tot,got)=>{pr.textContent="";pr.append(bar(tot?got/tot:0),el("span",null,got+" sur "+tot+" lieux découverts"))};prog(places.length,gotP);
   const ug=svgIcon(iconKey(head),true);ug.classList.add("gl");
   h.append(pr,ug);box.append(h);
+  if(kind==="city"){const inc=incSection(ref,F,list=>prog(places.length+list.length,gotP+list.filter(x=>S.unlocked["spot:"+x.qid]).length));if(inc)box.append(inc)}
   // Tout l'univers, rangé par catégorie
   CATS.forEach(c=>{const g=items.filter(a=>a.cat===c.id&&!a.crit&&a.id!==head.id);if(g.length)box.append(group(c.label,CAT_ICON[c.id]||"trophy",CAT_COL[c.id]||CAT_COL.secrets,g,"u|"+name+"|"+c.id,F))});
   const metas=items.filter(a=>a.crit);if(metas.length)box.append(group("Grands accomplissements","crown",["#F3EF5C","#D9D53F"],metas,"u|"+name+"|meta",F));
@@ -1370,7 +1693,7 @@ function renderCats(v,L,T,F){
   const byId={};L.forEach(a=>byId[a.id]=a);
   v.append(el("h2","ph","Hauts faits"),el("p","pd",fmt(T.got)+" sur "+fmt(T.total)+" débloqués"));
   const sb=el("div","sbox"),sr=el("input","search");
-  sr.type="search";sr.placeholder="Ville, pays, lieu, défi…";sr.setAttribute("aria-label","Rechercher une ville, un pays, un lieu ou un défi");sr.value=query;sr.enterKeyHint="search";sr.autocomplete="off";sr.spellcheck=false;
+  sr.type="search";sr.placeholder="Une ville, un lieu, une envie…";sr.setAttribute("aria-label","Rechercher une ville, un pays, un lieu ou un défi");sr.value=query;sr.enterKeyHint="search";sr.autocomplete="off";sr.spellcheck=false;
   const clr=el("button","sclear");clr.type="button";clr.setAttribute("aria-label","Effacer la recherche");clr.append(svgIcon("close"));
   sb.append(sr,clr);
   const sug=el("div","sugg");sug.hidden=true;
@@ -1382,6 +1705,7 @@ function renderCats(v,L,T,F){
     const chips=[],lc=lastCity();if(lc)chips.push(["pin",lc,"Ma ville : "+lc]);
     getRecent().forEach(r=>{if(!chips.some(c=>c[1]===r))chips.push(["clock",r,r])});
     ["Paris","Marseille","Lyon","Italie","Japon"].forEach(r=>{if(chips.length<6&&!chips.some(c=>c[1]===r))chips.push(["compass",r,r])});
+    {const b=el("button","chip2");b.type="button";b.append(svgIcon("list"),"Ma liste");b.addEventListener("mousedown",e=>e.preventDefault());b.onclick=()=>go("liste");sug.append(b)}
     chips.slice(0,6).forEach(([ic,val,lab])=>{const b=el("button","chip2");b.type="button";b.append(svgIcon(ic),lab);
       b.addEventListener("mousedown",e=>e.preventDefault());b.onclick=()=>setQ(val);sug.append(b)});
     sug.hidden=false;
@@ -1395,6 +1719,7 @@ function renderCats(v,L,T,F){
   fill=()=>{
     box.textContent="";clr.hidden=!query;const q=normTxt(query);
     if(!q){
+      box.append(listCard(byId));
       const g=el("div","tiles");g.append(seasonCard(L));
       CATS.filter(c=>c.id!=="saison").forEach(c=>{
         const all=L.filter(a=>a.cat===c.id&&!a.legacy),got=all.filter(a=>S.unlocked[a.id]).length;
@@ -1414,6 +1739,7 @@ function renderCats(v,L,T,F){
     if(exactC)uni=["city",exactC];else if(exactP)uni=["country",exactP];
     else if(q.length>=3&&cMatch.length===1&&!pMatch.length)uni=["city",cMatch[0]];
     else if(q.length>=3&&pMatch.length===1&&!cMatch.length)uni=["country",pMatch[0]];
+    if(!uni){const it=parseIntent(q);if(it){renderIntent(box,it,L,byId,F);return}}
     if(uni){renderUniverse(box,uni[0],uni[1],L,byId,F);return}
     // Sinon : les villes et pays qui correspondent, puis les hauts faits rangés par catégorie
     if(cMatch.length||pMatch.length){
@@ -1426,10 +1752,13 @@ function renderCats(v,L,T,F){
       });
       sec.append(ls);box.append(sec);
     }
-    const res=L.filter(a=>!a.legacy&&!(a.hidden&&!S.unlocked[a.id])&&!/^(ville|pays):/.test(a.id)&&(normTxt(a.title).includes(q)||normTxt(a.desc).includes(q)));
+    const ps=el("section","ugroup");box.append(ps);
+    const res=L.filter(a=>!a.legacy&&!(a.hidden&&!S.unlocked[a.id])&&!/^(ville|pays):/.test(a.id)&&!a.id.startsWith("spot:")&&(normTxt(a.title).includes(q)||normTxt(a.desc).includes(q)));
     const score=a=>{const t=normTxt(a.title);return t===q?0:t.startsWith(q)?1:t.includes(q)?2:3};
     res.sort((a,b)=>score(a)-score(b));
-    if(!res.length&&!cMatch.length&&!pMatch.length){box.append(el("div","empty","Aucun résultat pour « "+query.trim()+" ». Essaie une ville, un pays, ou un mot comme « musée » ou « vélo »."));return}
+    const none=!res.length&&!cMatch.length&&!pMatch.length;
+    placeResults(ps,q,F,none);
+    if(none)return;
     const si=seasonInfo(Date.now());
     CATS.forEach(c=>{const g=res.filter(a=>a.cat===c.id&&!a.crit);if(!g.length)return;const isS=c.id==="saison";
       box.append(group(isS?si.label:c.label,isS?SEASON_SVG[si.type]:(CAT_ICON[c.id]||"trophy"),isS?CAT_COL[si.type]:(CAT_COL[c.id]||CAT_COL.secrets),g,"q|"+q+"|"+c.id,F))});
@@ -1437,6 +1766,160 @@ function renderCats(v,L,T,F){
   };
   searchFill=fill;
   fill();
+}
+
+/* Ouvre la recherche, prête à taper */
+function openSearch(q){if($("sheet").open)$("sheet").close();go("cats");if(q){query=q;render()}
+  const i=document.querySelector("#view .search");if(i&&!q){try{i.focus()}catch(e){}}}
+
+/* Les lieux célèbres qui répondent à une recherche (résultat qui arrive un peu après) */
+let placeT=null;
+function placeResults(box,q,F,none){
+  const wait=none?el("div","empty","Recherche des lieux…"):null;if(wait)box.append(wait);
+  const show=list=>{if(!box.isConnected||normTxt(query)!==q)return;box.textContent="";
+    if(!list||!list.length){if(none)box.append(el("div","empty",list?"Aucun résultat pour « "+query.trim()+" ». Essaie une ville, un lieu célèbre, ou un mot comme « musée » ou « plage ».":"Recherche impossible pour le moment. Vérifie ta connexion."));return}
+    const h=el("div","ugh"),ic=el("span","ic");setCol(h,CAT_COL.voyage);ic.append(svgIcon("pin",true));
+    h.append(ic,el("b",null,"Lieux"),el("span",null,String(list.length)));box.append(h);
+    const ls=el("div","list"),key="p|"+q,LIM=6,shown=openSecs[key]?list:list.slice(0,LIM);shown.forEach(sp=>ls.append(row(spotAch(sp),F)));box.append(ls);
+    if(shown.length<list.length){const m=el("button","more","Voir les "+(list.length-LIM)+" autres");m.type="button";m.onclick=()=>{openSecs[key]=true;show(list)};box.append(m)}};
+  if(spotSearchMem[q])return show(spotSearchMem[q]);
+  if(!SUPA_ON||q.length<2){if(wait)wait.textContent="Aucun résultat pour « "+query.trim()+" ».";return}
+  clearTimeout(placeT);placeT=setTimeout(()=>spotsSearch(q).then(show),280);
+}
+
+/* « musée marseille », « plage à nice » : une envie dans une ville */
+const STOPW=new Set(["a","au","aux","de","des","du","d","en","dans","le","la","les","l","pres","autour","sur","vers","pour","faire","voir","quoi","que","visiter","un","une","et"]);
+function parseIntent(q){
+  const sp=" "+q.replace(/-/g," ")+" ";let best=null;
+  CITIES.forEach(c=>{const n=normTxt(c[0]).replace(/-/g," ");if(sp.includes(" "+n+" ")&&(!best||n.length>best.n.length))best={c,n}});
+  if(!best)return null;
+  const words=sp.replace(" "+best.n+" "," ").split(" ").filter(w=>w&&!STOPW.has(w)).map(w=>w.length>3?w.replace(/(s|x)$/,""):w);
+  return words.length?{c:best.c,words}:null;
+}
+function renderIntent(box,it,L,byId,F){
+  const c=it.c,ct=new Set(normTxt(c[0]).replace(/-/g," ").split(" ")),
+    lab=query.trim().split(/[\s'’-]+/).filter(w=>{const n=normTxt(w);return n&&!ct.has(n)&&!STOPW.has(n)}).join(" ")||it.words.join(" "),
+    match=t=>{t=normTxt(t).replace(/-/g," ");return it.words.every(w=>t.includes(w))};
+  box.append(el("div","sh2","« "+lab+" » à "+c[0]));
+  const loc=universe("city",c,L,byId).filter(a=>!/^(ville|pays):/.test(a.id)&&match(a.title+" "+a.desc));
+  const res=el("div","list");box.append(res);
+  const fill=list=>{if(!res.isConnected)return;res.textContent="";
+    const sp=(list||[]).filter(x=>match(x.name+" "+x.kind+" "+x.descr)).map(x=>byId["spot:"+x.qid]||spotAch(x)),items=[...sp,...loc];
+    if(!items.length){res.append(el("div","empty","Rien trouvé pour « "+lab+" » à "+c[0]+". Essaie un autre mot, ou explore toute la ville."));return}
+    items.forEach(a=>res.append(row(a,F)))};
+  const mem=spotMem["c:"+c[0]];
+  if(mem)fill(mem);else{res.append(el("div","empty","Recherche à "+c[0]+"…"));spotsCity(c[0]).then(fill)}
+  const all=el("button","ghost wide");all.type="button";all.append(svgIcon("compass"),"Tout "+c[0]);all.onclick=()=>{query=c[0];render();window.scrollTo(0,0)};box.append(all);
+}
+
+/* Les incontournables d'une ville : des photos pour les reconnaître, puis la liste complète */
+function incSection(c,F,onList){
+  if(spotMem["c:"+c[0]]&&!spotMem["c:"+c[0]].length)return null;
+  const sec=el("section","ugroup inc"),h=el("div","ugh"),ic=el("span","ic");setCol(h,CAT_COL.culture);ic.append(svgIcon("monument",true));
+  const cnt=el("span",null,"");h.append(ic,el("b",null,"Incontournables"),cnt);sec.append(h);
+  const body=el("div");sec.append(body);
+  const fill=list=>{if(!sec.isConnected&&body.childNodes.length)return;body.textContent="";
+    if(!list){body.append(el("p","note","Les incontournables n'ont pas pu être chargés. Vérifie ta connexion."));return}
+    if(!list.length){sec.remove();return}
+    cnt.textContent=list.filter(x=>S.unlocked["spot:"+x.qid]).length+" / "+list.length;if(onList)onList(list);
+    const car=el("div","pcards");list.slice(0,10).forEach(x=>car.append(spotCard(x)));body.append(car);
+    const rest=list.slice(10).map(spotAch);
+    if(rest.length){const ls=el("div","list"),key="inc|"+c[0],LIM=5,shown=openSecs[key]?rest:rest.slice(0,LIM);shown.forEach(a=>ls.append(row(a,F)));body.append(ls);
+      if(shown.length<rest.length){const m=el("button","more","Voir les "+(rest.length-LIM)+" autres");m.type="button";m.onclick=()=>{openSecs[key]=true;fill(list)};body.append(m)}}
+    const todo=list.slice(0,10).filter(x=>!S.unlocked["spot:"+x.qid]&&!inList("spot:"+x.qid));
+    if(todo.length){const ab=el("button","ghost wide addl");ab.type="button";ab.append(svgIcon("bookmark"),"Tout ajouter à ma liste");
+      ab.onclick=()=>{let n=0;todo.forEach(x=>{if(listAdd(spotAch(x)))n++});saveLocal();sync();status(n+" lieu"+(n>1?"x":"")+" ajouté"+(n>1?"s":"")+" à ta liste.");fill(list)};body.append(ab)}
+  };
+  const mem=spotMem["c:"+c[0]];
+  if(mem)fill(mem);else{const sk=el("div","pcards");for(let i=0;i<3;i++){const k=el("div","pcard skel");k.append(el("div","pimg"),el("i","skl"),el("i","skl s"));sk.append(k)}body.append(sk);
+    spotsCity(c[0]).then(list=>{if(sec.isConnected)fill(list)})}
+  return sec;
+}
+function spotCard(x){
+  const on=!!S.unlocked["spot:"+x.qid],b=el("button","pcard"+(on?" on":""));b.type="button";
+  const im=el("div","pimg");setCol(im,CAT_COL[x.cat]||CAT_COL.culture);
+  const g=svgIcon(spotIcon(x),true);g.classList.add("gl");im.append(g);
+  if(x.img){const i=document.createElement("img");i.alt="";i.loading="lazy";i.decoding="async";i.onerror=()=>i.remove();i.src=thumb(x.img,360);im.append(i)}
+  if(on){const k=el("span","pok");k.append(svgIcon("check",true));im.append(k)}
+  else if(inList("spot:"+x.qid)){const k=el("span","pok pl");k.append(svgIcon("bookmark",true));im.append(k)}
+  b.append(im,el("b",null,x.name),el("span",null,(x.kind?capFirst(x.kind):"Incontournable")+" · +"+TIER_PTS[x.tier]+" pts"));
+  b.onclick=()=>openSheet(spotAch(x));return b;
+}
+
+/* Ma liste : la carte (accueil, hauts faits) */
+function listCard(byId){
+  const ls=listStats(byId),b=el("button","lcard");b.type="button";
+  const ic=el("span","lci");ic.append(svgIcon("list",true));const tx=el("div");
+  if(!ls.total)tx.append(el("b",null,"Ta liste de choses à faire"),el("span",null,"Note tout ce que tu veux vivre, et coche au fil du temps."));
+  else{const nx=(S.list||[]).slice().reverse().find(x=>!listItemDone(x)&&(x.t||byId[x.id]));
+    tx.append(el("b",null,listTitle()),el("span",null,ls.done+" sur "+ls.total+(nx?" · prochaine : "+(nx.t||byId[nx.id].title):" · tout est fait, bravo !")),bar(ls.done/ls.total))}
+  const ch=svgIcon("chevron");ch.classList.add("chev");b.append(ic,tx,ch);b.onclick=()=>go("liste");return b;
+}
+/* Une idée de ta liste écrite à la main */
+function customRow(x){
+  const on=!!x.done,r=el("button","row-a "+(on?"on":"off"));r.type="button";setCol(r,CAT_COL.defis);
+  const m=el("span","md"+(on?" on":""));setCol(m,CAT_COL.defis);m.append(svgIcon(on?"check":"hand",on));
+  const mid=el("div","mid");mid.append(el("div","t",x.t),el("div","d",on?"Fait le "+fmtDay(x.done):"Ton idée · sur l'honneur"));
+  r.append(m,mid,el("span","ptsv",""));r.onclick=()=>openCustom(x);return r;
+}
+function openCustom(x){
+  const s=$("sheetBody");s.textContent="";setCol($("sheet"),CAT_COL.defis);++sheetTok;
+  const hd=el("div","shead"),m=el("span","md"+(x.done?" on":""));setCol(m,CAT_COL.defis);m.style.setProperty("--sz","92px");m.append(svgIcon(x.done?"check":"hand",!!x.done));
+  hd.append(m,el("h3",null,x.t),el("p",null,x.done?"Fait le "+fmtDay(x.done)+". Bravo !":"Une idée de ta liste. Quand c'est fait, coche-la : elle compte pour tes défis de liste."));s.append(hd);
+  const act=el("div","sact");
+  if(!x.done){const b=el("button","big");b.type="button";b.append(svgIcon("check",true),"C'est fait !");b.onclick=()=>{x.done=Date.now();$("sheet").close();commit();status("Bravo, une chose de plus de faite !")};act.append(b)}
+  else{const b=el("button","ghost wide","Finalement, pas encore");b.type="button";b.onclick=()=>{x.done=0;$("sheet").close();commit()};act.append(b)}
+  const rm=el("button","ghost wide");rm.type="button";rm.append(svgIcon("close"),"Retirer de ma liste");rm.onclick=()=>{S.list=(S.list||[]).filter(y=>y!==x);$("sheet").close();commit()};act.append(rm);
+  const cl=el("button","linkbtn","Fermer");cl.type="button";cl.onclick=()=>$("sheet").close();act.append(cl);s.append(act);
+  if(!$("sheet").open){$("sheet").showModal();try{$("sheet").focus({preventScroll:true})}catch(e){}}
+  $("sheet").scrollTop=0;
+}
+/* Partager sa liste : le texte prêt à coller (story, message) */
+async function shareList(byId){
+  const items=(S.list||[]).filter(x=>x.t||(x.id&&byId[x.id])),ls=listStats(byId),name=x=>x.t||byId[x.id].title;
+  const lines=[...items.filter(listItemDone),...items.filter(x=>!listItemDone(x))].slice(0,40).map(x=>(listItemDone(x)?"✅ ":"⬜ ")+name(x));
+  const text=listTitle()+" · "+ls.done+"/"+ls.total+"\n\n"+lines.join("\n")+(items.length>40?"\n…":"")+"\n\nFais la tienne sur Dehors : "+location.origin;
+  try{if(navigator.share){await navigator.share({title:listTitle(),text});return}}catch(e){if(e&&e.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(text);status("Ta liste est copiée : colle-la où tu veux !")}catch(e){status("Impossible de partager ta liste ici.")}
+}
+/* La vue Ma liste */
+let listEdit=false;
+function renderList(v,L,T,F,byId){
+  const bk=el("button","back");bk.type="button";bk.append(svgIcon("back"),"Hauts faits");bk.onclick=()=>go("cats");v.append(bk);
+  const ls=listStats(byId),hd=el("div","chead");setCol(hd,CAT_COL.defis);
+  const gl=svgIcon("list",true);gl.classList.add("gl");
+  hd.append(el("h2","ph",listTitle()),el("p","pd",ls.total?ls.done+" sur "+ls.total+" réalisée"+(ls.done>1?"s":"")+(ls.total>=100?"":" · objectif 100"):"Tout ce que tu veux vivre, au même endroit"),gl);
+  if(ls.total){const pb=bar(ls.done/ls.total);pb.classList.add("lbar");hd.append(pb)}
+  v.append(hd);
+  // Renommer : « 100 choses à faire avant mes 30 ans »
+  if(listEdit){const f=el("form","ladd"),i=el("input");i.maxLength=60;i.value=S.listName||"";i.placeholder="Ex. : 100 choses à faire avant mes 30 ans";i.setAttribute("aria-label","Nom de ta liste");
+    const ok=el("button",null,"OK");ok.type="submit";f.append(i,ok);f.onsubmit=e=>{e.preventDefault();S.listName=i.value.replace(/\s+/g," ").trim().slice(0,60);listEdit=false;saveLocal();sync();render()};v.append(f);setTimeout(()=>{try{i.focus()}catch(e){}},30)}
+  else{const rn=el("button","linkbtn");rn.type="button";rn.append(svgIcon("edit"),S.listName?"Renommer ma liste":"Donner un nom à ma liste");rn.onclick=()=>{listEdit=true;render()};v.append(rn)}
+  // Ajouter une idée à la main, ou chercher un haut fait
+  const f=el("form","ladd"),i=el("input");i.maxLength=80;i.placeholder="Ajouter une idée…";i.setAttribute("aria-label","Ajouter une idée à ta liste");i.enterKeyHint="done";
+  const ok=el("button",null,"Ajouter");ok.type="submit";f.append(i,ok);
+  f.onsubmit=e=>{e.preventDefault();const t=i.value;if(listAddText(t)){i.value="";commit();status("Ajouté à ta liste.")}else if(t.trim())status("Cette idée est déjà dans ta liste.")};v.append(f);
+  const sb=el("button","ghost wide");sb.type="button";sb.append(svgIcon("search"),"Chercher une ville, un lieu, un défi");sb.onclick=()=>openSearch("");v.append(sb);
+  // Les éléments
+  const items=(S.list||[]).filter(x=>x.t||(x.id&&byId[x.id]));
+  const todo=items.filter(x=>!listItemDone(x)).sort((a,b)=>b.at-a.at),done=items.filter(listItemDone).sort((a,b)=>(b.done||(S.unlocked[b.id]||{}).at||0)-(a.done||(S.unlocked[a.id]||{}).at||0));
+  const block=(lab,arr,key)=>{if(!arr.length)return;const sec=el("section","sec"),h=el("div","sh");h.append(el("b",null,lab),el("span",null,String(arr.length)));sec.append(h);
+    const lst=el("div","list"),LIM=20,shown=openSecs[key]?arr:arr.slice(0,LIM);shown.forEach(x=>lst.append(x.t?customRow(x):row(byId[x.id],F)));sec.append(lst);
+    if(shown.length<arr.length){const m=el("button","more","Voir les "+(arr.length-LIM)+" autres");m.type="button";m.onclick=()=>{openSecs[key]=true;render()};sec.append(m)}v.append(sec)};
+  block("À faire",todo,"l|todo");block("Fait",done,"l|done");
+  if(items.length){const sh=el("button","ghost wide");sh.type="button";sh.append(svgIcon("ext"),"Partager ma liste");sh.onclick=()=>shareList(byId);v.append(sh)}
+  if(!items.length)v.append(el("div","empty","Ta liste est vide. Ajoute une idée, cherche un lieu, ou pars d'un pack ci-dessous."));
+  // Des idées toutes prêtes
+  const ps=el("section","sec"),ph=el("div","sh");ph.append(el("b",null,"Des idées pour ta liste"));ps.append(ph);const pk=el("div","packs");
+  const lc=lastCity();
+  if(lc&&SUPA_ON){const p=el("button","pack");p.type="button";const ic=el("span","pki");setCol(ic,CAT_COL.culture);ic.append(svgIcon("monument",true));
+    const tx=el("div");tx.append(el("b",null,"Les incontournables de "+lc),el("span",null,"Les 10 lieux les plus connus de la ville"));p.append(ic,tx,el("span","addp","Ajouter"));
+    p.onclick=async()=>{const lst=await spotsCity(lc);if(!lst||!lst.length)return status("Pas encore d'incontournables pour "+lc+".");let n=0;lst.slice(0,10).forEach(x=>{if(!S.unlocked["spot:"+x.qid]&&listAdd(spotAch(x)))n++});commit();status(n?n+" lieu"+(n>1?"x":"")+" ajouté"+(n>1?"s":"")+" à ta liste.":"Ils sont déjà tous dans ta liste.")};pk.append(p)}
+  LIST_PACKS.forEach(pa=>{const ids=pa.ids.filter(id=>byId[id]),left=ids.filter(id=>!inList(id)&&!S.unlocked[id]);
+    const p=el("button","pack"+(left.length?"":" done"));p.type="button";const ic=el("span","pki");setCol(ic,CAT_COL[{star:"defis",globe:"voyage",flag:"voyage",bowl:"food",moon:"secrets"}[pa.ic]]||CAT_COL.defis);ic.append(svgIcon(pa.ic,true));
+    const tx=el("div");tx.append(el("b",null,pa.t),el("span",null,pa.d+" · "+ids.length+" idées"));p.append(ic,tx,el("span","addp",left.length?"Ajouter":"Ajouté"));
+    p.onclick=()=>{if(!left.length)return status("Ce pack est déjà dans ta liste.");let n=0;left.forEach(id=>{if(listAdd(byId[id]))n++});commit();status(n+" idée"+(n>1?"s":"")+" ajoutée"+(n>1?"s":"")+" à ta liste.")};pk.append(p)});
+  ps.append(pk);v.append(ps);
 }
 
 /* Une catégorie : retour, filtre simple, liste épurée */
@@ -1454,7 +1937,7 @@ function renderCategory(v,L,F){
   if(c.id==="secrets"&&PLUS_ON&&!isPlus()){const left=secretsLeft(L);if(left)v.append(plusBanner("key","Il te reste "+left+" secret"+(left>1?"s":"")+" à trouver","Dehors+ te donne un indice pour chacun.","secrets"))}
   const items=allItems.filter(a=>{const on=!!S.unlocked[a.id];if(filt==="afaire")return!on&&!a.legacy;if(filt==="obtenus")return on;return true});
   if(!items.length){v.append(el("div","empty",filt==="obtenus"?"Rien de débloqué ici pour l'instant. Jette un œil à l'onglet « À faire ».":"Tout est débloqué ici. Bravo !"));return}
-  const order=["Lieux mythiques · validés par GPS","Lieux partenaires","Villes","Pays","Jalons","Grands accomplissements","Au long cours","Rythme"];
+  const order=["Lieux mythiques · validés par GPS","Incontournables","Lieux partenaires","Villes","Pays","Jalons","Grands accomplissements","Détectés par ton téléphone","Ma liste","Au long cours","Rythme","Spécialités locales","Expériences locales"];
   const subs=[...new Set(items.map(a=>a.sub))].sort((x,y)=>{const i=order.indexOf(x),j=order.indexOf(y);return(i<0?50:i)-(j<0?50:j)});
   subs.forEach(sb=>{
     const list=items.filter(a=>a.sub===sb);const got=list.filter(a=>S.unlocked[a.id]).length;
@@ -1482,6 +1965,89 @@ function row(a,F){
   r.append(medal(a),mid,el("span","ptsv",hide?"?":"+"+a.pts));
   r.onclick=()=>openSheet(a);
   return r;
+}
+
+/* Un lieu : photos et description (Wikipédia, Wikimedia Commons), carte et Google Maps */
+let sheetTok=0;
+// Les lieux mythiques de l'app et leur élément Wikidata : [qid, nom réel, article fr, article en, photo, catégorie Commons]
+const SITE_WIKI={"louvre":["","Musée du Louvre","Musée du Louvre",""],"eiffel":["","Tour Eiffel","Tour Eiffel",""],"arc":["","Arc de triomphe de l'Étoile","Arc de triomphe de l'Étoile",""],"sacrecoeur":["","Basilique du Sacré-Cœur de Montmartre","Basilique du Sacré-Cœur de Montmartre",""],"notredame":["","Cathédrale Notre-Dame de Paris","Cathédrale Notre-Dame de Paris",""],"versailles":["","Château de Versailles","Château de Versailles",""],"msm":["","Mont-Saint-Michel","Mont-Saint-Michel",""],"chambord":["","Château de Chambord","Château de Chambord",""],"pontdugard":["","Pont du Gard","Pont du Gard",""],"carcassonne":["","Cité de Carcassonne","Cité de Carcassonne",""],"colisee":["","Colisée","Colisée",""],"vatican":["","Chapelle Sixtine","Chapelle Sixtine",""],"pise":["","Tour de Pise","Tour de Pise",""],"sagrada":["","Sagrada Família","Sagrada Família",""],"alhambra":["","Alhambra","Alhambra (Grenade)",""],"bigben":["","Big Ben","Big Ben",""],"acropole":["","Acropole d'Athènes","Acropole d'Athènes",""],"brandebourg":["","Porte de Brandebourg","Porte de Brandebourg",""],"atomium":["","Atomium","Atomium",""],"liberte":["","Statue de la Liberté","Statue de la Liberté",""],"timessquare":["","Times Square","Times Square",""],"goldengate":["","Golden Gate Bridge","Golden Gate Bridge",""],"gizeh":["","Pyramides de Gizeh","Pyramide de Khéops",""],"tajmahal":["","Taj Mahal","Taj Mahal",""],"muraille":["","Grande Muraille","Grande Muraille",""],"christ":["","Christ Rédempteur","Christ Rédempteur (Rio de Janeiro)",""],"machupicchu":["","Machu Picchu","Machu Picchu",""],"opera_sydney":["","Opéra de Sydney","Opéra de Sydney",""],"shibuya":["","Shibuya Crossing","","Shibuya Crossing"],"burj":["","Burj Khalifa","Burj Khalifa",""],"montecarlo":["","Casino de Monte-Carlo","Casino de Monte-Carlo",""],"vendome":["","Place Vendôme","Place Vendôme",""],"montaigne":["","Avenue Montaigne","Avenue Montaigne",""],"croisette":["","Boulevard de la Croisette","Boulevard de la Croisette",""],"burjarab":["","Burj Al Arab","Burj Al Arab",""],"rodeo":["","Rodeo Drive","Rodeo Drive",""],"montblanc":["","Mont Blanc","Mont Blanc",""],"verdon":["","Gorges du Verdon","Gorges du Verdon",""],"pilat":["","Dune du Pilat","Dune du Pilat",""],"falaises":["","Falaises d'Étretat","Étretat",""],"calanques":["","Calanques de Marseille","Massif des Calanques",""],"gavarnie":["","Cirque de Gavarnie","Cirque de Gavarnie",""],"fournaise":["","Piton de la Fournaise","Piton de la Fournaise",""],"bluelagoon":["","Blue Lagoon","Lagon bleu (Islande)",""],"geiranger":["","Geirangerfjord","Geirangerfjord",""],"merzouga":["","Erg Chebbi","Erg Chebbi",""],"niagara":["","Chutes du Niagara","Chutes du Niagara",""],"grandcanyon":["","Grand Canyon","Grand Canyon",""],"sdf":["","Stade de France","Stade de France",""],"parc":["","Parc des Princes","Parc des Princes",""],"rg":["","Stade Roland-Garros","Stade Roland-Garros",""],"velodrome":["","Stade Vélodrome","Stade Vélodrome",""],"bernabeu":["","Stade Santiago-Bernabéu","Stade Santiago-Bernabéu",""],"campnou":["","Camp Nou","Camp Nou",""],"wembley":["","Stade de Wembley","Stade de Wembley",""],"oldtrafford":["","Old Trafford","Old Trafford",""],"lemans":["","Circuit des 24 Heures du Mans","Circuit des 24 Heures du Mans",""],"alpedhuez":["","Alpe d'Huez","Alpe d'Huez",""],"tourmalet":["","Col du Tourmalet","Col du Tourmalet",""],"bocuse":["","Halles de Lyon-Paul Bocuse","Halles de Lyon-Paul Bocuse",""],"boqueria":["","Mercat de la Boqueria","Mercat de la Boqueria",""],"borough":["","Borough Market","Borough Market",""],"tsukiji":["","Marché de Tsukiji","Marché de Tsukiji",""],"bonnemere":["","Notre-Dame-de-la-Garde","Basilique Notre-Dame-de-la-Garde",""],"vieuxport":["","Vieux-Port de Marseille","Vieux-Port de Marseille",""],"mucem":["","MuCEM","Musée des civilisations de l'Europe et de la Méditerranée",""],"chateaudif":["","Château d'If","Château d'If",""],"fourviere":["","Basilique Notre-Dame de Fourvière","Basilique Notre-Dame de Fourvière",""],"vieuxlyon":["","Vieux Lyon","Vieux Lyon",""],"teteor":["","Parc de la Tête d'or","Parc de la Tête d'or",""],"miroir":["","Miroir d'eau de Bordeaux","Miroir d'eau (Bordeaux)",""],"citeduvin":["","Cité du Vin","Cité du Vin",""],"capitolet":["","Capitole de Toulouse","Capitole de Toulouse",""],"citeespace":["","Cité de l'espace","Cité de l'espace",""],"promenade":["","Promenade des Anglais","Promenade des Anglais",""],"collinenice":["","Colline du Château","Colline du Château (Nice)",""],"grandplace":["","Grand-Place de Lille","Place du Général-de-Gaulle (Lille)",""],"cathstras":["","Cathédrale Notre-Dame de Strasbourg","Cathédrale Notre-Dame de Strasbourg",""],"petitefrance":["","Petite France","Petite France (Strasbourg)",""],"elephant":["","Les Machines de l'île","Les Machines de l'île",""],"chateaunantes":["","Château des ducs de Bretagne","Château des ducs de Bretagne",""],"cathrouen":["","Cathédrale Notre-Dame de Rouen","Cathédrale Notre-Dame de Rouen",""],"groshorloge":["","Gros-Horloge","Gros-Horloge",""],"comedie":["","Place de la Comédie","Place de la Comédie (Montpellier)",""],"papes":["","Palais des papes","Palais des papes d'Avignon",""],"cathreims":["","Cathédrale Notre-Dame de Reims","Cathédrale Notre-Dame de Reims",""],"pompidou":["","Centre Pompidou","Centre Pompidou",""],"garnier":["","Palais Garnier","Palais Garnier",""],"luxembourg":["","Jardin du Luxembourg","Jardin du Luxembourg",""]};
+// Titres Wikipédia des villes quand le nom seul est ambigu
+const CITY_WIKI={"Valence":"Valence (Espagne)","Luxembourg":"Luxembourg (ville)","Québec":"Québec (ville)","Ibiza":"Ibiza (ville)","Vienne":"Vienne (Autriche)",
+ "Bali (Denpasar)":"Bali","Maldives (Malé)":"Malé","Chamonix":"Chamonix-Mont-Blanc"};
+function placeOf(a){
+  if(a.spot){const x=a.spot;return{key:"spot:"+x.qid,lat:x.lat,lng:x.lng,name:x.name,q:x.name+(x.city?", "+x.city:""),fr:x.fr,en:x.en,img:x.img,descr:x.descr,zoom:x.r>600?2:1}}
+  if(a.id.startsWith("site:")){const x=SITES.find(z=>"site:"+z[0]===a.id);if(!x)return null;const w=SITE_WIKI[x[0]]||[],c=nearestCity(x[3],x[4],40),nm=w[1]||x[1];
+    return{key:a.id,lat:x[3],lng:x[4],name:nm,q:nm+(c?", "+c[0]:""),fr:w[2]||"",en:w[3]||"",img:w[4]||"",descr:"",zoom:x[5]>600?2:1}}
+  if(a.id.startsWith("ville:")){const c=cityByName(a.id.slice(6));if(!c)return null;
+    return{key:a.id,lat:c[2],lng:c[3],name:c[0],q:c[0]+", "+c[1],fr:CITY_WIKI[c[0]]||c[0],alt:c[0]+" ("+c[1]+")",city:true,zoom:3}}
+  if(a.id.startsWith("lieu:")){const v=venues.find(z=>"lieu:"+z.code===a.id);if(v&&typeof v.lat==="number")return{key:a.id,lat:v.lat,lng:v.lng,name:v.name,q:v.name+(v.city?", "+v.city:""),nowiki:true,zoom:1}}
+  return null;
+}
+const WIKI={};
+async function wikiJSON(u){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),9000);
+  try{const r=await fetch(u,{signal:ctl.signal});if(!r.ok)return null;return await r.json()}catch(e){return null}finally{clearTimeout(tm)}}
+function safeDecode(x){try{return decodeURIComponent(x)}catch(e){return x}}
+// Texte brut, sans jamais insérer de HTML dans la page
+function plainText(h){try{return(new DOMParser().parseFromString(String(h||""),"text/html").body.textContent||"").replace(/\s+/g," ").trim()}catch(e){return""}}
+const wpUrl=(lg,kind,t)=>"https://"+lg+".wikipedia.org/api/rest_v1/page/"+kind+"/"+encodeURIComponent(String(t).replace(/ /g,"_"));
+async function placeInfo(p){
+  if(WIKI[p.key])return WIKI[p.key];
+  const out={text:"",lang:"fr",url:"",photos:[]},ok=j=>j&&j.type!=="disambiguation"&&typeof j.extract==="string"&&j.extract.length>20?j:null;
+  let lang="fr",title=p.fr||"",sum=null,ml=null;
+  if(title)[sum,ml]=await Promise.all([wikiJSON(wpUrl("fr","summary",title)).then(ok),wikiJSON(wpUrl("fr","media-list",title))]);
+  if(!sum&&p.city)for(const t of[(p.fr||p.name)+" (ville)",p.alt]){if(!t)continue;sum=ok(await wikiJSON(wpUrl("fr","summary",t)));if(sum){ml=await wikiJSON(wpUrl("fr","media-list",t));break}}
+  if(!sum&&p.en){lang="en";[sum,ml]=await Promise.all([wikiJSON(wpUrl("en","summary",p.en)).then(ok),wikiJSON(wpUrl("en","media-list",p.en))])}
+  if(sum){out.text=sum.extract.replace(/\s+/g," ").trim();out.lang=lang;const u=sum.content_urls&&(sum.content_urls.mobile||sum.content_urls.desktop);if(u&&/^https:\/\//.test(u.page||""))out.url=u.page}else ml=null;
+  // Les photos : celle de Wikidata d'abord, puis celles de l'article
+  let files=[];if(p.img)files.push(safeDecode(p.img));
+  if(ml&&Array.isArray(ml.items))ml.items.forEach(it=>{if(it&&it.type==="image"&&it.showInGallery!==false&&typeof it.title==="string")files.push(it.title.replace(/^[^:]+:/,""))});
+  files=[...new Set(files.map(f=>f.replace(/_/g," ").trim()))].filter(f=>/\.(jpe?g|png|webp)$/i.test(f)).slice(0,6);
+  if(files.length){
+    const j=await wikiJSON("https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=url%7Cextmetadata&iiurlwidth=960&iiextmetadatafilter=Artist%7CLicenseShortName&titles="+encodeURIComponent(files.map(f=>"File:"+f).join("|")));
+    const q=j&&j.query||{},norm=t=>String(t||"").replace(/^[^:]+:/,"").replace(/_/g," "),nm={},byT={};
+    (q.normalized||[]).forEach(n=>{nm[norm(n.from)]=norm(n.to)});
+    Object.values(q.pages||{}).forEach(pg=>{if(pg&&pg.imageinfo&&pg.imageinfo[0])byT[norm(pg.title)]=pg});
+    files.forEach(f=>{const pg=byT[nm[f]||f];if(!pg)return;const ii=pg.imageinfo[0],md=ii.extmetadata||{},src=ii.thumburl||ii.url||"";
+      if(!/^https:\/\/upload\.wikimedia\.org\//.test(src))return;
+      out.photos.push({src,page:/^https:\/\//.test(ii.descriptionurl||"")?ii.descriptionurl:"",by:plainText(md.Artist&&md.Artist.value).slice(0,60),lic:plainText(md.LicenseShortName&&md.LicenseShortName.value).slice(0,30)})});
+  }
+  WIKI[p.key]=out;return out;
+}
+function gmapsUrl(p){return"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(p.q||(p.lat+","+p.lng))}
+function mapBox(p){
+  const d=p.zoom===3?.06:p.zoom===2?.02:.005,dx=d/Math.max(.25,Math.cos(p.lat*Math.PI/180));
+  const a=el("a","mapw");a.href=gmapsUrl(p);a.target="_blank";a.rel="noopener";a.setAttribute("aria-label","Voir "+p.name+" sur Google Maps");
+  const f=document.createElement("iframe");f.title="Carte : "+p.name;f.loading="lazy";f.tabIndex=-1;f.setAttribute("aria-hidden","true");
+  f.src="https://www.openstreetmap.org/export/embed.html?bbox="+[p.lng-dx,p.lat-d,p.lng+dx,p.lat+d].map(x=>x.toFixed(5)).join("%2C")+"&layer=mapnik&marker="+p.lat.toFixed(5)+"%2C"+p.lng.toFixed(5);
+  a.append(f,el("small",null,"© OpenStreetMap"));return a;
+}
+function mapBtns(p){
+  const w=el("div","mapbtns");
+  const it=el("a","ghost");it.href="https://www.google.com/maps/dir/?api=1&destination="+p.lat.toFixed(6)+"%2C"+p.lng.toFixed(6);it.target="_blank";it.rel="noopener";it.append(svgIcon("route"),"Itinéraire");
+  const g=el("a","ghost");g.href=gmapsUrl(p);g.target="_blank";g.rel="noopener";g.append(svgIcon("map"),"Google Maps");
+  w.append(it,g);return w;
+}
+function placeBlock(p,tok){
+  let top=null,ds=null;
+  if(!p.nowiki){top=el("div","pgal skel");top.append(document.createElement("figure"))}
+  const mid=el("div","pinfo");
+  if(!p.nowiki){ds=el("div","wdesc");ds.append(el("i","skl"),el("i","skl"),el("i","skl s"));mid.append(ds)}
+  const last=S.checkins[S.checkins.length-1];
+  if(last){const d=km(last.lat,last.lng,p.lat,p.lng);mid.append(el("p","pdist",d<.2?"Tu y es, ou presque.":"À "+fmtDist(d)+" de ta dernière position"))}
+  mid.append(mapBox(p),mapBtns(p));
+  if(!p.nowiki)placeInfo(p).then(inf=>{if(tok!==sheetTok)return;
+    top.textContent="";top.classList.remove("skel");
+    if(inf.photos.length){inf.photos.forEach(ph=>{const f=document.createElement("figure"),a=el("a");a.href=ph.page||ph.src;a.target="_blank";a.rel="noopener";
+        const im=document.createElement("img");im.alt=p.name;im.decoding="async";im.onerror=()=>f.remove();im.src=ph.src;a.append(im);f.append(a);
+        const cr=[ph.by,ph.lic].filter(Boolean).join(" · ");f.append(el("figcaption",null,"Photo"+(cr?" : "+cr:"")+" · Wikimedia Commons"));top.append(f)});
+      if(inf.photos.length>1)top.classList.add("multi")}
+    else top.remove();
+    ds.textContent="";const t=inf.text||(p.descr?capFirst(p.descr)+".":"");
+    if(!t){ds.remove();return}
+    ds.append(t.length>650?t.slice(0,t.lastIndexOf(" ",630))+"…":t);
+    if(inf.text&&inf.url){const l=el("a","wsrc");l.href=inf.url;l.target="_blank";l.rel="noopener";l.append(svgIcon("ext"),inf.lang==="en"?"Lire la suite sur Wikipédia (en anglais)":"Lire la suite sur Wikipédia");ds.after(l)}
+  });
+  return{top,mid};
 }
 
 /* La fiche détaillée, ouverte en touchant un haut fait */
@@ -1512,6 +2078,8 @@ function openSheet(a0){
   const L=catalog(),F=facts(L),byId={};L.forEach(x=>byId[x.id]=x);
   const a=byId[a0.id]||a0,on=!!S.unlocked[a.id],hide=a.hidden&&!on,prem=!!a.plus&&!on&&!seasonPlusOK(),earnedAt=prem&&S.earned&&S.earned[a.id]?S.earned[a.id].at:0;
   const s=$("sheetBody");s.textContent="";setCol($("sheet"),colOf(a));
+  const tok=++sheetTok;if(a0.spot&&a.spot&&a!==a0)a.spot=Object.assign({},a.spot,a0.spot);
+  const place=hide?null:placeOf(a),pb=place?placeBlock(place,tok):null;if(pb&&pb.top)s.append(pb.top);
   const hd=el("div","shead");
   hd.append(medal(a,92),el("h3",null,hide?"Haut fait secret":a.title),el("p",null,hide?"Personne ne sait comment l'obtenir… à toi de le découvrir.":a.desc));
   s.append(hd);
@@ -1535,15 +2103,21 @@ function openSheet(a0){
   if(hide&&PLUS_ON&&HINTS[a.id]){const d=el("div","how"+(isPlus()?" ok":"")),hi=el("span","hi");hi.append(svgIcon(isPlus()?"key":"lock"));
     d.append(hi,el("span",null,isPlus()?"Indice : "+HINTS[a.id]:"Un indice t'attend dans Dehors+."));s.append(d)}
   if(a.crit&&!hide){const cr=el("div","crit2");a.crit.forEach(id=>{const ok=!!S.unlocked[id],x=byId[id],r=el("div",ok?"ok":"");r.append(svgIcon(ok?"check":"lock"),x?x.title:id);cr.append(r)});s.append(cr)}
+  if(pb)s.append(pb.mid);
   const act=el("div","sact");
   if(prem){const b=el("button","big",earnedAt?(payOn()?"Le récupérer avec Dehors+":"Découvrir Dehors+"):(payOn()?"14 jours gratuits pour le relever":"Découvrir Dehors+"));b.type="button";
     b.onclick=()=>{$("sheet").close();openPlus(earnedAt?"earned":"locked",a)};act.append(b)}
   else if(hide&&PLUS_ON&&HINTS[a.id]&&!isPlus()){const b=el("button","ghost wide","Voir l'indice");b.type="button";b.onclick=()=>{$("sheet").close();openPlus("secret")};act.append(b)}
   else if(!on&&!hide){
     if(a.honor)act.append(holdBtn(a));
-    else if(a.gps||a.id.startsWith("ville:")||a.id.startsWith("pays:")){const b=locateBtn("Je suis sur place");b.onclick=()=>{$("sheet").close();checkin(false)};act.append(b)}
+    else if(a.id==="tel:v250"||a.id==="tel:v600"){const b=el("button","big");b.type="button";b.append(svgIcon("gauge",true),el("span",null,"Lancer le compteur"));b.onclick=()=>measureSpeed(b);act.append(b)}
+    else if(a.gps||a.phone||a.id.startsWith("ville:")||a.id.startsWith("pays:")){const b=locateBtn(a.phone?"Valider ma position":"Je suis sur place");b.onclick=()=>{$("sheet").close();checkin(false)};act.append(b)}
     else if(a.id.startsWith("lieu:")){const b=el("button","big","Entrer le code du lieu");b.type="button";b.onclick=()=>{$("sheet").close();openCode()};act.append(b)}
   }
+  // Ma liste
+  if(!on&&!hide&&!a.legacy&&!prem&&!a.id.startsWith("liste:")){const li=inList(a.id),lb=el("button","ghost wide"+(li?" inlist":""));lb.type="button";
+    lb.append(svgIcon(li?"check":"bookmark",li),li?"Dans ta liste":"Ajouter à ma liste");
+    lb.onclick=()=>{if(inList(a.id))listRemove(a.id);else listAdd(a);saveLocal();sync();render();openSheet(a);status(li?"Retiré de ta liste.":"Ajouté à ta liste.")};act.append(lb)}
   {const u=universeFor(a);if(u&&!(tab==="cats"&&normTxt(query)===normTxt(u))){const ub=el("button","ghost wide");ub.type="button";ub.append(svgIcon("compass"),"Explorer "+u);ub.onclick=()=>openUniverse(u);act.append(ub)}}
   const cl=el("button","linkbtn","Fermer");cl.type="button";cl.onclick=()=>$("sheet").close();act.append(cl);
   s.append(act);
@@ -1767,6 +2341,13 @@ function merge(remote){
     const seen=new Set(S.checkins.map(c=>c.at));(r.checkins||[]).forEach(c=>{if(!seen.has(c.at))S.checkins.push(c)});
     S.checkins.sort((a,b)=>a.at-b.at);if(S.checkins.length>300)S.checkins=S.checkins.slice(-300);
     S.days=[...new Set([...(S.days||[]),...(r.days||[])])];
+    if(!Array.isArray(S.list))S.list=[];
+    (Array.isArray(r.list)?r.list:[]).forEach(x=>{const k=listKey(x);if(!k)return;const m=S.list.find(y=>listKey(y)===k);
+      if(!m){if(S.list.length<300)S.list.push(x)}else{if(typeof x.at==="number"&&x.at<m.at)m.at=x.at;if(x.done&&!m.done)m.done=x.done}});
+    if(!S.spots||typeof S.spots!=="object")S.spots={};
+    if(r.spots&&typeof r.spots==="object")Object.entries(r.spots).forEach(([q,v])=>{if(/^Q\d{1,12}$/.test(q)&&Array.isArray(v)&&!S.spots[q])S.spots[q]=v});
+    if(typeof r.hrs==="number")S.hrs=((S.hrs|0)|(r.hrs&0xFFFFFF));
+    if(!S.listName&&typeof r.listName==="string")S.listName=r.listName.slice(0,60);
     if(!S.home&&r.home)S.home=r.home;if(r.profile&&(r.profile._t||0)>((S.profile&&S.profile._t)||0))S.profile=Object.assign(fresh().profile,r.profile);if(!S.pseudo&&r.pseudo)S.pseudo=r.pseudo;
   }catch(e){}
 }
@@ -1818,7 +2399,7 @@ async function sb(path,body,token){
 function rpc(fn,args,token){return sb("rpc/"+fn,args||{},token)}
 function serverState(){const o=JSON.parse(JSON.stringify(S)),r2=x=>Math.round(x*100)/100;
   if(o.home&&typeof o.home.lat==="number")o.home={lat:r2(o.home.lat),lng:r2(o.home.lng)};
-  (o.checkins||[]).forEach(c=>{if(typeof c.lat==="number"&&typeof c.lng==="number"){c.lat=r2(c.lat);c.lng=r2(c.lng)}});return o}
+  (o.checkins||[]).forEach(c=>{if(typeof c.lat==="number"&&typeof c.lng==="number"){c.lat=r2(c.lat);c.lng=r2(c.lng)}if(typeof c.alt==="number")c.alt=Math.round(c.alt/50)*50});return o}
 async function register(pseudo){
   if(!acctKey||acctOk){acctKey=newKey();acctOk=false;progRev=null;uid=null;acctHash="";acctEmail=null;clearPlus();saveAcct()}
   let r=null;try{r=await rpc("register",{p_key:acctKey,p_pseudo:pseudo})}catch(e){return{ok:false,error:"net"}}

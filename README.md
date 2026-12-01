@@ -16,6 +16,17 @@ Les hauts faits de la vraie vie : villes, lieux mythiques, sport, food, culture.
 - Connexion Google / e-mail (Supabase Auth) : elle sert seulement à relier un compte ou à le retrouver sur un autre appareil, puis la session est refermée. Elle s'active avec `AUTH_EMAIL` et `AUTH_GOOGLE` en haut du script, une fois l'envoi d'e-mails et le client Google configurés dans Supabase.
 - La demande « Sécurise ta progression » arrive après le 5e haut fait (une fois les notifications terminées), puis seulement à un nouveau rang ou 10 hauts faits plus tard, jamais deux fois en 3 jours, 4 fois au plus. Sécuriser son compte débloque le haut fait « Coffre-fort ».
 
+## Incontournables, fiche lieu, Ma liste, défis du téléphone
+
+- **Incontournables** : les lieux les plus connus autour de chaque ville du catalogue (monuments, musées, parcs, plages, quartiers…), tirés de Wikidata et classés par notoriété (nombre d'éditions de Wikipédia). Ils se débloquent par GPS comme les lieux mythiques (150 m pour un monument, plus pour un parc, une île ou un massif). 10 points, 25 pour les plus célèbres ou les plus difficiles d'accès.
+  - Base : `supabase/04_incontournables.sql` (table `spots`, fonctions `spots_city`, `spots_near`, `spots_search`). La position envoyée pour chercher les lieux proches est arrondie à environ 1 km.
+  - Construction : `supabase/05_incontournables_wikidata.sql`, en tâche de fond (pg_cron, une étape par minute) ; elle s'arrête d'elle-même une fois toutes les villes faites. Les doublons des lieux mythiques de l'app sont cachés.
+- **Fiche lieu** (incontournables, lieux mythiques, villes) : photos de Wikimedia Commons avec leur auteur et leur licence, résumé de Wikipédia, carte OpenStreetMap, boutons « Itinéraire » et « Google Maps ». Ces contenus sont chargés directement depuis Wikipédia, Wikimedia Commons et OpenStreetMap par le téléphone, à l'ouverture de la fiche.
+- **Recherche** : en haut de l'accueil et des hauts faits. Elle comprend les villes, les pays, les lieux célèbres par leur nom (« Longchamp ») et les envies dans une ville (« musée Marseille », « plage à Nice »).
+- **Ma liste** : la liste des choses à faire (« 100 choses à faire avant mes 30 ans »…), avec ses propres idées, les hauts faits et les lieux qu'on y ajoute, des packs tout prêts et trois hauts faits (Rêveur, Coché !, Cent choses).
+- **Spécialités et expériences locales** : une cinquantaine d'exploits sur l'honneur rattachés à leurs villes (bouillabaisse à Marseille, tram 28 à Lisbonne, onsen au Japon…).
+- **Défis détectés par le téléphone** : lever et coucher du soleil, pleine lune, solstices, équinoxes (calculés depuis la position et l'heure), altitude, grand écart d'altitude, vitesse (compteur), méridien de Greenwich, équateur, tropiques, cercle polaire, hémisphère sud, deux pays le même jour, zone blanche, tour du cadran. Apple Santé et l'Apple Watch ne sont accessibles qu'à une app native : ils viendront avec la version App Store.
+
 ## Dehors+ (offre payante)
 
 - Ce que Dehors+ ajoute : le parcours premium de chaque saison (défis en plus et une couronne), un indice pour chaque secret, le cadre de rang et le badge « + » au classement, des couleurs, avatars et titres exclusifs, une vitrine de 6 hauts faits.
