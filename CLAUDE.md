@@ -92,6 +92,12 @@ Ce fichier condense tout l'historique du projet (conversation avec Claude, novem
 - Périmètre de la première version **validé** (voir plus bas). Dehors+ via RevenueCat, lieux partenaires et admin viendront ensuite.
 - Restent à voir : apps de référence pour le ressenti, et les comptes (Expo, Apple Developer) au moment des builds.
 
+**Avancement** :
+
+- Étape 1 faite (4/12/2026) : `core/` (`@dehors/core`) contient les données et les règles du jeu en TypeScript, sans écran. Les données (`core/src/data/game.json`) sont **générées** depuis `index.html` par `npm run extract`. Les tests (`npm test` dans `core/`) font tourner le code d'origine de la PWA à côté du portage et vérifient des résultats identiques. Voir `core/README.md`.
+- Prochaine étape : maquettes des écrans clés (accueil allégé, vraie carte), puis le projet Expo dans `app/`, qui importera `core/`.
+- Poste de travail : dépôt cloné dans `~/Documents/Dehors`. Node 24 est installé dans `~/.local/node` (sans Homebrew) : préfixer les commandes par `export PATH="$HOME/.local/node/bin:$PATH"` tant que l'utilisateur ne l'a pas ajouté à son `~/.zprofile`. Git n'a pas encore d'identifiants GitHub sur ce Mac.
+
 Proposition de départ :
 
 - **Expo** (TypeScript, expo-router) avec **la même base Supabase** : comptes, progression et classement sont conservés. Une seule base de code pour iPhone, Android et le web ; la version web pourra remplacer la PWA, et l'espace admin peut rester sur le web.
@@ -113,4 +119,5 @@ Proposition de départ :
 ## Tester
 
 - Vérifier la syntaxe de la PWA : `node tests/pwa/jscheck.js dehors-site/index.html`.
+- Cœur du jeu partagé : `cd core && npm test` (parité avec la PWA) et `npm run typecheck`. Après un changement de données dans `index.html`, relancer `npm run extract`, puis les tests.
 - Harnais complet (base locale PostgreSQL 16, faux Supabase, faux Stripe, parcours Playwright) : `tests/pwa/run_all.sh`. Les fonctions SQL et Edge y sont testées : ces tests restent valables pour l'app React Native, qui garde le même serveur.

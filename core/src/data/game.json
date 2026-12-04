@@ -1,0 +1,7348 @@
+{
+ "PRICES": {
+  "annual": {
+   "label": "Annuel",
+   "price": "29,99 €",
+   "per": "par an",
+   "sub": "soit 2,50 € par mois",
+   "tag": "−37 %"
+  },
+  "monthly": {
+   "label": "Mensuel",
+   "price": "3,99 €",
+   "per": "par mois",
+   "sub": "Sans engagement, mois par mois"
+  },
+  "founder": {
+   "label": "Fondateur",
+   "price": "59 €",
+   "per": "une fois"
+  },
+  "pass": {
+   "label": "Pass Saison",
+   "price": "6,99 €",
+   "per": "une fois"
+  }
+ },
+ "CITIES": [
+  [
+   "Paris",
+   "France",
+   48.8566,
+   2.3522,
+   12,
+   1
+  ],
+  [
+   "Marseille",
+   "France",
+   43.2965,
+   5.3698,
+   14
+  ],
+  [
+   "Lyon",
+   "France",
+   45.764,
+   4.8357,
+   11
+  ],
+  [
+   "Toulouse",
+   "France",
+   43.6047,
+   1.4442,
+   11
+  ],
+  [
+   "Nice",
+   "France",
+   43.7102,
+   7.262,
+   9
+  ],
+  [
+   "Nantes",
+   "France",
+   47.2184,
+   -1.5536,
+   10
+  ],
+  [
+   "Strasbourg",
+   "France",
+   48.5734,
+   7.7521,
+   9
+  ],
+  [
+   "Montpellier",
+   "France",
+   43.6108,
+   3.8767,
+   9
+  ],
+  [
+   "Bordeaux",
+   "France",
+   44.8378,
+   -0.5792,
+   11
+  ],
+  [
+   "Lille",
+   "France",
+   50.6292,
+   3.0573,
+   10
+  ],
+  [
+   "Rennes",
+   "France",
+   48.1173,
+   -1.6778,
+   9
+  ],
+  [
+   "Reims",
+   "France",
+   49.2583,
+   4.0317,
+   8
+  ],
+  [
+   "Le Havre",
+   "France",
+   49.4944,
+   0.1079,
+   8
+  ],
+  [
+   "Saint-Étienne",
+   "France",
+   45.4397,
+   4.3872,
+   8
+  ],
+  [
+   "Toulon",
+   "France",
+   43.1242,
+   5.928,
+   8
+  ],
+  [
+   "Grenoble",
+   "France",
+   45.1885,
+   5.7245,
+   8
+  ],
+  [
+   "Dijon",
+   "France",
+   47.322,
+   5.0415,
+   8
+  ],
+  [
+   "Angers",
+   "France",
+   47.4784,
+   -0.5632,
+   8
+  ],
+  [
+   "Nîmes",
+   "France",
+   43.8367,
+   4.3601,
+   8
+  ],
+  [
+   "Clermont-Ferrand",
+   "France",
+   45.7772,
+   3.087,
+   8
+  ],
+  [
+   "Le Mans",
+   "France",
+   48.0061,
+   0.1996,
+   8
+  ],
+  [
+   "Aix-en-Provence",
+   "France",
+   43.5297,
+   5.4474,
+   7
+  ],
+  [
+   "Brest",
+   "France",
+   48.3904,
+   -4.4861,
+   8
+  ],
+  [
+   "Tours",
+   "France",
+   47.3941,
+   0.6848,
+   8
+  ],
+  [
+   "Amiens",
+   "France",
+   49.894,
+   2.2958,
+   8
+  ],
+  [
+   "Limoges",
+   "France",
+   45.8336,
+   1.2611,
+   8
+  ],
+  [
+   "Annecy",
+   "France",
+   45.8992,
+   6.1294,
+   7
+  ],
+  [
+   "Perpignan",
+   "France",
+   42.6887,
+   2.8948,
+   7
+  ],
+  [
+   "Metz",
+   "France",
+   49.1193,
+   6.1757,
+   7
+  ],
+  [
+   "Besançon",
+   "France",
+   47.2378,
+   6.0241,
+   7
+  ],
+  [
+   "Orléans",
+   "France",
+   47.9029,
+   1.9093,
+   7
+  ],
+  [
+   "Rouen",
+   "France",
+   49.4432,
+   1.0999,
+   8
+  ],
+  [
+   "Caen",
+   "France",
+   49.1829,
+   -0.3707,
+   7
+  ],
+  [
+   "Nancy",
+   "France",
+   48.6921,
+   6.1844,
+   7
+  ],
+  [
+   "Avignon",
+   "France",
+   43.9493,
+   4.8055,
+   6
+  ],
+  [
+   "La Rochelle",
+   "France",
+   46.1603,
+   -1.1511,
+   6
+  ],
+  [
+   "Biarritz",
+   "France",
+   43.4832,
+   -1.5586,
+   6
+  ],
+  [
+   "Saint-Malo",
+   "France",
+   48.6493,
+   -2.0257,
+   6
+  ],
+  [
+   "Versailles",
+   "France",
+   48.8049,
+   2.1204,
+   5
+  ],
+  [
+   "Chamonix",
+   "France",
+   45.9237,
+   6.8694,
+   6
+  ],
+  [
+   "Ajaccio",
+   "France",
+   41.9192,
+   8.7386,
+   6
+  ],
+  [
+   "Bruxelles",
+   "Belgique",
+   50.8503,
+   4.3517,
+   12,
+   1
+  ],
+  [
+   "Genève",
+   "Suisse",
+   46.2044,
+   6.1432,
+   8
+  ],
+  [
+   "Londres",
+   "Royaume-Uni",
+   51.5074,
+   -0.1278,
+   20,
+   1
+  ],
+  [
+   "Madrid",
+   "Espagne",
+   40.4168,
+   -3.7038,
+   15,
+   1
+  ],
+  [
+   "Barcelone",
+   "Espagne",
+   41.3874,
+   2.1686,
+   12
+  ],
+  [
+   "Rome",
+   "Italie",
+   41.9028,
+   12.4964,
+   15,
+   1
+  ],
+  [
+   "Milan",
+   "Italie",
+   45.4642,
+   9.19,
+   12
+  ],
+  [
+   "Berlin",
+   "Allemagne",
+   52.52,
+   13.405,
+   18,
+   1
+  ],
+  [
+   "Amsterdam",
+   "Pays-Bas",
+   52.3676,
+   4.9041,
+   12,
+   1
+  ],
+  [
+   "Lisbonne",
+   "Portugal",
+   38.7223,
+   -9.1393,
+   12,
+   1
+  ],
+  [
+   "Marrakech",
+   "Maroc",
+   31.6295,
+   -7.9811,
+   12
+  ],
+  [
+   "New York",
+   "États-Unis",
+   40.7128,
+   -74.006,
+   20
+  ],
+  [
+   "Tokyo",
+   "Japon",
+   35.6762,
+   139.6503,
+   25,
+   1
+  ],
+  [
+   "Dubaï",
+   "Émirats arabes unis",
+   25.2048,
+   55.2708,
+   20
+  ],
+  [
+   "Pau",
+   "France",
+   43.2951,
+   -0.3708,
+   6
+  ],
+  [
+   "Poitiers",
+   "France",
+   46.5802,
+   0.3404,
+   6
+  ],
+  [
+   "Calais",
+   "France",
+   50.9513,
+   1.8587,
+   6
+  ],
+  [
+   "Dunkerque",
+   "France",
+   51.0343,
+   2.3768,
+   6
+  ],
+  [
+   "Bayonne",
+   "France",
+   43.4929,
+   -1.4748,
+   5
+  ],
+  [
+   "Lourdes",
+   "France",
+   43.0947,
+   -0.0458,
+   4
+  ],
+  [
+   "Carcassonne",
+   "France",
+   43.213,
+   2.3491,
+   5
+  ],
+  [
+   "Arles",
+   "France",
+   43.6766,
+   4.6278,
+   5
+  ],
+  [
+   "Cannes",
+   "France",
+   43.5528,
+   7.0174,
+   5
+  ],
+  [
+   "Saint-Tropez",
+   "France",
+   43.2727,
+   6.6406,
+   4
+  ],
+  [
+   "Menton",
+   "France",
+   43.7764,
+   7.5048,
+   4
+  ],
+  [
+   "Colmar",
+   "France",
+   48.0794,
+   7.3585,
+   5
+  ],
+  [
+   "Mulhouse",
+   "France",
+   47.7508,
+   7.3359,
+   6
+  ],
+  [
+   "Troyes",
+   "France",
+   48.2973,
+   4.0744,
+   6
+  ],
+  [
+   "Chartres",
+   "France",
+   48.4439,
+   1.489,
+   5
+  ],
+  [
+   "Quimper",
+   "France",
+   47.996,
+   -4.097,
+   5
+  ],
+  [
+   "Vannes",
+   "France",
+   47.6582,
+   -2.7608,
+   5
+  ],
+  [
+   "Lorient",
+   "France",
+   47.7486,
+   -3.37,
+   5
+  ],
+  [
+   "Deauville",
+   "France",
+   49.36,
+   0.075,
+   4
+  ],
+  [
+   "Étretat",
+   "France",
+   49.7072,
+   0.2033,
+   3
+  ],
+  [
+   "Le Mont-Saint-Michel",
+   "France",
+   48.6361,
+   -1.5115,
+   3
+  ],
+  [
+   "Honfleur",
+   "France",
+   49.419,
+   0.233,
+   3
+  ],
+  [
+   "Bastia",
+   "France",
+   42.697,
+   9.45,
+   5
+  ],
+  [
+   "Bonifacio",
+   "France",
+   41.3874,
+   9.1593,
+   4
+  ],
+  [
+   "Saint-Denis (La Réunion)",
+   "France",
+   -20.8789,
+   55.4481,
+   8
+  ],
+  [
+   "Fort-de-France",
+   "France",
+   14.6161,
+   -61.0588,
+   7
+  ],
+  [
+   "Pointe-à-Pitre",
+   "France",
+   16.2411,
+   -61.5331,
+   7
+  ],
+  [
+   "Cayenne",
+   "France",
+   4.9224,
+   -52.3135,
+   7
+  ],
+  [
+   "Nouméa",
+   "France",
+   -22.2758,
+   166.458,
+   8
+  ],
+  [
+   "Papeete",
+   "France",
+   -17.5516,
+   -149.5585,
+   7
+  ],
+  [
+   "Monaco",
+   "Monaco",
+   43.7384,
+   7.4246,
+   3,
+   1
+  ],
+  [
+   "Luxembourg",
+   "Luxembourg",
+   49.6116,
+   6.1319,
+   6,
+   1
+  ],
+  [
+   "Anvers",
+   "Belgique",
+   51.2194,
+   4.4025,
+   8
+  ],
+  [
+   "Bruges",
+   "Belgique",
+   51.2093,
+   3.2247,
+   5
+  ],
+  [
+   "Liège",
+   "Belgique",
+   50.6326,
+   5.5797,
+   7
+  ],
+  [
+   "Zurich",
+   "Suisse",
+   47.3769,
+   8.5417,
+   9
+  ],
+  [
+   "Lausanne",
+   "Suisse",
+   46.5197,
+   6.6323,
+   6
+  ],
+  [
+   "Berne",
+   "Suisse",
+   46.948,
+   7.4474,
+   6,
+   1
+  ],
+  [
+   "Édimbourg",
+   "Royaume-Uni",
+   55.9533,
+   -3.1883,
+   8
+  ],
+  [
+   "Manchester",
+   "Royaume-Uni",
+   53.4808,
+   -2.2426,
+   10
+  ],
+  [
+   "Dublin",
+   "Irlande",
+   53.3498,
+   -6.2603,
+   10,
+   1
+  ],
+  [
+   "Séville",
+   "Espagne",
+   37.3891,
+   -5.9845,
+   9
+  ],
+  [
+   "Valence",
+   "Espagne",
+   39.4699,
+   -0.3763,
+   9
+  ],
+  [
+   "Malaga",
+   "Espagne",
+   36.7213,
+   -4.4214,
+   8
+  ],
+  [
+   "Ibiza",
+   "Espagne",
+   38.9067,
+   1.4206,
+   8
+  ],
+  [
+   "Palma",
+   "Espagne",
+   39.5696,
+   2.6502,
+   8
+  ],
+  [
+   "Porto",
+   "Portugal",
+   41.1579,
+   -8.6291,
+   9
+  ],
+  [
+   "Venise",
+   "Italie",
+   45.4408,
+   12.3155,
+   6
+  ],
+  [
+   "Florence",
+   "Italie",
+   43.7696,
+   11.2558,
+   8
+  ],
+  [
+   "Naples",
+   "Italie",
+   40.8518,
+   14.2681,
+   10
+  ],
+  [
+   "Munich",
+   "Allemagne",
+   48.1351,
+   11.582,
+   12
+  ],
+  [
+   "Hambourg",
+   "Allemagne",
+   53.5511,
+   9.9937,
+   12
+  ],
+  [
+   "Vienne",
+   "Autriche",
+   48.2082,
+   16.3738,
+   12,
+   1
+  ],
+  [
+   "Prague",
+   "Tchéquie",
+   50.0755,
+   14.4378,
+   11,
+   1
+  ],
+  [
+   "Budapest",
+   "Hongrie",
+   47.4979,
+   19.0402,
+   12,
+   1
+  ],
+  [
+   "Varsovie",
+   "Pologne",
+   52.2297,
+   21.0122,
+   12,
+   1
+  ],
+  [
+   "Copenhague",
+   "Danemark",
+   55.6761,
+   12.5683,
+   10,
+   1
+  ],
+  [
+   "Stockholm",
+   "Suède",
+   59.3293,
+   18.0686,
+   12,
+   1
+  ],
+  [
+   "Oslo",
+   "Norvège",
+   59.9139,
+   10.7522,
+   10,
+   1
+  ],
+  [
+   "Helsinki",
+   "Finlande",
+   60.1699,
+   24.9384,
+   10,
+   1
+  ],
+  [
+   "Reykjavik",
+   "Islande",
+   64.1466,
+   -21.9426,
+   8,
+   1
+  ],
+  [
+   "Athènes",
+   "Grèce",
+   37.9838,
+   23.7275,
+   12,
+   1
+  ],
+  [
+   "Santorin",
+   "Grèce",
+   36.3932,
+   25.4615,
+   8
+  ],
+  [
+   "Istanbul",
+   "Turquie",
+   41.0082,
+   28.9784,
+   20
+  ],
+  [
+   "Dubrovnik",
+   "Croatie",
+   42.6507,
+   18.0944,
+   5
+  ],
+  [
+   "Casablanca",
+   "Maroc",
+   33.5731,
+   -7.5898,
+   14
+  ],
+  [
+   "Rabat",
+   "Maroc",
+   34.0209,
+   -6.8416,
+   9,
+   1
+  ],
+  [
+   "Tunis",
+   "Tunisie",
+   36.8065,
+   10.1815,
+   10,
+   1
+  ],
+  [
+   "Alger",
+   "Algérie",
+   36.7538,
+   3.0588,
+   12,
+   1
+  ],
+  [
+   "Dakar",
+   "Sénégal",
+   14.7167,
+   -17.4677,
+   10,
+   1
+  ],
+  [
+   "Abidjan",
+   "Côte d'Ivoire",
+   5.36,
+   -4.0083,
+   14
+  ],
+  [
+   "Le Caire",
+   "Égypte",
+   30.0444,
+   31.2357,
+   20,
+   1
+  ],
+  [
+   "Le Cap",
+   "Afrique du Sud",
+   -33.9249,
+   18.4241,
+   14
+  ],
+  [
+   "Montréal",
+   "Canada",
+   45.5017,
+   -73.5673,
+   14
+  ],
+  [
+   "Québec",
+   "Canada",
+   46.8139,
+   -71.208,
+   9
+  ],
+  [
+   "Los Angeles",
+   "États-Unis",
+   34.0522,
+   -118.2437,
+   30
+  ],
+  [
+   "Miami",
+   "États-Unis",
+   25.7617,
+   -80.1918,
+   15
+  ],
+  [
+   "Las Vegas",
+   "États-Unis",
+   36.1699,
+   -115.1398,
+   15
+  ],
+  [
+   "San Francisco",
+   "États-Unis",
+   37.7749,
+   -122.4194,
+   12
+  ],
+  [
+   "Mexico",
+   "Mexique",
+   19.4326,
+   -99.1332,
+   20,
+   1
+  ],
+  [
+   "Rio de Janeiro",
+   "Brésil",
+   -22.9068,
+   -43.1729,
+   18
+  ],
+  [
+   "Buenos Aires",
+   "Argentine",
+   -34.6037,
+   -58.3816,
+   18,
+   1
+  ],
+  [
+   "Bangkok",
+   "Thaïlande",
+   13.7563,
+   100.5018,
+   20,
+   1
+  ],
+  [
+   "Bali (Denpasar)",
+   "Indonésie",
+   -8.65,
+   115.2167,
+   20
+  ],
+  [
+   "Singapour",
+   "Singapour",
+   1.3521,
+   103.8198,
+   15,
+   1
+  ],
+  [
+   "Séoul",
+   "Corée du Sud",
+   37.5665,
+   126.978,
+   18,
+   1
+  ],
+  [
+   "Kyoto",
+   "Japon",
+   35.0116,
+   135.7681,
+   10
+  ],
+  [
+   "Hong Kong",
+   "Chine",
+   22.3193,
+   114.1694,
+   15
+  ],
+  [
+   "Pékin",
+   "Chine",
+   39.9042,
+   116.4074,
+   25,
+   1
+  ],
+  [
+   "Sydney",
+   "Australie",
+   -33.8688,
+   151.2093,
+   20
+  ],
+  [
+   "Doha",
+   "Qatar",
+   25.2854,
+   51.531,
+   15,
+   1
+  ],
+  [
+   "New Delhi",
+   "Inde",
+   28.6139,
+   77.209,
+   20,
+   1
+  ],
+  [
+   "Maldives (Malé)",
+   "Maldives",
+   4.1755,
+   73.5093,
+   6,
+   1
+  ],
+  [
+   "Abou Dhabi",
+   "Émirats arabes unis",
+   24.4539,
+   54.3773,
+   15,
+   1
+  ]
+ ],
+ "FLAGS": {
+  "France": "🇫🇷",
+  "Belgique": "🇧🇪",
+  "Suisse": "🇨🇭",
+  "Royaume-Uni": "🇬🇧",
+  "Espagne": "🇪🇸",
+  "Italie": "🇮🇹",
+  "Allemagne": "🇩🇪",
+  "Pays-Bas": "🇳🇱",
+  "Portugal": "🇵🇹",
+  "Maroc": "🇲🇦",
+  "États-Unis": "🇺🇸",
+  "Japon": "🇯🇵",
+  "Émirats arabes unis": "🇦🇪",
+  "Monaco": "🇲🇨",
+  "Luxembourg": "🇱🇺",
+  "Irlande": "🇮🇪",
+  "Autriche": "🇦🇹",
+  "Tchéquie": "🇨🇿",
+  "Hongrie": "🇭🇺",
+  "Pologne": "🇵🇱",
+  "Danemark": "🇩🇰",
+  "Suède": "🇸🇪",
+  "Norvège": "🇳🇴",
+  "Finlande": "🇫🇮",
+  "Islande": "🇮🇸",
+  "Grèce": "🇬🇷",
+  "Turquie": "🇹🇷",
+  "Croatie": "🇭🇷",
+  "Tunisie": "🇹🇳",
+  "Algérie": "🇩🇿",
+  "Sénégal": "🇸🇳",
+  "Côte d'Ivoire": "🇨🇮",
+  "Égypte": "🇪🇬",
+  "Afrique du Sud": "🇿🇦",
+  "Canada": "🇨🇦",
+  "Mexique": "🇲🇽",
+  "Brésil": "🇧🇷",
+  "Argentine": "🇦🇷",
+  "Thaïlande": "🇹🇭",
+  "Indonésie": "🇮🇩",
+  "Singapour": "🇸🇬",
+  "Corée du Sud": "🇰🇷",
+  "Chine": "🇨🇳",
+  "Australie": "🇦🇺",
+  "Qatar": "🇶🇦",
+  "Inde": "🇮🇳",
+  "Maldives": "🇲🇻"
+ },
+ "CATS": [
+  {
+   "id": "saison",
+   "label": "Saison",
+   "icon": "🗓️"
+  },
+  {
+   "id": "voyage",
+   "label": "Explorer",
+   "icon": "🧭"
+  },
+  {
+   "id": "nature",
+   "label": "Nature",
+   "icon": "🌿"
+  },
+  {
+   "id": "food",
+   "label": "Food",
+   "icon": "🍜"
+  },
+  {
+   "id": "culture",
+   "label": "Culture",
+   "icon": "🎭"
+  },
+  {
+   "id": "social",
+   "label": "Rencontres",
+   "icon": "🤝"
+  },
+  {
+   "id": "sport",
+   "label": "Sport",
+   "icon": "🏃"
+  },
+  {
+   "id": "mental",
+   "label": "Bien-être",
+   "icon": "🧘"
+  },
+  {
+   "id": "defis",
+   "label": "Défis",
+   "icon": "⚡"
+  },
+  {
+   "id": "carriere",
+   "label": "Carrière",
+   "icon": "💼"
+  },
+  {
+   "id": "createurs",
+   "label": "Créateurs",
+   "icon": "📱"
+  },
+  {
+   "id": "argent",
+   "label": "Argent",
+   "icon": "💰"
+  },
+  {
+   "id": "luxe",
+   "label": "Luxe",
+   "icon": "💎"
+  },
+  {
+   "id": "secrets",
+   "label": "Secrets",
+   "icon": "🔒"
+  }
+ ],
+ "VENUE_MILESTONES": {
+  "luxe": [
+   [
+    1,
+    "Adresse chic"
+   ],
+   [
+    5,
+    "Habitué du luxe"
+   ]
+  ],
+  "nature": [
+   [
+    1,
+    "Lieu sauvage"
+   ],
+   [
+    5,
+    "Explorateur nature"
+   ]
+  ],
+  "food": [
+   [
+    1,
+    "Fourchette curieuse"
+   ],
+   [
+    5,
+    "Fin gourmet"
+   ],
+   [
+    10,
+    "Guide culinaire vivant"
+   ]
+  ],
+  "sport": [
+   [
+    1,
+    "Échauffement"
+   ],
+   [
+    5,
+    "Habitué des salles"
+   ],
+   [
+    10,
+    "Athlète tout-terrain"
+   ]
+  ],
+  "culture": [
+   [
+    1,
+    "Curieux"
+   ],
+   [
+    5,
+    "Esthète"
+   ],
+   [
+    10,
+    "Encyclopédie ambulante"
+   ]
+  ]
+ },
+ "HONOR": {
+  "sport": [
+   [
+    "5km",
+    "Premier 5 km",
+    "Courir 5 km d'une traite",
+    "🏃",
+    "Course",
+    2
+   ],
+   [
+    "10km",
+    "Double chiffre",
+    "Courir 10 km",
+    "🏃‍♂️",
+    "Course",
+    2
+   ],
+   [
+    "semi",
+    "Semi-marathonien",
+    "Finir un semi-marathon",
+    "🎽",
+    "Course",
+    3
+   ],
+   [
+    "marathon",
+    "Marathonien",
+    "Finir un marathon",
+    "🏅",
+    "Course",
+    4
+   ],
+   [
+    "trail",
+    "Traileur",
+    "Finir un trail en nature",
+    "⛰️",
+    "Course",
+    3
+   ],
+   [
+    "hyrox",
+    "Hybride",
+    "Finir une course Hyrox",
+    "🔥",
+    "Salle et fitness",
+    3
+   ],
+   [
+    "triathlon",
+    "Homme de fer",
+    "Finir un triathlon",
+    "🏊",
+    "Endurance",
+    4
+   ],
+   [
+    "rando",
+    "Randonneur",
+    "Marcher plus de 10 km dans la nature",
+    "🥾",
+    "Montagne et marche",
+    1
+   ],
+   [
+    "rando30",
+    "Grand marcheur",
+    "Marcher 30 km en une journée",
+    "🦶",
+    "Montagne et marche",
+    3
+   ],
+   [
+    "10000pas",
+    "10 000 pas",
+    "Faire 10 000 pas dans la journée",
+    "👟",
+    "Montagne et marche",
+    1
+   ],
+   [
+    "velo",
+    "Deux roues",
+    "Faire 20 km à vélo",
+    "🚲",
+    "Vélo",
+    1
+   ],
+   [
+    "velo100",
+    "Centurion",
+    "Faire 100 km à vélo en une journée",
+    "🚴",
+    "Vélo",
+    3
+   ],
+   [
+    "baignade",
+    "Plouf",
+    "Te baigner en mer, en lac ou en rivière",
+    "🌊",
+    "Eau",
+    1
+   ],
+   [
+    "froid",
+    "Ours polaire",
+    "Te baigner dans une eau à moins de 15 °C",
+    "🥶",
+    "Eau",
+    2
+   ],
+   [
+    "nouveau",
+    "Débutant assumé",
+    "Essayer un sport jamais pratiqué",
+    "🥇",
+    "Découverte",
+    1
+   ],
+   [
+    "salle30",
+    "Habitué",
+    "Aller 30 fois à la salle",
+    "🏋️",
+    "Salle et fitness",
+    2
+   ],
+   [
+    "pompes100",
+    "Centenaire",
+    "Faire 100 pompes dans la journée",
+    "💪",
+    "Salle et fitness",
+    2
+   ],
+   [
+    "traction",
+    "Première traction",
+    "Réussir une traction stricte",
+    "🧗",
+    "Salle et fitness",
+    2
+   ],
+   [
+    "escalade",
+    "Grimpeur",
+    "Faire une séance d'escalade",
+    "🧗‍♀️",
+    "Montagne et marche",
+    1
+   ],
+   [
+    "surf",
+    "Rider",
+    "Prendre une vague en surf",
+    "🏄",
+    "Glisse",
+    2
+   ],
+   [
+    "ski",
+    "Sur les pistes",
+    "Descendre une piste de ski",
+    "⛷️",
+    "Glisse",
+    1
+   ],
+   [
+    "boxe",
+    "Premier round",
+    "Faire un cours de boxe ou d'art martial",
+    "🥊",
+    "Combat",
+    1
+   ],
+   [
+    "yoga",
+    "Souplesse",
+    "Suivre un cours de yoga",
+    "🧘",
+    "Découverte",
+    1
+   ],
+   [
+    "tennis",
+    "Jeu, set",
+    "Jouer un match de tennis ou padel",
+    "🎾",
+    "Raquettes",
+    1
+   ],
+   [
+    "foot",
+    "Sur le terrain",
+    "Jouer un match de foot entre amis",
+    "⚽",
+    "Sports collectifs",
+    1
+   ],
+   [
+    "stade",
+    "Ambiance de stade",
+    "Assister à un match au stade",
+    "🏟️",
+    "Sports collectifs",
+    1
+   ],
+   [
+    "kayak",
+    "Pagayeur",
+    "Faire du kayak ou du paddle",
+    "🛶",
+    "Eau",
+    1
+   ],
+   [
+    "plongee",
+    "Grand bleu",
+    "Faire une plongée sous-marine",
+    "🤿",
+    "Eau",
+    2
+   ],
+   [
+    "parapente",
+    "Dans les airs",
+    "Faire du parapente",
+    "🪂",
+    "Sensations fortes",
+    2
+   ],
+   [
+    "saut",
+    "Chute libre",
+    "Faire un saut en parachute",
+    "🪂",
+    "Sensations fortes",
+    3
+   ],
+   [
+    "saut_elastique",
+    "Élastique",
+    "Faire un saut à l'élastique",
+    "🎢",
+    "Sensations fortes",
+    3
+   ],
+   [
+    "equitation",
+    "Cavalier",
+    "Monter à cheval",
+    "🐎",
+    "Découverte",
+    1
+   ],
+   [
+    "golf",
+    "Swing",
+    "Jouer un parcours de golf",
+    "⛳",
+    "Découverte",
+    1
+   ],
+   [
+    "sommet",
+    "Sommet atteint",
+    "Grimper au sommet d'une montagne",
+    "🏔️",
+    "Montagne et marche",
+    2
+   ],
+   [
+    "4000",
+    "Toit de l'Europe",
+    "Gravir un sommet de plus de 4 000 m",
+    "🗻",
+    "Montagne et marche",
+    5
+   ],
+   [
+    "5kmsub25",
+    "Sub 25",
+    "Courir 5 km en moins de 25 minutes",
+    "⏱️",
+    "Course",
+    3
+   ],
+   [
+    "10kmsub45",
+    "Sub 45",
+    "Courir 10 km en moins de 45 minutes",
+    "⏱️",
+    "Course",
+    4
+   ],
+   [
+    "marathonsub3",
+    "Sub 3",
+    "Finir un marathon en moins de 3 heures",
+    "🏆",
+    "Course",
+    5
+   ],
+   [
+    "ultra",
+    "Ultra",
+    "Finir un ultra-trail",
+    "🦾",
+    "Course",
+    5
+   ],
+   [
+    "ironman",
+    "Ironman",
+    "Finir un Ironman",
+    "🔱",
+    "Endurance",
+    5
+   ],
+   [
+    "col",
+    "Grimpeur à vélo",
+    "Monter un col mythique à vélo",
+    "🚵",
+    "Vélo",
+    3
+   ],
+   [
+    "velo200",
+    "Longue route",
+    "Faire 200 km à vélo en une journée",
+    "🛣️",
+    "Vélo",
+    4
+   ],
+   [
+    "nage1k",
+    "Nageur",
+    "Nager 1 km d'une traite",
+    "🏊",
+    "Eau",
+    2
+   ],
+   [
+    "traversee",
+    "Traversée",
+    "Traverser un lac ou une baie à la nage",
+    "🌊",
+    "Eau",
+    4
+   ],
+   [
+    "kite",
+    "Kitesurfeur",
+    "Faire du kitesurf",
+    "🪁",
+    "Glisse",
+    2
+   ],
+   [
+    "snow",
+    "Snowboarder",
+    "Descendre une piste en snowboard",
+    "🏂",
+    "Glisse",
+    1
+   ],
+   [
+    "noire",
+    "Piste noire",
+    "Descendre une piste noire",
+    "⚫",
+    "Glisse",
+    3
+   ],
+   [
+    "combat",
+    "Premier combat",
+    "Faire un combat officiel",
+    "🥋",
+    "Combat",
+    4
+   ],
+   [
+    "ceinture",
+    "Ceinture noire",
+    "Obtenir une ceinture noire",
+    "🥋",
+    "Combat",
+    5
+   ],
+   [
+    "dc100",
+    "Développé 100",
+    "Soulever 100 kg au développé couché",
+    "🏋️‍♂️",
+    "Salle et fitness",
+    4
+   ],
+   [
+    "sq2x",
+    "Double poids",
+    "Squatter deux fois ton poids",
+    "🦵",
+    "Salle et fitness",
+    5
+   ],
+   [
+    "tournoi",
+    "Compétiteur",
+    "Participer à un tournoi",
+    "🏅",
+    "Sports collectifs",
+    2
+   ],
+   [
+    "victoire",
+    "Champion",
+    "Gagner un tournoi",
+    "🏆",
+    "Sports collectifs",
+    4
+   ],
+   [
+    "padel",
+    "Padel",
+    "Jouer au padel",
+    "🎾",
+    "Raquettes",
+    1
+   ],
+   [
+    "via",
+    "Via ferrata",
+    "Faire une via ferrata",
+    "🧗",
+    "Montagne et marche",
+    2
+   ],
+   [
+    "gr20",
+    "GR20",
+    "Finir le GR20 en Corse",
+    "🗺️",
+    "Montagne et marche",
+    5
+   ],
+   [
+    "kili",
+    "Kilimandjaro",
+    "Gravir le Kilimandjaro",
+    "🌋",
+    "Montagne et marche",
+    5
+   ],
+   [
+    "wingsuit",
+    "Homme-oiseau",
+    "Faire de la soufflerie ou du wingsuit",
+    "🦅",
+    "Sensations fortes",
+    3
+   ]
+  ],
+  "food": [
+   [
+    "cuisine",
+    "Palais voyageur",
+    "Goûter une cuisine jamais goûtée",
+    "🥢",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "marche",
+    "Jour de marché",
+    "Faire tes courses au marché local",
+    "🧺",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "pique",
+    "Pique-nique",
+    "Manger dehors sur l'herbe",
+    "🧺",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "streetfood",
+    "Street food",
+    "Manger dans la rue à l'étranger",
+    "🌮",
+    "Exploits sur l'honneur",
+    2
+   ],
+   [
+    "etoile",
+    "Étoilé",
+    "Manger dans un restaurant étoilé",
+    "⭐",
+    "Exploits sur l'honneur",
+    3
+   ],
+   [
+    "3etoiles",
+    "Trois étoiles",
+    "Manger dans un trois étoiles",
+    "🌟",
+    "Exploits sur l'honneur",
+    5
+   ],
+   [
+    "omakase",
+    "Omakase",
+    "Faire un omakase",
+    "🍣",
+    "Exploits sur l'honneur",
+    3
+   ],
+   [
+    "huitres",
+    "Iodé",
+    "Manger des huîtres",
+    "🦪",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "truffe",
+    "Diamant noir",
+    "Goûter la truffe",
+    "🍄",
+    "Exploits sur l'honneur",
+    2
+   ],
+   [
+    "caviar",
+    "Caviar",
+    "Goûter le caviar",
+    "🥄",
+    "Exploits sur l'honneur",
+    3
+   ],
+   [
+    "vin",
+    "Œnologue",
+    "Faire une dégustation de vin",
+    "🍷",
+    "Exploits sur l'honneur",
+    2
+   ],
+   [
+    "brunch",
+    "Brunch",
+    "Bruncher dans un nouveau lieu",
+    "🥞",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "bouchon",
+    "Bouchon lyonnais",
+    "Manger dans un bouchon",
+    "🍲",
+    "Exploits sur l'honneur",
+    2
+   ],
+   [
+    "crepe",
+    "Breton d'un jour",
+    "Manger une galette en Bretagne",
+    "🥞",
+    "Exploits sur l'honneur",
+    2
+   ],
+   [
+    "pizza",
+    "Napolitaine",
+    "Manger une pizza à Naples",
+    "🍕",
+    "Exploits sur l'honneur",
+    3
+   ],
+   [
+    "ramen",
+    "Ramen-ya",
+    "Manger des ramen au Japon",
+    "🍜",
+    "Exploits sur l'honneur",
+    4
+   ],
+   [
+    "cours",
+    "Chef en herbe",
+    "Suivre un cours de cuisine",
+    "👨‍🍳",
+    "Exploits sur l'honneur",
+    2
+   ],
+   [
+    "recette",
+    "Fait maison",
+    "Cuisiner un plat d'un autre pays",
+    "🥘",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "pain",
+    "Boulanger",
+    "Faire ton propre pain",
+    "🍞",
+    "Exploits sur l'honneur",
+    2
+   ],
+   [
+    "ferme",
+    "De la ferme",
+    "Acheter directement chez un producteur",
+    "🚜",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "cueillette",
+    "Cueilleur",
+    "Faire une cueillette de fruits",
+    "🍓",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "10restos",
+    "Testeur",
+    "Tester 10 nouveaux restaurants",
+    "🍽️",
+    "Exploits sur l'honneur",
+    3
+   ]
+  ],
+  "culture": [
+   [
+    "musee",
+    "Rat de musée",
+    "Visiter un musée",
+    "🖼️",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "concert",
+    "En live",
+    "Voir un concert",
+    "🎤",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "festival",
+    "Festivalier",
+    "Faire un festival",
+    "🎪",
+    "Exploits sur l'honneur",
+    2
+   ],
+   [
+    "theatre",
+    "Lever de rideau",
+    "Aller au théâtre",
+    "🎭",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "opera",
+    "Grand soir",
+    "Aller à l'opéra",
+    "🎻",
+    "Exploits sur l'honneur",
+    2
+   ],
+   [
+    "cinema",
+    "Salle obscure",
+    "Aller seul au cinéma",
+    "🎬",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "livre",
+    "Dernière page",
+    "Finir un livre",
+    "📖",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "10livres",
+    "Bibliophile",
+    "Lire 10 livres",
+    "📚",
+    "Exploits sur l'honneur",
+    3
+   ],
+   [
+    "bibli",
+    "Carte de lecteur",
+    "T'inscrire à une bibliothèque",
+    "🏛️",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "chateau",
+    "Châtelain",
+    "Visiter un château",
+    "🏰",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "unesco",
+    "Patrimoine mondial",
+    "Visiter un site UNESCO",
+    "🌍",
+    "Exploits sur l'honneur",
+    2
+   ],
+   [
+    "merveille",
+    "Merveille",
+    "Voir une des 7 merveilles du monde",
+    "🗿",
+    "Exploits sur l'honneur",
+    4
+   ],
+   [
+    "expo",
+    "Vernissage",
+    "Aller à un vernissage",
+    "🥂",
+    "Exploits sur l'honneur",
+    2
+   ],
+   [
+    "langue",
+    "Polyglotte",
+    "Tenir une conversation dans une autre langue",
+    "🗣️",
+    "Exploits sur l'honneur",
+    4
+   ],
+   [
+    "instrument",
+    "Musicien",
+    "Jouer un morceau entier d'un instrument",
+    "🎸",
+    "Exploits sur l'honneur",
+    3
+   ],
+   [
+    "atelier",
+    "Artisan",
+    "Suivre un atelier créatif",
+    "🎨",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "visite",
+    "Guide",
+    "Faire une visite guidée",
+    "🧑‍🏫",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "culture_g",
+    "1 kg de culture",
+    "Finir un livre de culture générale",
+    "🧠",
+    "Exploits sur l'honneur",
+    2
+   ]
+  ],
+  "nature": [
+   [
+    "lever",
+    "Lève le nez",
+    "Regarder un lever de soleil dehors",
+    "🌅",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "coucher",
+    "Golden hour",
+    "Regarder un coucher de soleil",
+    "🌇",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "etoiles",
+    "Ciel étoilé",
+    "Observer la Voie lactée",
+    "🌌",
+    "Exploits sur l'honneur",
+    2
+   ],
+   [
+    "aurore",
+    "Aurore boréale",
+    "Voir une aurore boréale",
+    "🌠",
+    "Exploits sur l'honneur",
+    4
+   ],
+   [
+    "bivouac",
+    "Bivouac",
+    "Dormir à la belle étoile",
+    "⛺",
+    "Exploits sur l'honneur",
+    2
+   ],
+   [
+    "camping",
+    "Campeur",
+    "Faire du camping",
+    "🏕️",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "foret",
+    "Bain de forêt",
+    "Passer 2 h en forêt",
+    "🌲",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "cascade",
+    "Cascade",
+    "Voir une cascade",
+    "💧",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "glacier",
+    "Glacier",
+    "Marcher près d'un glacier",
+    "🧊",
+    "Exploits sur l'honneur",
+    3
+   ],
+   [
+    "desert",
+    "Dunes",
+    "Marcher dans un désert",
+    "🏜️",
+    "Exploits sur l'honneur",
+    4
+   ],
+   [
+    "volcan",
+    "Volcan",
+    "Monter sur un volcan",
+    "🌋",
+    "Exploits sur l'honneur",
+    3
+   ],
+   [
+    "ocean",
+    "Deux océans",
+    "Voir l'Atlantique et la Méditerranée",
+    "🌊",
+    "Exploits sur l'honneur",
+    2
+   ],
+   [
+    "dauphin",
+    "Dauphins",
+    "Voir des dauphins en liberté",
+    "🐬",
+    "Exploits sur l'honneur",
+    3
+   ],
+   [
+    "baleine",
+    "Géant des mers",
+    "Voir une baleine",
+    "🐋",
+    "Exploits sur l'honneur",
+    4
+   ],
+   [
+    "safari",
+    "Safari",
+    "Faire un safari",
+    "🦁",
+    "Exploits sur l'honneur",
+    4
+   ],
+   [
+    "arbre",
+    "Planteur",
+    "Planter un arbre",
+    "🌳",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "ramassage",
+    "Gardien",
+    "Ramasser des déchets dans la nature",
+    "♻️",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "neige",
+    "Premiers flocons",
+    "Jouer dans la neige",
+    "☃️",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "ile",
+    "Insulaire",
+    "Dormir sur une île",
+    "🏝️",
+    "Exploits sur l'honneur",
+    2
+   ],
+   [
+    "lac",
+    "Miroir",
+    "Te baigner dans un lac de montagne",
+    "🏞️",
+    "Exploits sur l'honneur",
+    2
+   ]
+  ],
+  "argent": [
+   [
+    "budget",
+    "Budget tenu",
+    "Tenir ton budget un mois entier",
+    "📊",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "epargne1",
+    "Premier coussin",
+    "Avoir 1 000 € d'épargne",
+    "🐷",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "epargne5",
+    "Coussin de sécurité",
+    "Avoir 5 000 € d'épargne",
+    "🛟",
+    "Exploits sur l'honneur",
+    2
+   ],
+   [
+    "10k",
+    "Cinq chiffres",
+    "Avoir 10 000 € sur ton compte",
+    "💶",
+    "Exploits sur l'honneur",
+    3
+   ],
+   [
+    "25k",
+    "Bien lancé",
+    "Avoir 25 000 € sur ton compte",
+    "💵",
+    "Exploits sur l'honneur",
+    3
+   ],
+   [
+    "50k",
+    "Demi-centaine",
+    "Avoir 50 000 € sur ton compte",
+    "💰",
+    "Exploits sur l'honneur",
+    4
+   ],
+   [
+    "100k",
+    "Club des 100 000",
+    "Avoir 100 000 € sur ton compte",
+    "🏦",
+    "Exploits sur l'honneur",
+    4
+   ],
+   [
+    "200k",
+    "Double centaine",
+    "Avoir 200 000 € sur ton compte",
+    "💼",
+    "Exploits sur l'honneur",
+    5
+   ],
+   [
+    "500k",
+    "Demi-million",
+    "Avoir 500 000 € de patrimoine",
+    "🪙",
+    "Exploits sur l'honneur",
+    5
+   ],
+   [
+    "1m",
+    "Millionnaire",
+    "Avoir 1 million d'euros",
+    "💎",
+    "Exploits sur l'honneur",
+    5
+   ],
+   [
+    "10m",
+    "Multimillionnaire",
+    "Avoir 10 millions d'euros",
+    "👑",
+    "Exploits sur l'honneur",
+    5
+   ],
+   [
+    "dette",
+    "Libéré",
+    "Rembourser toutes tes dettes",
+    "🔓",
+    "Exploits sur l'honneur",
+    3
+   ],
+   [
+    "invest",
+    "Investisseur",
+    "Faire ton premier investissement en bourse",
+    "📈",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "pea",
+    "Plan long terme",
+    "Ouvrir un PEA",
+    "🧾",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "dividende",
+    "Premier dividende",
+    "Toucher ton premier dividende",
+    "🌱",
+    "Exploits sur l'honneur",
+    2
+   ],
+   [
+    "passif",
+    "Revenu passif",
+    "Gagner 100 € de revenu passif",
+    "🔁",
+    "Exploits sur l'honneur",
+    2
+   ],
+   [
+    "passif1000",
+    "Rentier",
+    "Gagner 1 000 € par mois de revenu passif",
+    "🏝️",
+    "Exploits sur l'honneur",
+    4
+   ],
+   [
+    "immo",
+    "Propriétaire",
+    "Acheter ton premier bien immobilier",
+    "🏠",
+    "Exploits sur l'honneur",
+    4
+   ],
+   [
+    "locatif",
+    "Bailleur",
+    "Avoir un bien en location",
+    "🔑",
+    "Exploits sur l'honneur",
+    4
+   ],
+   [
+    "premier_client",
+    "Premier client",
+    "Être payé par ton premier client",
+    "🤝",
+    "Exploits sur l'honneur",
+    2
+   ],
+   [
+    "ca10k",
+    "10 k de CA",
+    "Faire 10 000 € de chiffre d'affaires",
+    "📦",
+    "Exploits sur l'honneur",
+    3
+   ],
+   [
+    "ca100k",
+    "100 k de CA",
+    "Faire 100 000 € de chiffre d'affaires",
+    "🚀",
+    "Exploits sur l'honneur",
+    4
+   ],
+   [
+    "vente",
+    "Vendeur",
+    "Vendre un objet en ligne",
+    "🏷️",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "abonnements",
+    "Grand ménage",
+    "Résilier un abonnement inutile",
+    "✂️",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "liberte",
+    "Liberté financière",
+    "Pouvoir vivre de tes revenus passifs",
+    "🕊️",
+    "Exploits sur l'honneur",
+    5
+   ],
+   [
+    "100m",
+    "Centimillionnaire",
+    "Avoir 100 millions d'euros",
+    "🏰",
+    "Exploits sur l'honneur",
+    5
+   ],
+   [
+    "1md",
+    "Milliardaire",
+    "Avoir 1 milliard d'euros",
+    "🌍",
+    "Exploits sur l'honneur",
+    5
+   ],
+   [
+    "dep1k",
+    "Plaisir assumé",
+    "Dépenser 1 000 € pour une expérience",
+    "💳",
+    "Exploits sur l'honneur",
+    2
+   ],
+   [
+    "dep5k",
+    "Grand train",
+    "Dépenser 5 000 € en un mois",
+    "💸",
+    "Exploits sur l'honneur",
+    3
+   ],
+   [
+    "dep10k",
+    "Gros mois",
+    "Dépenser 10 000 € en un mois",
+    "🛍️",
+    "Exploits sur l'honneur",
+    4
+   ],
+   [
+    "dep40k",
+    "Flambeur",
+    "Dépenser 40 000 € en un mois",
+    "🔥",
+    "Exploits sur l'honneur",
+    5
+   ],
+   [
+    "dep100k",
+    "Sans compter",
+    "Dépenser 100 000 € en un an",
+    "🤑",
+    "Exploits sur l'honneur",
+    5
+   ],
+   [
+    "dep1m",
+    "Train de vie royal",
+    "Dépenser 1 million en un an",
+    "👑",
+    "Exploits sur l'honneur",
+    5
+   ]
+  ],
+  "carriere": [
+   [
+    "cv",
+    "CV à jour",
+    "Mettre ton CV à jour",
+    "📄",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "entretien",
+    "Face au jury",
+    "Passer un entretien",
+    "🎙️",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "embauche",
+    "Embauché",
+    "Décrocher un nouveau poste",
+    "✅",
+    "Exploits sur l'honneur",
+    2
+   ],
+   [
+    "augmentation",
+    "Augmentation",
+    "Obtenir une augmentation",
+    "📈",
+    "Exploits sur l'honneur",
+    3
+   ],
+   [
+    "promo",
+    "Promu",
+    "Obtenir une promotion",
+    "🎖️",
+    "Exploits sur l'honneur",
+    3
+   ],
+   [
+    "entreprise",
+    "Patron",
+    "Créer ton entreprise",
+    "🏢",
+    "Exploits sur l'honneur",
+    3
+   ],
+   [
+    "site",
+    "En ligne",
+    "Lancer ton site",
+    "🌐",
+    "Exploits sur l'honneur",
+    2
+   ],
+   [
+    "app",
+    "Créateur d'app",
+    "Publier une app",
+    "📱",
+    "Exploits sur l'honneur",
+    3
+   ],
+   [
+    "diplome",
+    "Diplômé",
+    "Obtenir un diplôme ou une certification",
+    "🎓",
+    "Exploits sur l'honneur",
+    3
+   ],
+   [
+    "formation",
+    "Apprenant",
+    "Finir une formation en ligne",
+    "💻",
+    "Exploits sur l'honneur",
+    2
+   ],
+   [
+    "code",
+    "Développeur",
+    "Coder ton premier projet",
+    "👨‍💻",
+    "Exploits sur l'honneur",
+    2
+   ],
+   [
+    "conference",
+    "Orateur",
+    "Parler devant un public",
+    "🎤",
+    "Exploits sur l'honneur",
+    3
+   ],
+   [
+    "mentor",
+    "Mentor",
+    "Aider quelqu'un dans sa carrière",
+    "🧭",
+    "Exploits sur l'honneur",
+    2
+   ],
+   [
+    "salon",
+    "Networker",
+    "Aller à un salon pro",
+    "🪪",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "demission",
+    "Grand saut",
+    "Quitter un job pour ton projet",
+    "🦅",
+    "Exploits sur l'honneur",
+    4
+   ]
+  ],
+  "social": [
+   [
+    "inconnu",
+    "Brise-glace",
+    "Discuter 5 minutes avec un inconnu",
+    "🗣️",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "ami",
+    "Nouvel ami",
+    "Te faire un nouvel ami",
+    "🫂",
+    "Exploits sur l'honneur",
+    2
+   ],
+   [
+    "appel",
+    "Prendre des nouvelles",
+    "Appeler quelqu'un perdu de vue",
+    "📞",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "parents",
+    "Famille",
+    "Passer une journée avec tes parents",
+    "👨‍👩‍👦",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "benevolat",
+    "Bénévole",
+    "Faire du bénévolat",
+    "❤️",
+    "Exploits sur l'honneur",
+    2
+   ],
+   [
+    "don",
+    "Donneur",
+    "Donner ton sang",
+    "🩸",
+    "Exploits sur l'honneur",
+    2
+   ],
+   [
+    "soiree",
+    "Hôte",
+    "Organiser une soirée chez toi",
+    "🎉",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "club",
+    "Membre",
+    "Rejoindre un club ou une asso",
+    "🎟️",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "rencontre",
+    "Rencontre",
+    "Rencontrer un autre chasseur Dehors",
+    "🤜",
+    "Exploits sur l'honneur",
+    2
+   ],
+   [
+    "compliment",
+    "Gentil",
+    "Faire un compliment sincère à un inconnu",
+    "💐",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "aide",
+    "Coup de main",
+    "Aider un inconnu",
+    "🙌",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "voisin",
+    "Bon voisin",
+    "Rencontrer tes voisins",
+    "🏘️",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "lettre",
+    "Lettre",
+    "Écrire une lettre manuscrite",
+    "✉️",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "surprise",
+    "Surprise",
+    "Organiser une surprise",
+    "🎁",
+    "Exploits sur l'honneur",
+    2
+   ],
+   [
+    "voyage_amis",
+    "Road trip",
+    "Partir en voyage entre amis",
+    "🚐",
+    "Exploits sur l'honneur",
+    2
+   ],
+   [
+    "solo",
+    "Aventurier solo",
+    "Voyager seul",
+    "🎒",
+    "Exploits sur l'honneur",
+    3
+   ]
+  ],
+  "mental": [
+   [
+    "meditation",
+    "Calme",
+    "Méditer 10 minutes",
+    "🧘",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "med30",
+    "Esprit clair",
+    "Méditer 30 jours de suite",
+    "🪷",
+    "Exploits sur l'honneur",
+    3
+   ],
+   [
+    "journal",
+    "Journal",
+    "Écrire ton journal 7 jours",
+    "📓",
+    "Exploits sur l'honneur",
+    2
+   ],
+   [
+    "zero",
+    "Mode avion",
+    "Passer une demi-journée sans écran",
+    "📵",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "digital",
+    "Détox",
+    "Passer un week-end sans réseaux",
+    "🔌",
+    "Exploits sur l'honneur",
+    2
+   ],
+   [
+    "gratitude",
+    "Gratitude",
+    "Noter 3 gratitudes par jour une semaine",
+    "🙏",
+    "Exploits sur l'honneur",
+    2
+   ],
+   [
+    "sommeil",
+    "Gros dormeur",
+    "Dormir 8 h 7 nuits de suite",
+    "😴",
+    "Exploits sur l'honneur",
+    2
+   ],
+   [
+    "matin",
+    "5 h du mat",
+    "Te lever à 5 h une semaine",
+    "⏰",
+    "Exploits sur l'honneur",
+    3
+   ],
+   [
+    "froid",
+    "Douche froide",
+    "Prendre une douche froide",
+    "🚿",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "sucre",
+    "Sans sucre",
+    "Une semaine sans sucre ajouté",
+    "🚫",
+    "Exploits sur l'honneur",
+    2
+   ],
+   [
+    "alcool",
+    "Dry month",
+    "Un mois sans alcool",
+    "🥤",
+    "Exploits sur l'honneur",
+    3
+   ],
+   [
+    "tabac",
+    "Libre",
+    "Arrêter de fumer",
+    "🚭",
+    "Exploits sur l'honneur",
+    4
+   ],
+   [
+    "peur",
+    "Courage",
+    "Affronter une de tes peurs",
+    "🦁",
+    "Exploits sur l'honneur",
+    3
+   ],
+   [
+    "spa",
+    "Spa",
+    "Passer une journée au spa",
+    "♨️",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "retraite",
+    "Retraite",
+    "Faire une retraite de silence",
+    "🕯️",
+    "Exploits sur l'honneur",
+    3
+   ],
+   [
+    "eau",
+    "Hydraté",
+    "Boire 2 L d'eau 7 jours",
+    "💧",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "objectif",
+    "Cap",
+    "Écrire tes objectifs de l'année",
+    "🎯",
+    "Exploits sur l'honneur",
+    1
+   ]
+  ],
+  "luxe": [
+   [
+    "palace",
+    "Palace",
+    "Dormir dans un palace",
+    "🏨",
+    "Exploits sur l'honneur",
+    4
+   ],
+   [
+    "suite",
+    "Suite",
+    "Dormir dans une suite",
+    "🛏️",
+    "Exploits sur l'honneur",
+    3
+   ],
+   [
+    "business",
+    "Business class",
+    "Voler en classe affaires",
+    "💺",
+    "Exploits sur l'honneur",
+    3
+   ],
+   [
+    "first",
+    "Première classe",
+    "Voler en première",
+    "🥂",
+    "Exploits sur l'honneur",
+    4
+   ],
+   [
+    "jet",
+    "Jet privé",
+    "Voler en jet privé",
+    "🛩️",
+    "Exploits sur l'honneur",
+    5
+   ],
+   [
+    "helico",
+    "Hélico",
+    "Faire un tour en hélicoptère",
+    "🚁",
+    "Exploits sur l'honneur",
+    3
+   ],
+   [
+    "yacht",
+    "Yacht",
+    "Monter à bord d'un yacht",
+    "🛥️",
+    "Exploits sur l'honneur",
+    4
+   ],
+   [
+    "supercar",
+    "Supercar",
+    "Conduire une supercar",
+    "🏎️",
+    "Exploits sur l'honneur",
+    3
+   ],
+   [
+    "circuit",
+    "Pilote",
+    "Rouler sur un circuit",
+    "🏁",
+    "Exploits sur l'honneur",
+    3
+   ],
+   [
+    "montre",
+    "Horloger",
+    "T'offrir une belle montre",
+    "⌚",
+    "Exploits sur l'honneur",
+    4
+   ],
+   [
+    "sur_mesure",
+    "Sur mesure",
+    "Porter un costume sur mesure",
+    "🤵",
+    "Exploits sur l'honneur",
+    3
+   ],
+   [
+    "monaco_gp",
+    "Grand Prix",
+    "Assister au Grand Prix de Monaco",
+    "🏎️",
+    "Exploits sur l'honneur",
+    4
+   ],
+   [
+    "fashion",
+    "Défilé",
+    "Assister à un défilé",
+    "👗",
+    "Exploits sur l'honneur",
+    4
+   ],
+   [
+    "champagne",
+    "Champagne",
+    "Visiter une maison de champagne",
+    "🍾",
+    "Exploits sur l'honneur",
+    2
+   ],
+   [
+    "ile_privee",
+    "Île privée",
+    "Séjourner sur une île privée",
+    "🏝️",
+    "Exploits sur l'honneur",
+    5
+   ],
+   [
+    "villa",
+    "Villa",
+    "Louer une villa avec piscine",
+    "🏡",
+    "Exploits sur l'honneur",
+    3
+   ],
+   [
+    "croisiere",
+    "Croisière",
+    "Faire une croisière",
+    "🚢",
+    "Exploits sur l'honneur",
+    3
+   ],
+   [
+    "orient",
+    "Orient-Express",
+    "Voyager dans un train de luxe",
+    "🚂",
+    "Exploits sur l'honneur",
+    5
+   ],
+   [
+    "caritatif",
+    "Mécène",
+    "Faire un don important à une cause",
+    "🤲",
+    "Exploits sur l'honneur",
+    4
+   ]
+  ],
+  "defis": [
+   [
+    "soleil",
+    "Aube",
+    "Être dehors avant le lever du soleil",
+    "🌄",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "pluie",
+    "Sous la pluie",
+    "Marcher sous la pluie sans parapluie",
+    "🌧️",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "nuit",
+    "Nuit blanche dehors",
+    "Voir le jour se lever après une nuit dehors",
+    "🌃",
+    "Exploits sur l'honneur",
+    2
+   ],
+   [
+    "transport",
+    "Sans voiture",
+    "Une semaine sans voiture",
+    "🚌",
+    "Exploits sur l'honneur",
+    2
+   ],
+   [
+    "train",
+    "Rail",
+    "Faire 500 km en train",
+    "🚄",
+    "Exploits sur l'honneur",
+    2
+   ],
+   [
+    "autostop",
+    "Pouce",
+    "Faire du stop",
+    "👍",
+    "Exploits sur l'honneur",
+    3
+   ],
+   [
+    "couchsurfing",
+    "Hébergé",
+    "Dormir chez l'habitant",
+    "🛋️",
+    "Exploits sur l'honneur",
+    2
+   ],
+   [
+    "passeport",
+    "Passeport",
+    "Faire ton passeport",
+    "🛂",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "avion",
+    "Décollage",
+    "Prendre l'avion",
+    "✈️",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "continent",
+    "Autre continent",
+    "Poser le pied sur un autre continent",
+    "🌐",
+    "Exploits sur l'honneur",
+    3
+   ],
+   [
+    "5continents",
+    "Cinq continents",
+    "Visiter les 5 continents",
+    "🗺️",
+    "Exploits sur l'honneur",
+    5
+   ],
+   [
+    "hemisphere",
+    "Sud",
+    "Passer dans l'hémisphère sud",
+    "🧭",
+    "Exploits sur l'honneur",
+    3
+   ],
+   [
+    "equateur",
+    "Équateur",
+    "Traverser l'équateur",
+    "🌍",
+    "Exploits sur l'honneur",
+    4
+   ],
+   [
+    "nouvel_an",
+    "Nouvel An ailleurs",
+    "Fêter le Nouvel An à l'étranger",
+    "🎆",
+    "Exploits sur l'honneur",
+    3
+   ],
+   [
+    "dernier_minute",
+    "Coup de tête",
+    "Partir en voyage le jour même",
+    "🎲",
+    "Exploits sur l'honneur",
+    3
+   ],
+   [
+    "100defis",
+    "Cent défis",
+    "Débloquer 100 hauts faits",
+    "💯",
+    "Exploits sur l'honneur",
+    5
+   ]
+  ],
+  "createurs": [
+   [
+    "video1",
+    "Action !",
+    "Publier ta première vidéo",
+    "🎬",
+    "Débuts",
+    1
+   ],
+   [
+    "video10",
+    "Régulier",
+    "Publier 10 vidéos",
+    "📼",
+    "Débuts",
+    2
+   ],
+   [
+    "30en30",
+    "30 en 30",
+    "Publier une vidéo par jour pendant 30 jours",
+    "📆",
+    "Débuts",
+    4
+   ],
+   [
+    "live1",
+    "En direct",
+    "Faire ton premier live",
+    "🔴",
+    "Débuts",
+    1
+   ],
+   [
+    "podcast",
+    "Au micro",
+    "Lancer ton podcast",
+    "🎙️",
+    "Débuts",
+    2
+   ],
+   [
+    "newsletter",
+    "Plume",
+    "Lancer ta newsletter",
+    "📰",
+    "Débuts",
+    1
+   ],
+   [
+    "yt100",
+    "YouTube · 100 abonnés",
+    "Atteindre 100 abonnés YouTube",
+    "▶️",
+    "YouTube",
+    2
+   ],
+   [
+    "yt1k",
+    "YouTube · 1 000 abonnés",
+    "Atteindre 1 000 abonnés YouTube",
+    "▶️",
+    "YouTube",
+    3
+   ],
+   [
+    "ytmonet",
+    "Monétisé",
+    "Rejoindre le programme partenaire YouTube",
+    "💰",
+    "YouTube",
+    3
+   ],
+   [
+    "yt10k",
+    "YouTube · 10 000 abonnés",
+    "Atteindre 10 000 abonnés YouTube",
+    "▶️",
+    "YouTube",
+    4
+   ],
+   [
+    "ytargent",
+    "Bouton argent",
+    "Atteindre 100 000 abonnés YouTube",
+    "🥈",
+    "YouTube",
+    5
+   ],
+   [
+    "ytor",
+    "Bouton or",
+    "Atteindre 1 million d'abonnés YouTube",
+    "🥇",
+    "YouTube",
+    5
+   ],
+   [
+    "ytdiamant",
+    "Bouton diamant",
+    "Atteindre 10 millions d'abonnés YouTube",
+    "💎",
+    "YouTube",
+    5
+   ],
+   [
+    "tt1k",
+    "TikTok · 1 000 abonnés",
+    "Atteindre 1 000 abonnés TikTok",
+    "🎵",
+    "TikTok",
+    2
+   ],
+   [
+    "tt10k",
+    "TikTok · 10 000 abonnés",
+    "Atteindre 10 000 abonnés TikTok",
+    "🎵",
+    "TikTok",
+    3
+   ],
+   [
+    "tt100k",
+    "TikTok · 100 000 abonnés",
+    "Atteindre 100 000 abonnés TikTok",
+    "🎵",
+    "TikTok",
+    4
+   ],
+   [
+    "tt1m",
+    "TikTok · 1 million",
+    "Atteindre 1 million d'abonnés TikTok",
+    "🎵",
+    "TikTok",
+    5
+   ],
+   [
+    "ttcreator",
+    "Fonds créateurs",
+    "Être rémunéré par TikTok",
+    "💸",
+    "TikTok",
+    3
+   ],
+   [
+    "ig1k",
+    "Instagram · 1 000 abonnés",
+    "Atteindre 1 000 abonnés Instagram",
+    "📸",
+    "Instagram",
+    2
+   ],
+   [
+    "ig10k",
+    "Instagram · 10 000 abonnés",
+    "Atteindre 10 000 abonnés Instagram",
+    "📸",
+    "Instagram",
+    3
+   ],
+   [
+    "ig100k",
+    "Instagram · 100 000 abonnés",
+    "Atteindre 100 000 abonnés Instagram",
+    "📸",
+    "Instagram",
+    4
+   ],
+   [
+    "ig1m",
+    "Instagram · 1 million",
+    "Atteindre 1 million d'abonnés Instagram",
+    "📸",
+    "Instagram",
+    5
+   ],
+   [
+    "certif",
+    "Certifié",
+    "Obtenir le badge certifié sur un réseau",
+    "☑️",
+    "Instagram",
+    4
+   ],
+   [
+    "twaff",
+    "Affilié Twitch",
+    "Devenir affilié Twitch",
+    "🟣",
+    "Twitch",
+    2
+   ],
+   [
+    "twpart",
+    "Partenaire Twitch",
+    "Devenir partenaire Twitch",
+    "💜",
+    "Twitch",
+    4
+   ],
+   [
+    "li5k",
+    "LinkedIn influent",
+    "Atteindre 5 000 abonnés LinkedIn",
+    "💼",
+    "LinkedIn",
+    3
+   ],
+   [
+    "v10k",
+    "Ça décolle",
+    "Faire une vidéo à 10 000 vues",
+    "📈",
+    "Viralité",
+    2
+   ],
+   [
+    "viral",
+    "Viral",
+    "Faire une vidéo à 100 000 vues",
+    "🚀",
+    "Viralité",
+    3
+   ],
+   [
+    "v1m",
+    "Phénomène",
+    "Faire une vidéo à 1 million de vues",
+    "🌪️",
+    "Viralité",
+    4
+   ],
+   [
+    "v10m",
+    "Tendance mondiale",
+    "Faire une vidéo à 10 millions de vues",
+    "🌍",
+    "Viralité",
+    5
+   ],
+   [
+    "collab",
+    "Collab",
+    "Faire une vidéo avec un autre créateur",
+    "🤝",
+    "Business",
+    2
+   ],
+   [
+    "sponso",
+    "Premier sponso",
+    "Signer ton premier partenariat payé",
+    "🤑",
+    "Business",
+    3
+   ],
+   [
+    "agence",
+    "Représenté",
+    "Signer avec une agence",
+    "🧾",
+    "Business",
+    4
+   ],
+   [
+    "merch",
+    "Merch",
+    "Vendre ton propre merch",
+    "👕",
+    "Business",
+    3
+   ],
+   [
+    "invitepod",
+    "Invité",
+    "Être invité dans un podcast ou une émission",
+    "🎧",
+    "Business",
+    3
+   ],
+   [
+    "tele",
+    "Vu à la télé",
+    "Passer à la télévision",
+    "📺",
+    "Business",
+    4
+   ],
+   [
+    "meetup",
+    "Rencontre fans",
+    "Organiser une rencontre avec ta communauté",
+    "🫶",
+    "Business",
+    3
+   ],
+   [
+    "rencontre_yt",
+    "Fan rencontré",
+    "Rencontrer un créateur que tu suis",
+    "🤳",
+    "Business",
+    1
+   ]
+  ]
+ },
+ "SITES": [
+  [
+   "louvre",
+   "La Joconde",
+   "culture",
+   48.8606,
+   2.3376,
+   250,
+   2,
+   "🖼️",
+   "Entrer au Louvre, là où t'attend Mona Lisa"
+  ],
+  [
+   "eiffel",
+   "Dame de fer",
+   "culture",
+   48.8584,
+   2.2945,
+   200,
+   1,
+   "🗼",
+   "Passer au pied de la tour Eiffel"
+  ],
+  [
+   "arc",
+   "Arc de Triomphe",
+   "culture",
+   48.8738,
+   2.295,
+   150,
+   1,
+   "🏛️",
+   "Te tenir sous l'Arc de Triomphe"
+  ],
+  [
+   "sacrecoeur",
+   "Butte Montmartre",
+   "culture",
+   48.8867,
+   2.3431,
+   150,
+   1,
+   "⛪",
+   "Monter jusqu'au Sacré-Cœur"
+  ],
+  [
+   "notredame",
+   "Notre-Dame",
+   "culture",
+   48.853,
+   2.3499,
+   150,
+   1,
+   "⛪",
+   "Voir Notre-Dame de Paris"
+  ],
+  [
+   "versailles",
+   "Roi Soleil",
+   "culture",
+   48.8049,
+   2.1204,
+   450,
+   2,
+   "👑",
+   "Visiter le château de Versailles"
+  ],
+  [
+   "msm",
+   "Merveille de l'Occident",
+   "culture",
+   48.6361,
+   -1.5115,
+   500,
+   2,
+   "🏰",
+   "Rejoindre le Mont-Saint-Michel"
+  ],
+  [
+   "chambord",
+   "Chambord",
+   "culture",
+   47.6162,
+   1.517,
+   400,
+   2,
+   "🏰",
+   "Visiter le château de Chambord"
+  ],
+  [
+   "pontdugard",
+   "Pont du Gard",
+   "culture",
+   43.9475,
+   4.5353,
+   300,
+   2,
+   "🌉",
+   "Marcher jusqu'au pont du Gard"
+  ],
+  [
+   "carcassonne",
+   "Cité médiévale",
+   "culture",
+   43.2063,
+   2.3637,
+   300,
+   2,
+   "🛡️",
+   "Entrer dans la cité de Carcassonne"
+  ],
+  [
+   "colisee",
+   "Gladiateur",
+   "culture",
+   41.8902,
+   12.4922,
+   200,
+   3,
+   "🏟️",
+   "Voir le Colisée à Rome"
+  ],
+  [
+   "vatican",
+   "Chapelle Sixtine",
+   "culture",
+   41.9022,
+   12.4539,
+   400,
+   3,
+   "✝️",
+   "Entrer au Vatican"
+  ],
+  [
+   "pise",
+   "Tour penchée",
+   "culture",
+   43.723,
+   10.3966,
+   200,
+   3,
+   "🗼",
+   "Faire la photo devant la tour de Pise"
+  ],
+  [
+   "sagrada",
+   "Sagrada Família",
+   "culture",
+   41.4036,
+   2.1744,
+   200,
+   3,
+   "⛪",
+   "Voir la Sagrada Família"
+  ],
+  [
+   "alhambra",
+   "Alhambra",
+   "culture",
+   37.1761,
+   -3.5881,
+   400,
+   3,
+   "🕌",
+   "Visiter l'Alhambra de Grenade"
+  ],
+  [
+   "bigben",
+   "Big Ben",
+   "culture",
+   51.5007,
+   -0.1246,
+   200,
+   3,
+   "🕰️",
+   "Passer devant Big Ben"
+  ],
+  [
+   "acropole",
+   "Acropole",
+   "culture",
+   37.9715,
+   23.7257,
+   300,
+   3,
+   "🏛️",
+   "Monter sur l'Acropole d'Athènes"
+  ],
+  [
+   "brandebourg",
+   "Porte de Brandebourg",
+   "culture",
+   52.5163,
+   13.3777,
+   200,
+   3,
+   "🏛️",
+   "Passer la porte de Brandebourg"
+  ],
+  [
+   "atomium",
+   "Atomium",
+   "culture",
+   50.8949,
+   4.3415,
+   200,
+   2,
+   "⚛️",
+   "Voir l'Atomium à Bruxelles"
+  ],
+  [
+   "liberte",
+   "Lady Liberty",
+   "culture",
+   40.6892,
+   -74.0445,
+   300,
+   4,
+   "🗽",
+   "Approcher la statue de la Liberté"
+  ],
+  [
+   "timessquare",
+   "Times Square",
+   "culture",
+   40.758,
+   -73.9855,
+   200,
+   4,
+   "🌆",
+   "Te perdre dans Times Square"
+  ],
+  [
+   "goldengate",
+   "Golden Gate",
+   "culture",
+   37.8199,
+   -122.4783,
+   600,
+   4,
+   "🌉",
+   "Traverser le Golden Gate"
+  ],
+  [
+   "gizeh",
+   "Pharaon",
+   "culture",
+   29.9792,
+   31.1342,
+   900,
+   4,
+   "🔺",
+   "Voir les pyramides de Gizeh"
+  ],
+  [
+   "tajmahal",
+   "Taj Mahal",
+   "culture",
+   27.1751,
+   78.0421,
+   400,
+   4,
+   "🕌",
+   "Visiter le Taj Mahal"
+  ],
+  [
+   "muraille",
+   "Grande Muraille",
+   "culture",
+   40.3588,
+   116.0204,
+   900,
+   5,
+   "🧱",
+   "Marcher sur la Grande Muraille"
+  ],
+  [
+   "christ",
+   "Corcovado",
+   "culture",
+   -22.9519,
+   -43.2105,
+   300,
+   5,
+   "🙌",
+   "Monter voir le Christ Rédempteur"
+  ],
+  [
+   "machupicchu",
+   "Cité inca",
+   "culture",
+   -13.1631,
+   -72.545,
+   600,
+   5,
+   "🏔️",
+   "Atteindre le Machu Picchu"
+  ],
+  [
+   "opera_sydney",
+   "Opéra de Sydney",
+   "culture",
+   -33.8568,
+   151.2153,
+   250,
+   5,
+   "🎶",
+   "Voir l'Opéra de Sydney"
+  ],
+  [
+   "shibuya",
+   "Shibuya Crossing",
+   "culture",
+   35.6595,
+   139.7005,
+   150,
+   4,
+   "🚦",
+   "Traverser le carrefour de Shibuya"
+  ],
+  [
+   "burj",
+   "Burj Khalifa",
+   "luxe",
+   25.1972,
+   55.2744,
+   250,
+   3,
+   "🏙️",
+   "Approcher la plus haute tour du monde"
+  ],
+  [
+   "montecarlo",
+   "Monte-Carlo",
+   "luxe",
+   43.7393,
+   7.4277,
+   150,
+   3,
+   "🎰",
+   "Passer devant le casino de Monte-Carlo"
+  ],
+  [
+   "vendome",
+   "Place Vendôme",
+   "luxe",
+   48.8675,
+   2.3294,
+   120,
+   2,
+   "💍",
+   "Te promener place Vendôme"
+  ],
+  [
+   "montaigne",
+   "Avenue Montaigne",
+   "luxe",
+   48.8663,
+   2.3047,
+   200,
+   2,
+   "👜",
+   "Arpenter l'avenue Montaigne"
+  ],
+  [
+   "croisette",
+   "La Croisette",
+   "luxe",
+   43.5505,
+   7.023,
+   400,
+   2,
+   "🌴",
+   "Marcher sur la Croisette à Cannes"
+  ],
+  [
+   "burjarab",
+   "Burj Al Arab",
+   "luxe",
+   25.1412,
+   55.1853,
+   300,
+   4,
+   "⛵",
+   "Voir le Burj Al Arab"
+  ],
+  [
+   "rodeo",
+   "Rodeo Drive",
+   "luxe",
+   34.0696,
+   -118.4053,
+   300,
+   4,
+   "🛍️",
+   "Faire du lèche-vitrine sur Rodeo Drive"
+  ],
+  [
+   "montblanc",
+   "Toit des Alpes",
+   "nature",
+   45.8786,
+   6.8873,
+   400,
+   3,
+   "🏔️",
+   "Monter à l'Aiguille du Midi face au mont Blanc"
+  ],
+  [
+   "verdon",
+   "Gorges du Verdon",
+   "nature",
+   43.7496,
+   6.3285,
+   3000,
+   2,
+   "🏞️",
+   "Explorer les gorges du Verdon"
+  ],
+  [
+   "pilat",
+   "Dune du Pilat",
+   "nature",
+   44.5893,
+   -1.2132,
+   800,
+   2,
+   "🏜️",
+   "Grimper la dune du Pilat"
+  ],
+  [
+   "falaises",
+   "Falaises d'Étretat",
+   "nature",
+   49.7072,
+   0.2033,
+   900,
+   2,
+   "🪨",
+   "Voir les falaises d'Étretat"
+  ],
+  [
+   "calanques",
+   "Calanques",
+   "nature",
+   43.213,
+   5.456,
+   1500,
+   2,
+   "⛵",
+   "Randonner dans les calanques"
+  ],
+  [
+   "gavarnie",
+   "Cirque de Gavarnie",
+   "nature",
+   42.735,
+   -0.01,
+   2000,
+   3,
+   "⛰️",
+   "Entrer dans le cirque de Gavarnie"
+  ],
+  [
+   "fournaise",
+   "Piton de la Fournaise",
+   "nature",
+   -21.2444,
+   55.7089,
+   2000,
+   4,
+   "🌋",
+   "Approcher le Piton de la Fournaise"
+  ],
+  [
+   "bluelagoon",
+   "Blue Lagoon",
+   "nature",
+   63.8804,
+   -22.4495,
+   400,
+   4,
+   "♨️",
+   "Te baigner au Blue Lagoon"
+  ],
+  [
+   "geiranger",
+   "Fjord",
+   "nature",
+   62.1008,
+   7.2059,
+   3000,
+   4,
+   "🛳️",
+   "Voir le fjord de Geiranger"
+  ],
+  [
+   "merzouga",
+   "Sahara",
+   "nature",
+   31.0802,
+   -4.0133,
+   5000,
+   4,
+   "🐪",
+   "Dormir dans les dunes du Sahara"
+  ],
+  [
+   "niagara",
+   "Niagara",
+   "nature",
+   43.0962,
+   -79.0377,
+   800,
+   4,
+   "💦",
+   "Voir les chutes du Niagara"
+  ],
+  [
+   "grandcanyon",
+   "Grand Canyon",
+   "nature",
+   36.1069,
+   -112.1129,
+   3000,
+   5,
+   "🏜️",
+   "Contempler le Grand Canyon"
+  ],
+  [
+   "sdf",
+   "Stade de France",
+   "sport",
+   48.9245,
+   2.3602,
+   300,
+   1,
+   "🏟️",
+   "Entrer au Stade de France"
+  ],
+  [
+   "parc",
+   "Parc des Princes",
+   "sport",
+   48.8414,
+   2.253,
+   200,
+   1,
+   "🔴",
+   "Aller au Parc des Princes"
+  ],
+  [
+   "rg",
+   "Terre battue",
+   "sport",
+   48.847,
+   2.249,
+   200,
+   2,
+   "🎾",
+   "Aller à Roland-Garros"
+  ],
+  [
+   "velodrome",
+   "Vélodrome",
+   "sport",
+   43.2698,
+   5.3959,
+   250,
+   2,
+   "🔵",
+   "Vibrer au Vélodrome"
+  ],
+  [
+   "bernabeu",
+   "Santiago Bernabéu",
+   "sport",
+   40.4531,
+   -3.6883,
+   250,
+   3,
+   "⚪",
+   "Entrer au Bernabéu"
+  ],
+  [
+   "campnou",
+   "Camp Nou",
+   "sport",
+   41.3809,
+   2.1228,
+   250,
+   3,
+   "🔵",
+   "Entrer au Camp Nou"
+  ],
+  [
+   "wembley",
+   "Wembley",
+   "sport",
+   51.556,
+   -0.2796,
+   250,
+   3,
+   "🏟️",
+   "Entrer à Wembley"
+  ],
+  [
+   "oldtrafford",
+   "Old Trafford",
+   "sport",
+   53.4631,
+   -2.2913,
+   250,
+   3,
+   "🔴",
+   "Entrer à Old Trafford"
+  ],
+  [
+   "lemans",
+   "24 Heures",
+   "sport",
+   47.956,
+   0.207,
+   1500,
+   3,
+   "🏁",
+   "Aller sur le circuit du Mans"
+  ],
+  [
+   "alpedhuez",
+   "21 virages",
+   "sport",
+   45.092,
+   6.07,
+   1500,
+   4,
+   "🚵",
+   "Atteindre l'Alpe d'Huez"
+  ],
+  [
+   "tourmalet",
+   "Tourmalet",
+   "sport",
+   42.9089,
+   0.1453,
+   400,
+   4,
+   "⛰️",
+   "Atteindre le col du Tourmalet"
+  ],
+  [
+   "bocuse",
+   "Halles Bocuse",
+   "food",
+   45.763,
+   4.8508,
+   120,
+   2,
+   "🧀",
+   "Manger aux Halles Paul Bocuse"
+  ],
+  [
+   "boqueria",
+   "La Boqueria",
+   "food",
+   41.3817,
+   2.1716,
+   100,
+   2,
+   "🍊",
+   "Goûter au marché de la Boqueria"
+  ],
+  [
+   "borough",
+   "Borough Market",
+   "food",
+   51.5055,
+   -0.091,
+   120,
+   3,
+   "🥧",
+   "Manger au Borough Market"
+  ],
+  [
+   "tsukiji",
+   "Tsukiji",
+   "food",
+   35.6655,
+   139.7707,
+   200,
+   4,
+   "🍣",
+   "Manger des sushis au marché de Tsukiji"
+  ],
+  [
+   "bonnemere",
+   "Bonne Mère",
+   "culture",
+   43.284,
+   5.3713,
+   250,
+   2,
+   "⛪",
+   "Monter à Notre-Dame-de-la-Garde"
+  ],
+  [
+   "vieuxport",
+   "Vieux-Port",
+   "culture",
+   43.2951,
+   5.374,
+   350,
+   1,
+   "⚓",
+   "Flâner sur le Vieux-Port de Marseille"
+  ],
+  [
+   "mucem",
+   "MuCEM",
+   "culture",
+   43.2967,
+   5.3611,
+   200,
+   2,
+   "🏛️",
+   "Traverser la passerelle du MuCEM"
+  ],
+  [
+   "chateaudif",
+   "Château d'If",
+   "nature",
+   43.2799,
+   5.3254,
+   250,
+   3,
+   "🏝️",
+   "Débarquer au château d'If"
+  ],
+  [
+   "fourviere",
+   "Colline qui prie",
+   "culture",
+   45.7623,
+   4.8228,
+   250,
+   2,
+   "⛪",
+   "Monter à la basilique de Fourvière"
+  ],
+  [
+   "vieuxlyon",
+   "Traboules",
+   "culture",
+   45.762,
+   4.8275,
+   300,
+   2,
+   "🏘️",
+   "Te perdre dans le Vieux Lyon"
+  ],
+  [
+   "teteor",
+   "Parc de la Tête d'Or",
+   "nature",
+   45.7774,
+   4.8553,
+   600,
+   1,
+   "🌳",
+   "Te balader au parc de la Tête d'Or"
+  ],
+  [
+   "miroir",
+   "Miroir d'eau",
+   "culture",
+   44.8414,
+   -0.5697,
+   200,
+   1,
+   "💧",
+   "Marcher sur le miroir d'eau de Bordeaux"
+  ],
+  [
+   "citeduvin",
+   "Cité du Vin",
+   "food",
+   44.8625,
+   -0.5503,
+   200,
+   2,
+   "🍷",
+   "Visiter la Cité du Vin"
+  ],
+  [
+   "capitolet",
+   "Place du Capitole",
+   "culture",
+   43.6045,
+   1.444,
+   200,
+   1,
+   "🏛️",
+   "Te poser place du Capitole"
+  ],
+  [
+   "citeespace",
+   "Cité de l'espace",
+   "culture",
+   43.5866,
+   1.4934,
+   400,
+   2,
+   "🚀",
+   "Visiter la Cité de l'espace"
+  ],
+  [
+   "promenade",
+   "Promenade des Anglais",
+   "nature",
+   43.695,
+   7.265,
+   800,
+   1,
+   "🌴",
+   "Longer la Promenade des Anglais"
+  ],
+  [
+   "collinenice",
+   "Colline du Château",
+   "nature",
+   43.6952,
+   7.2808,
+   300,
+   2,
+   "🏞️",
+   "Grimper sur la colline du Château"
+  ],
+  [
+   "grandplace",
+   "Grand-Place",
+   "culture",
+   50.637,
+   3.0635,
+   200,
+   1,
+   "🏛️",
+   "Te poser sur la Grand-Place de Lille"
+  ],
+  [
+   "cathstras",
+   "Cathédrale de Strasbourg",
+   "culture",
+   48.5818,
+   7.751,
+   200,
+   2,
+   "⛪",
+   "Voir la cathédrale de Strasbourg"
+  ],
+  [
+   "petitefrance",
+   "Petite France",
+   "culture",
+   48.5806,
+   7.7397,
+   300,
+   1,
+   "🏘️",
+   "Flâner dans la Petite France"
+  ],
+  [
+   "elephant",
+   "Grand Éléphant",
+   "culture",
+   47.2063,
+   -1.564,
+   300,
+   2,
+   "🐘",
+   "Voir le Grand Éléphant des Machines de l'île"
+  ],
+  [
+   "chateaunantes",
+   "Château des ducs",
+   "culture",
+   47.216,
+   -1.55,
+   250,
+   1,
+   "🏰",
+   "Visiter le château des ducs de Bretagne"
+  ],
+  [
+   "cathrouen",
+   "Cathédrale de Rouen",
+   "culture",
+   49.4402,
+   1.0949,
+   200,
+   1,
+   "⛪",
+   "Voir la cathédrale peinte par Monet"
+  ],
+  [
+   "groshorloge",
+   "Gros-Horloge",
+   "culture",
+   49.4407,
+   1.0904,
+   150,
+   1,
+   "🕰️",
+   "Passer sous le Gros-Horloge"
+  ],
+  [
+   "comedie",
+   "Place de la Comédie",
+   "culture",
+   43.6086,
+   3.88,
+   250,
+   1,
+   "🎭",
+   "Traverser la place de la Comédie"
+  ],
+  [
+   "papes",
+   "Palais des Papes",
+   "culture",
+   43.951,
+   4.8075,
+   250,
+   2,
+   "🏰",
+   "Visiter le palais des Papes"
+  ],
+  [
+   "cathreims",
+   "Cathédrale des sacres",
+   "culture",
+   49.2538,
+   4.034,
+   200,
+   2,
+   "⛪",
+   "Voir la cathédrale de Reims"
+  ],
+  [
+   "pompidou",
+   "Centre Pompidou",
+   "culture",
+   48.8606,
+   2.3522,
+   200,
+   1,
+   "🎨",
+   "Passer devant le Centre Pompidou"
+  ],
+  [
+   "garnier",
+   "Opéra Garnier",
+   "culture",
+   48.872,
+   2.3316,
+   200,
+   2,
+   "🎻",
+   "Admirer l'Opéra Garnier"
+  ],
+  [
+   "luxembourg",
+   "Jardin du Luxembourg",
+   "nature",
+   48.8462,
+   2.3372,
+   450,
+   1,
+   "🌳",
+   "Te poser au jardin du Luxembourg"
+  ]
+ ],
+ "TIER_PTS": [
+  0,
+  10,
+  25,
+  50,
+  100,
+  250
+ ],
+ "TIER_NAME": [
+  "",
+  "Facile",
+  "Moyen",
+  "Difficile",
+  "Épique",
+  "Légendaire"
+ ],
+ "EU": [
+  "France",
+  "Belgique",
+  "Suisse",
+  "Royaume-Uni",
+  "Espagne",
+  "Italie",
+  "Allemagne",
+  "Pays-Bas",
+  "Portugal",
+  "Monaco",
+  "Luxembourg",
+  "Irlande",
+  "Autriche",
+  "Tchéquie",
+  "Hongrie",
+  "Pologne",
+  "Danemark",
+  "Suède",
+  "Norvège",
+  "Finlande",
+  "Islande",
+  "Grèce",
+  "Croatie"
+ ],
+ "RANKS": [
+  [
+   0,
+   "Touriste"
+  ],
+  [
+   250,
+   "Randonneur"
+  ],
+  [
+   1000,
+   "Explorateur"
+  ],
+  [
+   3000,
+   "Aventurier"
+  ],
+  [
+   8000,
+   "Légende du monde réel"
+  ]
+ ],
+ "AVATARS": [
+  "🧭",
+  "🦊",
+  "🐺",
+  "🦅",
+  "🐻",
+  "🦁",
+  "🐯",
+  "🐼",
+  "🐸",
+  "🐙",
+  "🦉",
+  "🐢",
+  "🦄",
+  "🐉",
+  "🌵",
+  "🌊",
+  "🔥",
+  "⚡",
+  "🌙",
+  "☀️",
+  "🏔️",
+  "🚀",
+  "🎒",
+  "🛹",
+  "🎧",
+  "📸",
+  "🍜",
+  "🏄",
+  "🧗",
+  "👑"
+ ],
+ "COLORS": [
+  [
+   "Lavande",
+   "#C8B8F6"
+  ],
+  [
+   "Ciel",
+   "#B5CCEC"
+  ],
+  [
+   "Menthe",
+   "#80CB9E"
+  ],
+  [
+   "Citron",
+   "#F3EF5C"
+  ],
+  [
+   "Rose",
+   "#F4C5DF"
+  ],
+  [
+   "Orange",
+   "#F27A3D"
+  ],
+  [
+   "Corail",
+   "#F2645A"
+  ],
+  [
+   "Cobalt",
+   "#5B7CF6"
+  ]
+ ],
+ "TITLES": [
+  [
+   "villes:1",
+   "Éclaireur"
+  ],
+  [
+   "villes:5",
+   "Globe-trotteur"
+  ],
+  [
+   "villes:15",
+   "Routard"
+  ],
+  [
+   "villes:30",
+   "Cartographe"
+  ],
+  [
+   "paysN:5",
+   "Citoyen du monde"
+  ],
+  [
+   "meta:tdf",
+   "Tour de France"
+  ],
+  [
+   "meta:capitales",
+   "L'Européen"
+  ],
+  [
+   "meta:tdm",
+   "Tour du monde"
+  ],
+  [
+   "meta:parisien",
+   "Parisien éternel"
+  ],
+  [
+   "meta:merveilles",
+   "Gardien des merveilles"
+  ],
+  [
+   "levetot",
+   "Lève-tôt"
+  ],
+  [
+   "noctambule",
+   "Noctambule"
+  ],
+  [
+   "anniv",
+   "Pendant qu'ils jouent"
+  ],
+  [
+   "honneur:sport:marathon",
+   "Marathonien"
+  ],
+  [
+   "honneur:sport:4000",
+   "Montagnard"
+  ],
+  [
+   "meta:couronne",
+   "Triple couronne"
+  ],
+  [
+   "meta:stades",
+   "Ultra des stades"
+  ],
+  [
+   "meta:esprit",
+   "Esprit sain"
+  ],
+  [
+   "long:serie30",
+   "Inarrêtable"
+  ],
+  [
+   "long:serie365",
+   "365 jours dehors"
+  ],
+  [
+   "honneur:createurs:ytargent",
+   "Créateur"
+  ],
+  [
+   "honneur:argent:1m",
+   "Millionnaire"
+  ],
+  [
+   "honneur:argent:1md",
+   "Milliardaire"
+  ],
+  [
+   "cent",
+   "Complétionniste"
+  ]
+ ],
+ "PLUS_COLORS": [
+  [
+   "Émeraude",
+   "#34D399"
+  ],
+  [
+   "Lagon",
+   "#3DD0E6"
+  ],
+  [
+   "Fuchsia",
+   "#FF6FB0"
+  ],
+  [
+   "Pêche",
+   "#FFB088"
+  ],
+  [
+   "Glycine",
+   "#A99BFF"
+  ],
+  [
+   "Or",
+   "#E8C35A"
+  ]
+ ],
+ "PLUS_AVATARS": [
+  "🦚",
+  "🐲",
+  "🦩",
+  "🦈",
+  "🐆",
+  "🦭",
+  "🪐",
+  "🌋",
+  "🛸",
+  "🗻",
+  "🏝️",
+  "🎯"
+ ],
+ "PHONE": [
+  [
+   "lever",
+   "Premier rayon",
+   "Valider ta position au lever du soleil",
+   "sun",
+   2
+  ],
+  [
+   "coucher",
+   "Dernier rayon",
+   "Valider ta position au coucher du soleil",
+   "sun",
+   2
+  ],
+  [
+   "lune",
+   "Nuit de pleine lune",
+   "Valider ta position une nuit de pleine lune",
+   "moon",
+   2
+  ],
+  [
+   "solstice_ete",
+   "Le jour le plus long",
+   "Sortir le jour du solstice d'été",
+   "sun",
+   2
+  ],
+  [
+   "solstice_hiver",
+   "La nuit la plus longue",
+   "Sortir le jour du solstice d'hiver",
+   "moon",
+   2
+  ],
+  [
+   "equinoxe",
+   "Équinoxe",
+   "Sortir un jour d'équinoxe, quand le jour égale la nuit",
+   "clock",
+   2
+  ],
+  [
+   "alt1000",
+   "Haut perché",
+   "Valider ta position à plus de 1 000 m d'altitude",
+   "mountain",
+   2
+  ],
+  [
+   "alt2000",
+   "Au-dessus des nuages",
+   "Valider ta position à plus de 2 000 m d'altitude",
+   "mountain",
+   3
+  ],
+  [
+   "alt3000",
+   "Haute montagne",
+   "Valider ta position à plus de 3 000 m d'altitude",
+   "mountain",
+   4
+  ],
+  [
+   "grandecart",
+   "Grand écart",
+   "Être à plus de 1 000 m et à moins de 100 m d'altitude le même jour",
+   "mountain",
+   3
+  ],
+  [
+   "sousmer",
+   "Sous la mer",
+   "Valider ta position sous le niveau de la mer",
+   "wave",
+   4
+  ],
+  [
+   "vol",
+   "En plein ciel",
+   "Valider ta position à plus de 8 000 m, depuis un avion",
+   "plane",
+   3
+  ],
+  [
+   "v250",
+   "Grande vitesse",
+   "Dépasser 250 km/h, mesuré par le compteur",
+   "gauge",
+   3
+  ],
+  [
+   "v600",
+   "Vitesse de croisière",
+   "Dépasser 600 km/h, mesuré par le compteur",
+   "gauge",
+   3
+  ],
+  [
+   "greenwich",
+   "Méridien zéro",
+   "Te tenir sur le méridien de Greenwich",
+   "globe",
+   3
+  ],
+  [
+   "equateur",
+   "Sur la ligne",
+   "Te tenir sur l'équateur",
+   "globe",
+   5
+  ],
+  [
+   "tropiques",
+   "Sous les tropiques",
+   "Valider ta position entre les deux tropiques",
+   "sun",
+   3
+  ],
+  [
+   "polaire",
+   "Cercle polaire",
+   "Passer au-delà du cercle polaire",
+   "snow",
+   5
+  ],
+  [
+   "sud",
+   "Tête en bas",
+   "Valider ta position dans l'hémisphère sud",
+   "globe",
+   4
+  ],
+  [
+   "deuxpays",
+   "Deux pays, un jour",
+   "Découvrir des villes de deux pays le même jour",
+   "flag",
+   3
+  ],
+  [
+   "zoneblanche",
+   "Zone blanche",
+   "Valider ta position sans aucun réseau",
+   "signal",
+   2
+  ],
+  [
+   "horloge",
+   "Tour du cadran",
+   "Valider ta position à chacune des 24 heures de la journée",
+   "clock",
+   4
+  ]
+ ],
+ "LIST_PACKS": [
+  {
+   "k": "vie",
+   "t": "100 choses à faire dans sa vie",
+   "d": "Les grands classiques à cocher un jour",
+   "ic": "star",
+   "ids": [
+    "honneur:nature:aurore",
+    "honneur:nature:etoiles",
+    "honneur:nature:bivouac",
+    "honneur:nature:volcan",
+    "honneur:nature:glacier",
+    "honneur:nature:desert",
+    "honneur:nature:dauphin",
+    "honneur:nature:baleine",
+    "honneur:nature:safari",
+    "honneur:nature:cascade",
+    "honneur:nature:lever",
+    "honneur:nature:ile",
+    "honneur:nature:lac",
+    "honneur:nature:ocean",
+    "honneur:nature:arbre",
+    "honneur:sport:saut",
+    "honneur:sport:parapente",
+    "honneur:sport:saut_elastique",
+    "honneur:sport:marathon",
+    "honneur:sport:semi",
+    "honneur:sport:sommet",
+    "honneur:sport:4000",
+    "honneur:sport:kili",
+    "honneur:sport:plongee",
+    "honneur:sport:surf",
+    "honneur:sport:ski",
+    "honneur:sport:velo100",
+    "honneur:sport:triathlon",
+    "honneur:sport:traversee",
+    "honneur:sport:escalade",
+    "honneur:sport:via",
+    "honneur:sport:equitation",
+    "honneur:sport:gr20",
+    "honneur:sport:wingsuit",
+    "honneur:sport:stade",
+    "honneur:culture:merveille",
+    "honneur:culture:unesco",
+    "honneur:culture:opera",
+    "honneur:culture:festival",
+    "honneur:culture:langue",
+    "honneur:culture:instrument",
+    "honneur:culture:chateau",
+    "honneur:culture:concert",
+    "honneur:food:etoile",
+    "honneur:food:omakase",
+    "honneur:food:ramen",
+    "honneur:food:pizza",
+    "honneur:food:truffe",
+    "honneur:food:huitres",
+    "honneur:food:vin",
+    "honneur:food:cours",
+    "honneur:food:streetfood",
+    "honneur:social:solo",
+    "honneur:social:voyage_amis",
+    "honneur:social:benevolat",
+    "honneur:social:don",
+    "honneur:social:surprise",
+    "honneur:social:lettre",
+    "honneur:mental:retraite",
+    "honneur:mental:med30",
+    "honneur:mental:digital",
+    "honneur:mental:peur",
+    "honneur:luxe:helico",
+    "honneur:luxe:croisiere",
+    "honneur:luxe:orient",
+    "honneur:luxe:palace",
+    "honneur:luxe:business",
+    "honneur:luxe:yacht",
+    "honneur:defis:nuit",
+    "honneur:defis:autostop",
+    "honneur:defis:couchsurfing",
+    "honneur:defis:continent",
+    "honneur:defis:5continents",
+    "honneur:defis:equateur",
+    "honneur:defis:nouvel_an",
+    "honneur:defis:dernier_minute",
+    "honneur:carriere:entreprise",
+    "honneur:carriere:conference",
+    "honneur:carriere:diplome",
+    "honneur:argent:immo",
+    "site:gizeh",
+    "site:tajmahal",
+    "site:machupicchu",
+    "site:muraille",
+    "site:christ",
+    "site:colisee",
+    "site:eiffel",
+    "site:grandcanyon",
+    "site:niagara",
+    "site:liberte",
+    "site:msm",
+    "site:pilat",
+    "site:bluelagoon",
+    "site:geiranger",
+    "site:merzouga",
+    "site:opera_sydney",
+    "site:burj",
+    "tel:polaire",
+    "tel:lune",
+    "tel:vol"
+   ]
+  },
+  {
+   "k": "merveilles",
+   "t": "Les merveilles du monde",
+   "d": "Les lieux qui font rêver, de Gizeh à Rio",
+   "ic": "globe",
+   "ids": [
+    "site:gizeh",
+    "site:tajmahal",
+    "site:machupicchu",
+    "site:muraille",
+    "site:christ",
+    "site:colisee",
+    "site:acropole",
+    "site:grandcanyon",
+    "site:niagara",
+    "site:goldengate",
+    "site:opera_sydney",
+    "site:liberte",
+    "site:sagrada",
+    "site:alhambra",
+    "site:eiffel",
+    "site:msm"
+   ]
+  },
+  {
+   "k": "france",
+   "t": "Le tour de France",
+   "d": "Les plus beaux coins de France",
+   "ic": "flag",
+   "ids": [
+    "site:msm",
+    "site:chambord",
+    "site:pontdugard",
+    "site:carcassonne",
+    "site:verdon",
+    "site:pilat",
+    "site:falaises",
+    "site:calanques",
+    "site:gavarnie",
+    "site:montblanc",
+    "site:versailles",
+    "site:papes",
+    "site:cathstras",
+    "site:alpedhuez",
+    "site:tourmalet",
+    "site:bonnemere"
+   ]
+  },
+  {
+   "k": "saveurs",
+   "t": "Le tour du monde des saveurs",
+   "d": "Les spécialités à goûter sur place",
+   "ic": "bowl",
+   "ids": [
+    "honneur:food:bouillabaisse",
+    "honneur:food:socca",
+    "honneur:food:cassoulet",
+    "honneur:food:canele",
+    "honneur:food:flammekueche",
+    "honneur:food:quenelle",
+    "honneur:food:kouign",
+    "honneur:food:gaufre",
+    "honneur:food:nata",
+    "honneur:food:tapas",
+    "honneur:food:paella",
+    "honneur:food:gelato",
+    "honneur:food:pizza",
+    "honneur:food:tea",
+    "honneur:food:bagel",
+    "honneur:food:poutine",
+    "honneur:food:ramen",
+    "honneur:food:marche_nuit"
+   ]
+  },
+  {
+   "k": "ciel",
+   "t": "Les yeux vers le ciel",
+   "d": "Soleil, lune et altitude, mesurés par ton téléphone",
+   "ic": "moon",
+   "ids": [
+    "tel:lever",
+    "tel:coucher",
+    "tel:lune",
+    "tel:solstice_ete",
+    "tel:solstice_hiver",
+    "tel:equinoxe",
+    "tel:alt1000",
+    "tel:alt2000",
+    "tel:vol",
+    "tel:greenwich",
+    "tel:tropiques",
+    "tel:horloge"
+   ]
+  }
+ ],
+ "CAT_COL": {
+  "voyage": [
+   "#B5CCEC",
+   "#93AEDB"
+  ],
+  "nature": [
+   "#80CB9E",
+   "#5FAF81"
+  ],
+  "food": [
+   "#F27A3D",
+   "#D9622A"
+  ],
+  "culture": [
+   "#C8B8F6",
+   "#AA97E6"
+  ],
+  "social": [
+   "#F4C5DF",
+   "#E2A6C8"
+  ],
+  "sport": [
+   "#F2645A",
+   "#D84B42"
+  ],
+  "mental": [
+   "#96DCD3",
+   "#72C2B8"
+  ],
+  "defis": [
+   "#F3EF5C",
+   "#D9D53F"
+  ],
+  "carriere": [
+   "#C9896B",
+   "#AE6F53"
+  ],
+  "createurs": [
+   "#C8EA6A",
+   "#ABCF4C"
+  ],
+  "argent": [
+   "#5B7CF6",
+   "#4462DA"
+  ],
+  "luxe": [
+   "#E5D4B4",
+   "#CDB994"
+  ],
+  "secrets": [
+   "#BDBDB8",
+   "#9D9D98"
+  ],
+  "hiver": [
+   "#CFE3F7",
+   "#AFCBEA"
+  ],
+  "printemps": [
+   "#F4C5DF",
+   "#E2A6C8"
+  ],
+  "ete": [
+   "#F3EF5C",
+   "#D9D53F"
+  ],
+  "automne": [
+   "#F27A3D",
+   "#D9622A"
+  ]
+ },
+ "LOCAL": [
+  [
+   "food",
+   "bouillabaisse",
+   "Bouillabaisse",
+   "Manger une bouillabaisse à Marseille",
+   "🍲",
+   2,
+   [
+    "Marseille"
+   ]
+  ],
+  [
+   "food",
+   "panisse",
+   "Panisses",
+   "Goûter des panisses à Marseille",
+   "🍟",
+   1,
+   [
+    "Marseille"
+   ]
+  ],
+  [
+   "culture",
+   "ferryboat",
+   "Ferry boat",
+   "Traverser le Vieux-Port en ferry boat",
+   "⛴️",
+   1,
+   [
+    "Marseille"
+   ]
+  ],
+  [
+   "sport",
+   "calanque_kayak",
+   "Calanques en kayak",
+   "Pagayer jusqu'à une calanque",
+   "🛶",
+   2,
+   [
+    "Marseille",
+    "Toulon"
+   ]
+  ],
+  [
+   "food",
+   "socca",
+   "Socca",
+   "Manger une socca dans le Vieux-Nice",
+   "🫓",
+   1,
+   [
+    "Nice",
+    "Menton"
+   ]
+  ],
+  [
+   "food",
+   "cassoulet",
+   "Cassoulet",
+   "Manger un cassoulet dans le Sud-Ouest",
+   "🍲",
+   1,
+   [
+    "Toulouse",
+    "Carcassonne"
+   ]
+  ],
+  [
+   "food",
+   "canele",
+   "Canelé",
+   "Goûter un canelé à Bordeaux",
+   "🧁",
+   1,
+   [
+    "Bordeaux"
+   ]
+  ],
+  [
+   "food",
+   "flammekueche",
+   "Tarte flambée",
+   "Manger une tarte flambée en Alsace",
+   "🍕",
+   1,
+   [
+    "Strasbourg",
+    "Colmar",
+    "Mulhouse"
+   ]
+  ],
+  [
+   "culture",
+   "marche_noel",
+   "Marché de Noël",
+   "Flâner dans un marché de Noël alsacien",
+   "🎄",
+   2,
+   [
+    "Strasbourg",
+    "Colmar",
+    "Mulhouse"
+   ]
+  ],
+  [
+   "food",
+   "welsh",
+   "Welsh",
+   "Manger un welsh dans le Nord",
+   "🧀",
+   1,
+   [
+    "Lille",
+    "Dunkerque",
+    "Calais"
+   ]
+  ],
+  [
+   "culture",
+   "bateau_seine",
+   "Au fil de la Seine",
+   "Faire une croisière sur la Seine",
+   "🛳️",
+   1,
+   [
+    "Paris",
+    "Rouen"
+   ]
+  ],
+  [
+   "food",
+   "croissant",
+   "Terrasse parisienne",
+   "Prendre un croissant en terrasse à Paris",
+   "🥐",
+   1,
+   [
+    "Paris"
+   ]
+  ],
+  [
+   "culture",
+   "eiffel_nuit",
+   "Paris scintille",
+   "Voir la tour Eiffel scintiller la nuit",
+   "✨",
+   1,
+   [
+    "Paris"
+   ]
+  ],
+  [
+   "food",
+   "quenelle",
+   "Quenelle",
+   "Goûter une quenelle à Lyon",
+   "🥟",
+   1,
+   [
+    "Lyon"
+   ]
+  ],
+  [
+   "culture",
+   "lumieres",
+   "Fête des Lumières",
+   "Vivre la Fête des Lumières à Lyon",
+   "🕯️",
+   3,
+   [
+    "Lyon"
+   ]
+  ],
+  [
+   "food",
+   "kouign",
+   "Kouign-amann",
+   "Goûter un kouign-amann en Bretagne",
+   "🥐",
+   1,
+   [
+    "Brest",
+    "Quimper",
+    "Rennes",
+    "Vannes",
+    "Lorient",
+    "Saint-Malo"
+   ]
+  ],
+  [
+   "food",
+   "calisson",
+   "Calisson",
+   "Goûter un calisson à Aix",
+   "🍬",
+   1,
+   [
+    "Aix-en-Provence"
+   ]
+  ],
+  [
+   "culture",
+   "festival_avignon",
+   "Festival d'Avignon",
+   "Voir un spectacle au festival d'Avignon",
+   "🎭",
+   3,
+   [
+    "Avignon"
+   ]
+  ],
+  [
+   "culture",
+   "marches_cannes",
+   "Montée des marches",
+   "Monter les marches du Palais des festivals",
+   "🎬",
+   2,
+   [
+    "Cannes"
+   ]
+  ],
+  [
+   "food",
+   "fondue",
+   "Fondue savoyarde",
+   "Manger une fondue à la montagne",
+   "🫕",
+   1,
+   [
+    "Annecy",
+    "Chamonix",
+    "Grenoble",
+    "Genève"
+   ]
+  ],
+  [
+   "sport",
+   "surf_basque",
+   "Vague basque",
+   "Surfer sur la côte basque",
+   "🏄",
+   2,
+   [
+    "Biarritz",
+    "Bayonne"
+   ]
+  ],
+  [
+   "food",
+   "pintxos",
+   "Pintxos",
+   "Manger des pintxos au Pays basque",
+   "🍢",
+   1,
+   [
+    "Biarritz",
+    "Bayonne"
+   ]
+  ],
+  [
+   "food",
+   "gaufre",
+   "Gaufre",
+   "Manger une vraie gaufre en Belgique",
+   "🧇",
+   1,
+   [
+    "Bruxelles",
+    "Liège",
+    "Bruges",
+    "Anvers"
+   ]
+  ],
+  [
+   "food",
+   "frites_belges",
+   "Frites belges",
+   "Manger des frites dans une friterie belge",
+   "🍟",
+   1,
+   [
+    "Bruxelles",
+    "Liège",
+    "Bruges",
+    "Anvers"
+   ]
+  ],
+  [
+   "food",
+   "nata",
+   "Pastel de nata",
+   "Goûter un pastel de nata au Portugal",
+   "🥧",
+   1,
+   [
+    "Lisbonne",
+    "Porto"
+   ]
+  ],
+  [
+   "culture",
+   "tram28",
+   "Tram 28",
+   "Monter dans le tram 28 de Lisbonne",
+   "🚋",
+   1,
+   [
+    "Lisbonne"
+   ]
+  ],
+  [
+   "culture",
+   "fado",
+   "Fado",
+   "Écouter du fado au Portugal",
+   "🎶",
+   2,
+   [
+    "Lisbonne",
+    "Porto"
+   ]
+  ],
+  [
+   "food",
+   "tapas",
+   "Tournée de tapas",
+   "Faire une tournée de tapas en Espagne",
+   "🍢",
+   1,
+   [
+    "Madrid",
+    "Barcelone",
+    "Séville",
+    "Valence",
+    "Malaga"
+   ]
+  ],
+  [
+   "food",
+   "paella",
+   "Paella",
+   "Manger une paella à Valence",
+   "🥘",
+   2,
+   [
+    "Valence"
+   ]
+  ],
+  [
+   "food",
+   "churros",
+   "Churros",
+   "Tremper des churros dans du chocolat chaud",
+   "🍫",
+   1,
+   [
+    "Madrid",
+    "Barcelone",
+    "Séville"
+   ]
+  ],
+  [
+   "culture",
+   "flamenco",
+   "Flamenco",
+   "Assister à un spectacle de flamenco",
+   "💃",
+   2,
+   [
+    "Séville",
+    "Madrid"
+   ]
+  ],
+  [
+   "food",
+   "gelato",
+   "Gelato",
+   "Manger une glace artisanale en Italie",
+   "🍨",
+   1,
+   [
+    "Rome",
+    "Florence",
+    "Venise",
+    "Milan",
+    "Naples"
+   ]
+  ],
+  [
+   "culture",
+   "trevi",
+   "Une pièce dans la fontaine",
+   "Lancer une pièce dans la fontaine de Trevi",
+   "🪙",
+   1,
+   [
+    "Rome"
+   ]
+  ],
+  [
+   "culture",
+   "gondole",
+   "Gondole",
+   "Faire un tour en gondole",
+   "🛶",
+   3,
+   [
+    "Venise"
+   ]
+  ],
+  [
+   "food",
+   "tea",
+   "Afternoon tea",
+   "Prendre un afternoon tea à Londres",
+   "🫖",
+   2,
+   [
+    "Londres"
+   ]
+  ],
+  [
+   "food",
+   "fishchips",
+   "Fish and chips",
+   "Manger un fish and chips",
+   "🐟",
+   1,
+   [
+    "Londres",
+    "Édimbourg",
+    "Manchester",
+    "Dublin"
+   ]
+  ],
+  [
+   "food",
+   "pub",
+   "Pinte au pub",
+   "Boire une pinte dans un vrai pub",
+   "🍺",
+   1,
+   [
+    "Dublin",
+    "Londres",
+    "Édimbourg",
+    "Manchester"
+   ]
+  ],
+  [
+   "sport",
+   "velo_canaux",
+   "Le long des canaux",
+   "Faire du vélo le long des canaux d'Amsterdam",
+   "🚲",
+   1,
+   [
+    "Amsterdam"
+   ]
+  ],
+  [
+   "food",
+   "biergarten",
+   "Biergarten",
+   "Trinquer dans un biergarten",
+   "🍺",
+   1,
+   [
+    "Munich",
+    "Berlin",
+    "Hambourg"
+   ]
+  ],
+  [
+   "culture",
+   "concert_vienne",
+   "Valse viennoise",
+   "Assister à un concert classique en Europe centrale",
+   "🎻",
+   2,
+   [
+    "Vienne",
+    "Prague",
+    "Budapest"
+   ]
+  ],
+  [
+   "mental",
+   "bains",
+   "Bains thermaux",
+   "Te détendre dans des bains thermaux",
+   "♨️",
+   2,
+   [
+    "Budapest",
+    "Reykjavik"
+   ]
+  ],
+  [
+   "mental",
+   "hammam",
+   "Hammam",
+   "Passer au hammam",
+   "🧖",
+   2,
+   [
+    "Istanbul",
+    "Marrakech",
+    "Casablanca",
+    "Rabat",
+    "Tunis",
+    "Alger"
+   ]
+  ],
+  [
+   "food",
+   "the_menthe",
+   "Thé à la menthe",
+   "Boire un thé à la menthe sur une place animée",
+   "🍵",
+   1,
+   [
+    "Marrakech",
+    "Casablanca",
+    "Rabat",
+    "Tunis",
+    "Alger"
+   ]
+  ],
+  [
+   "food",
+   "bagel",
+   "Bagel new-yorkais",
+   "Manger un bagel à New York",
+   "🥯",
+   1,
+   [
+    "New York"
+   ]
+  ],
+  [
+   "sport",
+   "central_park",
+   "Central Park à vélo",
+   "Faire le tour de Central Park",
+   "🚲",
+   1,
+   [
+    "New York"
+   ]
+  ],
+  [
+   "food",
+   "poutine",
+   "Poutine",
+   "Manger une poutine au Québec",
+   "🍟",
+   1,
+   [
+    "Montréal",
+    "Québec"
+   ]
+  ],
+  [
+   "mental",
+   "onsen",
+   "Onsen",
+   "Te baigner dans un onsen",
+   "♨️",
+   3,
+   [
+    "Tokyo",
+    "Kyoto"
+   ]
+  ],
+  [
+   "culture",
+   "torii",
+   "Mille torii",
+   "Marcher sous les torii de Fushimi Inari",
+   "⛩️",
+   3,
+   [
+    "Kyoto"
+   ]
+  ],
+  [
+   "food",
+   "marche_nuit",
+   "Marché de nuit",
+   "Manger dans un marché de nuit en Asie",
+   "🍜",
+   2,
+   [
+    "Bangkok",
+    "Hong Kong",
+    "Singapour",
+    "Séoul"
+   ]
+  ],
+  [
+   "nature",
+   "lagon",
+   "Lagon turquoise",
+   "Nager dans un lagon",
+   "🏝️",
+   3,
+   [
+    "Papeete",
+    "Nouméa",
+    "Maldives (Malé)",
+    "Bali (Denpasar)"
+   ]
+  ],
+  [
+   "food",
+   "tipunch",
+   "Ti-punch",
+   "Goûter un ti-punch aux Antilles",
+   "🍹",
+   1,
+   [
+    "Fort-de-France",
+    "Pointe-à-Pitre"
+   ]
+  ],
+  [
+   "food",
+   "carry",
+   "Carry",
+   "Manger un carry à La Réunion",
+   "🍛",
+   1,
+   [
+    "Saint-Denis (La Réunion)"
+   ]
+  ]
+ ],
+ "SEASON_NAMES": {
+  "hiver": "Hiver",
+  "printemps": "Printemps",
+  "ete": "Été",
+  "automne": "Automne"
+ },
+ "SEASON_ICONS": {
+  "hiver": "❄️",
+  "printemps": "🌸",
+  "ete": "☀️",
+  "automne": "🍂"
+ },
+ "SEASON_AUTO": [
+  [
+   "explo",
+   "Explorateur de saison",
+   "Découvrir 3 nouvelles villes cette saison",
+   "🧭",
+   2,
+   "villes",
+   3
+  ],
+  [
+   "globe",
+   "Grand voyageur de saison",
+   "Découvrir 10 nouvelles villes cette saison",
+   "🌍",
+   4,
+   "villes",
+   10
+  ],
+  [
+   "assidu",
+   "Assidu",
+   "Être actif 20 jours différents cette saison",
+   "📆",
+   3,
+   "jours",
+   20
+  ],
+  [
+   "inarretable",
+   "Inarrêtable",
+   "Être actif 60 jours différents cette saison",
+   "🔥",
+   5,
+   "jours",
+   60
+  ],
+  [
+   "mythe",
+   "Chasseur de mythes",
+   "Débloquer 2 lieux mythiques cette saison",
+   "🏛️",
+   3,
+   "sites",
+   2
+  ],
+  [
+   "chelem",
+   "Grand chelem de saison",
+   "Débloquer 25 hauts faits cette saison",
+   "🏆",
+   4,
+   "tout",
+   25
+  ]
+ ],
+ "SEASON_HONOR": {
+  "hiver": [
+   [
+    "flocon",
+    "Premiers flocons",
+    "Te promener sous la neige",
+    "🌨️",
+    1
+   ],
+   [
+    "noel",
+    "Marché de Noël",
+    "Faire un marché de Noël",
+    "🎄",
+    1
+   ],
+   [
+    "bain",
+    "Plongeon du Nouvel An",
+    "Te baigner dehors en hiver",
+    "🥶",
+    4
+   ],
+   [
+    "raquettes",
+    "Raquettes",
+    "Faire une sortie en raquettes ou à ski",
+    "🎿",
+    2
+   ],
+   [
+    "patin",
+    "Patineur",
+    "Faire du patin à glace",
+    "⛸️",
+    1
+   ],
+   [
+    "soleil_hiver",
+    "Soleil d'hiver",
+    "Voir un lever de soleil en hiver",
+    "🌅",
+    2
+   ]
+  ],
+  "printemps": [
+   [
+    "fleurs",
+    "Floraison",
+    "Voir des cerisiers ou un champ de fleurs",
+    "🌸",
+    1
+   ],
+   [
+    "jardin",
+    "Main verte",
+    "Planter quelque chose",
+    "🌱",
+    1
+   ],
+   [
+    "pique_printemps",
+    "Premier pique-nique",
+    "Pique-niquer au soleil",
+    "🧺",
+    1
+   ],
+   [
+    "velo_printemps",
+    "Remise en selle",
+    "Faire 30 km à vélo",
+    "🚲",
+    2
+   ],
+   [
+    "rando_printemps",
+    "Sentiers en fleurs",
+    "Faire une randonnée de 15 km",
+    "🥾",
+    3
+   ],
+   [
+    "vide",
+    "Chineur",
+    "Faire un vide-grenier ou une brocante",
+    "🏷️",
+    1
+   ]
+  ],
+  "ete": [
+   [
+    "baignade_ete",
+    "Saison des bains",
+    "Te baigner 5 fois cet été",
+    "🏖️",
+    2
+   ],
+   [
+    "festival_ete",
+    "Festival d'été",
+    "Faire un festival en plein air",
+    "🎪",
+    2
+   ],
+   [
+    "etoiles_ete",
+    "Nuit des étoiles",
+    "Observer les étoiles filantes",
+    "🌠",
+    2
+   ],
+   [
+    "bivouac_ete",
+    "Belle étoile",
+    "Dormir dehors",
+    "⛺",
+    3
+   ],
+   [
+    "sunset",
+    "Coucher sur la mer",
+    "Voir le soleil se coucher sur la mer",
+    "🌇",
+    1
+   ],
+   [
+    "glace",
+    "Tour des glaciers",
+    "Goûter 5 glaciers différents",
+    "🍦",
+    2
+   ]
+  ],
+  "automne": [
+   [
+    "foret_automne",
+    "Forêt rousse",
+    "Marcher en forêt parmi les feuilles",
+    "🍁",
+    1
+   ],
+   [
+    "cueillette_automne",
+    "Cueillette d'automne",
+    "Ramasser châtaignes, champignons ou pommes",
+    "🌰",
+    2
+   ],
+   [
+    "vendanges",
+    "Vendanges",
+    "Participer à des vendanges ou visiter un vignoble",
+    "🍇",
+    2
+   ],
+   [
+    "pluie_automne",
+    "Imperméable",
+    "Courir sous la pluie",
+    "🌧️",
+    2
+   ],
+   [
+    "citrouille",
+    "Soupe maison",
+    "Cuisiner une soupe de saison",
+    "🎃",
+    1
+   ],
+   [
+    "brume",
+    "Matin brumeux",
+    "Sortir à l'aube un matin de brume",
+    "🌫️",
+    2
+   ]
+  ]
+ },
+ "SEASON_PLUS": [
+  [
+   "p_jours",
+   "Habitué de saison",
+   "Être actif 10 jours différents cette saison",
+   "📅",
+   2,
+   "jours",
+   10
+  ],
+  [
+   "p_villes",
+   "Explorateur+",
+   "Découvrir 5 nouvelles villes cette saison",
+   "🗺️",
+   3,
+   "villes",
+   5
+  ],
+  [
+   "p_tout",
+   "Collectionneur de saison",
+   "Débloquer 15 hauts faits cette saison",
+   "💎",
+   3,
+   "tout",
+   15
+  ],
+  [
+   "p_sites",
+   "Pèlerin des mythes",
+   "Débloquer 3 lieux mythiques cette saison",
+   "🏛️",
+   4,
+   "sites",
+   3
+  ]
+ ],
+ "SEASON_PLUS_HONOR": {
+  "hiver": [
+   [
+    "p_ciel",
+    "Ciel d'hiver",
+    "Observer un ciel étoilé loin des villes",
+    "🌌",
+    3
+   ],
+   [
+    "p_refuge",
+    "Nuit en refuge",
+    "Dormir dans un refuge de montagne",
+    "🛖",
+    4
+   ],
+   [
+    "p_cascade",
+    "Cascade de glace",
+    "Voir une cascade gelée",
+    "🧊",
+    2
+   ]
+  ],
+  "printemps": [
+   [
+    "p_aube",
+    "Aube de printemps",
+    "Voir le soleil se lever depuis un sommet",
+    "🌄",
+    3
+   ],
+   [
+    "p_frontale",
+    "À la frontale",
+    "Randonner de nuit à la lampe frontale",
+    "🔦",
+    3
+   ],
+   [
+    "p_paddle",
+    "Premier paddle",
+    "Faire du kayak ou du paddle",
+    "🛶",
+    2
+   ]
+  ],
+  "ete": [
+   [
+    "p_sauvage",
+    "Baignade sauvage",
+    "Te baigner dans une rivière ou un lac de montagne",
+    "🏞️",
+    2
+   ],
+   [
+    "p_minuit",
+    "Bain de minuit",
+    "Te baigner à la nuit tombée",
+    "🌙",
+    3
+   ],
+   [
+    "p_via",
+    "Via ferrata",
+    "Faire une via ferrata",
+    "🧗",
+    4
+   ]
+  ],
+  "automne": [
+   [
+    "p_brame",
+    "Brame du cerf",
+    "Écouter le brame du cerf en forêt",
+    "🦌",
+    3
+   ],
+   [
+    "p_champi",
+    "Panier de cèpes",
+    "Cueillir des champignons avec un connaisseur",
+    "🍄",
+    2
+   ],
+   [
+    "p_nuages",
+    "Mer de nuages",
+    "Voir une mer de nuages depuis un sommet",
+    "☁️",
+    4
+   ]
+  ]
+ },
+ "HINTS": {
+  "levetot": "Le monde appartient à ceux qui se lèvent tôt.",
+  "noctambule": "Certaines découvertes se font quand la ville dort.",
+  "collection25": "Un quart de centaine de hauts faits, et quelque chose se passe.",
+  "cent": "Tout. Absolument tout.",
+  "minuit": "Quand les deux aiguilles se rejoignent tout en haut.",
+  "vendredi13": "Un jour que les superstitieux préfèrent passer au lit.",
+  "nouvelan": "Le tout premier jour de l'année.",
+  "valentin": "La ville lumière, le jour des amoureux.",
+  "anniv": "Le jour de sortie d'un jeu très attendu, pendant que les autres jouent.",
+  "rafale": "Tout dans la même journée, sans souffler.",
+  "mille": "Un nombre rond, avec trois zéros.",
+  "dixmille": "Un nombre rond, avec quatre zéros."
+ },
+ "METAS": [
+  [
+   "tdf",
+   "Tour de France des métropoles",
+   "voyage",
+   "Découvrir les 10 plus grandes villes de France",
+   "🇫🇷",
+   4,
+   [
+    "ville:Paris",
+    "ville:Marseille",
+    "ville:Lyon",
+    "ville:Toulouse",
+    "ville:Nice",
+    "ville:Nantes",
+    "ville:Strasbourg",
+    "ville:Montpellier",
+    "ville:Bordeaux",
+    "ville:Lille"
+   ]
+  ],
+  [
+   "normandie",
+   "Normand d'adoption",
+   "voyage",
+   "Faire le tour de la Normandie",
+   "🍏",
+   3,
+   [
+    "ville:Rouen",
+    "ville:Caen",
+    "ville:Le Havre",
+    "ville:Deauville",
+    "ville:Honfleur",
+    "ville:Étretat",
+    "ville:Le Mont-Saint-Michel"
+   ]
+  ],
+  [
+   "bretagne",
+   "Breton de cœur",
+   "voyage",
+   "Faire le tour de la Bretagne",
+   "⚓",
+   3,
+   [
+    "ville:Rennes",
+    "ville:Brest",
+    "ville:Saint-Malo",
+    "ville:Quimper",
+    "ville:Vannes",
+    "ville:Lorient"
+   ]
+  ],
+  [
+   "azur",
+   "Riviera",
+   "voyage",
+   "Arpenter la Côte d'Azur",
+   "🌴",
+   3,
+   [
+    "ville:Nice",
+    "ville:Cannes",
+    "ville:Menton",
+    "ville:Monaco",
+    "ville:Saint-Tropez",
+    "ville:Toulon"
+   ]
+  ],
+  [
+   "outremer",
+   "Outre-mer",
+   "voyage",
+   "Visiter les grands territoires d'outre-mer",
+   "🏝️",
+   5,
+   [
+    "ville:Saint-Denis (La Réunion)",
+    "ville:Fort-de-France",
+    "ville:Pointe-à-Pitre",
+    "ville:Cayenne",
+    "ville:Nouméa",
+    "ville:Papeete"
+   ]
+  ],
+  [
+   "capitales",
+   "Capitales d'Europe",
+   "voyage",
+   "Visiter 10 capitales européennes",
+   "🇪🇺",
+   4,
+   [
+    "ville:Paris",
+    "ville:Bruxelles",
+    "ville:Londres",
+    "ville:Madrid",
+    "ville:Rome",
+    "ville:Berlin",
+    "ville:Amsterdam",
+    "ville:Lisbonne",
+    "ville:Vienne",
+    "ville:Prague"
+   ]
+  ],
+  [
+   "nordique",
+   "Grand Nord",
+   "voyage",
+   "Visiter les capitales nordiques",
+   "🧊",
+   4,
+   [
+    "ville:Copenhague",
+    "ville:Stockholm",
+    "ville:Oslo",
+    "ville:Helsinki",
+    "ville:Reykjavik"
+   ]
+  ],
+  [
+   "tdm",
+   "Tour du monde",
+   "voyage",
+   "Une ville sur chaque continent",
+   "🌐",
+   5,
+   [
+    "ville:Paris",
+    "ville:New York",
+    "ville:Rio de Janeiro",
+    "ville:Tokyo",
+    "ville:Le Cap",
+    "ville:Sydney"
+   ]
+  ],
+  [
+   "parisien",
+   "Paris éternel",
+   "culture",
+   "Voir tous les monuments de Paris",
+   "🗼",
+   3,
+   [
+    "site:eiffel",
+    "site:louvre",
+    "site:arc",
+    "site:sacrecoeur",
+    "site:notredame",
+    "site:versailles"
+   ]
+  ],
+  [
+   "merveilles",
+   "Sept merveilles",
+   "culture",
+   "Voir les merveilles du monde",
+   "🗿",
+   5,
+   [
+    "site:muraille",
+    "site:christ",
+    "site:machupicchu",
+    "site:tajmahal",
+    "site:colisee",
+    "site:gizeh"
+   ]
+  ],
+  [
+   "stades",
+   "Stades de légende",
+   "sport",
+   "Entrer dans les stades mythiques",
+   "🏟️",
+   4,
+   [
+    "site:sdf",
+    "site:parc",
+    "site:velodrome",
+    "site:bernabeu",
+    "site:campnou",
+    "site:wembley",
+    "site:oldtrafford"
+   ]
+  ],
+  [
+   "couronne",
+   "Triple couronne",
+   "sport",
+   "Marathon, triathlon et sommet de 4 000 m",
+   "👑",
+   5,
+   [
+    "honneur:sport:marathon",
+    "honneur:sport:triathlon",
+    "honneur:sport:4000"
+   ]
+  ],
+  [
+   "nature_sauvage",
+   "Nature sauvage",
+   "nature",
+   "Les grands paysages de France",
+   "🏞️",
+   3,
+   [
+    "site:montblanc",
+    "site:verdon",
+    "site:pilat",
+    "site:falaises",
+    "site:calanques",
+    "site:gavarnie"
+   ]
+  ],
+  [
+   "esprit",
+   "Esprit sain",
+   "mental",
+   "Les fondations d'un mental solide",
+   "🧠",
+   4,
+   [
+    "honneur:mental:meditation",
+    "honneur:mental:journal",
+    "honneur:mental:sommeil",
+    "honneur:mental:sucre",
+    "honneur:mental:digital",
+    "honneur:mental:gratitude"
+   ]
+  ],
+  [
+   "fortune",
+   "De zéro à millionnaire",
+   "argent",
+   "Toutes les étapes vers le million",
+   "💎",
+   5,
+   [
+    "honneur:argent:epargne1",
+    "honneur:argent:10k",
+    "honneur:argent:100k",
+    "honneur:argent:200k",
+    "honneur:argent:500k",
+    "honneur:argent:1m"
+   ]
+  ],
+  [
+   "createur",
+   "Créateur complet",
+   "createurs",
+   "Percer sur YouTube, TikTok et Instagram",
+   "📱",
+   5,
+   [
+    "honneur:createurs:yt10k",
+    "honneur:createurs:tt100k",
+    "honneur:createurs:ig100k"
+   ]
+  ]
+ ],
+ "LONG": [
+  [
+   "serie30",
+   "Un mois dehors",
+   "Être actif 30 jours d'affilée",
+   "🔥",
+   4,
+   "streak",
+   30
+  ],
+  [
+   "serie100",
+   "Cent jours",
+   "Être actif 100 jours d'affilée",
+   "💯",
+   5,
+   "streak",
+   100
+  ],
+  [
+   "serie365",
+   "Une année dehors",
+   "Être actif 365 jours d'affilée",
+   "🌞",
+   5,
+   "streak",
+   365
+  ],
+  [
+   "actif50",
+   "Habitué",
+   "Être actif 50 jours au total",
+   "🥾",
+   3,
+   "activeDays",
+   50
+  ],
+  [
+   "actif100",
+   "Pilier",
+   "Être actif 100 jours au total",
+   "🧱",
+   4,
+   "activeDays",
+   100
+  ],
+  [
+   "actif365",
+   "Vétéran",
+   "Être actif 365 jours au total",
+   "🎖️",
+   5,
+   "activeDays",
+   365
+  ],
+  [
+   "semaines12",
+   "Trimestre nomade",
+   "Découvrir une ville sur 12 semaines différentes",
+   "📅",
+   3,
+   "cityWeeks",
+   12
+  ],
+  [
+   "semaines52",
+   "52 semaines, 52 villes",
+   "Découvrir une ville sur 52 semaines différentes",
+   "🗓️",
+   5,
+   "cityWeeks",
+   52
+  ],
+  [
+   "saisons4",
+   "Quatre saisons",
+   "Être actif au printemps, en été, en automne et en hiver",
+   "🍂",
+   3,
+   "seasonTypes",
+   4
+  ],
+  [
+   "annees3",
+   "Fidèle",
+   "Être actif sur 3 années différentes",
+   "🏅",
+   4,
+   "years",
+   3
+  ],
+  [
+   "annees10",
+   "Une décennie dehors",
+   "Être actif sur 10 années différentes",
+   "🏆",
+   5,
+   "years",
+   10
+  ],
+  [
+   "paysan",
+   "Un pays par an",
+   "Découvrir un nouveau pays sur 3 années différentes",
+   "🛂",
+   4,
+   "countryYears",
+   3
+  ],
+  [
+   "anciennete1",
+   "Membre depuis 1 an",
+   "Chasser des hauts faits depuis un an",
+   "🎂",
+   3,
+   "memberDays",
+   365
+  ],
+  [
+   "anciennete5",
+   "5 ans de chasse",
+   "Chasser des hauts faits depuis cinq ans",
+   "🎉",
+   5,
+   "memberDays",
+   1825
+  ]
+ ],
+ "COAST": [
+  "Marseille",
+  "Nice",
+  "Toulon",
+  "Montpellier",
+  "Le Havre",
+  "Brest",
+  "La Rochelle",
+  "Biarritz",
+  "Saint-Malo",
+  "Ajaccio",
+  "Bastia",
+  "Bonifacio",
+  "Cannes",
+  "Saint-Tropez",
+  "Menton",
+  "Calais",
+  "Dunkerque",
+  "Bayonne",
+  "Lorient",
+  "Vannes",
+  "Deauville",
+  "Étretat",
+  "Honfleur",
+  "Le Mont-Saint-Michel",
+  "Monaco",
+  "Saint-Denis (La Réunion)",
+  "Fort-de-France",
+  "Pointe-à-Pitre",
+  "Cayenne",
+  "Nouméa",
+  "Papeete",
+  "Barcelone",
+  "Lisbonne",
+  "Porto",
+  "Naples",
+  "Venise",
+  "Athènes",
+  "Santorin",
+  "Dubrovnik",
+  "Malaga",
+  "Valence",
+  "Palma",
+  "Ibiza",
+  "Reykjavik",
+  "Istanbul",
+  "Casablanca",
+  "Rabat",
+  "Tunis",
+  "Alger",
+  "Dakar",
+  "Abidjan",
+  "Le Cap",
+  "Miami",
+  "Los Angeles",
+  "San Francisco",
+  "New York",
+  "Rio de Janeiro",
+  "Sydney",
+  "Singapour",
+  "Hong Kong",
+  "Dubaï",
+  "Doha",
+  "Abou Dhabi",
+  "Maldives (Malé)",
+  "Bali (Denpasar)",
+  "Copenhague",
+  "Helsinki",
+  "Stockholm",
+  "Oslo",
+  "Édimbourg"
+ ],
+ "MOUNT": [
+  "Grenoble",
+  "Chamonix",
+  "Annecy",
+  "Lourdes",
+  "Pau",
+  "Clermont-Ferrand",
+  "Genève",
+  "Lausanne",
+  "Berne",
+  "Zurich",
+  "Reykjavik",
+  "Le Cap"
+ ],
+ "TAG_HONOR": {
+  "mer": [
+   "honneur:sport:baignade",
+   "honneur:sport:kayak",
+   "honneur:sport:plongee",
+   "honneur:nature:coucher",
+   "honneur:food:huitres"
+  ],
+  "montagne": [
+   "honneur:sport:rando",
+   "honneur:sport:sommet",
+   "honneur:sport:via",
+   "honneur:sport:ski"
+  ],
+  "capitale": [
+   "honneur:culture:musee",
+   "honneur:culture:opera",
+   "honneur:culture:visite"
+  ],
+  "ville": [
+   "honneur:food:marche",
+   "honneur:culture:concert",
+   "honneur:social:inconnu"
+  ]
+ },
+ "CITY_HONOR": {
+  "Lyon": [
+   "honneur:food:bouchon"
+  ],
+  "Naples": [
+   "honneur:food:pizza"
+  ],
+  "Tokyo": [
+   "honneur:food:ramen",
+   "honneur:food:omakase"
+  ],
+  "Kyoto": [
+   "honneur:food:ramen"
+  ],
+  "Bordeaux": [
+   "honneur:food:vin"
+  ],
+  "Reims": [
+   "honneur:luxe:champagne"
+  ],
+  "Monaco": [
+   "honneur:luxe:monaco_gp"
+  ],
+  "Rennes": [
+   "honneur:food:crepe"
+  ],
+  "Brest": [
+   "honneur:food:crepe"
+  ],
+  "Quimper": [
+   "honneur:food:crepe"
+  ],
+  "Vannes": [
+   "honneur:food:crepe"
+  ],
+  "Lorient": [
+   "honneur:food:crepe"
+  ],
+  "Saint-Malo": [
+   "honneur:food:crepe"
+  ],
+  "Chamonix": [
+   "honneur:nature:glacier"
+  ],
+  "Reykjavik": [
+   "honneur:nature:aurore",
+   "honneur:nature:volcan"
+  ],
+  "Clermont-Ferrand": [
+   "honneur:nature:volcan"
+  ],
+  "Saint-Denis (La Réunion)": [
+   "honneur:nature:volcan"
+  ],
+  "Dubaï": [
+   "honneur:nature:desert"
+  ],
+  "Marrakech": [
+   "honneur:nature:desert",
+   "honneur:food:streetfood"
+  ],
+  "Bangkok": [
+   "honneur:food:streetfood"
+  ],
+  "Singapour": [
+   "honneur:food:streetfood"
+  ],
+  "Rome": [
+   "honneur:culture:merveille"
+  ],
+  "Le Caire": [
+   "honneur:culture:merveille"
+  ],
+  "Rio de Janeiro": [
+   "honneur:culture:merveille"
+  ],
+  "New Delhi": [
+   "honneur:culture:merveille"
+  ],
+  "Pékin": [
+   "honneur:culture:merveille"
+  ],
+  "Saint-Tropez": [
+   "honneur:luxe:yacht"
+  ],
+  "Cannes": [
+   "honneur:luxe:yacht"
+  ],
+  "Paris": [
+   "honneur:sport:marathon"
+  ],
+  "New York": [
+   "honneur:sport:marathon"
+  ]
+ },
+ "SITE_WIKI": {
+  "louvre": [
+   "",
+   "Musée du Louvre",
+   "Musée du Louvre",
+   ""
+  ],
+  "eiffel": [
+   "",
+   "Tour Eiffel",
+   "Tour Eiffel",
+   ""
+  ],
+  "arc": [
+   "",
+   "Arc de triomphe de l'Étoile",
+   "Arc de triomphe de l'Étoile",
+   ""
+  ],
+  "sacrecoeur": [
+   "",
+   "Basilique du Sacré-Cœur de Montmartre",
+   "Basilique du Sacré-Cœur de Montmartre",
+   ""
+  ],
+  "notredame": [
+   "",
+   "Cathédrale Notre-Dame de Paris",
+   "Cathédrale Notre-Dame de Paris",
+   ""
+  ],
+  "versailles": [
+   "",
+   "Château de Versailles",
+   "Château de Versailles",
+   ""
+  ],
+  "msm": [
+   "",
+   "Mont-Saint-Michel",
+   "Mont-Saint-Michel",
+   ""
+  ],
+  "chambord": [
+   "",
+   "Château de Chambord",
+   "Château de Chambord",
+   ""
+  ],
+  "pontdugard": [
+   "",
+   "Pont du Gard",
+   "Pont du Gard",
+   ""
+  ],
+  "carcassonne": [
+   "",
+   "Cité de Carcassonne",
+   "Cité de Carcassonne",
+   ""
+  ],
+  "colisee": [
+   "",
+   "Colisée",
+   "Colisée",
+   ""
+  ],
+  "vatican": [
+   "",
+   "Chapelle Sixtine",
+   "Chapelle Sixtine",
+   ""
+  ],
+  "pise": [
+   "",
+   "Tour de Pise",
+   "Tour de Pise",
+   ""
+  ],
+  "sagrada": [
+   "",
+   "Sagrada Família",
+   "Sagrada Família",
+   ""
+  ],
+  "alhambra": [
+   "",
+   "Alhambra",
+   "Alhambra (Grenade)",
+   ""
+  ],
+  "bigben": [
+   "",
+   "Big Ben",
+   "Big Ben",
+   ""
+  ],
+  "acropole": [
+   "",
+   "Acropole d'Athènes",
+   "Acropole d'Athènes",
+   ""
+  ],
+  "brandebourg": [
+   "",
+   "Porte de Brandebourg",
+   "Porte de Brandebourg",
+   ""
+  ],
+  "atomium": [
+   "",
+   "Atomium",
+   "Atomium",
+   ""
+  ],
+  "liberte": [
+   "",
+   "Statue de la Liberté",
+   "Statue de la Liberté",
+   ""
+  ],
+  "timessquare": [
+   "",
+   "Times Square",
+   "Times Square",
+   ""
+  ],
+  "goldengate": [
+   "",
+   "Golden Gate Bridge",
+   "Golden Gate Bridge",
+   ""
+  ],
+  "gizeh": [
+   "",
+   "Pyramides de Gizeh",
+   "Pyramide de Khéops",
+   ""
+  ],
+  "tajmahal": [
+   "",
+   "Taj Mahal",
+   "Taj Mahal",
+   ""
+  ],
+  "muraille": [
+   "",
+   "Grande Muraille",
+   "Grande Muraille",
+   ""
+  ],
+  "christ": [
+   "",
+   "Christ Rédempteur",
+   "Christ Rédempteur (Rio de Janeiro)",
+   ""
+  ],
+  "machupicchu": [
+   "",
+   "Machu Picchu",
+   "Machu Picchu",
+   ""
+  ],
+  "opera_sydney": [
+   "",
+   "Opéra de Sydney",
+   "Opéra de Sydney",
+   ""
+  ],
+  "shibuya": [
+   "",
+   "Shibuya Crossing",
+   "",
+   "Shibuya Crossing"
+  ],
+  "burj": [
+   "",
+   "Burj Khalifa",
+   "Burj Khalifa",
+   ""
+  ],
+  "montecarlo": [
+   "",
+   "Casino de Monte-Carlo",
+   "Casino de Monte-Carlo",
+   ""
+  ],
+  "vendome": [
+   "",
+   "Place Vendôme",
+   "Place Vendôme",
+   ""
+  ],
+  "montaigne": [
+   "",
+   "Avenue Montaigne",
+   "Avenue Montaigne",
+   ""
+  ],
+  "croisette": [
+   "",
+   "Boulevard de la Croisette",
+   "Boulevard de la Croisette",
+   ""
+  ],
+  "burjarab": [
+   "",
+   "Burj Al Arab",
+   "Burj Al Arab",
+   ""
+  ],
+  "rodeo": [
+   "",
+   "Rodeo Drive",
+   "Rodeo Drive",
+   ""
+  ],
+  "montblanc": [
+   "",
+   "Mont Blanc",
+   "Mont Blanc",
+   ""
+  ],
+  "verdon": [
+   "",
+   "Gorges du Verdon",
+   "Gorges du Verdon",
+   ""
+  ],
+  "pilat": [
+   "",
+   "Dune du Pilat",
+   "Dune du Pilat",
+   ""
+  ],
+  "falaises": [
+   "",
+   "Falaises d'Étretat",
+   "Étretat",
+   ""
+  ],
+  "calanques": [
+   "",
+   "Calanques de Marseille",
+   "Massif des Calanques",
+   ""
+  ],
+  "gavarnie": [
+   "",
+   "Cirque de Gavarnie",
+   "Cirque de Gavarnie",
+   ""
+  ],
+  "fournaise": [
+   "",
+   "Piton de la Fournaise",
+   "Piton de la Fournaise",
+   ""
+  ],
+  "bluelagoon": [
+   "",
+   "Blue Lagoon",
+   "Lagon bleu (Islande)",
+   ""
+  ],
+  "geiranger": [
+   "",
+   "Geirangerfjord",
+   "Geirangerfjord",
+   ""
+  ],
+  "merzouga": [
+   "",
+   "Erg Chebbi",
+   "Erg Chebbi",
+   ""
+  ],
+  "niagara": [
+   "",
+   "Chutes du Niagara",
+   "Chutes du Niagara",
+   ""
+  ],
+  "grandcanyon": [
+   "",
+   "Grand Canyon",
+   "Grand Canyon",
+   ""
+  ],
+  "sdf": [
+   "",
+   "Stade de France",
+   "Stade de France",
+   ""
+  ],
+  "parc": [
+   "",
+   "Parc des Princes",
+   "Parc des Princes",
+   ""
+  ],
+  "rg": [
+   "",
+   "Stade Roland-Garros",
+   "Stade Roland-Garros",
+   ""
+  ],
+  "velodrome": [
+   "",
+   "Stade Vélodrome",
+   "Stade Vélodrome",
+   ""
+  ],
+  "bernabeu": [
+   "",
+   "Stade Santiago-Bernabéu",
+   "Stade Santiago-Bernabéu",
+   ""
+  ],
+  "campnou": [
+   "",
+   "Camp Nou",
+   "Camp Nou",
+   ""
+  ],
+  "wembley": [
+   "",
+   "Stade de Wembley",
+   "Stade de Wembley",
+   ""
+  ],
+  "oldtrafford": [
+   "",
+   "Old Trafford",
+   "Old Trafford",
+   ""
+  ],
+  "lemans": [
+   "",
+   "Circuit des 24 Heures du Mans",
+   "Circuit des 24 Heures du Mans",
+   ""
+  ],
+  "alpedhuez": [
+   "",
+   "Alpe d'Huez",
+   "Alpe d'Huez",
+   ""
+  ],
+  "tourmalet": [
+   "",
+   "Col du Tourmalet",
+   "Col du Tourmalet",
+   ""
+  ],
+  "bocuse": [
+   "",
+   "Halles de Lyon-Paul Bocuse",
+   "Halles de Lyon-Paul Bocuse",
+   ""
+  ],
+  "boqueria": [
+   "",
+   "Mercat de la Boqueria",
+   "Mercat de la Boqueria",
+   ""
+  ],
+  "borough": [
+   "",
+   "Borough Market",
+   "Borough Market",
+   ""
+  ],
+  "tsukiji": [
+   "",
+   "Marché de Tsukiji",
+   "Marché de Tsukiji",
+   ""
+  ],
+  "bonnemere": [
+   "",
+   "Notre-Dame-de-la-Garde",
+   "Basilique Notre-Dame-de-la-Garde",
+   ""
+  ],
+  "vieuxport": [
+   "",
+   "Vieux-Port de Marseille",
+   "Vieux-Port de Marseille",
+   ""
+  ],
+  "mucem": [
+   "",
+   "MuCEM",
+   "Musée des civilisations de l'Europe et de la Méditerranée",
+   ""
+  ],
+  "chateaudif": [
+   "",
+   "Château d'If",
+   "Château d'If",
+   ""
+  ],
+  "fourviere": [
+   "",
+   "Basilique Notre-Dame de Fourvière",
+   "Basilique Notre-Dame de Fourvière",
+   ""
+  ],
+  "vieuxlyon": [
+   "",
+   "Vieux Lyon",
+   "Vieux Lyon",
+   ""
+  ],
+  "teteor": [
+   "",
+   "Parc de la Tête d'or",
+   "Parc de la Tête d'or",
+   ""
+  ],
+  "miroir": [
+   "",
+   "Miroir d'eau de Bordeaux",
+   "Miroir d'eau (Bordeaux)",
+   ""
+  ],
+  "citeduvin": [
+   "",
+   "Cité du Vin",
+   "Cité du Vin",
+   ""
+  ],
+  "capitolet": [
+   "",
+   "Capitole de Toulouse",
+   "Capitole de Toulouse",
+   ""
+  ],
+  "citeespace": [
+   "",
+   "Cité de l'espace",
+   "Cité de l'espace",
+   ""
+  ],
+  "promenade": [
+   "",
+   "Promenade des Anglais",
+   "Promenade des Anglais",
+   ""
+  ],
+  "collinenice": [
+   "",
+   "Colline du Château",
+   "Colline du Château (Nice)",
+   ""
+  ],
+  "grandplace": [
+   "",
+   "Grand-Place de Lille",
+   "Place du Général-de-Gaulle (Lille)",
+   ""
+  ],
+  "cathstras": [
+   "",
+   "Cathédrale Notre-Dame de Strasbourg",
+   "Cathédrale Notre-Dame de Strasbourg",
+   ""
+  ],
+  "petitefrance": [
+   "",
+   "Petite France",
+   "Petite France (Strasbourg)",
+   ""
+  ],
+  "elephant": [
+   "",
+   "Les Machines de l'île",
+   "Les Machines de l'île",
+   ""
+  ],
+  "chateaunantes": [
+   "",
+   "Château des ducs de Bretagne",
+   "Château des ducs de Bretagne",
+   ""
+  ],
+  "cathrouen": [
+   "",
+   "Cathédrale Notre-Dame de Rouen",
+   "Cathédrale Notre-Dame de Rouen",
+   ""
+  ],
+  "groshorloge": [
+   "",
+   "Gros-Horloge",
+   "Gros-Horloge",
+   ""
+  ],
+  "comedie": [
+   "",
+   "Place de la Comédie",
+   "Place de la Comédie (Montpellier)",
+   ""
+  ],
+  "papes": [
+   "",
+   "Palais des papes",
+   "Palais des papes d'Avignon",
+   ""
+  ],
+  "cathreims": [
+   "",
+   "Cathédrale Notre-Dame de Reims",
+   "Cathédrale Notre-Dame de Reims",
+   ""
+  ],
+  "pompidou": [
+   "",
+   "Centre Pompidou",
+   "Centre Pompidou",
+   ""
+  ],
+  "garnier": [
+   "",
+   "Palais Garnier",
+   "Palais Garnier",
+   ""
+  ],
+  "luxembourg": [
+   "",
+   "Jardin du Luxembourg",
+   "Jardin du Luxembourg",
+   ""
+  ]
+ },
+ "CITY_WIKI": {
+  "Valence": "Valence (Espagne)",
+  "Luxembourg": "Luxembourg (ville)",
+  "Québec": "Québec (ville)",
+  "Ibiza": "Ibiza (ville)",
+  "Vienne": "Vienne (Autriche)",
+  "Bali (Denpasar)": "Bali",
+  "Maldives (Malé)": "Malé",
+  "Chamonix": "Chamonix-Mont-Blanc"
+ }
+}

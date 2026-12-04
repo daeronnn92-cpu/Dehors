@@ -1,0 +1,20 @@
+{
+  "name": "@dehors/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Données et règles du jeu Dehors, sans écran : partagées par l'app Expo et testées contre la PWA.",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "extract": "node scripts/extract.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "TZ=Europe/Paris vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "acorn": "8.19.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

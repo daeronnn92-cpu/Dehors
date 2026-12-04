@@ -1,0 +1,55 @@
+/** Distance en km entre deux points (formule de haversine). */
+export function km(a: number, b: number, c: number, d: number): number {
+  const R = 6371, r = Math.PI / 180;
+  const x = Math.sin(((c - a) * r) / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin(((d - b) * r) / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(x));
+}
+
+/** « 2026-12-04 », en heure locale du téléphone. */
+export function dayKey(t: number): string {
+  const d = new Date(t);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+
+/**
+ * Nombre à la française (« 10 000 »), comme toLocaleString("fr-FR") avec une espace fine insécable.
+ * Écrit à la main parce que le moteur de React Native ne gère pas toujours les formats régionaux.
+ */
+export function fmt(n: number): string {
+  const neg = n < 0, s = String(Math.abs(Math.round(n * 1000) / 1000));
+  const [int, dec] = s.split(".");
+  const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  return (neg ? "-" : "") + grouped + (dec ? "," + dec : "");
+}
+
+export function slug(s: string): string {
+  return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30);
+}
+
+/** Texte simplifié pour comparer : minuscules, sans accents ni apostrophes, espaces réduites. */
+export function normTxt(t: unknown): string {
+  return String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[’']/g, " ").replace(/\s+/g, " ").trim();
+}
+
+export function capFirst(t: unknown): string {
+  const s = String(t || "");
+  return s ? s[0].toUpperCase() + s.slice(1) : s;
+}
+
+/** « il y a 5 min », « il y a 2 j »… */
+export function ago(t: number, now: number): string {
+  const m = Math.round((now - t) / 60000);
+  if (m < 1) return "à l'instant";
+  if (m < 60) return "il y a " + m + " min";
+  const h = Math.round(m / 60);
+  if (h < 24) return "il y a " + h + " h";
+  return "il y a " + Math.round(h / 24) + " j";
+}
+
+/** Distance lisible : « 350 m », « 2,4 km », « 1 200 km ». */
+export function fmtDist(d: number): string {
+  return d < 1 ? Math.max(50, Math.round(d * 20) * 50) + " m" : d < 10 ? d.toFixed(1).replace(".", ",") + " km" : fmt(Math.round(d)) + " km";
+}
+
+/** Arrondi à 2 décimales (environ 1 km) : la seule précision qui part vers le serveur. */
+export const round2 = (x: number) => Math.round(x * 100) / 100;
