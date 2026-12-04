@@ -84,7 +84,15 @@ Ce fichier condense tout l'historique du projet (conversation avec Claude, novem
 
 ## La suite : Dehors en React Native
 
-Proposition faite à l'utilisateur, **en attente de ses réponses** :
+**Décisions du 4/12/2026** :
+
+- Téléphone de test : **iPhone** (Expo Go d'abord, puis TestFlight).
+- Identité visuelle : **garder le style actuel (jaune citron, médailles, thème sombre), en plus épuré**.
+- Ce qui gêne le plus dans la PWA : **accueil trop chargé, manque de fluidité, pas de vraie carte**. Pas de souci de navigation signalé.
+- Périmètre de la première version **validé** (voir plus bas). Dehors+ via RevenueCat, lieux partenaires et admin viendront ensuite.
+- Restent à voir : apps de référence pour le ressenti, et les comptes (Expo, Apple Developer) au moment des builds.
+
+Proposition de départ :
 
 - **Expo** (TypeScript, expo-router) avec **la même base Supabase** : comptes, progression et classement sont conservés. Une seule base de code pour iPhone, Android et le web ; la version web pourra remplacer la PWA, et l'espace admin peut rester sur le web.
 - Ce que le natif apporte : vraie carte (react-native-maps : Apple Plans sur iPhone, Google Maps sur Android, qui demande une clé Google), transitions et gestes fluides, retours haptiques, listes performantes, mode hors ligne, et Apple Santé / Health Connect (qui demandent un build de développement, pas Expo Go).
@@ -94,7 +102,7 @@ Proposition faite à l'utilisateur, **en attente de ses réponses** :
   3. Construire les écrans.
   4. Builds de test (TestFlight, test interne Google Play).
 - Première version proposée : accueil, carte, validation GPS, hauts faits, fiche lieu, Ma liste, classement, profil. Ensuite Dehors+ (RevenueCat), lieux partenaires et admin.
-- **Questions ouvertes, à poser au démarrage** :
+- **Questions posées au démarrage** (réponses dans « Décisions » ci-dessus) :
   1. Ce qui gêne le plus (écrans, gestes, moments où on se perd), et 2 ou 3 apps de référence pour le ressenti (Strava, Polarsteps, Airbnb…).
   2. Téléphone de test : iPhone ou Android ?
   3. Garder l'identité visuelle actuelle (jaune citron, médailles, thème sombre) ou repartir de zéro ?
