@@ -21,6 +21,7 @@ Les règles du jeu viennent de `../core` (`@dehors/core`), testées contre le co
 |---|---|
 | `src/app/(tabs)/index.tsx` | Accueil : rang, « Je suis là », 3 hauts faits faciles autour de toi, la saison |
 | `src/app/(tabs)/carte.tsx` | Carte (Plans d'Apple sur iPhone) avec recherche, filtres et fiche rapide |
+| `src/components/map.tsx`, `map.web.tsx` | La carte (react-native-maps) ; sur le web, un encadré la remplace car elle n'y fonctionne pas |
 | `src/app/(tabs)/hauts-faits.tsx` | Tous les hauts faits par catégorie ; appui long pour valider sur l'honneur |
 | `src/app/(tabs)/profil.tsx` | Profil, personnalisation, vitrine, liens vers le classement, Ma liste et le compte |
 | `src/app/fiche/[id].tsx` | Fiche d'un lieu : photos créditées, mission, résumé Wikipédia, mini-carte, itinéraire |

@@ -51,7 +51,7 @@ export default function HautsFaits() {
           accessibilityLabel="Chercher un haut fait" style={{ flex: 1, color: C.ink, fontFamily: F.medium, fontSize: 15, height: 46 }} />
       </View>
       {q.length < 2 ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, marginTop: 12 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 20 }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0, marginTop: 12 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 20 }}>
           {cats.map((c) => <Chip key={c.id} label={(c.id === "saison" ? si.label : c.label) + "  " + c.got + "/" + c.n} on={cat === c.id} onPress={() => setCat(c.id)} />)}
         </ScrollView>
       ) : null}

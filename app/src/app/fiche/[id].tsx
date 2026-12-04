@@ -3,7 +3,7 @@ import { CATS, TIER_NAME, cityByName, inList, km, fmtDist, placeOf, spotAch, uni
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { Alert, Image, Linking, ScrollView, useWindowDimensions, View } from "react-native";
-import MapView, { Marker } from "react-native-maps";
+import MapView, { Marker } from "@/components/map";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AchRow } from "@/components/rows";
 import { Button, Card, Icon, Medal, Press, RoundButton, SectionHead, T } from "@/components/ui";

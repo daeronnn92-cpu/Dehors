@@ -2,7 +2,7 @@
 import { CITIES, SITES, colOf, fmtDist, km, normTxt, placeOf, type Achievement, type Spot } from "@dehors/core";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FlatList, Keyboard, ScrollView, TextInput, View } from "react-native";
-import MapView, { Marker, type Region } from "react-native-maps";
+import MapView, { Marker, type Region } from "@/components/map";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { openFiche } from "@/components/rows";
 import { Button, Card, Chip, Icon, Medal, Press, RoundButton, T } from "@/components/ui";
