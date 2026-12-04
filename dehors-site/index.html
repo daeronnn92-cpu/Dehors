@@ -879,8 +879,10 @@ function spotCache(){try{const o=JSON.parse(localStorage.getItem("dehors_spots")
 function spotCacheSet(k,rows){try{const o=spotCache();o[k]={at:Date.now(),rows};Object.keys(o).sort((a,b)=>o[b].at-o[a].at).slice(30).forEach(x=>delete o[x]);localStorage.setItem("dehors_spots",JSON.stringify(o))}catch(e){}}
 function spotsCached(k){if(spotMem[k])return spotMem[k];const c=spotCache()[k];if(c&&Array.isArray(c.rows)){spotMem[k]=c.rows.map(spotFrom).filter(Boolean);return spotMem[k]}return null}
 // Une liste vide n'est gardée que 6 heures : de nouveaux lieux peuvent arriver
+// Ce qui a été gardé avant SPOTS_SINCE est redemandé : le serveur a changé (doublons des lieux mythiques corrigés le 4/12/2026)
+const SPOTS_SINCE=Date.UTC(2026,11,4,18);
 async function spotsLoad(k,fn,args){
-  const c=spotCache()[k],ttl=c&&Array.isArray(c.rows)&&c.rows.length?7*864e5:6*36e5,fresh1=c&&Array.isArray(c.rows)&&Date.now()-c.at<ttl;
+  const c=spotCache()[k],ttl=c&&Array.isArray(c.rows)&&c.rows.length?7*864e5:6*36e5,fresh1=c&&Array.isArray(c.rows)&&c.at>SPOTS_SINCE&&Date.now()-c.at<ttl;
   if(spotMem[k]&&(fresh1||!SUPA_ON))return spotMem[k];
   if(c&&Array.isArray(c.rows)){spotMem[k]=c.rows.map(spotFrom).filter(Boolean);if(fresh1||!SUPA_ON)return spotMem[k]}
   if(!SUPA_ON)return spotMem[k]||[];

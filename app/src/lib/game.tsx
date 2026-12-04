@@ -81,8 +81,10 @@ export function useGame(): Game {
 type SpotCache = Record<string, { at: number; rows: unknown[] }>;
 let spotCache: SpotCache = {};
 const spotMem: Record<string, Spot[]> = {};
+/** Ce qui a été gardé avant cette date est redemandé : le serveur a changé (doublons des lieux mythiques corrigés le 4/12/2026). */
+const SPOTS_SINCE = Date.UTC(2026, 11, 4, 18);
 async function spotsLoad(k: string, fn: string, args: Record<string, unknown>): Promise<Spot[]> {
-  const c = spotCache[k], ttl = c && c.rows.length ? 7 * 864e5 : 6 * 36e5, fresh1 = c && Date.now() - c.at < ttl;
+  const c = spotCache[k], ttl = c && c.rows.length ? 7 * 864e5 : 6 * 36e5, fresh1 = c && c.at > SPOTS_SINCE && Date.now() - c.at < ttl;
   if (c && !spotMem[k]) spotMem[k] = c.rows.map(spotFrom).filter(Boolean) as Spot[];
   if (spotMem[k] && fresh1) return spotMem[k];
   try {

@@ -7,8 +7,9 @@
 --    select private.spots_finish();   -- villes, rangs, doublons
 --
 --  Les villes et les lieux mythiques de l'app sont recopiés dans
---  private.spot_cities et private.spot_sites (voir README).
---    select private.spots_sites_lookup(10); -- photos des lieux mythiques restants
+--  private.spot_cities et private.spot_sites (voir README). Les lieux
+--  mythiques, avec leurs éléments Wikidata, sont remplis par
+--  06_liens_lieux_mythiques.sql, à lancer après ce fichier.
 --  Pour tout refaire : update private.spot_cities set done_at = null;
 -- =====================================================================
 
@@ -170,7 +171,10 @@ begin
      set name = excluded.name, name_norm = excluded.name_norm, descr = excluded.descr, kind = excluded.kind,
          cat = excluded.cat, lat = excluded.lat, lng = excluded.lng, radius = excluded.radius, tier = excluded.tier,
          sl = excluded.sl, fr = excluded.fr, en = excluded.en, img = excluded.img, commons = excluded.commons,
-         heritage = excluded.heritage, city = coalesce(s.city, excluded.city), updated_at = now();
+         heritage = excluded.heritage, city = coalesce(s.city, excluded.city),
+         -- Retenu pour une ville : ce que l'ancienne recherche avait mis de côté redevient un lieu comme les autres
+         site_by = case when p_city is not null and s.site_by = 'extra' then null else s.site_by end,
+         updated_at = now();
   get diagnostics v_n = row_count;
   return v_n;
 end
@@ -237,31 +241,23 @@ begin
            order by sp.qid, private.km(sp.lat, sp.lng, ci.lat, ci.lng) / ci.r) c
    where c.qid = s.qid and s.city is distinct from c.name;
 
+  -- Les liaisons avec les lieux mythiques sont refaites à chaque passage ;
+  -- ce que l'ancienne recherche avait ajouté (site_by = 'extra') reste caché
+  update public.spots set site = null, site_by = null where site_by in ('near', 'lookup', 'qid', 'name');
+  update public.spots set hidden = false where site is null and hidden and site_by is null;
+
   -- Ce que Wikidata range parmi les lieux mais qui n'en est pas un (organisations,
-  -- assemblées, fresques, découpages…) : repéré par sa description ou son type
-  update public.spots set site = null, site_by = null, hidden = false where site_by = 'near';
-  update public.spots set hidden = false where site is null and hidden;
+  -- assemblées, fresques, découpages, cérémonies, prix, objets…) : repéré par sa description ou son type
   update public.spots set hidden = true
    where site is null
-     and (coalesce(descr, '') ~* '^(organisation|organization|programme|agence|institution|prélature|fresque|peinture|tableau|comté|zone administrative|subdivision|région|chambre (basse|haute)|parti |club |équipe|entreprise|société|association|syndicat|ministère|ambassade|consulat|université|école|lycée|collège|banque|journal|chaîne de télévision|station de radio|compétition|tournoi|bataille|élection|conférence|traité|famille|dynastie|ordre )'
-          or coalesce(kind, '') ~* '\m(organisation|programme|prélature|fresque|peinture|chambre des|comté|assemblée|parlement|parti politique|agence|ministère|ambassade|consulat|tribunal|université)\M'
+     and (coalesce(descr, '') ~* '^(organisation|organization|programme|agence|institution|prélature|fresque|peinture|tableau|comté|zone administrative|subdivision|région|chambre (basse|haute)|parti |club |équipe|entreprise|société|association|syndicat|ministère|ambassade|consulat|université|école|lycée|collège|banque|journal|chaîne de télévision|station de radio|compétition|tournoi|bataille|élection|conférence|traité|famille|dynastie|ordre |cérémonie|prix |récompense|artéfact)'
+          or coalesce(kind, '') ~* '\m(organisation|programme|prélature|fresque|peinture|chambre des|comté|assemblée|parlement|parti politique|agence|ministère|ambassade|consulat|tribunal|université|récompenses?|prix)\M'
           or coalesce(descr, '') ~* '^type '
           or name_norm in (select private.norm(name) from private.spot_cities));
 
-  -- Chaque lieu mythique est relié à l'élément tout proche dont le nom lui ressemble le plus,
-  -- sinon au plus connu (« Chapelle Sixtine » plutôt que la basilique Saint-Pierre voisine)
-  update public.spots s
-     set site = m.id, site_by = 'near', hidden = true
-    from (select distinct on (st.id) st.id, sp.qid
-            from private.spot_sites st
-            join public.spots sp on not sp.hidden
-                                and private.km(sp.lat, sp.lng, st.lat, st.lng) * 1000 <= least(greatest(st.radius, 250), 600)
-            cross join lateral (select count(*) as score from unnest(string_to_array(private.norm(st.title), ' ')) w
-                                 where char_length(w) > 3 and sp.name_norm like '%' || w || '%') nm
-           where not exists (select 1 from public.spots z where z.site = st.id)
-             and (nm.score > 0 or private.km(sp.lat, sp.lng, st.lat, st.lng) * 1000 <= least(st.radius, 250))
-           order by st.id, nm.score desc, sp.sl desc) m
-   where m.qid = s.qid and s.site is null;
+  -- Chaque lieu mythique cache son double : même élément Wikidata, sinon même nom
+  -- tout près (voir 06_liens_lieux_mythiques.sql)
+  perform private.spots_link_sites();
 
   update public.spots s
      set rank = r.rk
@@ -279,42 +275,9 @@ begin
 end
 $$;
 
--- Les lieux mythiques sans équivalent trouvé : on cherche l'élément Wikidata
--- le plus connu tout près (pour leurs photos et leur description)
-create or replace function private.spots_sites_lookup(p_max integer default 10)
-returns text
-language plpgsql
-set search_path = ''
-as $$
-declare
-  st    record;
-  b     jsonb;
-  v_qid text;
-  v_out text := '';
-begin
-  for st in select x.* from private.spot_sites x
-             where not x.tried and not exists (select 1 from public.spots sp where sp.site = x.id)
-             order by x.id limit p_max loop
-    update private.spot_sites set tried = true where id = st.id;
-    begin
-      b := private.sparql(private.wd_spots_query(st.lat, st.lng,
-                            greatest(0.3, least(st.radius * 1.2 / 1000.0, 2.0)), 3, 1));
-      v_qid := replace(b -> 0 -> 'item' ->> 'value', 'http://www.wikidata.org/entity/', '');
-      if v_qid is null then
-        v_out := v_out || st.id || ' (rien) · ';
-        continue;
-      end if;
-      perform private.spots_store(b, null);
-      update public.spots set site = st.id, site_by = 'lookup', hidden = true where qid = v_qid;
-      v_out := v_out || st.id || ' · ';
-    exception when others then
-      v_out := v_out || st.id || ' ERREUR · ';
-      perform pg_sleep(3);
-    end;
-  end loop;
-  return v_out;
-end
-$$;
+-- L'ancienne recherche autour des lieux mythiques n'existe plus : elle reliait
+-- souvent un élément sans rapport (voir 06_liens_lieux_mythiques.sql)
+drop function if exists private.spots_sites_lookup(integer);
 
 -- Tout en tâche de fond (pg_cron), une étape par minute, puis la tâche s'arrête d'elle-même :
 --   select cron.schedule('dehors-spots', '* * * * *',
@@ -334,10 +297,6 @@ begin
   begin
     if exists (select 1 from private.spot_cities where done_at is null and tries < 3) then
       v := private.spots_build(5);
-    elsif exists (select 1 from private.spot_sites x
-                   where not x.tried and not exists (select 1 from public.spots sp where sp.site = x.id)) then
-      perform private.spots_finish();
-      v := private.spots_sites_lookup(4);
     else
       v := private.spots_finish();
       perform cron.unschedule('dehors-spots');
@@ -351,6 +310,5 @@ end
 $$;
 
 revoke all on function private.sparql(text), private.wd_bad(), private.wd_spots_query(float8, float8, float8, int, int),
-  private.spots_store(jsonb, text), private.spots_build(integer), private.spots_finish(),
-  private.spots_sites_lookup(integer), private.spots_cron()
+  private.spots_store(jsonb, text), private.spots_build(integer), private.spots_finish(), private.spots_cron()
   from public, anon, authenticated;
