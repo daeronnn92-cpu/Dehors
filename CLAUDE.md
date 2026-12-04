@@ -22,6 +22,7 @@ Ce fichier condense tout l'historique du projet (conversation avec Claude, novem
 | Tests de la PWA | `tests/pwa` (voir son README) |
 | Documentation fonctionnelle | `README.md` |
 | Plan de monétisation (Claude Doc) | https://claude.ai/artifact/AGcZ9YUhsoq2UwmS6eJEos |
+| Maquettes de l'app iPhone (canevas Design) | https://claude.ai/artifact/Eoo1fZ2dGY6XZcu7wN75Fh (accueil, carte, fiche lieu, profil) |
 
 ## Règles à respecter
 
@@ -95,7 +96,8 @@ Ce fichier condense tout l'historique du projet (conversation avec Claude, novem
 **Avancement** :
 
 - Étape 1 faite (4/12/2026) : `core/` (`@dehors/core`) contient les données et les règles du jeu en TypeScript, sans écran. Les données (`core/src/data/game.json`) sont **générées** depuis `index.html` par `npm run extract`. Les tests (`npm test` dans `core/`) font tourner le code d'origine de la PWA à côté du portage et vérifient des résultats identiques. Voir `core/README.md`.
-- Prochaine étape : maquettes des écrans clés (accueil allégé, vraie carte), puis le projet Expo dans `app/`, qui importera `core/`.
+- Étape 2 en cours : maquettes des écrans clés publiées (lien dans « Où tout se trouve »), **en attente de l'avis de l'utilisateur**. Choix proposés : 4 onglets (Accueil, Carte, Hauts faits, Profil) ; accueil réduit à rang, bouton « Je suis là », 3 lieux les plus proches et la saison ; recherche déplacée sur la carte ; Ma liste et compte dans le profil ; fiche lieu sans onglets, avec « Itinéraire » en bas.
+- Ensuite : le projet Expo dans `app/`, qui importera `core/`.
 - Poste de travail : dépôt cloné dans `~/Documents/Dehors`. Node 24 est installé dans `~/.local/node` (sans Homebrew) : préfixer les commandes par `export PATH="$HOME/.local/node/bin:$PATH"` tant que l'utilisateur ne l'a pas ajouté à son `~/.zprofile`. Git n'a pas encore d'identifiants GitHub sur ce Mac.
 
 Proposition de départ :
