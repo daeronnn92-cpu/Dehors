@@ -85,6 +85,38 @@ export function nearby(S: State, byId: Record<string, Achievement>, n: number, s
   return out.sort((p, q) => p.d - q.d).slice(0, n);
 }
 
+/** Un haut fait facile près de toi : un lieu (d = distance en km) ou un haut fait de ta ville, sur l'honneur (d = null). */
+export interface EasyPick { a: Achievement; d: number | null }
+
+/** Jusqu'où chercher les lieux « autour de toi », en km. */
+export const EASY_KM = 5;
+
+/**
+ * Les hauts faits faciles autour de la dernière position validée, pour passer vite à l'action (accueil de l'app).
+ * - Les lieux (mythiques, incontournables, villes) Faciles ou Moyens à moins de 5 km, du plus proche au plus loin ;
+ *   un Moyen compte comme deux fois plus loin, pour faire passer les Faciles devant.
+ * - Les hauts faits sur l'honneur Faciles ou Moyens de la ville où tu es : ses spécialités d'abord, puis les Faciles.
+ * Deux lieux et un haut fait de la ville quand c'est possible ; sinon l'un complète l'autre.
+ * Renvoie null sans position validée, et une liste vide si rien de facile n'est à portée.
+ */
+export function easyAround(L: Achievement[], byId: Record<string, Achievement>, ctx: Ctx, n = 3,
+  spotsAround: { a: Achievement; lat: number; lng: number }[] = []): EasyPick[] | null {
+  const S = ctx.state, last = S.checkins[S.checkins.length - 1];
+  if (!last) return null;
+  const ok = (a: Achievement) => !S.unlocked[a.id] && !(S.earned && S.earned[a.id]) && !a.hidden && !a.plus && (a.tier || 9) <= 2;
+  const far = (x: { a: Achievement; d: number }) => x.d * (x.a.tier === 1 ? 1 : 2);
+  const places = (nearby(S, byId, 1000, spotsAround) || []).filter((x) => ok(x.a) && x.d <= EASY_KM).sort((p, q) => far(p) - far(q));
+  const c = (last.city && cityByName(last.city)) || nearestCity(last.lat, last.lng, 10);
+  const own = new Set(c ? CITY_HONOR[c[0]] || [] : []);
+  const town = c
+    ? universe("city", c, L, byId, ctx).filter((a) => a.honor && ok(a)).sort((p, q) => +own.has(q.id) - +own.has(p.id) || (p.tier || 2) - (q.tier || 2))
+    : [];
+  let np = Math.min(places.length, town.length ? n - 1 : n);
+  const nh = Math.min(town.length, n - np);
+  np = Math.min(places.length, n - nh);
+  return places.slice(0, np).map((x): EasyPick => ({ a: x.a, d: x.d })).concat(town.slice(0, nh).map((a) => ({ a, d: null })));
+}
+
 /** Ce qu'il faut pour la fiche d'un lieu : position, nom, articles Wikipédia, photo, zoom de la carte. */
 export interface Place {
   key: string; lat: number; lng: number; name: string; q: string; fr?: string; en?: string; img?: string; descr?: string;

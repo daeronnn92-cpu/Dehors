@@ -19,7 +19,7 @@ Les règles du jeu viennent de `../core` (`@dehors/core`), testées contre le co
 
 | Fichier | Écran |
 |---|---|
-| `src/app/(tabs)/index.tsx` | Accueil : rang, « Je suis là », les 3 lieux les plus proches, la saison |
+| `src/app/(tabs)/index.tsx` | Accueil : rang, « Je suis là », 3 hauts faits faciles autour de toi, la saison |
 | `src/app/(tabs)/carte.tsx` | Carte (Plans d'Apple sur iPhone) avec recherche, filtres et fiche rapide |
 | `src/app/(tabs)/hauts-faits.tsx` | Tous les hauts faits par catégorie ; appui long pour valider sur l'honneur |
 | `src/app/(tabs)/profil.tsx` | Profil, personnalisation, vitrine, liens vers le classement, Ma liste et le compte |

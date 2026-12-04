@@ -10,14 +10,15 @@ import { Bar, Icon, Medal, Press, T } from "./ui";
 
 export const openFiche = (id: string) => router.push({ pathname: "/fiche/[id]", params: { id } });
 
-export function AchRow({ a, dist, last, sub, onLongPress, prog }: { a: Achievement; dist?: number; last?: boolean; sub?: string; onLongPress?: () => void; prog?: [number, number] | null }) {
+/** `where` remplace la distance à droite (« 8 min à pied », « Sur l'honneur »). */
+export function AchRow({ a, dist, where, last, sub, onLongPress, prog }: { a: Achievement; dist?: number; where?: string; last?: boolean; sub?: string; onLongPress?: () => void; prog?: [number, number] | null }) {
   const { S } = useGame();
   const done = !!S.unlocked[a.id];
   const hidden = a.hidden && !done;
   return (
     <Press onPress={() => openFiche(a.id)} onLongPress={onLongPress} delayLongPress={450} accessibilityRole="button"
       accessibilityHint={onLongPress ? "Appui long pour valider sur l'honneur" : undefined}
-      accessibilityLabel={(hidden ? "Secret" : a.title) + (done ? ", débloqué" : "") + ", " + a.pts + " points"}
+      accessibilityLabel={(hidden ? "Secret" : a.title) + (done ? ", débloqué" : "") + ", " + a.pts + " points" + (where ? ", " + where : dist != null ? ", à " + fmtDist(dist) : "")}
       style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, borderBottomWidth: last ? 0 : 1, borderBottomColor: C.line }}>
       <Medal a={a} done={done} />
       <View style={{ flex: 1, gap: 2 }}>
@@ -31,7 +32,7 @@ export function AchRow({ a, dist, last, sub, onLongPress, prog }: { a: Achieveme
         ) : null}
       </View>
       <View style={{ alignItems: "flex-end", gap: 2 }}>
-        {dist != null ? <T w="semibold" size={14}>{fmtDist(dist)}</T> : null}
+        {where || dist != null ? <T w="semibold" size={14}>{where || fmtDist(dist!)}</T> : null}
         <T w="semibold" size={12} color={done ? C.muted : C.lemon}>{done ? "Fait" : "+" + a.pts + " pts"}</T>
       </View>
     </Press>

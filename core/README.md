@@ -15,7 +15,7 @@ C'est un portage fidèle de `dehors-site/index.html` : mêmes identifiants, mêm
 | `src/progress.ts` | Déblocage en chaîne (`unlock`, `cascade`, récompenses Dehors+ en attente) |
 | `src/checkin.ts` | « Je suis là » et défis du téléphone (`checkin`, `phoneChecks`, `sunMoon`) |
 | `src/state.ts` | Progression : création, lecture, fusion entre appareils, Ma liste |
-| `src/universe.ts` | Univers d'une ville ou d'un pays, lieux à découvrir autour de toi |
+| `src/universe.ts` | Univers d'une ville ou d'un pays, lieux à découvrir autour de toi, hauts faits faciles autour de toi (`easyAround`, testé dans `test/easy.test.ts`) |
 | `src/spots.ts` | Incontournables (Wikidata) venus du serveur |
 | `src/account.ts` | Dehors+, titres, couleurs et avatars |
 
