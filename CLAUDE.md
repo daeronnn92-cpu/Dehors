@@ -91,7 +91,7 @@ Ce fichier condense tout l'historique du projet (conversation avec Claude, novem
 - Identité visuelle : **garder le style actuel (jaune citron, médailles, thème sombre), en plus épuré**.
 - Ce qui gêne le plus dans la PWA : **accueil trop chargé, manque de fluidité, pas de vraie carte**. Pas de souci de navigation signalé.
 - Périmètre de la première version **validé** (voir plus bas). Dehors+ via RevenueCat, lieux partenaires et admin viendront ensuite.
-- Restent à voir : apps de référence pour le ressenti, et les comptes (Expo, Apple Developer) au moment des builds.
+- Restent à voir : apps de référence pour le ressenti, et le compte Apple Developer au moment des builds. Le compte Expo, lui, est nécessaire dès les premiers essais (voir plus bas).
 
 **Avancement** :
 
@@ -101,6 +101,7 @@ Ce fichier condense tout l'historique du projet (conversation avec Claude, novem
   - Même stockage que la PWA (`dehors_v1`, `dehors_acct`, `dehors_spots`) et même contrat serveur (`register`, `me`, `save`, `spots_near`, `spots_city`, `spots_search`, `board_position`) : la progression passe d'un appareil à l'autre avec le code de récupération.
   - Pas encore dans l'app : relier un e-mail ou Google (« Sécurise ta progression »), vérification automatique toutes les 10 minutes, Dehors+ (RevenueCat), lieux partenaires, admin. Icônes de l'app : encore celles du modèle Expo.
   - Xcode n'est pas installé sur ce Mac : pas de simulateur. Vérifications faites : `npx tsc --noEmit`, `npx expo lint`, `npx expo export --platform ios`.
+- **Expo Go exige un compte Expo** (constaté le 4/12/2026, Expo CLI 58.1) : sans lui, l'iPhone affiche « You need to be signed in to Expo Go and Expo CLI to open your project ». Il faut être connecté sur le Mac (`npx expo login`, connexion dans le navigateur, faite par l'utilisateur) et dans Expo Go sur l'iPhone, avec le même compte, et le projet doit avoir un identifiant EAS (`extra.eas.projectId` dans `app/app.json`, créé par `npx eas-cli init`) : Expo CLI ne signe le projet pour Expo Go qu'à ces conditions (`getExpoRootDevelopmentCodeSigningInfoAsync` dans `@expo/cli`).
 - Ensuite : essai sur iPhone avec Expo Go, retours de l'utilisateur, puis builds de test (TestFlight).
 - Poste de travail : dépôt cloné dans `~/Documents/Dehors`. Node 24 est installé dans `~/.local/node` (sans Homebrew) : préfixer les commandes par `export PATH="$HOME/.local/node/bin:$PATH"` tant que l'utilisateur ne l'a pas ajouté à son `~/.zprofile`. Git n'a pas encore d'identifiants GitHub sur ce Mac.
 
