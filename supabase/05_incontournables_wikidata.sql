@@ -248,11 +248,13 @@ begin
   update public.spots set hidden = false where site is null and hidden and site_by is null;
 
   -- Ce que Wikidata range parmi les lieux mais qui n'en est pas un (organisations,
-  -- assemblées, fresques, découpages, cérémonies, prix, objets…) : repéré par sa description ou son type
+  -- assemblées, fresques, découpages, cérémonies, prix, objets, langues…) : repéré par sa description ou son type.
+  -- Les langues ont parfois des coordonnées : le français sortait premier à Paris, l'espagnol à Madrid.
   update public.spots set hidden = true
    where site is null
      and (coalesce(descr, '') ~* '^(organisation|organization|programme|agence|institution|prélature|fresque|peinture|tableau|comté|zone administrative|subdivision|région|chambre (basse|haute)|parti |club |équipe|entreprise|société|association|syndicat|ministère|ambassade|consulat|université|école|lycée|collège|banque|journal|chaîne de télévision|station de radio|compétition|tournoi|bataille|élection|conférence|traité|famille|dynastie|ordre |cérémonie|prix |récompense|artéfact)'
           or coalesce(kind, '') ~* '\m(organisation|programme|prélature|fresque|peinture|chambre des|comté|assemblée|parlement|parti politique|agence|ministère|ambassade|consulat|tribunal|université|récompenses?|prix)\M'
+          or coalesce(kind, '') ~* '\m(langues?|macro-langue|dialectes?)\M'
           or coalesce(descr, '') ~* '^type '
           or name_norm in (select private.norm(name) from private.spot_cities));
 
