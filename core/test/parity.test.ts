@@ -4,6 +4,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 import * as core from "../src";
 import { makeOracle, plain, type Oracle } from "./oracle";
 import { clone, ctxOf, randomCoords, randomNow, randomScenario, randomSpot, rng, type Scenario } from "./gen";
+// @ts-expect-error module JavaScript sans types
+import { pwaScript } from "../scripts/pwa.mjs";
 
 let o: Oracle;
 beforeAll(() => { o = makeOracle(); });
@@ -56,6 +58,24 @@ describe("catalogue, statistiques et points", () => {
       expect(core.rankInfo(T.pts)).toEqual(want.R);
       expect(core.allTitles(ctx.state, sc.plus, sc.now, sc.plusOn)).toEqual(want.titles);
     }
+  });
+
+  it("300 joueurs : les mêmes « Presque débloqués », dans le même ordre", () => {
+    // La règle est lue telle quelle dans l'accueil de la PWA.
+    const rule = (pwaScript() as string).match(/const near=(L\.filter\(.+?\.slice\(0,6\));/)?.[1];
+    expect(rule, "règle « Presque débloqués » introuvable dans index.html").toBeTruthy();
+    const g = rng(12);
+    let some = 0;
+    for (let i = 0; i < 300; i++) {
+      const sc = randomScenario(g);
+      load(sc);
+      const want = plain(o.run(`(() => { const L = catalog(), F = facts(L); return (${rule}).map(x => [x.a.id, x.c, x.m]); })()`));
+      const ctx = tsCtx(sc), L = core.catalog(ctx), F = core.facts(L, ctx);
+      const got = core.almostDone(L, ctx.state, F).map((x) => [x.a.id, x.c, x.m]);
+      expect(got, "presque " + i).toEqual(want);
+      if (got.length) some++;
+    }
+    expect(some).toBeGreaterThan(100);
   });
 
   it("300 joueurs : la cascade débloque les mêmes choses, dans le même ordre", () => {

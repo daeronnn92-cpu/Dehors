@@ -1,11 +1,11 @@
-// Tous les hauts faits, par catégorie. Appui long sur un haut fait « sur l'honneur » pour le valider.
-import { CATS, normTxt, seasonInfo, type Achievement } from "@dehors/core";
+// « Presque débloqués » en haut, puis tous les hauts faits, par catégorie. Appui long sur un haut fait « sur l'honneur » pour le valider.
+import { almostDone, CATS, fmt, normTxt, seasonInfo, type Achievement } from "@dehors/core";
 import { useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
 import { ScrollView, SectionList, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { AchRow } from "@/components/rows";
-import { Chip, Icon, T } from "@/components/ui";
+import { AchRow, openFiche } from "@/components/rows";
+import { Bar, Chip, Icon, Medal, Press, T } from "@/components/ui";
 import { useGame } from "@/lib/game";
 import { C, F } from "@/lib/theme";
 
@@ -26,6 +26,9 @@ export default function HautsFaits() {
     const list = L.filter((a) => a.cat === c.id && shown(a));
     return { ...c, n: list.length, got: list.filter((a) => S.unlocked[a.id]).length };
   }).filter((c) => c.n), [L, S]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Les hauts faits commencés les plus avancés, comme sur l'accueil du site
+  const almost = useMemo(() => almostDone(L, S, facts), [L, S, facts]);
 
   const sections = useMemo(() => {
     const n = normTxt(q);
@@ -70,6 +73,22 @@ export default function HautsFaits() {
             sub={a.honor && !S.unlocked[a.id] ? a.desc + " · appui long pour valider" : undefined}
             onLongPress={a.honor && !S.unlocked[a.id] ? () => honor(a.id) : undefined} />
         )}
+        ListHeaderComponent={q.length < 2 && almost.length ? (
+          <View style={{ marginHorizontal: -20, paddingTop: 22 }}>
+            <T w="bold" size={17} accessibilityRole="header" style={{ paddingHorizontal: 20, paddingBottom: 10 }}>Presque débloqués</T>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 20 }}>
+              {almost.map(({ a, c, m }) => (
+                <Press key={a.id} onPress={() => openFiche(a.id)} accessibilityRole="button" accessibilityLabel={a.title + ", " + fmt(c) + " sur " + fmt(m)}
+                  style={{ width: 150, backgroundColor: C.s1, borderRadius: 22, padding: 14, gap: 9 }}>
+                  <Medal a={a} />
+                  <T w="semibold" size={14.5} numberOfLines={2} style={{ minHeight: 38 }}>{a.title}</T>
+                  <Bar pct={(c / m) * 100} height={5} />
+                  <T w="semibold" size={12} color={C.muted}>{fmt(c)} / {fmt(m)}</T>
+                </Press>
+              ))}
+            </ScrollView>
+          </View>
+        ) : undefined}
         ListEmptyComponent={<T size={15} color={C.muted} style={{ paddingTop: 30, textAlign: "center" }}>Aucun haut fait trouvé.</T>}
       />
     </View>

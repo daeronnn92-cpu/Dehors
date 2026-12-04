@@ -3,7 +3,7 @@
 import { catalog } from "./catalog";
 import { facts } from "./facts";
 import { seasonInfo } from "./seasons";
-import type { Achievement, Ctx, GameEvent } from "./types";
+import type { Achievement, Ctx, Facts, GameEvent, State } from "./types";
 import { dayKey } from "./util";
 
 /** Débloque un haut fait (s'il existe et n'est pas déjà débloqué). Renvoie true s'il vient d'être débloqué. */
@@ -70,4 +70,18 @@ export function earnedNow(L: Achievement[], ctx: Ctx): Achievement[] {
 /** Nombre de secrets encore cachés. */
 export function secretsLeft(L: Achievement[], ctx: Ctx): number {
   return L.filter((a) => a.hidden && !ctx.state.unlocked[a.id]).length;
+}
+
+export interface AlmostPick { a: Achievement; c: number; m: number; r: number }
+
+/**
+ * Les hauts faits presque débloqués : commencés mais pas finis (c sur m), du plus avancé au moins avancé.
+ * Même règle que l'accueil de la PWA : ni secrets, ni anciens hauts faits, 6 au plus.
+ */
+export function almostDone(L: Achievement[], S: State, F: Facts, n = 6): AlmostPick[] {
+  return L.filter((a) => !S.unlocked[a.id] && !a.hidden && !a.legacy && a.prog)
+    .map((a) => { const [c, m] = a.prog!(F); return { a, c, m, r: m ? c / m : 0 }; })
+    .filter((x) => x.r > 0 && x.r < 1)
+    .sort((x, y) => y.r - x.r)
+    .slice(0, n);
 }
