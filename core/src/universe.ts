@@ -1,5 +1,5 @@
 // L'univers d'une ville ou d'un pays : tout ce qu'on peut y faire, et les recherches de villes.
-import { CITIES, CITY_HONOR, COAST, MOUNT, SITES, TAG_HONOR, type City } from "./data";
+import { CITIES, CITY_HONOR, CITY_WIKI, COAST, MOUNT, SITES, SITE_WIKI, TAG_HONOR, type City } from "./data";
 import type { Achievement, Ctx, State, Venue } from "./types";
 import { km, normTxt } from "./util";
 
@@ -84,3 +84,34 @@ export function nearby(S: State, byId: Record<string, Achievement>, n: number, s
   CITIES.forEach((x) => { const a = byId["ville:" + x[0]]; if (!a || S.unlocked[a.id]) return; out.push({ a, d: Math.max(0.05, km(last.lat, last.lng, x[2], x[3]) - x[4]) }); });
   return out.sort((p, q) => p.d - q.d).slice(0, n);
 }
+
+/** Ce qu'il faut pour la fiche d'un lieu : position, nom, articles Wikipédia, photo, zoom de la carte. */
+export interface Place {
+  key: string; lat: number; lng: number; name: string; q: string; fr?: string; en?: string; img?: string; descr?: string;
+  alt?: string; city?: boolean; nowiki?: boolean; zoom: 1 | 2 | 3;
+}
+
+export function placeOf(a: Achievement, venues: Venue[]): Place | null {
+  if (a.spot) {
+    const x = a.spot;
+    return { key: "spot:" + x.qid, lat: x.lat, lng: x.lng, name: x.name, q: x.name + (x.city ? ", " + x.city : ""), fr: x.fr, en: x.en, img: x.img, descr: x.descr, zoom: x.r > 600 ? 2 : 1 };
+  }
+  if (a.id.startsWith("site:")) {
+    const x = SITES.find((z) => "site:" + z[0] === a.id);
+    if (!x) return null;
+    const w = SITE_WIKI[x[0]] || [], c = nearestCity(x[3], x[4], 40), nm = w[1] || x[1];
+    return { key: a.id, lat: x[3], lng: x[4], name: nm, q: nm + (c ? ", " + c[0] : ""), fr: w[2] || "", en: w[3] || "", img: w[4] || "", descr: "", zoom: x[5] > 600 ? 2 : 1 };
+  }
+  if (a.id.startsWith("ville:")) {
+    const c = cityByName(a.id.slice(6));
+    if (!c) return null;
+    return { key: a.id, lat: c[2], lng: c[3], name: c[0], q: c[0] + ", " + c[1], fr: CITY_WIKI[c[0]] || c[0], alt: c[0] + " (" + c[1] + ")", city: true, zoom: 3 };
+  }
+  if (a.id.startsWith("lieu:")) {
+    const v = venues.find((z) => "lieu:" + z.code === a.id);
+    if (v && typeof v.lat === "number") return { key: a.id, lat: v.lat, lng: v.lng!, name: v.name, q: v.name + (v.city ? ", " + v.city : ""), nowiki: true, zoom: 1 };
+  }
+  return null;
+}
+
+export const gmapsUrl = (p: Place) => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(p.q || p.lat + "," + p.lng);

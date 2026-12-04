@@ -164,6 +164,9 @@ describe("univers des villes et outils", () => {
     }
     for (const a of L) {
       o.set({ __id: a.id });
+      const wp = plain(o.run(`(() => { const a = catalog().find(x => x.id === __id); const p = placeOf(a); return p && { p, g: gmapsUrl(p) }; })()`)) as any;
+      const pl = core.placeOf(a, ctx.venues);
+      expect(pl && plain({ p: pl, g: core.gmapsUrl(pl) }), "fiche " + a.id).toEqual(wp);
       expect(core.universeFor(a, ctx.venues), a.id).toEqual(plain(o.run(`(() => { const a = catalog().find(x => x.id === __id); return universeFor(a); })()`)));
     }
   });
@@ -212,5 +215,36 @@ describe("univers des villes et outils", () => {
       const s = core.spotFrom(r);
       expect(plain(s && { s, row: core.spotRow(s), desc: core.spotDesc(s), ach: core.spotAch(s), icon: core.spotIcon(s) })).toEqual(want);
     }
+  });
+});
+
+describe("apparence, profil public et compte", () => {
+  it("300 joueurs : mêmes icônes, couleurs, profil public et état envoyé au serveur", () => {
+    const g = rng(11);
+    for (let i = 0; i < 300; i++) {
+      const sc = randomScenario(g);
+      load(sc);
+      const ctx = tsCtx(sc), L = core.catalog(ctx), byId = core.byIdOf(L), T = core.totals(L, ctx);
+      ctx.state.profile.showcase = L.filter((a) => ctx.state.unlocked[a.id]).slice(0, 8).map((a) => a.id);
+      o.set({ __sc: clone(ctx.state.profile.showcase) });
+      const want = plain(o.run(`(() => { S.profile.showcase = __sc; const L = catalog(), b = {}; L.forEach(x => b[x.id] = x);
+        return { look: L.map(a => [a.id, iconKey(a), colOf(a)]), pp: myPublicProfile(L, totals(L), b), st: serverState() }; })()`)) as any;
+      expect(L.map((a) => [a.id, core.iconKey(a), core.colOf(a)]), "icônes " + i).toEqual(want.look);
+      expect(core.publicProfile(ctx.state, T, byId, sc.plus, sc.now, sc.plusOn), "profil " + i).toEqual(want.pp);
+      expect(plain(core.serverState(ctx.state)), "état serveur " + i).toEqual(want.st);
+    }
+  });
+
+  it("codes de récupération et pseudos", () => {
+    for (const x of ["abcd-efgh-jkmn-pqrs", "O0IL uU", "", "ÉTÉ-2026", "1234 5678 9ABC DEFG"]) {
+      expect(core.normKey(x)).toBe(o.run(`normKey(${JSON.stringify(x)})`));
+      expect(core.fmtKey(core.normKey(x))).toBe(o.run(`fmtKey(normKey(${JSON.stringify(x)}))`));
+      expect(core.hashStr(x)).toBe(o.run(`hashStr(${JSON.stringify(x)})`));
+    }
+    for (const [v, c] of [["Daeronnn", undefined], ["x", undefined], ["Jo🎮", undefined], ["Marie-Ève", "taken"], ["ok", "net"], ["ok", "autre"]] as const) {
+      expect(core.pseudoError(v, c), v).toBe(o.run(`pseudoError(${JSON.stringify(v)}, ${JSON.stringify(c ?? null) === "null" ? "undefined" : JSON.stringify(c)})`));
+    }
+    expect(core.newKey(new Uint8Array(16).fill(255))).toBe("ZZZZZZZZZZZZZZZZ");
+    expect(core.isKey(core.newKey(new Uint8Array([...Array(16).keys()].map((n) => n * 17))))).toBe(true);
   });
 });

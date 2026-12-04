@@ -1,0 +1,46 @@
+// Le serveur Supabase : la même base que la PWA. Seule la clé publiable va dans l'app,
+// et l'app n'écrit jamais dans les tables : tout passe par les fonctions (rpc) qui vérifient la clé du joueur.
+export const SUPA_URL = "https://xyyffpfrzfeimddieoti.supabase.co";
+export const SUPA_KEY = "sb_publishable__IvqVXXzRKDmT3LnhfLmsw_71lABbUm";
+
+export class NetError extends Error {
+  status?: number;
+}
+
+async function sb<T = unknown>(path: string, body?: unknown): Promise<T> {
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 15000);
+  try {
+    const h: Record<string, string> = { apikey: SUPA_KEY };
+    if (body) h["Content-Type"] = "application/json";
+    const r = await fetch(SUPA_URL + "/rest/v1/" + path, { method: body ? "POST" : "GET", headers: h, body: body ? JSON.stringify(body) : undefined, signal: ctl.signal });
+    const t = await r.text();
+    let j: any = null;
+    try { j = t ? JSON.parse(t) : null; } catch { /* réponse vide */ }
+    if (!r.ok) { const er = new NetError((j && j.message) || "HTTP " + r.status); er.status = r.status; throw er; }
+    return j as T;
+  } finally {
+    clearTimeout(tm);
+  }
+}
+
+export const rpc = <T = any>(fn: string, args: Record<string, unknown> = {}) => sb<T>("rpc/" + fn, args);
+export const select = <T = any>(path: string) => sb<T>(path);
+
+/** Une ligne du classement public. */
+export interface BoardRow {
+  id: string; pseudo: string; avatar: string; color: string; title: string; bio: string; plus: boolean;
+  showcase: { t: string; icon: string; pts: number; col: string }[]; points: number; count: number; since: string | null;
+}
+
+export async function loadBoard(): Promise<BoardRow[]> {
+  const rows = await select<any[]>("players?select=id,pseudo,avatar,color,title,bio,showcase,points,got,last_unlock,since,plus&order=points.desc,points_at.asc&limit=50");
+  return (rows || []).map((r) => ({
+    id: r.id, pseudo: r.pseudo, avatar: r.avatar, color: r.color, title: r.title, bio: r.bio, plus: !!r.plus,
+    showcase: Array.isArray(r.showcase) ? r.showcase : [], points: r.points || 0, count: r.got || 0, since: r.since || null,
+  }));
+}
+
+export async function loadVenues() {
+  const rows = await select<any[]>("venues?select=code,name,city,cat,lat,lng,created_at&order=created_at.desc");
+  return (rows || []).map((v) => ({ code: v.code, name: v.name, city: v.city || "", cat: v.cat, lat: v.lat, lng: v.lng }));
+}

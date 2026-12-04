@@ -1,0 +1,118 @@
+// Les briques visuelles de Dehors : texte, icônes, médailles, cartes, boutons, barre de progression.
+import { colOf, iconKey, iconSvg, type Achievement } from "@dehors/core";
+import * as Haptics from "expo-haptics";
+import type { ReactNode } from "react";
+import { Pressable, StyleSheet, Text, View, type PressableProps, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from "react-native";
+import { SvgXml } from "react-native-svg";
+import { C, F, R } from "@/lib/theme";
+
+/* ---------- Texte ---------- */
+type Weight = keyof typeof F;
+export function T({ w = "regular", size = 15, color = C.ink, style, ...rest }: TextProps & { w?: Weight; size?: number; color?: string }) {
+  return <Text {...rest} style={[{ fontFamily: F[w], fontSize: size, color }, style as StyleProp<TextStyle>]} />;
+}
+
+/* ---------- Icônes ---------- */
+// Icônes d'interface en plus de celles de la PWA (même style : trait de 2, bouts arrondis)
+const EXTRA: Record<string, string> = {
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+  chevron: '<path d="M9 6l6 6-6 6"/>',
+  back: '<path d="M15 6l-6 6 6 6"/>',
+  check: '<path d="M5 12l5 5 9-10"/>',
+  bookmark: '<path d="M6 3h12v18l-6-4-6 4z"/>',
+  navigate: '<path d="M3 11l18-8-8 18-2-8z"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  home: '<path d="M4 11l8-7 8 7v9H4z"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+  list: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  share: '<path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/>',
+  target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+};
+export function Icon({ name, size = 22, color = C.ink, stroke = 2 }: { name: string; size?: number; color?: string; stroke?: number }) {
+  const inner = EXTRA[name] || iconSvg(name);
+  const xml = `<svg viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+  return <SvgXml xml={xml} width={size} height={size} />;
+}
+
+/* ---------- Médaille d'un haut fait ---------- */
+export function Medal({ a, size = 44, on, done }: { a: Achievement; size?: number; on?: boolean; done?: boolean }) {
+  const hidden = a.hidden && !done;
+  const bg = done ? C.lemon : on === false ? C.s3 : colOf(a)[0];
+  return (
+    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: bg, alignItems: "center", justifyContent: "center" }}>
+      <Icon name={done ? "check" : hidden ? "lock" : iconKey(a)} size={size * 0.48} color={on === false && !done ? C.muted : C.on} stroke={done ? 3 : 2} />
+    </View>
+  );
+}
+
+/* ---------- Cartes, boutons ---------- */
+export function Card({ children, style, pad = 16 }: { children: ReactNode; style?: StyleProp<ViewStyle>; pad?: number }) {
+  return <View style={[{ backgroundColor: C.s1, borderRadius: R.card, padding: pad }, style]}>{children}</View>;
+}
+
+/** Bouton qui s'enfonce légèrement sous le doigt, avec un petit retour haptique. */
+export function Press({ children, style, haptic = true, onPress, ...rest }: PressableProps & { style?: StyleProp<ViewStyle>; haptic?: boolean }) {
+  return (
+    <Pressable
+      {...rest}
+      onPress={(e) => { if (haptic) Haptics.selectionAsync().catch(() => {}); onPress?.(e); }}
+      style={({ pressed }) => [style, { opacity: pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] }]}
+    >
+      {children}
+    </Pressable>
+  );
+}
+
+export function Button({ label, icon, onPress, kind = "primary", style, disabled, big }: {
+  label: string; icon?: string; onPress?: () => void; kind?: "primary" | "dark"; style?: StyleProp<ViewStyle>; disabled?: boolean; big?: boolean;
+}) {
+  const primary = kind === "primary";
+  return (
+    <Press accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
+      style={[{ height: big ? 64 : 50, borderRadius: big ? 20 : 16, backgroundColor: primary ? C.lemon : C.s2, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, paddingHorizontal: 16, opacity: disabled ? 0.5 : 1 }, style]}>
+      {icon ? <Icon name={icon} size={big ? 22 : 20} color={primary ? C.on : C.ink} stroke={2.2} /> : null}
+      <T w="bold" size={big ? 18 : 15} color={primary ? C.on : C.ink}>{label}</T>
+    </Press>
+  );
+}
+
+export function RoundButton({ icon, label, onPress, style }: { icon: string; label: string; onPress?: () => void; style?: StyleProp<ViewStyle> }) {
+  return (
+    <Press accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={6}
+      style={[{ width: 44, height: 44, borderRadius: 22, backgroundColor: C.s2, alignItems: "center", justifyContent: "center" }, style]}>
+      <Icon name={icon} size={20} />
+    </Press>
+  );
+}
+
+export function Bar({ pct, height = 8 }: { pct: number; height?: number }) {
+  return (
+    <View style={{ height, borderRadius: height / 2, backgroundColor: C.s3, overflow: "hidden" }}>
+      <View style={{ width: `${Math.max(2, Math.min(100, pct))}%`, height, borderRadius: height / 2, backgroundColor: C.lemon }} />
+    </View>
+  );
+}
+
+export function SectionHead({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
+  return (
+    <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", marginTop: 6 }}>
+      <T w="bold" size={18} accessibilityRole="header">{title}</T>
+      {action ? <Press onPress={onAction} hitSlop={10}><T w="semibold" size={14} color={C.lemon}>{action}</T></Press> : null}
+    </View>
+  );
+}
+
+export function Chip({ label, on, onPress }: { label: string; on?: boolean; onPress?: () => void }) {
+  return (
+    <Press accessibilityRole="button" accessibilityState={{ selected: !!on }} onPress={onPress}
+      style={{ height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: on ? C.ink : "rgba(18,18,18,0.96)", justifyContent: "center" }}>
+      <T w="semibold" size={13} color={on ? C.on : C.ink}>{label}</T>
+    </Press>
+  );
+}
+
+export const S = StyleSheet.create({
+  row: { flexDirection: "row", alignItems: "center", gap: 12 },
+  divider: { height: StyleSheet.hairlineWidth, backgroundColor: "rgba(255,255,255,0.12)" },
+});

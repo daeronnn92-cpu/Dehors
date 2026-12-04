@@ -1,0 +1,167 @@
+// La fiche d'un lieu ou d'un haut fait : photos créditées, mission, résumé Wikipédia, mini-carte, et l'itinéraire en bas.
+import { CATS, TIER_NAME, cityByName, inList, km, fmtDist, placeOf, spotAch, universe, universeFor, type Achievement, type Spot } from "@dehors/core";
+import { router, useLocalSearchParams } from "expo-router";
+import { useEffect, useMemo, useState } from "react";
+import { Alert, Image, Linking, ScrollView, useWindowDimensions, View } from "react-native";
+import MapView, { Marker } from "react-native-maps";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { AchRow } from "@/components/rows";
+import { Button, Card, Icon, Medal, Press, RoundButton, SectionHead, T } from "@/components/ui";
+import { useGame } from "@/lib/game";
+import { directions, openGmaps } from "@/lib/nav";
+import { C } from "@/lib/theme";
+import { placeInfo, type PlaceInfo } from "@/lib/wiki";
+
+function Tag({ label, lemon }: { label: string; lemon?: boolean }) {
+  return (
+    <View style={{ height: 30, paddingHorizontal: 12, borderRadius: 15, backgroundColor: lemon ? C.lemon : C.s2, justifyContent: "center" }}>
+      <T w="semibold" size={13} color={lemon ? C.on : C.ink}>{label}</T>
+    </View>
+  );
+}
+
+export default function Fiche() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const g = useGame();
+  const { S, L, byId, ctx, venues, honor, toggleList, setProfile, spotsCity, showSpots } = g;
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const a: Achievement | undefined = byId[id || ""];
+  const place = useMemo(() => (a ? placeOf(a, venues) : null), [a, venues]);
+  const [info, setInfo] = useState<PlaceInfo | null>(null);
+  const [citySpots, setCitySpots] = useState<Spot[]>([]);
+  const home = universeFor(a || ({ id: "" } as Achievement), venues);
+
+  useEffect(() => { if (place && !place.nowiki) placeInfo(place).then(setInfo); }, [place?.key]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!home || !cityByName(home)) return;
+    spotsCity(home).then((r) => { const top = r.slice(0, 8); setCitySpots(top); showSpots(top); });
+  }, [home]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (!a) {
+    return (
+      <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: insets.top + 8, paddingHorizontal: 20, gap: 20 }}>
+        <RoundButton icon="back" label="Retour" onPress={() => router.back()} />
+        <T size={16} color={C.muted}>Ce haut fait n’est plus disponible.</T>
+      </View>
+    );
+  }
+
+  const done = !!S.unlocked[a.id], hidden = a.hidden && !done, listed = inList(S, a.id);
+  const last = S.checkins[S.checkins.length - 1];
+  const dist = place && last ? km(last.lat, last.lng, place.lat, place.lng) : null;
+  const cat = CATS.find((c) => c.id === a.cat);
+  const photo = info?.photos[0];
+  const onShow = (S.profile.showcase || []).includes(a.id);
+  const showMax = g.publicMe().plus ? 6 : 3;
+
+  // Ce qu'on peut faire d'autre dans la même ville (ou le même pays)
+  const around: Achievement[] = (() => {
+    if (!home) return [];
+    const c = cityByName(home);
+    const base = universe(c ? "city" : "country", c || home, L, byId, ctx).filter((x) => x.id !== a.id && !S.unlocked[x.id] && !x.hidden);
+    const sp = citySpots.map((s) => byId["spot:" + s.qid] || spotAch(s)).filter((x) => x.id !== a.id && !S.unlocked[x.id]);
+    return sp.slice(0, 4).concat(base.filter((x) => !x.id.startsWith("ville:") && !x.id.startsWith("pays:")).slice(0, 4));
+  })();
+
+  const mission = done
+    ? "Dans ta collection depuis le " + new Date(S.unlocked[a.id].at).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) + "."
+    : a.gps || a.id.startsWith("ville:") || a.id.startsWith("pays:")
+      ? "Va sur place et appuie sur « Je suis là » : ton téléphone valide le haut fait."
+      : a.phone ? "Ton téléphone le détecte tout seul quand tu y es." : a.honor ? "Sur l'honneur : quand c'est fait, valide-le ici." : hidden ? "C'est un secret. Continue d'explorer." : a.desc;
+
+  const askHonor = () => Alert.alert("Tu l'as fait ?", a.title, [{ text: "Pas encore", style: "cancel" }, { text: "Oui, c'est fait", onPress: () => honor(a.id) }]);
+  const toggleShow = () => {
+    const cur = (S.profile.showcase || []).filter((x) => S.unlocked[x]);
+    if (onShow) setProfile({ showcase: cur.filter((x) => x !== a.id) });
+    else if (cur.length >= showMax) g.say("Ta vitrine est pleine (" + showMax + "). Retire d'abord un haut fait.", true);
+    else setProfile({ showcase: cur.concat(a.id) });
+  };
+
+  return (
+    <View style={{ flex: 1, backgroundColor: C.bg }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + (place ? 110 : 40) }}>
+        {photo ? (
+          <View>
+            <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false}>
+              {info!.photos.map((p) => <Image key={p.src} source={{ uri: p.src }} style={{ width, height: width * 0.86, backgroundColor: C.s1 }} accessibilityIgnoresInvertColors />)}
+            </ScrollView>
+            <Press haptic={false} onPress={() => Linking.openURL(photo.page)} style={{ paddingHorizontal: 20, paddingTop: 6 }}>
+              <T size={11} color={C.faint} numberOfLines={1}>Photo : {photo.by || "Wikimedia Commons"}{photo.lic ? " · " + photo.lic : ""}{info!.photos.length > 1 ? "  ·  glisse pour en voir " + (info!.photos.length - 1) + " de plus" : ""}</T>
+            </Press>
+          </View>
+        ) : <View style={{ height: insets.top + 64 }} />}
+
+        <View style={{ paddingHorizontal: 20, paddingTop: 16, gap: 16 }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
+            <Medal a={a} done={done} size={56} />
+            <View style={{ flex: 1 }}>
+              <T w="black" size={26} style={{ letterSpacing: -0.4 }} accessibilityRole="header">{hidden ? "Secret" : a.title}</T>
+              {!hidden ? <T size={14} color={C.muted} numberOfLines={2}>{a.desc}</T> : null}
+            </View>
+          </View>
+
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+            <Tag label={done ? "Fait" : "+" + a.pts + " pts"} lemon={!done} />
+            {a.tier ? <Tag label={TIER_NAME[a.tier]} /> : null}
+            {cat ? <Tag label={cat.label} /> : null}
+            {dist != null ? <Tag label={"à " + fmtDist(dist)} /> : null}
+            {a.plus ? <Tag label="Dehors+" /> : null}
+          </View>
+
+          <Card style={{ gap: 12 }}>
+            <View style={{ flexDirection: "row", gap: 10, alignItems: "center" }}>
+              <Icon name={done ? "check" : "target"} color={C.lemon} size={20} />
+              <T w="bold" size={16}>{done ? "Réussi" : "Ta mission"}</T>
+            </View>
+            <T size={15} color={C.ink2} style={{ lineHeight: 21 }}>{mission}</T>
+            {a.honor && !done ? <Button label="Je l'ai fait" icon="check" onPress={askHonor} /> : null}
+            {done ? <Button kind="dark" label={onShow ? "Retirer de la vitrine" : "Mettre en vitrine"} icon="star" onPress={toggleShow} /> : null}
+            {!done ? <Button kind="dark" label={listed ? "Dans ta liste" : "Ajouter à ma liste"} icon={listed ? "check" : "bookmark"} onPress={() => toggleList(a)} /> : null}
+          </Card>
+
+          {info?.text ? (
+            <View style={{ gap: 8 }}>
+              <SectionHead title="À savoir" />
+              <T size={15} color={C.ink2} style={{ lineHeight: 22 }} numberOfLines={9}>{info.text}</T>
+              {info.url ? (
+                <Press haptic={false} onPress={() => Linking.openURL(info.url)}>
+                  <T size={13} color={C.muted}>Source : Wikipédia{info.lang === "en" ? " (en anglais)" : ""}, licence CC BY-SA · Lire la suite</T>
+                </Press>
+              ) : null}
+            </View>
+          ) : null}
+
+          {place ? (
+            <View style={{ borderRadius: 24, overflow: "hidden", height: 180 }}>
+              <MapView style={{ flex: 1 }} userInterfaceStyle="dark" scrollEnabled={false} zoomEnabled={false} rotateEnabled={false} pitchEnabled={false}
+                initialRegion={{ latitude: place.lat, longitude: place.lng, latitudeDelta: [0.01, 0.01, 0.04, 0.3][place.zoom], longitudeDelta: [0.01, 0.01, 0.04, 0.3][place.zoom] }}
+                onPress={() => openGmaps(place)}>
+                <Marker coordinate={{ latitude: place.lat, longitude: place.lng }} pinColor={C.lemon} />
+              </MapView>
+            </View>
+          ) : null}
+
+          {around.length ? (
+            <View>
+              <SectionHead title={"Aussi " + (cityByName(home!) ? "à " : "en ") + home} />
+              {around.map((x, i) => <AchRow key={x.id} a={x} last={i === around.length - 1} />)}
+            </View>
+          ) : null}
+        </View>
+      </ScrollView>
+
+      <View style={{ position: "absolute", top: insets.top + 8, left: 16, right: 16, flexDirection: "row", justifyContent: "space-between" }} pointerEvents="box-none">
+        <RoundButton icon="back" label="Retour" onPress={() => router.back()} />
+        {!done ? <RoundButton icon={listed ? "check" : "bookmark"} label={listed ? "Retirer de ma liste" : "Ajouter à ma liste"} onPress={() => toggleList(a)} /> : null}
+      </View>
+
+      {place ? (
+        <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingTop: 12, paddingBottom: insets.bottom + 10, backgroundColor: "rgba(0,0,0,0.92)", flexDirection: "row", gap: 10 }}>
+          <Button kind="dark" label="Google Maps" style={{ flex: 1 }} onPress={() => openGmaps(place)} />
+          <Button label="Itinéraire" icon="navigate" style={{ flex: 1.3 }} onPress={() => directions(place)} />
+        </View>
+      ) : null}
+    </View>
+  );
+}

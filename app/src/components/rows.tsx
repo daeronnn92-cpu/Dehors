@@ -1,0 +1,86 @@
+// Une ligne de haut fait (médaille, titre, détail, points) et les notifications de déblocage.
+import { fmtDist, type Achievement } from "@dehors/core";
+import { router } from "expo-router";
+import { useEffect, useState } from "react";
+import { Animated, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useGame, type Toast } from "@/lib/game";
+import { C } from "@/lib/theme";
+import { Bar, Icon, Medal, Press, T } from "./ui";
+
+export const openFiche = (id: string) => router.push({ pathname: "/fiche/[id]", params: { id } });
+
+export function AchRow({ a, dist, last, sub, onLongPress, prog }: { a: Achievement; dist?: number; last?: boolean; sub?: string; onLongPress?: () => void; prog?: [number, number] | null }) {
+  const { S } = useGame();
+  const done = !!S.unlocked[a.id];
+  const hidden = a.hidden && !done;
+  return (
+    <Press onPress={() => openFiche(a.id)} onLongPress={onLongPress} delayLongPress={450} accessibilityRole="button"
+      accessibilityHint={onLongPress ? "Appui long pour valider sur l'honneur" : undefined}
+      accessibilityLabel={(hidden ? "Secret" : a.title) + (done ? ", débloqué" : "") + ", " + a.pts + " points"}
+      style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, borderBottomWidth: last ? 0 : 1, borderBottomColor: C.line }}>
+      <Medal a={a} done={done} />
+      <View style={{ flex: 1, gap: 2 }}>
+        <T w="semibold" size={16} numberOfLines={1}>{hidden ? "Secret" : a.title}</T>
+        <T size={13} color={C.muted} numberOfLines={2}>{sub ?? (hidden ? "Continue d'explorer pour le découvrir" : a.desc)}</T>
+        {prog && !done && !hidden ? (
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 4 }}>
+            <View style={{ flex: 1 }}><Bar pct={(prog[0] / prog[1]) * 100} height={5} /></View>
+            <T size={11} color={C.muted} w="semibold">{prog[0]} / {prog[1]}</T>
+          </View>
+        ) : null}
+      </View>
+      <View style={{ alignItems: "flex-end", gap: 2 }}>
+        {dist != null ? <T w="semibold" size={14}>{fmtDist(dist)}</T> : null}
+        <T w="semibold" size={12} color={done ? C.muted : C.lemon}>{done ? "Fait" : "+" + a.pts + " pts"}</T>
+      </View>
+    </Press>
+  );
+}
+
+/** Les notifications, une à la fois, en haut de l'écran. */
+export function Toasts() {
+  const { toasts, dropToast } = useGame();
+  const insets = useSafeAreaInsets();
+  const [y] = useState(() => new Animated.Value(-160));
+  const t = toasts[0];
+  useEffect(() => {
+    if (!t) return;
+    y.setValue(-160);
+    const anim = Animated.sequence([
+      Animated.spring(y, { toValue: 0, useNativeDriver: true, speed: 14, bounciness: 8 }),
+      Animated.delay(t.kind === "info" ? 2600 : 2200),
+      Animated.timing(y, { toValue: -160, duration: 220, useNativeDriver: true }),
+    ]);
+    anim.start(({ finished }) => { if (finished) dropToast(); });
+    return () => anim.stop();
+  }, [t]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!t) return null;
+  return (
+    <Animated.View pointerEvents="box-none" accessibilityLiveRegion="polite"
+      style={{ position: "absolute", left: 12, right: 12, top: insets.top + 6, transform: [{ translateY: y }], zIndex: 50 }}>
+      <Press onPress={dropToast} haptic={false} style={{ backgroundColor: C.s2, borderRadius: 22, padding: 14, flexDirection: "row", alignItems: "center", gap: 12, shadowColor: "#000", shadowOpacity: 0.6, shadowRadius: 20, shadowOffset: { width: 0, height: 10 } }}>
+        <ToastBody t={t} />
+      </Press>
+    </Animated.View>
+  );
+}
+
+function ToastBody({ t }: { t: Toast }) {
+  if (t.kind === "info")
+    return (<><Icon name={t.error ? "alert" : "compass"} color={t.error ? C.err : C.lemon} /><T w="medium" size={14} style={{ flex: 1 }}>{t.text}</T></>);
+  if (t.kind === "rank")
+    return (<><View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: C.lemon, alignItems: "center", justifyContent: "center" }}><Icon name="crown" color={C.on} /></View>
+      <View style={{ flex: 1 }}><T size={12} color={C.lemon} w="semibold">NOUVEAU RANG</T><T w="bold" size={17}>{t.title}</T></View></>);
+  const a = t.a;
+  return (
+    <>
+      <Medal a={a} />
+      <View style={{ flex: 1 }}>
+        <T size={12} color={C.lemon} w="semibold">{t.kind === "earned" ? "RÉCOMPENSE DEHORS+ EN ATTENTE" : "HAUT FAIT DÉBLOQUÉ"}</T>
+        <T w="bold" size={16} numberOfLines={1}>{a.title}</T>
+      </View>
+      <T w="bold" size={15} color={C.lemon}>+{a.pts}</T>
+    </>
+  );
+}

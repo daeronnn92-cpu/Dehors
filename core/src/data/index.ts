@@ -1,6 +1,6 @@
 // Données du jeu, générées depuis la PWA par scripts/extract.mjs (ne pas modifier game.json à la main).
 // Les identifiants qui en découlent (ville:, pays:, site:, honneur:…) ne doivent jamais changer.
-import raw from "./game.json" with { type: "json" };
+import raw from "./game.json";
 
 /** [nom, pays, lat, lng, rayon en km, capitale (1)] */
 export type City = [name: string, country: string, lat: number, lng: number, radiusKm: number, capital?: number];
@@ -57,10 +57,15 @@ interface GameData {
   MOUNT: string[];
   TAG_HONOR: Record<"mer" | "montagne" | "capitale" | "ville", string[]>;
   CITY_HONOR: Record<string, string[]>;
-  /** id du lieu mythique → [QID Wikidata, article fr, article en, catégorie Commons] */
-  SITE_WIKI: Record<string, [string, string, string, string]>;
+  /** id du lieu mythique → [QID Wikidata, nom, article fr, article en, photo Commons] */
+  SITE_WIKI: Record<string, [qid: string, name: string, fr: string, en: string, img?: string]>;
   /** ville → article Wikipédia quand il diffère du nom */
   CITY_WIKI: Record<string, string>;
+  /** Icônes de la PWA : nom → contenu SVG (viewBox 0 0 24 24, trait) */
+  ICONS: Record<string, string>;
+  CAT_ICON: Record<string, string>;
+  SEASON_SVG: Record<string, string>;
+  SUB_ICON: Record<string, string>;
 }
 
 const D = raw as unknown as GameData;
@@ -68,7 +73,7 @@ const D = raw as unknown as GameData;
 export const {
   PRICES, CITIES, FLAGS, CATS, VENUE_MILESTONES, SITES, TIER_PTS, TIER_NAME, EU, RANKS, AVATARS, COLORS, TITLES,
   PLUS_COLORS, PLUS_AVATARS, PHONE, LIST_PACKS, CAT_COL, LOCAL, SEASON_NAMES, SEASON_ICONS, SEASON_AUTO, SEASON_HONOR,
-  SEASON_PLUS, SEASON_PLUS_HONOR, HINTS, METAS, LONG, TAG_HONOR, SITE_WIKI, CITY_WIKI,
+  SEASON_PLUS, SEASON_PLUS_HONOR, HINTS, METAS, LONG, TAG_HONOR, SITE_WIKI, CITY_WIKI, ICONS, CAT_ICON, SEASON_SVG, SUB_ICON,
 } = D;
 
 export const COAST = new Set(D.COAST);

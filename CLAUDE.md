@@ -96,8 +96,12 @@ Ce fichier condense tout l'historique du projet (conversation avec Claude, novem
 **Avancement** :
 
 - Étape 1 faite (4/12/2026) : `core/` (`@dehors/core`) contient les données et les règles du jeu en TypeScript, sans écran. Les données (`core/src/data/game.json`) sont **générées** depuis `index.html` par `npm run extract`. Les tests (`npm test` dans `core/`) font tourner le code d'origine de la PWA à côté du portage et vérifient des résultats identiques. Voir `core/README.md`.
-- Étape 2 en cours : maquettes des écrans clés publiées (lien dans « Où tout se trouve »), **en attente de l'avis de l'utilisateur**. Choix proposés : 4 onglets (Accueil, Carte, Hauts faits, Profil) ; accueil réduit à rang, bouton « Je suis là », 3 lieux les plus proches et la saison ; recherche déplacée sur la carte ; Ma liste et compte dans le profil ; fiche lieu sans onglets, avec « Itinéraire » en bas.
-- Ensuite : le projet Expo dans `app/`, qui importera `core/`.
+- Étape 2 faite : maquettes validées (lien dans « Où tout se trouve ») : 4 onglets (Accueil, Carte, Hauts faits, Profil) ; accueil réduit à rang, bouton « Je suis là », 3 lieux les plus proches et la saison ; recherche sur la carte ; Ma liste et compte dans le profil ; fiche lieu sans onglets, avec « Itinéraire » en bas.
+- Étape 3 faite (4/12/2026), **pas encore essayée sur un vrai iPhone** : l'app Expo est dans `app/` (SDK 58, expo-router, onglets natifs, react-native-maps, police Onest). Elle importe `core/` (`"@dehors/core": "file:../core"`, plus `watchFolders` dans `metro.config.js`). Voir `app/README.md` pour les écrans et le lancement (`npx expo start`, puis Expo Go).
+  - Même stockage que la PWA (`dehors_v1`, `dehors_acct`, `dehors_spots`) et même contrat serveur (`register`, `me`, `save`, `spots_near`, `spots_city`, `spots_search`, `board_position`) : la progression passe d'un appareil à l'autre avec le code de récupération.
+  - Pas encore dans l'app : relier un e-mail ou Google (« Sécurise ta progression »), vérification automatique toutes les 10 minutes, Dehors+ (RevenueCat), lieux partenaires, admin. Icônes de l'app : encore celles du modèle Expo.
+  - Xcode n'est pas installé sur ce Mac : pas de simulateur. Vérifications faites : `npx tsc --noEmit`, `npx expo lint`, `npx expo export --platform ios`.
+- Ensuite : essai sur iPhone avec Expo Go, retours de l'utilisateur, puis builds de test (TestFlight).
 - Poste de travail : dépôt cloné dans `~/Documents/Dehors`. Node 24 est installé dans `~/.local/node` (sans Homebrew) : préfixer les commandes par `export PATH="$HOME/.local/node/bin:$PATH"` tant que l'utilisateur ne l'a pas ajouté à son `~/.zprofile`. Git n'a pas encore d'identifiants GitHub sur ce Mac.
 
 Proposition de départ :
@@ -121,5 +125,6 @@ Proposition de départ :
 ## Tester
 
 - Vérifier la syntaxe de la PWA : `node tests/pwa/jscheck.js dehors-site/index.html`.
+- App Expo : `cd app && npx tsc --noEmit && npx expo lint`.
 - Cœur du jeu partagé : `cd core && npm test` (parité avec la PWA) et `npm run typecheck`. Après un changement de données dans `index.html`, relancer `npm run extract`, puis les tests.
 - Harnais complet (base locale PostgreSQL 16, faux Supabase, faux Stripe, parcours Playwright) : `tests/pwa/run_all.sh`. Les fonctions SQL et Edge y sont testées : ces tests restent valables pour l'app React Native, qui garde le même serveur.

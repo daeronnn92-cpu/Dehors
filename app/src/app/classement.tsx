@@ -1,0 +1,72 @@
+// Le classement : les 50 meilleurs, et ta place si tu n'y es pas encore.
+import { RANKS, fmt } from "@dehors/core";
+import { useCallback, useEffect, useState } from "react";
+import { ActivityIndicator, FlatList, RefreshControl, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Card, RoundButton, T } from "@/components/ui";
+import { loadBoard, rpc, type BoardRow } from "@/lib/api";
+import { useGame } from "@/lib/game";
+import { C } from "@/lib/theme";
+import { router } from "expo-router";
+
+const rankOf = (p: number) => { let r = RANKS[0][1]; RANKS.forEach((x) => { if (p >= x[0]) r = x[1]; }); return r; };
+
+export default function Classement() {
+  const { S, T: tot } = useGame();
+  const insets = useSafeAreaInsets();
+  const [rows, setRows] = useState<BoardRow[] | null>(null);
+  const [err, setErr] = useState(false);
+  const [mine, setMine] = useState<{ pos: number; total: number } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const fetchBoard = useCallback(() => loadBoard().then((r) => {
+    setRows(r); setErr(false);
+    if (!r.some((x) => x.pseudo === S.pseudo)) rpc("board_position", { p_points: tot.pts }).then(setMine).catch(() => {});
+  }).catch(() => setErr(true)), [S.pseudo, tot.pts]);
+  const load = () => { setBusy(true); fetchBoard().finally(() => setBusy(false)); };
+  useEffect(() => { fetchBoard(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  return (
+    <View style={{ flex: 1, backgroundColor: C.bg }}>
+      <FlatList
+        data={rows || []}
+        keyExtractor={(r) => r.id}
+        contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 30, paddingHorizontal: 20, gap: 8 }}
+        refreshControl={<RefreshControl refreshing={busy && !!rows} onRefresh={load} tintColor={C.lemon} />}
+        ListHeaderComponent={
+          <View style={{ gap: 14, marginBottom: 8 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+              <RoundButton icon="back" label="Retour" onPress={() => router.back()} />
+              <T w="black" size={24} accessibilityRole="header">Classement</T>
+            </View>
+            {mine ? (
+              <Card style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                <T w="semibold" size={15}>Ta place</T>
+                <T w="bold" size={15} color={C.lemon}>{mine.pos}e sur {fmt(mine.total)}</T>
+              </Card>
+            ) : null}
+            {!rows && !err ? <ActivityIndicator color={C.lemon} style={{ marginTop: 30 }} /> : null}
+            {err ? <T size={15} color={C.muted}>Classement indisponible. Vérifie ta connexion et tire vers le bas pour réessayer.</T> : null}
+          </View>
+        }
+        renderItem={({ item: r, index }) => {
+          const me = r.pseudo === S.pseudo;
+          return (
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: 18, backgroundColor: me ? C.s2 : C.s1, borderWidth: me ? 1 : 0, borderColor: C.lemon }}
+              accessible accessibilityLabel={(index + 1) + "e, " + r.pseudo + ", " + r.points + " points"}>
+              <T w="bold" size={15} color={index < 3 ? C.lemon : C.muted} style={{ width: 26, textAlign: "center" }}>{index + 1}</T>
+              <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: r.color || C.s3, alignItems: "center", justifyContent: "center" }}>
+                <T size={22}>{r.avatar || "🧭"}</T>
+              </View>
+              <View style={{ flex: 1 }}>
+                <T w="semibold" size={16} numberOfLines={1}>{r.pseudo}{r.plus ? <T w="bold" size={13} color={C.lemon}>  +</T> : null}</T>
+                <T size={12} color={C.muted} numberOfLines={1}>{r.title || rankOf(r.points)} · {r.count} hauts faits</T>
+              </View>
+              <T w="bold" size={15}>{fmt(r.points)}</T>
+            </View>
+          );
+        }}
+      />
+    </View>
+  );
+}

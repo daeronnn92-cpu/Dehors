@@ -13,7 +13,7 @@ const FUNCS = [
   "sunMoon", "phoneChecks", "listKey", "inList", "listTitle", "listAdd", "listRemove", "listAddText", "listItemDone", "listStats",
   "seasonInfo", "seasonFromKey", "seasonAdj", "saisonDe", "daysLeft", "catalog", "facts", "totals", "unlock", "cascade",
   "checkin", "locating", "cityByName", "nearestCity", "lastCity", "universe", "universeFor", "nearby",
-  "merge", "isPlus", "seasonPlusOK", "allTitles", "titleOf", "settleEarned", "earnedNow", "secretsLeft", "safeColor", "safeAvatar",
+  "merge", "placeOf", "gmapsUrl", "colOf", "iconKey", "myPublicProfile", "serverState", "normKey", "fmtKey", "hashStr", "pseudoError", "PSEUDO_RE", "isPlus", "seasonPlusOK", "allTitles", "titleOf", "settleEarned", "earnedNow", "secretsLeft", "safeColor", "safeAvatar",
 ];
 
 type Stmt = { type: string; names: string[]; code: string };
