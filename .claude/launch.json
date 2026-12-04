@@ -1,0 +1,23 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "app-web",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "export PATH=\"$HOME/.local/node/bin:$PATH\" && cd app && exec npx expo start --port 8082"
+      ],
+      "port": 8082
+    },
+    {
+      "name": "site-pwa",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "export PATH=\"$HOME/.local/node/bin:$PATH\" && exec node .claude/serve-site.mjs 8000"
+      ],
+      "port": 8000
+    }
+  ]
+}

@@ -138,4 +138,5 @@ Proposition de départ :
 - Vérifier la syntaxe de la PWA : `node tests/pwa/jscheck.js dehors-site/index.html`.
 - App Expo : `cd app && npx tsc --noEmit && npx expo lint`.
 - Cœur du jeu partagé : `cd core && npm test` (parité avec la PWA) et `npm run typecheck`. Après un changement de données dans `index.html`, relancer `npm run extract`, puis les tests.
+- Aperçu dans Claude (`.claude/launch.json`) : `site-pwa` sert `dehors-site` sur le port 8000 avec `.claude/serve-site.mjs` (Node, sans rien installer ; `python3 -m http.server` lancé par l'aperçu n'a pas le droit de lire `~/Documents` et renvoie 404). `app-web` lance Expo sur le port 8082, mais la version web de l'app plante tant que la carte (`react-native-maps`, iPhone et Android seulement) n'a pas de remplaçant web. Le site local parle à la vraie base Supabase : ne pas aller au-delà de l'accueil de bienvenue en test (ça créerait un joueur).
 - Harnais complet (base locale PostgreSQL 16, faux Supabase, faux Stripe, parcours Playwright) : `tests/pwa/run_all.sh`. Les fonctions SQL et Edge y sont testées : ces tests restent valables pour l'app React Native, qui garde le même serveur.
