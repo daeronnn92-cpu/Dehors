@@ -1,5 +1,6 @@
 // Dehors+ et titres du profil.
 import { AVATARS, COLORS, PLUS_AVATARS, PLUS_COLORS, TITLES } from "./data";
+import { legendTitle, legends } from "./collections";
 import { seasonAdj, seasonFromKey, seasonInfo } from "./seasons";
 import type { State } from "./types";
 
@@ -41,6 +42,7 @@ export function seasonPlusOK(p: PlusStatus, now: number, plusOn = true): boolean
 /** Tous les titres : [id, texte, obtenu]. */
 export function allTitles(S: State, p: PlusStatus, now: number, plusOn = true): [string, string, boolean][] {
   const out: [string, string, boolean][] = TITLES.map(([id, t]) => [id, t, !!S.unlocked[id]]);
+  legends(S).forEach((x) => out.push(["legende:" + x.city, legendTitle(x.city), true]));
   if (plusOn) {
     const plus = isPlus(p, now, plusOn);
     out.push(["plus:membre", "Membre Dehors+", plus], ["plus:fondateur", "Fondateur", plus && p.plan === "founder"]);

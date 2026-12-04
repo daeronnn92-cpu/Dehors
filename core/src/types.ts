@@ -33,6 +33,8 @@ export interface State {
   hrs: number;
   profile: Profile;
   rankSeen?: number;
+  /** Les villes faites à 100 % (titre « Légende de… »), avec la date. */
+  legends?: Record<string, Unlock>;
   [extra: string]: unknown;
 }
 

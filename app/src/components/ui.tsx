@@ -28,6 +28,7 @@ const EXTRA: Record<string, string> = {
   plus: '<path d="M12 5v14M5 12h14"/>',
   share: '<path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/>',
   target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+  bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
 };
 export function Icon({ name, size = 22, color = C.ink, stroke = 2 }: { name: string; size?: number; color?: string; stroke?: number }) {
   const inner = EXTRA[name] || iconSvg(name);
@@ -42,6 +43,17 @@ export function Medal({ a, size = 44, on, done }: { a: Achievement; size?: numbe
   return (
     <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: bg, alignItems: "center", justifyContent: "center" }}>
       <Icon name={done ? "check" : hidden ? "lock" : iconKey(a)} size={size * 0.48} color={on === false && !done ? C.muted : C.on} stroke={done ? 3 : 2} />
+    </View>
+  );
+}
+
+/* ---------- Médaille d'une collection : bronze, argent, or, et la couronne de la Légende ---------- */
+export const MEDAL_COLORS = ["", "#CD8A55", "#C9CED6", "#E8C35A"];
+export function CollectionMedal({ level, icon, size = 44, legend }: { level: number; icon: string; size?: number; legend?: boolean }) {
+  const lvl = legend ? 3 : level;
+  return (
+    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: lvl ? MEDAL_COLORS[lvl] : C.s3, alignItems: "center", justifyContent: "center" }}>
+      <Icon name={legend ? "crown" : icon} size={size * 0.48} color={lvl ? C.on : C.muted} stroke={legend ? 2.4 : 2} />
     </View>
   );
 }

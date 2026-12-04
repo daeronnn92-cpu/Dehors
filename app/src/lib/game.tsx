@@ -10,11 +10,13 @@ import * as Location from "expo-location";
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
 import { AppState } from "react-native";
 import {
-  LIST_PACKS, NO_PLUS, STORAGE_KEY, byIdOf, cascade, catalog, checkin as coreCheckin, facts, fresh, hashStr, isKey, listAdd, listAddText, listRemove,
-  loadState, merge, nearKey, newKey, plusFromMe, publicProfile, rankInfo, seasonPlusOK, serverState, spotAch, spotFrom, spotsNearArgs, spotsSearchArgs,
-  totals, unlock, type Achievement, type Ctx, type Facts, type GameEvent, type PlusStatus, type RankInfo, type Spot, type State, type Totals, type Venue,
+  LIST_PACKS, NO_PLUS, STORAGE_KEY, byIdOf, cascade, catalog, checkin as coreCheckin, cityAt, cityByName, cityCollection, earnLegend, facts, fresh, hashStr,
+  isKey, lastCity, listAdd, listAddText, listRemove, loadState, merge, nearKey, newKey, plusFromMe, publicProfile, rankInfo, seasonPlusOK, serverState,
+  spotAch, spotFrom, spotsNearArgs, spotsSearchArgs, streakNow, totals, unlock, type Achievement, type Ctx, type Facts, type GameEvent, type MedalLevel,
+  type PlusStatus, type RankInfo, type Spot, type State, type Streak, type Totals, type Venue,
 } from "@dehors/core";
 import { loadVenues, rpc } from "./api";
+import { enableReminder, disableReminder, loadRemindPref, syncReminder, type RemindPref } from "./reminder";
 
 const ACCT_KEY = "dehors_acct";
 const SPOTS_KEY = "dehors_spots";
@@ -27,6 +29,10 @@ export type Toast =
   | { kind: "unlock"; a: Achievement }
   | { kind: "earned"; a: Achievement }
   | { kind: "rank"; title: string }
+  /** Nouvelle médaille d'une collection (title : l'album, ou la ville pour toute sa collection). */
+  | { kind: "medal"; level: MedalLevel; title: string; icon: string; city: string; k: string }
+  /** Ville faite à 100 % : le titre « Légende de… ». */
+  | { kind: "legend"; city: string }
   | { kind: "info"; text: string; error?: boolean };
 
 export interface Game {
@@ -43,6 +49,12 @@ export interface Game {
   account: { key: string | null; ok: boolean; email: string | null };
   /** Incontournables autour de la dernière position validée. */
   nearSpots: Spot[];
+  /** La série en cours : jours de suite avec une position validée. */
+  streak: Streak;
+  /** Le rappel du soir : "on", "off", ou null tant que le joueur n'a pas choisi. */
+  remind: RemindPref;
+  /** Active (avec l'autorisation de l'iPhone) ou coupe le rappel du soir. */
+  setReminder: (on: boolean) => Promise<boolean>;
   locating: boolean;
   toasts: Toast[];
   dropToast: () => void;
@@ -110,6 +122,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [locating, setLocating] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [seen, setSeen] = useState<Record<string, Spot>>({});
+  const [remind, setRemind] = useState<RemindPref>(null);
+  /** Les incontournables des villes déjà ouvertes (spots_city), pour suivre leurs collections. */
+  const cityMem = useRef<Record<string, Spot[]>>({});
+  /** La dernière médaille vue de chaque album (« Marseille|parcs »), pour annoncer les nouvelles. */
+  const medals = useRef<Record<string, MedalLevel>>({});
   const venuesRef = useRef<Venue[]>([]);
   venuesRef.current = venues;
   const sync = useRef({ timer: null as ReturnType<typeof setTimeout> | null, busy: false, again: false, boardJSON: "", conflicts: 0, lastUnlock: null as null | { t: string; at: number } });
@@ -168,6 +185,29 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, [doSync]);
   scheduleRef.current = schedule;
 
+  /**
+   * Les médailles gagnées dans les collections des villes suivies, et les villes finies (Légendes).
+   * Sans `announce`, on note seulement où en sont les albums ; une Légende, elle, s'annonce toujours.
+   */
+  const medalNews = useCallback((cities: string[], announce: boolean): Toast[] => {
+    const out: Toast[] = [];
+    const ctx = makeCtx(), byId = byIdOf(catalog(ctx));
+    cities.forEach((city) => {
+      const c = cityByName(city), spots = cityMem.current[city];
+      if (!c || !spots) return;
+      const col = cityCollection(c, spots, byId, S.current);
+      [col.all, ...col.albums].forEach((al) => {
+        const key = city + "|" + al.k, prev = medals.current[key];
+        medals.current[key] = al.medal;
+        // L'or de toute la ville, c'est la Légende : annoncée à part
+        if (announce && prev != null && al.medal > prev && !(al.k === "tout" && al.medal === 3))
+          out.push({ kind: "medal", level: al.medal, title: al.k === "tout" ? city : al.title, icon: al.icon, city, k: al.k });
+      });
+      if (earnLegend(S.current, col, ctx.now)) out.push({ kind: "legend", city });
+    });
+    return out;
+  }, [makeCtx]);
+
   /** Après chaque changement : déblocages en chaîne, notifications, sauvegarde, envoi. */
   const commit = useCallback((events: GameEvent[] = []) => {
     const ctx = makeCtx();
@@ -178,11 +218,27 @@ export function GameProvider({ children }: { children: ReactNode }) {
     const rk = rankInfo(totals(catalog(ctx), ctx).pts);
     if (S.current.rankSeen != null && rk.i > S.current.rankSeen && out.length) out.push({ kind: "rank", title: rk.cur[1] });
     S.current.rankSeen = rk.i;
+    out.push(...medalNews(Object.keys(cityMem.current), true));
     if (out.length) { push(out); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {}); }
     saveLocal();
     bump();
     schedule();
-  }, [makeCtx, push, saveLocal, schedule]);
+  }, [makeCtx, medalNews, push, saveLocal, schedule]);
+
+  /** Garde les incontournables d'une ville pour suivre sa collection. Une ville déjà finie donne tout de suite sa Légende. */
+  const rememberCity = useCallback((city: string, spots: Spot[]) => {
+    // Liste vide : hors ligne, ou rien de connu. On ne juge pas une collection sur une liste incomplète.
+    if (!spots.length) return;
+    cityMem.current[city] = spots;
+    const news = medalNews([city], false);
+    if (news.length) {
+      push(news);
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      saveLocal();
+      bump();
+      schedule();
+    }
+  }, [medalNews, push, saveLocal, schedule]);
 
   /* ---------- Compte : création, ouverture, récupération ---------- */
   const register = useCallback(async (pseudo: string): Promise<{ ok: boolean; error?: string; pseudo?: string }> => {
@@ -247,16 +303,24 @@ export function GameProvider({ children }: { children: ReactNode }) {
       else if (S.current.pseudo) { const r = await register(S.current.pseudo); if (r.ok) commit(); }
     })();
     const sub = AppState.addEventListener("change", (st) => { if (st === "active" && acct.current.ok) openAccount().then((ok) => ok && commit()); });
+    loadRemindPref().then(setRemind).catch(() => {});
     return () => sub.remove();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Les incontournables autour de la dernière position connue
+  // Les incontournables autour de la dernière position connue, et ceux de sa ville pour suivre sa collection
   // (le cache renvoie la même liste tant que la position ne change pas : pas d'affichage en trop)
   useEffect(() => {
     const last = S.current.checkins[S.current.checkins.length - 1];
     if (!ready || !last) return;
     spotsLoad(nearKey(last.lat, last.lng), "spots_near", spotsNearArgs(last.lat, last.lng)).then(setNearSpots);
-  }, [ready, version]);
+    const lc = lastCity(S.current);
+    if (lc && !cityMem.current[lc]) spotsLoad("c:" + lc, "spots_city", { p_city: lc }).then((r) => rememberCity(lc, r));
+  }, [ready, version]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Le rappel du soir suit la série : reprogrammé à chaque changement
+  useEffect(() => {
+    if (ready) syncReminder(S.current, Date.now(), remind);
+  }, [ready, version, remind]);
 
   /* ---------- Actions ---------- */
   const checkinNow = useCallback(async () => {
@@ -268,9 +332,16 @@ export function GameProvider({ children }: { children: ReactNode }) {
       const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
       const c = pos.coords;
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+      // La ville où tu es : sa collection est notée avant la validation, pour annoncer les médailles gagnées
+      const here = cityAt(c.latitude, c.longitude);
       let near: Spot[] = [], online = true;
       try {
-        near = await spotsLoad(nearKey(c.latitude, c.longitude), "spots_near", spotsNearArgs(c.latitude, c.longitude));
+        const [n, cs] = await Promise.all([
+          spotsLoad(nearKey(c.latitude, c.longitude), "spots_near", spotsNearArgs(c.latitude, c.longitude)),
+          here ? spotsLoad("c:" + here[0], "spots_city", { p_city: here[0] }) : Promise.resolve(null),
+        ]);
+        near = n;
+        if (here && cs) rememberCity(here[0], cs);
       } catch { online = false; }
       const ctx = makeCtx();
       const res = coreCheckin(ctx, c, { nearSpots: near, online });
@@ -282,7 +353,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     } finally {
       setLocating(false);
     }
-  }, [locating, makeCtx, commit, say]);
+  }, [locating, makeCtx, commit, rememberCity, say]);
 
   const honor = useCallback((id: string) => {
     const ctx = makeCtx(), L = catalog(ctx), a = L.find((x) => x.id === id);
@@ -320,7 +391,17 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, [makeCtx, commit]);
   const setListName = useCallback((n: string) => { S.current.listName = n.slice(0, 60); commit(); }, [commit]);
   const setProfile = useCallback((patch: Partial<State["profile"]>) => { S.current.profile = { ...S.current.profile, ...patch, _t: Date.now() }; commit(); }, [commit]);
-  const spotsCity = useCallback((city: string) => spotsLoad("c:" + city, "spots_city", { p_city: city }), []);
+  const spotsCity = useCallback(
+    (city: string) => spotsLoad("c:" + city, "spots_city", { p_city: city }).then((r) => { rememberCity(city, r); return r; }),
+    [rememberCity]
+  );
+  const setReminder = useCallback(async (on: boolean) => {
+    if (!on) { await disableReminder(); setRemind("off"); return false; }
+    const ok = await enableReminder();
+    setRemind(ok ? "on" : "off");
+    say(ok ? "C'est noté : à 19 h, je te préviens si ta série est en danger." : "Autorise les notifications dans les Réglages de ton iPhone pour recevoir le rappel.", !ok);
+    return ok;
+  }, [say]);
   const spotsSearch = useCallback(async (q: string) => {
     const last = S.current.checkins[S.current.checkins.length - 1];
     const args = spotsSearchArgs(q, last);
@@ -340,11 +421,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
     return {
       ready, S: S.current, L, byId, F, T, R: rankInfo(T.pts), ctx, venues, plus: acct.current.plus,
       account: { key: acct.current.k, ok: acct.current.ok, email: acct.current.e },
-      nearSpots, locating, toasts, dropToast: () => setToasts((q) => q.slice(1)), say,
+      nearSpots, streak: streakNow(S.current, ctx.now), remind, setReminder, locating, toasts, dropToast: () => setToasts((q) => q.slice(1)), say,
       checkinNow, honor, toggleList, addIdea, removeFromList, toggleIdea, removeIdea, addPack, setListName, setProfile, choosePseudo, restore, spotsCity, spotsSearch, showSpots,
       publicMe: () => publicProfile(S.current, T, byId, acct.current.plus, ctx.now),
     };
-  }, [version, ready, venues, nearSpots, seen, locating, toasts]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [version, ready, venues, nearSpots, seen, locating, toasts, remind]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>;
 }

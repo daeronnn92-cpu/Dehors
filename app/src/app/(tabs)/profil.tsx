@@ -1,13 +1,39 @@
-// Ton profil : avatar, rang, chiffres, vitrine, puis le classement, Ma liste et ton compte.
-import { AVATARS, COLORS, allTitles, fmt, listStats, listTitle, type Achievement } from "@dehors/core";
+// Ton profil : avatar, rang, chiffres, vitrine, tes collections de villes, puis le classement, Ma liste, le rappel et ton compte.
+import { AVATARS, COLORS, allTitles, cityByName, cityCollection, fmt, legends, listStats, listTitle, ofCity, type Achievement, type Spot } from "@dehors/core";
 import { router } from "expo-router";
-import { useState } from "react";
-import { ScrollView, View } from "react-native";
-import { openFiche } from "@/components/rows";
+import { useEffect, useState } from "react";
+import { ScrollView, Switch, View } from "react-native";
+import { openCollection, openFiche } from "@/components/rows";
 import { Screen } from "@/components/screen";
-import { Card, Chip, Icon, Medal, Press, SectionHead, T } from "@/components/ui";
+import { Bar, Card, Chip, CollectionMedal, Icon, Medal, Press, SectionHead, T } from "@/components/ui";
 import { useGame } from "@/lib/game";
+import { reminderAvailable } from "@/lib/reminder";
 import { C } from "@/lib/theme";
+
+/** Une ville visitée : sa médaille (ou la couronne de sa Légende) et où en est sa collection. */
+function CityLine({ city, last }: { city: string; last?: boolean }) {
+  const { S, byId, spotsCity } = useGame();
+  const [spots, setSpots] = useState<Spot[] | null>(null);
+  useEffect(() => { spotsCity(city).then(setSpots); }, [city]); // eslint-disable-line react-hooks/exhaustive-deps
+  const c = cityByName(city);
+  const col = c && spots ? cityCollection(c, spots, byId, S) : null;
+  const legend = legends(S).some((x) => x.city === city);
+  return (
+    <Press onPress={() => openCollection(city)} accessibilityRole="button"
+      accessibilityLabel={"Collection " + ofCity(city) + (col ? ", " + col.all.got + " sur " + col.all.items.length : "") + (legend ? ", Légende" : "")}
+      style={{ flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 12, borderBottomWidth: last ? 0 : 1, borderBottomColor: C.line }}>
+      <CollectionMedal level={col ? col.all.medal : 0} icon="city" legend={legend} size={42} />
+      <View style={{ flex: 1, gap: 6 }}>
+        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
+          <T w="semibold" size={16} numberOfLines={1} style={{ flex: 1 }}>{city}</T>
+          <T size={13} color={C.muted}>{col ? col.all.got + " / " + col.all.items.length : "…"}</T>
+        </View>
+        <Bar pct={col && col.all.items.length ? (col.all.got / col.all.items.length) * 100 : 0} height={5} />
+      </View>
+      <Icon name="chevron" size={18} color={C.faint} />
+    </Press>
+  );
+}
 
 function Row({ icon, label, detail, onPress, last }: { icon: string; label: string; detail?: string; onPress: () => void; last?: boolean }) {
   return (
@@ -21,8 +47,9 @@ function Row({ icon, label, detail, onPress, last }: { icon: string; label: stri
 }
 
 export default function Profil() {
-  const { S, T: tot, R, F, byId, plus, ctx, publicMe, setProfile } = useGame();
+  const { S, T: tot, R, F, byId, plus, ctx, publicMe, setProfile, remind, setReminder } = useGame();
   const [edit, setEdit] = useState(false);
+  const [allCities, setAllCities] = useState(false);
   const me = publicMe();
   const ls = listStats(S, byId);
   // La vitrine choisie, sinon les derniers hauts faits débloqués
@@ -30,6 +57,12 @@ export default function Profil() {
   const recent = Object.entries(S.unlocked).sort((a, b) => b[1].at - a[1].at).map(([id]) => byId[id]).filter(Boolean);
   const vitrine: Achievement[] = (chosen.length ? chosen.map((id) => byId[id]) : recent).slice(0, me.plus ? 6 : 3);
   const titles = allTitles(S, plus, ctx.now).filter((t) => t[2]);
+  // Tes villes, de la plus récemment visitée à la plus ancienne
+  const lastAt: Record<string, number> = {};
+  S.checkins.forEach((c) => { if (c.city) lastAt[c.city] = Math.max(lastAt[c.city] || 0, c.at); });
+  const cities = Object.keys(S.unlocked).filter((id) => id.startsWith("ville:") && cityByName(id.slice(6))).map((id) => id.slice(6))
+    .sort((a, b) => (lastAt[b] || S.unlocked["ville:" + b].at) - (lastAt[a] || S.unlocked["ville:" + a].at));
+  const shown = allCities ? cities : cities.slice(0, 5);
 
   return (
     <Screen title="Profil" right={<Press onPress={() => setEdit(!edit)} hitSlop={10} accessibilityRole="button"><T w="semibold" size={15} color={C.lemon}>{edit ? "Terminé" : "Modifier"}</T></Press>}>
@@ -97,9 +130,29 @@ export default function Profil() {
         </>
       ) : null}
 
+      {cities.length ? (
+        <>
+          <SectionHead title="Tes collections" action={cities.length > 5 ? (allCities ? "Moins" : "Toutes (" + cities.length + ")") : undefined} onAction={() => setAllCities(!allCities)} />
+          <Card pad={4} style={{ paddingHorizontal: 16 }}>
+            {shown.map((c, i) => <CityLine key={c} city={c} last={i === shown.length - 1} />)}
+          </Card>
+        </>
+      ) : null}
+
       <Card pad={4} style={{ paddingHorizontal: 16 }}>
         <Row icon="trophy" label="Classement" onPress={() => router.push("/classement")} />
         <Row icon="star" label={listTitle(S)} detail={ls.total ? ls.done + " / " + ls.total : undefined} onPress={() => router.push("/liste")} />
+        {reminderAvailable ? (
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: C.line }}>
+            <Icon name="bell" size={22} color={C.lemon} />
+            <View style={{ flex: 1 }}>
+              <T w="semibold" size={16}>Rappel du soir</T>
+              <T size={13} color={C.muted}>À 19 h, si ta série est en danger</T>
+            </View>
+            <Switch value={remind === "on"} onValueChange={(v) => { setReminder(v); }} accessibilityLabel="Rappel du soir"
+              trackColor={{ true: C.lemon, false: C.s3 }} thumbColor={C.ink} ios_backgroundColor={C.s3} />
+          </View>
+        ) : null}
         <Row icon="key" label="Ton compte" detail="Code de récupération" onPress={() => router.push("/compte")} last />
       </Card>
     </Screen>

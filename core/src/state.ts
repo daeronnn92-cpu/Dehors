@@ -65,6 +65,11 @@ export function merge(S: State, remote: unknown): void {
     if (r.spots && typeof r.spots === "object")
       Object.entries(r.spots).forEach(([q, v]) => { if (/^Q\d{1,12}$/.test(q) && Array.isArray(v) && !S.spots[q]) S.spots[q] = v; });
     if (typeof r.hrs === "number") S.hrs = (S.hrs | 0) | (r.hrs & 0xffffff);
+    if (r.legends && typeof r.legends === "object") {
+      const m = (S.legends && typeof S.legends === "object" ? S.legends : {}) as Record<string, { at: number }>;
+      Object.entries(r.legends as Record<string, any>).forEach(([k, v]) => { if (v && typeof v.at === "number" && (!m[k] || v.at < m[k].at)) m[k] = { at: v.at }; });
+      S.legends = m;
+    }
     if (!S.listName && typeof r.listName === "string") S.listName = r.listName.slice(0, 60);
     if (!S.home && r.home) S.home = r.home;
     if (r.profile && (r.profile._t || 0) > ((S.profile && S.profile._t) || 0)) S.profile = Object.assign(fresh().profile, r.profile);

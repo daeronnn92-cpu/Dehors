@@ -1,12 +1,12 @@
 // La fiche d'un lieu ou d'un haut fait : photos créditées, mission, résumé Wikipédia, mini-carte, et l'itinéraire en bas.
-import { CATS, TIER_NAME, cityByName, inList, km, fmtDist, placeOf, spotAch, universe, universeFor, type Achievement, type Spot } from "@dehors/core";
+import { CATS, TIER_NAME, TITLES, atCity, cityByName, cityCollection, inList, km, fmtDist, legends, placeOf, spotAch, universe, universeFor, type Achievement, type Spot } from "@dehors/core";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { Alert, Image, Linking, ScrollView, useWindowDimensions, View } from "react-native";
 import MapView, { Marker } from "@/components/map";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { AchRow } from "@/components/rows";
-import { Button, Card, Icon, Medal, Press, RoundButton, SectionHead, T } from "@/components/ui";
+import { AchRow, openCollection } from "@/components/rows";
+import { Bar, Button, Card, CollectionMedal, Icon, Medal, Press, RoundButton, SectionHead, T } from "@/components/ui";
 import { useGame } from "@/lib/game";
 import { directions, openGmaps } from "@/lib/nav";
 import { C } from "@/lib/theme";
@@ -30,12 +30,13 @@ export default function Fiche() {
   const place = useMemo(() => (a ? placeOf(a, venues) : null), [a, venues]);
   const [info, setInfo] = useState<PlaceInfo | null>(null);
   const [citySpots, setCitySpots] = useState<Spot[]>([]);
+  const [cityAll, setCityAll] = useState<Spot[] | null>(null);
   const home = universeFor(a || ({ id: "" } as Achievement), venues);
 
   useEffect(() => { if (place && !place.nowiki) placeInfo(place).then(setInfo); }, [place?.key]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!home || !cityByName(home)) return;
-    spotsCity(home).then((r) => { const top = r.slice(0, 8); setCitySpots(top); showSpots(top); });
+    spotsCity(home).then((r) => { const top = r.slice(0, 8); setCitySpots(top); setCityAll(r); showSpots(top); });
   }, [home]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!a) {
@@ -54,6 +55,14 @@ export default function Fiche() {
   const photo = info?.photos[0];
   const onShow = (S.profile.showcase || []).includes(a.id);
   const showMax = g.publicMe().plus ? 6 : 3;
+  // Le titre que ce haut fait rapporte, et la collection de la ville dont il fait partie
+  const reward = TITLES.find((t) => t[0] === a.id)?.[1];
+  const homeCity = home ? cityByName(home) : null;
+  const col = homeCity && cityAll ? cityCollection(homeCity, cityAll, byId, S) : null;
+  const album = col
+    ? a.id.startsWith("ville:") ? col.all : col.albums.find((al) => al.items.some((x) => x.id === a.id)) || (col.all.items.some((x) => x.id === a.id) ? col.all : null)
+    : null;
+  const isLegend = !!homeCity && legends(S).some((x) => x.city === homeCity[0]);
 
   // Ce qu'on peut faire d'autre dans la même ville (ou le même pays)
   const around: Achievement[] = (() => {
@@ -107,6 +116,7 @@ export default function Fiche() {
             {cat ? <Tag label={cat.label} /> : null}
             {dist != null ? <Tag label={"à " + fmtDist(dist)} /> : null}
             {a.plus ? <Tag label="Dehors+" /> : null}
+            {reward ? <Tag label={"Titre « " + reward + " »"} /> : null}
           </View>
 
           <Card style={{ gap: 12 }}>
@@ -119,6 +129,22 @@ export default function Fiche() {
             {done ? <Button kind="dark" label={onShow ? "Retirer de la vitrine" : "Mettre en vitrine"} icon="star" onPress={toggleShow} /> : null}
             {!done ? <Button kind="dark" label={listed ? "Dans ta liste" : "Ajouter à ma liste"} icon={listed ? "check" : "bookmark"} onPress={() => toggleList(a)} /> : null}
           </Card>
+
+          {album && homeCity ? (
+            <Press onPress={() => openCollection(homeCity[0], album.k === "tout" ? undefined : album.k)} accessibilityRole="button"
+              accessibilityLabel={"Collection " + (album.k === "tout" ? homeCity[0] : album.title + ", " + homeCity[0]) + ", " + album.got + " sur " + album.items.length}>
+              <Card style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
+                <CollectionMedal level={album.medal} icon={album.k === "tout" ? "city" : album.icon} legend={album.k === "tout" && isLegend} size={48} />
+                <View style={{ flex: 1, gap: 6 }}>
+                  <T size={12} w="semibold" color={C.muted}>{album.k === "tout" ? "COLLECTION" : "FAIT PARTIE DE LA COLLECTION"}</T>
+                  <T w="bold" size={16} numberOfLines={1}>{album.k === "tout" ? homeCity[0] : album.title + " · " + homeCity[0]}</T>
+                  <Bar pct={(album.got / album.items.length) * 100} height={5} />
+                </View>
+                <T w="semibold" size={14} color={C.muted}>{album.got} / {album.items.length}</T>
+                <Icon name="chevron" size={18} color={C.faint} />
+              </Card>
+            </Press>
+          ) : null}
 
           {info?.text ? (
             <View style={{ gap: 8 }}>
@@ -144,7 +170,7 @@ export default function Fiche() {
 
           {around.length ? (
             <View>
-              <SectionHead title={"Aussi " + (cityByName(home!) ? "à " : "en ") + home} />
+              <SectionHead title={cityByName(home!) ? "Aussi " + atCity(home!) : "Aussi en " + home} />
               {around.map((x, i) => <AchRow key={x.id} a={x} last={i === around.length - 1} />)}
             </View>
           ) : null}

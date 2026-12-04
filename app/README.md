@@ -19,16 +19,17 @@ Les règles du jeu viennent de `../core` (`@dehors/core`), testées contre le co
 
 | Fichier | Écran |
 |---|---|
-| `src/app/(tabs)/index.tsx` | Accueil : rang, « Je suis là », 3 hauts faits faciles autour de toi, la saison |
+| `src/app/(tabs)/index.tsx` | Accueil : série de jours (flamme), rang, « Je suis là », 3 hauts faits faciles autour de toi, la saison |
 | `src/app/(tabs)/carte.tsx` | Carte (Plans d'Apple sur iPhone) avec recherche, filtres et fiche rapide |
 | `src/components/map.tsx`, `map.web.tsx` | La carte (react-native-maps) ; sur le web, un encadré la remplace car elle n'y fonctionne pas |
 | `src/app/(tabs)/hauts-faits.tsx` | Tous les hauts faits par catégorie ; appui long pour valider sur l'honneur |
-| `src/app/(tabs)/profil.tsx` | Profil, personnalisation, vitrine, liens vers le classement, Ma liste et le compte |
+| `src/app/(tabs)/profil.tsx` | Profil, personnalisation, vitrine, tes collections de villes, liens vers le classement, Ma liste, le rappel du soir et le compte |
+| `src/app/collection.tsx` | Collection d'une ville : albums par thème, médailles, Légende, ce qui reste à faire du plus proche au plus loin |
 | `src/app/fiche/[id].tsx` | Fiche d'un lieu : photos créditées, mission, résumé Wikipédia, mini-carte, itinéraire |
 | `src/app/classement.tsx`, `liste.tsx`, `compte.tsx` | Classement, Ma liste, code de récupération |
 | `src/components/welcome.tsx` | Premier lancement : pseudo ou code de récupération |
 
-La mémoire du jeu est dans `src/lib/game.tsx` (progression, compte sans mot de passe, envoi au serveur). Les appels au serveur sont dans `src/lib/api.ts`, et Wikipédia et Commons dans `src/lib/wiki.ts`.
+La mémoire du jeu est dans `src/lib/game.tsx` (progression, compte sans mot de passe, envoi au serveur, médailles des collections). Le rappel du soir est dans `src/lib/reminder.ts` : une notification programmée sur le téléphone (`expo-notifications`), qui marche dans Expo Go ; `reminder.web.ts` le remplace par rien sur le web. Les appels au serveur sont dans `src/lib/api.ts`, et Wikipédia et Commons dans `src/lib/wiki.ts`.
 
 ## Vérifier
 

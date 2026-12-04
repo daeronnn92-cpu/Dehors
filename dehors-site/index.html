@@ -824,6 +824,9 @@ const TITLES=[["villes:1","Éclaireur"],["villes:5","Globe-trotteur"],["villes:1
  ["meta:tdf","Tour de France"],["meta:capitales","L'Européen"],["meta:tdm","Tour du monde"],["meta:parisien","Parisien éternel"],["meta:merveilles","Gardien des merveilles"],
  ["levetot","Lève-tôt"],["noctambule","Noctambule"],["anniv","Pendant qu'ils jouent"],["honneur:sport:marathon","Marathonien"],["honneur:sport:4000","Montagnard"],
  ["meta:couronne","Triple couronne"],["meta:stades","Ultra des stades"],["meta:esprit","Esprit sain"],["long:serie30","Inarrêtable"],["long:serie365","365 jours dehors"],
+ ["honneur:sport:marathonsub3","Sub 3"],["honneur:sport:ultra","Ultra-traileur"],["honneur:sport:ironman","Ironman"],["honneur:sport:gr20","Finisher du GR20"],["honneur:sport:kili","Toit de l'Afrique"],["honneur:sport:ceinture","Ceinture noire"],
+ ["honneur:defis:5continents","Nomade"],["dist:5000","Long-courrier"],["tel:equateur","Entre deux mondes"],["tel:polaire","Explorateur polaire"],["meta:outremer","Ultramarin"],["honneur:food:3etoiles","Fin gourmet"],
+ ["long:serie100","Cent jours dehors"],["long:actif365","Vétéran"],["long:semaines52","Infatigable"],["long:annees10","Dix ans dehors"],["liste:d100","Cent choses faites"],
  ["honneur:createurs:ytargent","Créateur"],["honneur:argent:1m","Millionnaire"],["honneur:argent:1md","Milliardaire"],["cent","Complétionniste"]];
 // Couleurs et avatars exclusifs Dehors+
 const PLUS_COLORS=[["Émeraude","#34D399"],["Lagon","#3DD0E6"],["Fuchsia","#FF6FB0"],["Pêche","#FFB088"],["Glycine","#A99BFF"],["Or","#E8C35A"]];
@@ -2349,6 +2352,7 @@ function merge(remote){
     if(!S.spots||typeof S.spots!=="object")S.spots={};
     if(r.spots&&typeof r.spots==="object")Object.entries(r.spots).forEach(([q,v])=>{if(/^Q\d{1,12}$/.test(q)&&Array.isArray(v)&&!S.spots[q])S.spots[q]=v});
     if(typeof r.hrs==="number")S.hrs=((S.hrs|0)|(r.hrs&0xFFFFFF));
+    if(r.legends&&typeof r.legends==="object"){const m=S.legends&&typeof S.legends==="object"?S.legends:{};Object.entries(r.legends).forEach(([k,v])=>{if(v&&typeof v.at==="number"&&(!m[k]||v.at<m[k].at))m[k]={at:v.at}});S.legends=m}
     if(!S.listName&&typeof r.listName==="string")S.listName=r.listName.slice(0,60);
     if(!S.home&&r.home)S.home=r.home;if(r.profile&&(r.profile._t||0)>((S.profile&&S.profile._t)||0))S.profile=Object.assign(fresh().profile,r.profile);if(!S.pseudo&&r.pseudo)S.pseudo=r.pseudo;
   }catch(e){}
@@ -2653,6 +2657,8 @@ function fmtDate(t){return new Date(t).toLocaleDateString("fr-FR",{day:"numeric"
 // Titres : ceux des hauts faits, plus ceux de Dehors+ (membre, Fondateur, couronnes de saison)
 function allTitles(){
   const out=TITLES.map(([id,t])=>[id,t,!!S.unlocked[id]]);
+  // Villes faites à 100 % dans l'app (Légendes)
+  const lg=S.legends&&typeof S.legends==="object"?S.legends:{};Object.keys(lg).filter(c=>lg[c]&&typeof lg[c].at==="number"&&CITIES.some(x=>x[0]===c)).sort((a,b)=>lg[a].at-lg[b].at).forEach(c=>out.push(["legende:"+c,"Légende "+(/^Les /.test(c)?"des "+c.slice(4):/^Le /.test(c)?"du "+c.slice(3):/^[AEIOUYÀÂÄÉÈÊËÎÏÔÖÙÛÜ]/i.test(c)?"d'"+c:"de "+c),true]));
   if(PLUS_ON){out.push(["plus:membre","Membre Dehors+",isPlus()],["plus:fondateur","Fondateur",isPlus()&&acctPlan==="founder"]);
     Object.keys(S.unlocked).filter(id=>/^saison:[a-z]+-\d{4}:couronne$/.test(id)).sort().forEach(id=>{const si=seasonFromKey(id.split(":")[1]);out.push([id,"Couronne "+seasonAdj(si.type)+" "+si.label.split(" ").pop(),true])})}
   return out;

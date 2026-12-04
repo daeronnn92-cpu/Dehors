@@ -28,6 +28,15 @@ Les hauts faits de la vraie vie : villes, lieux mythiques, sport, food, culture.
 - **Spécialités et expériences locales** : une cinquantaine d'exploits sur l'honneur rattachés à leurs villes (bouillabaisse à Marseille, tram 28 à Lisbonne, onsen au Japon…).
 - **Défis détectés par le téléphone** : lever et coucher du soleil, pleine lune, solstices, équinoxes (calculés depuis la position et l'heure), altitude, grand écart d'altitude, vitesse (compteur), méridien de Greenwich, équateur, tropiques, cercle polaire, hémisphère sud, deux pays le même jour, zone blanche, tour du cadran. Apple Santé et l'Apple Watch ne sont accessibles qu'à une app native : ils viendront avec la version App Store.
 
+## Donner envie de revenir (app iPhone)
+
+- **Série de jours dehors** : une flamme en haut de l'accueil compte les jours de suite avec une position validée (« Je suis là »). Grise, elle rappelle que la série s'arrête à minuit ; jaune, aujourd'hui compte déjà. Les hauts faits de série (7, 30, 100 et 365 jours) existaient déjà.
+- **Rappel du soir** : à 19 h, une notification si la série risque de s'arrêter. Proposé sur l'accueil après la première validation, et réglable dans le profil. C'est une notification programmée sur le téléphone : rien ne part vers un serveur. Elle marche dans Expo Go.
+- **Collections** : chaque ville a sa collection (la ville, ses lieux mythiques, ses incontournables et ses expériences locales), rangée en albums par thème (lieux mythiques, monuments, musées, parcs et jardins, bord de l'eau, sommets et grottes, places et quartiers, scènes, stades, expériences locales ; 3 hauts faits au moins par album). Médaille de bronze au quart, d'argent à la moitié, d'or quand tout est fait. Les médailles s'annoncent quand on les gagne. On les voit dans le profil (« Tes collections »), sur la fiche d'un lieu et sur l'écran de la collection, où ce qui reste à faire est trié du plus proche au plus loin.
+- **Légendes** : finir toute la collection d'une ville donne le titre « Légende de Marseille » (« d'Étretat », « du Caire »), avec une couronne d'or. Le titre reste, même si de nouveaux lieux arrivent ensuite dans la ville. Il se choisit dans le profil et s'affiche au classement.
+- **Titres des défis les plus durs** : 17 hauts faits Légendaires donnent maintenant un titre (Sub 3, Ultra-traileur, Ironman, Toit de l'Afrique, Nomade, Long-courrier, Explorateur polaire, Cent jours dehors…). La fiche d'un haut fait montre le titre qu'il rapporte.
+- **Plus tard, avec la version TestFlight** : l'alerte quand on passe près d'un lieu à débloquer (elle demande la position en arrière-plan) et le suivi par Apple Santé et l'Apple Watch. Expo Go ne permet ni l'un ni l'autre.
+
 ## Dehors+ (offre payante)
 
 - Ce que Dehors+ ajoute : le parcours premium de chaque saison (défis en plus et une couronne), un indice pour chaque secret, le cadre de rang et le badge « + » au classement, des couleurs, avatars et titres exclusifs, une vitrine de 6 hauts faits.
