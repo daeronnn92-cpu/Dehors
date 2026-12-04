@@ -9,7 +9,8 @@
 --  Les villes et les lieux mythiques de l'app sont recopiés dans
 --  private.spot_cities et private.spot_sites (voir README). Les lieux
 --  mythiques, avec leurs éléments Wikidata, sont remplis par
---  06_liens_lieux_mythiques.sql, à lancer après ce fichier.
+--  06_liens_lieux_mythiques.sql, à lancer après ce fichier. Les parcs,
+--  la nature et le rang des lieux viennent de 07_parcs_et_nature.sql.
 --  Pour tout refaire : update private.spot_cities set done_at = null;
 -- =====================================================================
 
@@ -225,8 +226,8 @@ end
 $$;
 
 -- Termine : chaque lieu va à la ville la plus proche, on écarte les doublons
--- des lieux mythiques de l'app, puis on numérote du plus connu au moins connu
--- (un monument protégé ou un lieu avec photo passe un peu devant).
+-- des lieux mythiques de l'app, puis on numérote les lieux de chaque ville
+-- (private.spots_rank, dans 07_parcs_et_nature.sql).
 create or replace function private.spots_finish()
 returns text
 language plpgsql
@@ -259,13 +260,8 @@ begin
   -- tout près (voir 06_liens_lieux_mythiques.sql)
   perform private.spots_link_sites();
 
-  update public.spots s
-     set rank = r.rk
-    from (select qid, row_number() over (partition by city
-                                         order by sl + case when heritage then 10 else 0 end
-                                                     + case when img is not null then 2 else 0 end desc, qid) as rk
-            from public.spots where not hidden) r
-   where r.qid = s.qid;
+  -- Le rang dans chaque ville, la nature mêlée au reste (voir 07_parcs_et_nature.sql)
+  perform private.spots_rank();
 
   return (select count(*) filter (where not hidden) || ' lieux visibles, '
                  || count(*) filter (where site is not null) || ' lieux mythiques reliés, '
