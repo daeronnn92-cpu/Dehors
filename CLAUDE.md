@@ -1,0 +1,108 @@
+# Dehors — mémo pour Claude Code
+
+Ce fichier condense tout l'historique du projet (conversation avec Claude, novembre–décembre 2026). Claude Code le lit au démarrage : le tenir à jour à chaque décision importante.
+
+## Le projet en bref
+
+- **Dehors** : les « hauts faits » de la vraie vie, dans l'esprit des succès Xbox/WoW et de Pokémon Go. On sort, on découvre des villes, des pays, des lieux célèbres, on fait du sport, on goûte des spécialités, et on collectionne des hauts faits validés par GPS ou sur l'honneur, avec des points, des rangs, des saisons et un classement.
+- Né à contre-courant de la sortie de GTA 6 (19/11/2026) : « sors au lieu de jouer ».
+- Porté par une seule personne (auto-entrepreneur), débutante sur GitHub et Vercel : expliquer simplement, en français, en tutoyant.
+- Testée en vrai un week-end à Marseille : l'idée plaît. Mais l'app web est jugée **pas assez fluide, fouillis et pas assez ergonomique**. Décision : **la recréer en React Native (Expo)**. Voir « La suite » plus bas.
+
+## Où tout se trouve
+
+| Quoi | Où |
+|---|---|
+| Dépôt | github.com/daeronnn92-cpu/Dehors, branche `main` |
+| App web actuelle (PWA) | `dehors-site/index.html` : un seul fichier HTML/CSS/JS sans framework (~3 000 lignes), plus `manifest.json` et les icônes |
+| Mise en ligne | Vercel publie `dehors-site` à chaque push sur `main` : https://dehors-sandy.vercel.app (projet `prj_hV4KJrMmqP1szuE6lTaKS4dps52f`, équipe `team_eSu7gaTdE3kIof4tzim5vSyK`) |
+| Base de données | Supabase, projet `xyyffpfrzfeimddieoti` (https://xyyffpfrzfeimddieoti.supabase.co) |
+| Schéma SQL | `supabase/schema.sql`, `02_comptes_relies.sql`, `03_dehors_plus.sql`, `04_incontournables.sql`, `05_incontournables_wikidata.sql` (dans cet ordre) |
+| Fonctions serveur | `supabase/functions/plus` et `supabase/functions/stripe-webhook` (Deno) |
+| Tests de la PWA | `tests/pwa` (voir son README) |
+| Documentation fonctionnelle | `README.md` |
+| Plan de monétisation (Claude Doc) | https://claude.ai/artifact/AGcZ9YUhsoq2UwmS6eJEos |
+
+## Règles à respecter
+
+- **Secrets** : jamais dans le code ni dans la conversation. L'utilisateur colle lui-même les clés dans les tableaux de bord (Supabase → Edge Functions → Secrets, GitHub → Secrets, Stripe, Expo). Seule la clé publiable Supabase va dans l'app : `sb_publishable__IvqVXXzRKDmT3LnhfLmsw_71lABbUm`, envoyée dans l'en-tête `apikey` uniquement. Ne jamais demander ni utiliser la clé `service_role` ou une clé secrète.
+- **Base** : l'app n'écrit jamais directement dans les tables. Tout passe par des fonctions `security definer` avec `set search_path = ''`, qui vérifient la clé du joueur. RLS activé partout, droits retirés à `public`/`anon` sur ce qui ne doit pas être appelé.
+- **Vie privée** : une position envoyée au serveur est arrondie à environ 1 km (2 décimales). La position exacte reste sur le téléphone.
+- **Contenus Wikimedia** : toujours créditer les photos (auteur et licence). Le texte de Wikipédia s'affiche en texte brut, jamais injecté en HTML.
+- **Ton de l'app** : français, tutoiement, phrases courtes, pas de jargon.
+- **Livraison** : l'utilisateur veut que les changements soient poussés directement sur GitHub (`main`), pour que le site se mette à jour tout seul. Messages de commit en français.
+- **HTML de la PWA** : modifications chirurgicales uniquement.
+
+## Comptes, sans mot de passe
+
+- Chaque appareil crée une clé : un code de récupération de 16 caractères (base32 Crockford). La base n'en garde qu'une empreinte. Le code permet de retrouver sa progression sur un autre appareil (Profil → Ton compte). Une clé par appareil, plusieurs appareils par compte (`account_keys`).
+- On peut relier son compte à une adresse e-mail (Supabase Auth, actif : `AUTH_EMAIL = true`) ou à Google (`AUTH_GOOGLE = false` : le client Google OAuth n'est pas encore configuré). La session Auth sert seulement à relier ou retrouver le compte, puis elle est refermée.
+- « Sécurise ta progression » : proposé après le 5e haut fait, puis au rang suivant ou 10 hauts faits plus tard, jamais deux fois en 3 jours, 4 fois au plus. Le faire débloque « Coffre-fort ».
+- Administrateurs : table `admins`. Le propriétaire (pseudo `Daeronnn`) est admin.
+
+## Base Supabase
+
+- Tables : `players` (classement public), `progress` (état privé en jsonb, 400 Ko au plus), `accounts` (compte, plan Dehors+, client Stripe…), `account_keys`, `admins`, `venues` (lieux partenaires et leur code secret), `season_passes`, `plus_interest` (liste d'attente), `funnel` (compteurs anonymes du parcours), `spots` (incontournables). Schéma `private` : fonctions d'aide et construction Wikidata.
+- Fonctions appelées par l'app : `register`, `me`, `save`, `login_device`, `logout_device`, `link_account`, `delete_account`, `board_position`, `venue_find`, `venue_add`, `venue_delete`, `venue_admin_list`, `plus_status`, `plus_interest`, `track`, `admin_gift_plus`, `admin_plus_stats`, `spots_city`, `spots_near`, `spots_search`.
+- Réservées au serveur (`service_role`, appelées par les fonctions Edge) : `pay_account`, `pay_account_by_customer`, `pay_apply`.
+- La progression est enregistrée en entier (`save`) puis fusionnée entre appareils côté app (`merge` : union des hauts faits, positions, jours, liste, lieux…). Les points du classement sont calculés par l'app.
+- Extensions : `unaccent`, `http` (construction des incontournables), `pg_cron`.
+
+## Dehors+ (offre payante), encore en mode test
+
+- Contenu : parcours premium de chaque saison (défis en plus et une couronne), indices des secrets, cadre de rang et badge « + » au classement, couleurs, avatars et titres exclusifs, vitrine de 6 hauts faits. Sans Dehors+, une récompense premium réussie attend jusqu'à la fin de sa saison.
+- Formules : annuel 29,99 € et mensuel 3,99 € (essai de 14 jours, un seul essai par client), Fondateur 59 € à vie (300 places, compteur réel), Pass Saison 6,99 €.
+- Stripe (compte bac à sable `acct_1Ue0c5RuMBf8IDHQ`) : Checkout, portail client (gérer, résilier), rétractation sous 14 jours avec remboursement. Les prix sont retrouvés par leur clé : `dehors_plus_annual`, `dehors_plus_monthly`, `dehors_founder`, `dehors_pass_season`. Version de l'API figée : `2025-03-31.basil`.
+- Fonctions Edge (`verify_jwt = false`) : `plus` (checkout, portail, rétractation) et `stripe-webhook` (signature vérifiée à la main, tolérance 300 s), à l'adresse https://xyyffpfrzfeimddieoti.supabase.co/functions/v1/stripe-webhook. Événements : `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `customer.subscription.created/updated/deleted`, `invoice.paid`. Secrets déjà en place : `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`.
+- `PAY_LIVE = false` : seuls les admins voient le vrai paiement (Stripe en test), les autres s'inscrivent sur la liste d'attente. Le propriétaire a un essai mensuel de test qui se termine le 6/12/2026.
+- Avant le paiement réel : activer Stripe en mode réel (recréer les produits), CGV, mentions légales et politique de confidentialité, e-mails Stripe (rappel de fin d'essai, renouvellement annuel au titre de la loi Chatel), mention « TVA non applicable, art. 293 B du CGI » en franchise de TVA, e-mail d'accusé de rétractation. Puis `PAY_LIVE = true`.
+- **Dans une app native** : Apple et Google imposent leur paiement intégré pour débloquer des fonctions. Prévoir RevenueCat (App Store et Google Play) ; Stripe reste pour le web.
+
+## Le contenu du jeu (à reprendre tel quel)
+
+- Identifiants des hauts faits, **à ne jamais changer** car la progression des joueurs en dépend : `ville:<nom>`, `pays:<nom>`, `site:<id>` (lieux mythiques), `spot:<QID Wikidata>` (incontournables), `lieu:<code>` (lieux partenaires), `honneur:<catégorie>:<clé>` (sur l'honneur), `tel:<clé>` (détectés par le téléphone), `liste:<clé>`, plus les secrets, jalons et saisons.
+- Points par palier : `TIER_PTS = [0, 10, 25, 50, 100, 250]` (de Facile à Légendaire). Rangs : 0 Touriste, 250 Randonneur, 1 000 Explorateur, 3 000 Aventurier, 8 000 Légende du monde réel.
+- Données dans `index.html` : `CITIES` (149 villes, 47 pays : `[nom, pays, lat, lng, rayon en km, capitale]`), `SITES` (89 lieux mythiques : `[id, titre, catégorie, lat, lng, rayon en m, palier, emoji, description]`), `SITE_WIKI` (article Wikipédia de chaque lieu mythique), `HONOR` (catalogue sur l'honneur par catégorie), `LOCAL` (52 spécialités et expériences locales rattachées à leurs villes), `PHONE` (22 défis du téléphone), `LIST_PACKS`, les saisons, les secrets et les titres. Les fonctions `catalog()`, `facts()`, `checkin()`, `merge()` et `sunMoon()` portent l'essentiel de la logique.
+
+## Ce que fait la PWA aujourd'hui
+
+- **Accueil** : recherche en haut, rang et progression, derniers hauts faits, « À découvrir autour de toi », Ma liste, saison en cours, hauts faits presque débloqués, code partenaire.
+- **Validation GPS** : bouton « Je suis là » et vérification automatique toutes les 10 minutes quand l'app est ouverte. Elle couvre la ville (dans son rayon), les lieux mythiques (rayon plus la précision, 150 m au plus), les incontournables proches (`spots_near` avec la position arrondie, puis distance exacte sur le téléphone), la côte et la montagne, les heures (lève-tôt, noctambule…) et les capteurs.
+- **Sur l'honneur** : appui long pour valider.
+- **Recherche** : villes, pays, lieux célèbres par leur nom (`spots_search`), envies dans une ville (« musée Marseille », « plage à Nice »), univers d'une ville (incontournables en photos et tout ce qu'on peut y faire).
+- **Fiche lieu** (incontournables, lieux mythiques, villes) : photos Wikimedia Commons créditées, résumé Wikipédia (en français, sinon en anglais), carte OpenStreetMap, boutons « Itinéraire » et « Google Maps », distance.
+- **Ma liste** : idées perso, hauts faits et lieux ajoutés depuis leur fiche, packs (« 100 choses à faire dans sa vie », merveilles du monde, tour de France, saveurs, ciel), nom personnalisable (« 100 choses à faire avant mes 30 ans »), partage en texte, hauts faits Rêveur, Coché ! et Cent choses.
+- **Défis du téléphone** : lever et coucher du soleil, pleine lune (formules de SunCalc), solstices et équinoxes, altitude (1 000, 2 000, 3 000 m, avion au-delà de 8 000 m, sous le niveau de la mer), grand écart d'altitude dans la journée, compteur de vitesse (250 et 600 km/h), méridien de Greenwich, équateur, tropiques, cercle polaire, hémisphère sud, deux pays le même jour, zone blanche (validation hors ligne), tour du cadran (les 24 heures).
+- Saisons avec parcours gratuit et premium, classement, profil personnalisable (avatar, couleur, titre, vitrine), lieux partenaires (code secret à saisir sur place), espace admin (lieux, Dehors+ offert, liste d'attente, parcours des 7 derniers jours), thèmes clair et sombre.
+
+## Incontournables (Wikidata)
+
+- État : 149 villes construites, 4 044 lieux visibles, 83 lieux mythiques reliés à leur élément Wikidata. La tâche pg_cron `dehors-spots` est terminée (elle se retire seule).
+- Construction : `private.spots_build` lance une requête SPARQL autour de chaque ville (lieux classés par nombre d'éditions de Wikipédia, avec des filtres de types), puis `private.spots_finish` rattache chaque lieu à la ville la plus proche, cache les doublons des lieux mythiques et numérote les rangs.
+- Pièges rencontrés : les hiérarchies de classes de Wikidata (`P279*`) sont trompeuses (« concept », « occurrence » ou « city » excluaient le Colisée, Big Ben ou l'Acropole). La requête est découpée en trois étages pour rester sous le délai de 60 s de Wikidata, et les erreurs 429 doivent être respectées. `execute_sql` de Supabase coupe à 2 minutes, d'où pg_cron avec `set statement_timeout = '9min'`.
+- **En attente** : la version 3 du tri est écrite dans `05_incontournables_wikidata.sql` mais **n'est pas appliquée**. Elle garde le patrimoine protégé (`P1435`) et les attractions touristiques, retire « concept », filtre mieux les faux lieux et fait remonter les monuments protégés (le Palais Longchamp est aujourd'hui 16e à Marseille). Supabase a demandé une confirmation restée sans réponse. Pour l'appliquer, avec l'accord de l'utilisateur : migration des fonctions et de la colonne `heritage`, puis relance avec `update private.spot_cities set done_at = null, tries = 0, err = null; update private.spot_sites set tried = false;` et `select cron.schedule('dehors-spots', '* * * * *', 'set statement_timeout = ''9min''; select private.spots_cron();');` (environ 1 h 30 de construction en fond).
+
+## La suite : Dehors en React Native
+
+Proposition faite à l'utilisateur, **en attente de ses réponses** :
+
+- **Expo** (TypeScript, expo-router) avec **la même base Supabase** : comptes, progression et classement sont conservés. Une seule base de code pour iPhone, Android et le web ; la version web pourra remplacer la PWA, et l'espace admin peut rester sur le web.
+- Ce que le natif apporte : vraie carte (react-native-maps : Apple Plans sur iPhone, Google Maps sur Android, qui demande une clé Google), transitions et gestes fluides, retours haptiques, listes performantes, mode hors ligne, et Apple Santé / Health Connect (qui demandent un build de développement, pas Expo Go).
+- Méthode proposée :
+  1. Extraire les données et la logique de `index.html` en modules TypeScript testés, avec les mêmes identifiants et les mêmes points.
+  2. Montrer des maquettes des écrans clés et les valider avec l'utilisateur (navigation plus simple, moins de fouillis).
+  3. Construire les écrans.
+  4. Builds de test (TestFlight, test interne Google Play).
+- Première version proposée : accueil, carte, validation GPS, hauts faits, fiche lieu, Ma liste, classement, profil. Ensuite Dehors+ (RevenueCat), lieux partenaires et admin.
+- **Questions ouvertes, à poser au démarrage** :
+  1. Ce qui gêne le plus (écrans, gestes, moments où on se perd), et 2 ou 3 apps de référence pour le ressenti (Strava, Polarsteps, Airbnb…).
+  2. Téléphone de test : iPhone ou Android ?
+  3. Garder l'identité visuelle actuelle (jaune citron, médailles, thème sombre) ou repartir de zéro ?
+  4. Comptes : Expo (gratuit ; en local, `npx expo start` et l'app Expo Go suffisent pour tester ; `eas login` est fait par l'utilisateur lui-même pour les builds), Apple Developer (99 € par an, en son nom), Google Play Console (25 $ une fois), RevenueCat plus tard.
+  5. Valider le périmètre de la première version, et RevenueCat pour Dehors+.
+- Autres pistes notées : défis météo (pluie, neige, grand froid, via une fonction serveur), incontournables hors des 149 villes (requête Wikidata à la demande avec cache), carte Google intégrée sur le web (clé Maps Embed gratuite).
+
+## Tester
+
+- Vérifier la syntaxe de la PWA : `node tests/pwa/jscheck.js dehors-site/index.html`.
+- Harnais complet (base locale PostgreSQL 16, faux Supabase, faux Stripe, parcours Playwright) : `tests/pwa/run_all.sh`. Les fonctions SQL et Edge y sont testées : ces tests restent valables pour l'app React Native, qui garde le même serveur.
