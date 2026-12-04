@@ -16,10 +16,14 @@
 --  de nature est placé tous les trois lieux, pour qu'on les voie.
 --
 --  Grandes villes : la recherche est faite en 7 morceaux (un au centre,
---  six autour), sinon Wikidata dépasse son délai de 60 s.
+--  six autour), sinon Wikidata dépasse son délai de 60 s. Les villes les
+--  plus denses (Paris, le 4/12/2026) échouent encore : après trois essais,
+--  chaque morceau est recoupé en 7, soit 49 petits cercles d'environ 4 km,
+--  gardés au fur et à mesure dans private.green_scratch.
 --
 --  Lancement en tâche de fond (pg_cron), environ 1 h :
 --    update private.spot_cities set green_at = null, green_tries = 0, green_err = null;
+--    delete from private.green_scratch;
 --    select cron.schedule('dehors-spots', '* * * * *',
 --                         'set statement_timeout = ''9min''; select private.spots_cron();');
 --  La tâche s'arrête d'elle-même à la fin (spots_finish, puis plus rien).
@@ -30,6 +34,17 @@ alter table private.spot_cities add column if not exists green_n integer;
 alter table private.spot_cities add column if not exists green_err text;
 alter table private.spot_cities add column if not exists green_tries integer not null default 0;
 alter table public.spots add column if not exists heritage boolean not null default false;
+
+-- Les réponses de Wikidata pour une ville faite en petits morceaux, gardées d'un passage à l'autre
+create table if not exists private.green_scratch (
+  city text not null,
+  tile text not null,
+  b    jsonb not null,
+  at   timestamptz not null default now(),
+  primary key (city, tile)
+);
+alter table private.green_scratch enable row level security;
+revoke all on private.green_scratch from public, anon, authenticated;
 
 -- Les parcs, jardins, bois, plages, lacs, zoos et points de vue autour d'un point.
 -- Les types de Wikidata sont pris tels quels, sans leurs sous-types : c'est ce qui garde
@@ -218,14 +233,68 @@ as $$
    where r.qid = s.qid and s.rank is distinct from r.rk;
 $$;
 
--- Tout en tâche de fond : d'abord les lieux connus (05), puis la nature, puis la fin (05)
+-- Une ville trop dense pour les 7 morceaux (Paris, Londres, Tokyo…) : chaque morceau est recoupé
+-- en 7, soit 49 petits cercles d'environ 4 km. Les réponses sont gardées dans green_scratch :
+-- chaque passage reprend là où le précédent s'est arrêté. Renvoie le nombre de lieux ajoutés
+-- quand la ville est finie, null s'il reste des morceaux à chercher.
+create or replace function private.spots_green_fine(p_city text, p_budget interval default interval '6 minutes')
+returns integer
+language plpgsql
+set search_path = ''
+as $$
+declare
+  c       record;
+  t       record;
+  v_n     integer;
+  v_miss  integer := 0;
+  v_start timestamptz := clock_timestamp();
+begin
+  select * into c from private.spot_cities where name = p_city;
+  if not found then
+    raise exception 'ville inconnue : %', p_city;
+  end if;
+  for t in
+    select s.lat, s.lng, s.r,
+           round(s.lat::numeric, 4) || ',' || round(s.lng::numeric, 4) || ',' || round(s.r::numeric, 2) as k
+      from private.green_tiles(c.lat, c.lng, least(c.r + 3, 20), true) m,
+           lateral private.green_tiles(m.lat, m.lng, m.r, true) s
+  loop
+    continue when exists (select 1 from private.green_scratch g where g.city = p_city and g.tile = t.k);
+    v_miss := v_miss + 1;
+    exit when clock_timestamp() - v_start > p_budget;
+    begin
+      insert into private.green_scratch (city, tile, b)
+      values (p_city, t.k, private.sparql(private.wd_green_query(t.lat, t.lng, t.r)));
+      v_miss := v_miss - 1;
+    exception when others then
+      -- Un morceau en erreur est retenté au prochain passage ; trop de requêtes : on s'arrête là
+      exit when sqlerrm like 'sparql 429%';
+    end;
+    perform pg_sleep(2);  -- on reste poli avec le service de Wikidata
+  end loop;
+  if v_miss > 0 then
+    return null;
+  end if;
+  v_n := private.spots_store_green(
+           (select jsonb_agg(x) from private.green_scratch g, jsonb_array_elements(g.b) x where g.city = p_city),
+           p_city,
+           case when c.capital then 25 else least(15, greatest(5, round(c.r * 1.2)::int)) end);
+  update private.spot_cities set green_at = now(), green_n = v_n, green_err = null where name = p_city;
+  delete from private.green_scratch where city = p_city;
+  return v_n;
+end
+$$;
+
+-- Tout en tâche de fond : d'abord les lieux connus (05), puis la nature (en petits morceaux
+-- pour les villes qui ont échoué trois fois, sept passages au plus), puis la fin (05)
 create or replace function private.spots_cron()
 returns text
 language plpgsql
 set search_path = ''
 as $$
 declare
-  v text;
+  v      text;
+  v_city text;
 begin
   if not pg_try_advisory_lock(727001) then
     return 'déjà en cours';
@@ -235,6 +304,11 @@ begin
       v := private.spots_build(5);
     elsif exists (select 1 from private.spot_cities where green_at is null and green_tries < 3) then
       v := private.spots_green(4);
+    elsif exists (select 1 from private.spot_cities where green_at is null and green_tries < 10) then
+      select name into v_city from private.spot_cities
+       where green_at is null and green_tries < 10 order by green_tries, name limit 1;
+      update private.spot_cities set green_tries = green_tries + 1 where name = v_city;
+      v := v_city || ' en petits morceaux : ' || coalesce(private.spots_green_fine(v_city) || ' lieux', 'à suivre');
     else
       v := private.spots_finish();
       perform cron.unschedule('dehors-spots');
@@ -248,5 +322,6 @@ end
 $$;
 
 revoke all on function private.wd_green_query(float8, float8, float8), private.green_tiles(float8, float8, float8, boolean),
-  private.spots_store_green(jsonb, text, integer), private.spots_green(integer), private.spots_rank(), private.spots_cron()
+  private.spots_store_green(jsonb, text, integer), private.spots_green(integer), private.spots_green_fine(text, interval),
+  private.spots_rank(), private.spots_cron()
   from public, anon, authenticated;
