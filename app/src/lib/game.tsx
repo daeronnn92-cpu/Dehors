@@ -25,8 +25,9 @@ const SPOTS_KEY = "dehors_spots";
 export interface YtInfo { title: string; subs: number; best: number; at: string; checked: string | null }
 /** Une chaîne en cours de vérification : le code à mettre dans sa description. */
 export interface YtPending { title: string; code: string; at: string }
-export type YtAction = "state" | "start" | "check" | "refresh" | "unlink";
-export interface YtReply { ok: boolean; error?: string; yt?: YtInfo | null; pending?: YtPending | null; subs?: number }
+/** google : l'adresse de Google pour se connecter ; google_finish : le jeton rendu par le serveur au retour de Google. */
+export type YtAction = "state" | "start" | "check" | "refresh" | "unlink" | "google" | "google_finish";
+export interface YtReply { ok: boolean; error?: string; yt?: YtInfo | null; pending?: YtPending | null; subs?: number; url?: string }
 /** « 850 abonnés », « 12 k abonnés », « 1,2 M d'abonnés » */
 export function subsLabel(n: number): string {
   if (n >= 1e6) return (Math.floor(n / 1e5) / 10).toLocaleString("fr-FR") + " M d'abonnés";
@@ -86,8 +87,9 @@ export interface Game {
   honor: (id: string) => void;
   /** La chaîne YouTube reliée, ou null. */
   youtube: YtInfo | null;
-  /** Relier, vérifier, relire ou délier sa chaîne YouTube (fonction serveur youtube). */
-  ytAction: (action: YtAction, channel?: string) => Promise<YtReply>;
+  /** Relier (avec Google ou avec un code), vérifier, relire ou délier sa chaîne YouTube (fonction serveur youtube).
+   *  extra : channel pour start, back pour google, token pour google_finish. */
+  ytAction: (action: YtAction, extra?: Record<string, string>) => Promise<YtReply>;
   toggleList: (a: Achievement) => boolean;
   addIdea: (text: string) => boolean;
   removeFromList: (id: string) => void;
@@ -276,11 +278,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
     return events;
   }, [makeCtx]);
 
-  const ytAction = useCallback(async (action: YtAction, channel?: string): Promise<YtReply> => {
+  const ytAction = useCallback(async (action: YtAction, extra: Record<string, string> = {}): Promise<YtReply> => {
     const a = acct.current;
     if (!a.ok || !a.k) return { ok: false, error: "account" };
     let r: YtReply;
-    try { r = await edge<YtReply>("youtube", { key: a.k, action, channel }); } catch { return { ok: false, error: "net" }; }
+    try { r = await edge<YtReply>("youtube", { ...extra, key: a.k, action }); } catch { return { ok: false, error: "net" }; }
     if (r && r.ok && "yt" in r && a === acct.current) {
       const before = JSON.stringify(a.yt);
       a.yt = ytOf(r.yt);

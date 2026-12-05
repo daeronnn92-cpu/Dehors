@@ -1,8 +1,11 @@
-// Ta chaîne YouTube : tu prouves qu'elle est à toi en mettant un code dans sa description. Ensuite, ses paliers
-// d'abonnés se débloquent tout seuls et comptent au classement. Tout se vérifie sur le serveur (fonction youtube).
+// Ta chaîne YouTube : tu prouves qu'elle est à toi, en te connectant avec Google (un toucher) ou en mettant un code
+// dans sa description. Ensuite, ses paliers d'abonnés se débloquent tout seuls et comptent au classement.
+// Tout se vérifie sur le serveur (fonction youtube).
 import { YT_SUBS, fmt } from "@dehors/core";
+import * as Linking from "expo-linking";
+import * as WebBrowser from "expo-web-browser";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Alert, Share, TextInput, View } from "react-native";
+import { ActivityIndicator, Alert, Platform, Share, TextInput, View } from "react-native";
 import { AchRow } from "@/components/rows";
 import { Screen } from "@/components/screen";
 import { Button, Card, Icon, SectionHead, T } from "@/components/ui";
@@ -22,11 +25,21 @@ const ERRORS: Record<string, string> = {
   quota: "Trop de vérifications aujourd'hui. Réessaie demain.",
   config: "La vérification YouTube n'est pas encore ouverte. Réessaie bientôt.",
   youtube: "YouTube ne répond pas. Réessaie dans un moment.",
+  denied: "Google n'a pas donné l'accès à ta chaîne. Réessaie et accepte, ou relie-la avec un code.",
+  nochannel: "Ce compte Google n'a pas de chaîne YouTube. Réessaie et choisis le compte de ta chaîne.",
+  google: "Google ne répond pas. Réessaie dans un moment.",
   account: "Ton compte n'est pas encore prêt. Vérifie ta connexion et réessaie.",
   key: "Ton compte n'est pas encore prêt. Vérifie ta connexion et réessaie.",
   net: "Connexion impossible. Vérifie ton réseau et réessaie.",
 };
 const errText = (e?: string) => (e && ERRORS[e]) || "Un souci est survenu. Réessaie dans un moment.";
+const googleErr = (e?: string) =>
+  e === "expired" ? "Ça a pris trop de temps. Touche à nouveau « Relier avec Google »."
+    : e === "config" ? "La connexion avec Google n'est pas encore ouverte. En attendant, relie ta chaîne avec un code."
+      : errText(e);
+const one = (v: unknown) => String((Array.isArray(v) ? v[0] : v) ?? "");
+// La connexion avec Google revient dans l'app (dehors://, ou exp:// avec Expo Go) : pas sur le web
+const GOOGLE = Platform.OS !== "web";
 
 export default function YouTube() {
   const { youtube, ytAction, byId } = useGame();
@@ -37,15 +50,16 @@ export default function YouTube() {
   const [err, setErr] = useState("");
   const [news, setNews] = useState("");
   const [other, setOther] = useState(false);
+  const [byCode, setByCode] = useState(!GOOGLE);
 
   // Une vérification commencée plus tôt : on retrouve son code
   useEffect(() => {
     ytAction("state").then((r) => { if (r.ok) setPending(r.pending || null); }).finally(() => setLoading(false));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const run = async (action: YtAction, channel?: string) => {
+  const run = async (action: YtAction, extra?: Record<string, string>) => {
     setBusy(true); setErr(""); setNews("");
-    const r = await ytAction(action, channel);
+    const r = await ytAction(action, extra);
     setBusy(false);
     if (!r.ok) setErr(errText(r.error));
     else if ("pending" in r) setPending(r.pending || null);
@@ -53,7 +67,7 @@ export default function YouTube() {
   };
   const start = async () => {
     if (!input.trim() || busy) return;
-    const r = await run("start", input.trim());
+    const r = await run("start", { channel: input.trim() });
     if (r.ok) { setInput(""); setOther(false); }
   };
   const check = async () => {
@@ -69,10 +83,39 @@ export default function YouTube() {
     { text: "Délier", style: "destructive", onPress: () => { run("unlink").then((r) => r.ok && setNews("Ta chaîne n'est plus reliée.")); } },
   ]);
 
+  // Avec Google : le serveur donne l'adresse de Google, Google revient vers le serveur, qui revient dans l'app avec un
+  // jeton à usage unique. On le renvoie avec la clé du joueur, et la chaîne est reliée.
+  const viaGoogle = async () => {
+    if (busy) return;
+    setBusy(true); setErr(""); setNews("");
+    try {
+      const back = Linking.createURL("youtube");
+      const r = await ytAction("google", { back });
+      if (!r.ok || !r.url) {
+        setErr(googleErr(r.ok ? "server" : r.error));
+        if (r.error === "config") setByCode(true);
+        return;
+      }
+      const res = await WebBrowser.openAuthSessionAsync(r.url, back);
+      if (res.type !== "success") { setErr("Connexion annulée. Si Google bloque l'accès, relie ta chaîne avec un code."); return; }
+      const q = Linking.parse(res.url).queryParams || {};
+      if (q.yt_error) { setErr(googleErr(one(q.yt_error))); return; }
+      const f = await ytAction("google_finish", { token: one(q.yt) });
+      if (!f.ok) { setErr(googleErr(f.error)); return; }
+      setPending(null); setOther(false);
+      setNews("C'est fait : ta chaîne est reliée.");
+    } catch {
+      setErr(errText("net"));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const best = youtube ? youtube.best : 0;
   const tiers = Object.entries(YT_SUBS).sort((p, q) => p[1] - q[1])
     .map(([k, n]) => ({ a: byId["honneur:createurs:" + k], n })).filter((x) => !!x.a);
   const askChannel = !loading && !pending && (!youtube || other);
+  const link = (url: string) => () => { WebBrowser.openBrowserAsync(url).catch(() => {}); };
 
   return (
     <Screen back title="Ta chaîne YouTube" keyboardShouldPersistTaps="handled">
@@ -109,11 +152,23 @@ export default function YouTube() {
       {askChannel ? (
         <Card style={{ gap: 12 }}>
           <T w="bold" size={17}>{youtube ? "Relier une autre chaîne" : "Relie ta chaîne"}</T>
-          <T size={14} color={C.ink2} style={{ lineHeight: 20 }}>Tes paliers d’abonnés se débloquent tout seuls et comptent au classement. Colle le lien de ta chaîne ou ton @pseudo.</T>
-          <TextInput value={input} onChangeText={(t) => { setInput(t); setErr(""); }} autoCapitalize="none" autoCorrect={false} maxLength={200}
-            placeholder="youtube.com/@tachaine" placeholderTextColor={C.faint} style={inputStyle} accessibilityLabel="Lien ou @pseudo de ta chaîne"
-            returnKeyType="go" onSubmitEditing={start} />
-          <Button label={busy ? "Un instant…" : "Continuer"} onPress={start} disabled={busy || !input.trim()} />
+          <T size={14} color={C.ink2} style={{ lineHeight: 20 }}>Tes paliers d’abonnés se débloquent tout seuls et comptent au classement.</T>
+          {!byCode ? (
+            <>
+              <Button label={busy ? "Un instant…" : "Relier avec Google"} icon="play" onPress={viaGoogle} disabled={busy} />
+              <T size={13} color={C.muted} style={{ lineHeight: 18 }}>Connecte-toi avec le compte Google de ta chaîne. Dehors lit son nom et son nombre d’abonnés, une seule fois, puis rend l’accès.</T>
+              <Button kind="dark" label="Avec un code dans ma description" onPress={() => { setByCode(true); setErr(""); }} disabled={busy} />
+            </>
+          ) : (
+            <>
+              <T size={14} color={C.ink2} style={{ lineHeight: 20 }}>Colle le lien de ta chaîne ou ton @pseudo. Tu recevras un code à mettre dans sa description.</T>
+              <TextInput value={input} onChangeText={(t) => { setInput(t); setErr(""); }} autoCapitalize="none" autoCorrect={false} maxLength={200}
+                placeholder="youtube.com/@tachaine" placeholderTextColor={C.faint} style={inputStyle} accessibilityLabel="Lien ou @pseudo de ta chaîne"
+                returnKeyType="go" onSubmitEditing={start} />
+              <Button label={busy ? "Un instant…" : "Continuer"} onPress={start} disabled={busy || !input.trim()} />
+              {GOOGLE ? <Button kind="dark" label="Plutôt avec Google" onPress={() => { setByCode(false); setErr(""); }} disabled={busy} /> : null}
+            </>
+          )}
         </Card>
       ) : null}
 
@@ -137,7 +192,13 @@ export default function YouTube() {
         </View>
       ) : null}
 
-      <T size={12} color={C.faint} style={{ lineHeight: 17 }}>Dehors lit seulement le nom, la description et le nombre d’abonnés publics de ta chaîne. Rien n’est publié sur YouTube.</T>
+      <T size={12} color={C.faint} style={{ lineHeight: 17 }}>
+        Dehors lit seulement le nom et le nombre d’abonnés publics de ta chaîne (et sa description, pour le code). Rien n’est publié sur YouTube. En reliant ta chaîne, tu acceptes les{" "}
+        <T size={12} color={C.muted} style={{ textDecorationLine: "underline" }} accessibilityRole="link" onPress={link("https://www.youtube.com/t/terms")}>conditions d’utilisation de YouTube</T>
+        . Voir aussi les{" "}
+        <T size={12} color={C.muted} style={{ textDecorationLine: "underline" }} accessibilityRole="link" onPress={link("https://policies.google.com/privacy")}>règles de confidentialité de Google</T>
+        .
+      </T>
     </Screen>
   );
 }
