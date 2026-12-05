@@ -118,8 +118,8 @@ export function useGame(): Game {
 type SpotCache = Record<string, { at: number; rows: unknown[] }>;
 let spotCache: SpotCache = {};
 const spotMem: Record<string, Spot[]> = {};
-/** Ce qui a été gardé avant cette date est redemandé : le serveur a changé (138 villes d'Europe en plus, construites dans la nuit du 5/12/2026 ; jusque-là, rien n'est gardé). */
-const SPOTS_SINCE = Date.UTC(2026, 11, 5, 8, 0);
+/** Ce qui a été gardé avant cette date est redemandé : le serveur a changé (lieux de mémoire retirés le 5/12/2026 à 10 h 16 UTC, après les 138 villes d'Europe construites dans la nuit). */
+const SPOTS_SINCE = Date.UTC(2026, 11, 5, 10, 30);
 async function spotsLoad(k: string, fn: string, args: Record<string, unknown>): Promise<Spot[]> {
   const c = spotCache[k], ttl = c && c.rows.length ? 7 * 864e5 : 6 * 36e5, fresh1 = c && c.at > SPOTS_SINCE && Date.now() - c.at < ttl;
   if (c && !spotMem[k]) spotMem[k] = c.rows.map(spotFrom).filter(Boolean) as Spot[];

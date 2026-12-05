@@ -258,6 +258,10 @@ begin
           or coalesce(descr, '') ~* '^type '
           or name_norm in (select private.norm(name) from private.spot_cities));
 
+  -- Les lieux de mémoire (camps, ghettos, mémoriaux de la Shoah) et quelques faux lieux
+  -- restent cachés (private.spots_memoire, dans 09_lieux_de_memoire.sql)
+  perform private.spots_memoire();
+
   -- Chaque lieu mythique cache son double : même élément Wikidata, sinon même nom
   -- tout près (voir 06_liens_lieux_mythiques.sql)
   perform private.spots_link_sites();
