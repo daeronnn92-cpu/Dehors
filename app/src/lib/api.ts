@@ -24,19 +24,38 @@ async function sb<T = unknown>(path: string, body?: unknown): Promise<T> {
 }
 
 export const rpc = <T = any>(fn: string, args: Record<string, unknown> = {}) => sb<T>("rpc/" + fn, args);
+
+/** Appelle une fonction serveur (Edge), comme youtube. Elle répond toujours en JSON : { error } quand elle refuse. */
+export async function edge<T = any>(name: string, body: Record<string, unknown>): Promise<T> {
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 20000);
+  try {
+    const r = await fetch(SUPA_URL + "/functions/v1/" + name, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: ctl.signal });
+    const t = await r.text();
+    let j: any = null;
+    try { j = t ? JSON.parse(t) : null; } catch { /* pas du JSON */ }
+    if (!j || typeof j !== "object") { const er = new NetError("HTTP " + r.status); er.status = r.status; throw er; }
+    return j as T;
+  } finally {
+    clearTimeout(tm);
+  }
+}
+
 export const select = <T = any>(path: string) => sb<T>(path);
 
 /** Une ligne du classement public. */
 export interface BoardRow {
   id: string; pseudo: string; avatar: string; color: string; title: string; bio: string; plus: boolean;
   showcase: { t: string; icon: string; pts: number; col: string }[]; points: number; count: number; since: string | null;
+  /** Le rang (0 Touriste à 4 Légende), qui compte tous les points. points, lui, ne compte que les hauts faits prouvés. */
+  rank: number | null;
 }
 
 export async function loadBoard(): Promise<BoardRow[]> {
-  const rows = await select<any[]>("players?select=id,pseudo,avatar,color,title,bio,showcase,points,got,last_unlock,since,plus&order=points.desc,points_at.asc&limit=50");
+  const rows = await select<any[]>("players?select=id,pseudo,avatar,color,title,bio,showcase,points,got,last_unlock,since,plus,rank&order=points.desc,points_at.asc&limit=50");
   return (rows || []).map((r) => ({
     id: r.id, pseudo: r.pseudo, avatar: r.avatar, color: r.color, title: r.title, bio: r.bio, plus: !!r.plus,
     showcase: Array.isArray(r.showcase) ? r.showcase : [], points: r.points || 0, count: r.got || 0, since: r.since || null,
+    rank: typeof r.rank === "number" ? r.rank : null,
   }));
 }
 

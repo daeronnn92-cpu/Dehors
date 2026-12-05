@@ -24,6 +24,7 @@ function Root() {
         <Stack.Screen name="classement" />
         <Stack.Screen name="liste" />
         <Stack.Screen name="collection" />
+        <Stack.Screen name="youtube" />
         <Stack.Screen name="compte" options={{ presentation: "modal" }} />
       </Stack>
       {!S.pseudo ? <Welcome /> : null}

@@ -1,4 +1,5 @@
 // Le classement : les 50 meilleurs, et ta place si tu n'y es pas encore.
+// Seuls les hauts faits prouvés comptent (GPS, téléphone, lieux partenaires, chaîne YouTube) ; le rang affiché compte tout.
 import { RANKS, fmt } from "@dehors/core";
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, FlatList, RefreshControl, View } from "react-native";
@@ -12,7 +13,7 @@ import { router } from "expo-router";
 const rankOf = (p: number) => { let r = RANKS[0][1]; RANKS.forEach((x) => { if (p >= x[0]) r = x[1]; }); return r; };
 
 export default function Classement() {
-  const { S, T: tot } = useGame();
+  const { S, boardPts } = useGame();
   const insets = useSafeAreaInsets();
   const [rows, setRows] = useState<BoardRow[] | null>(null);
   const [err, setErr] = useState(false);
@@ -21,8 +22,8 @@ export default function Classement() {
 
   const fetchBoard = useCallback(() => loadBoard().then((r) => {
     setRows(r); setErr(false);
-    if (!r.some((x) => x.pseudo === S.pseudo)) rpc("board_position", { p_points: tot.pts }).then(setMine).catch(() => {});
-  }).catch(() => setErr(true)), [S.pseudo, tot.pts]);
+    if (!r.some((x) => x.pseudo === S.pseudo)) rpc("board_position", { p_points: boardPts }).then(setMine).catch(() => {});
+  }).catch(() => setErr(true)), [S.pseudo, boardPts]);
   const load = () => { setBusy(true); fetchBoard().finally(() => setBusy(false)); };
   useEffect(() => { fetchBoard(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -39,6 +40,7 @@ export default function Classement() {
               <RoundButton icon="back" label="Retour" onPress={() => router.back()} />
               <T w="black" size={24} accessibilityRole="header">Classement</T>
             </View>
+            <T size={14} color={C.muted} style={{ lineHeight: 20 }}>Seuls les hauts faits prouvés comptent : GPS, défis du téléphone, lieux partenaires et chaîne YouTube. Tu en as {fmt(boardPts)} points.</T>
             {mine ? (
               <Card style={{ flexDirection: "row", justifyContent: "space-between" }}>
                 <T w="semibold" size={15}>Ta place</T>
@@ -60,7 +62,7 @@ export default function Classement() {
               </View>
               <View style={{ flex: 1 }}>
                 <T w="semibold" size={16} numberOfLines={1}>{r.pseudo}{r.plus ? <T w="bold" size={13} color={C.lemon}>  +</T> : null}</T>
-                <T size={12} color={C.muted} numberOfLines={1}>{r.title || rankOf(r.points)} · {r.count} hauts faits</T>
+                <T size={12} color={C.muted} numberOfLines={1}>{r.title || (r.rank != null && RANKS[r.rank] ? RANKS[r.rank][1] : rankOf(r.points))} · {r.count} hauts faits</T>
               </View>
               <T w="bold" size={15}>{fmt(r.points)}</T>
             </View>

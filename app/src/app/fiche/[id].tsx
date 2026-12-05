@@ -1,5 +1,5 @@
 // La fiche d'un lieu ou d'un haut fait : photos créditées, mission, résumé Wikipédia, mini-carte, et l'itinéraire en bas.
-import { CATS, TIER_NAME, TITLES, atCity, cityByName, cityCollection, inList, km, fmtDist, legends, placeOf, spotAch, universe, universeFor, type Achievement, type Spot } from "@dehors/core";
+import { CATS, HONOR_PER_DAY, TIER_NAME, TITLES, atCity, cityByName, cityCollection, fmt, inList, km, fmtDist, legends, placeOf, spotAch, universe, universeFor, ytNeed, type Achievement, type Spot } from "@dehors/core";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { Alert, Image, Linking, ScrollView, useWindowDimensions, View } from "react-native";
@@ -23,7 +23,7 @@ function Tag({ label, lemon }: { label: string; lemon?: boolean }) {
 export default function Fiche() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const g = useGame();
-  const { S, L, byId, ctx, venues, honor, toggleList, setProfile, spotsCity, showSpots } = g;
+  const { S, L, byId, ctx, venues, honor, honorLeft, youtube, toggleList, setProfile, spotsCity, showSpots } = g;
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const a: Achievement | undefined = byId[id || ""];
@@ -48,7 +48,7 @@ export default function Fiche() {
     );
   }
 
-  const done = !!S.unlocked[a.id], hidden = a.hidden && !done, listed = inList(S, a.id);
+  const done = !!S.unlocked[a.id], hidden = a.hidden && !done, listed = inList(S, a.id), ytN = ytNeed(a.id);
   const last = S.checkins[S.checkins.length - 1];
   const dist = place && last ? km(last.lat, last.lng, place.lat, place.lng) : null;
   const cat = CATS.find((c) => c.id === a.cat);
@@ -77,7 +77,12 @@ export default function Fiche() {
     ? "Dans ta collection depuis le " + new Date(S.unlocked[a.id].at).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) + "."
     : a.gps || a.id.startsWith("ville:") || a.id.startsWith("pays:")
       ? "Va sur place et appuie sur « Je suis là » : ton téléphone valide le haut fait."
-      : a.phone ? "Ton téléphone le détecte tout seul quand tu y es." : a.honor ? "Sur l'honneur : quand c'est fait, valide-le ici." : hidden ? "C'est un secret. Continue d'explorer." : a.desc;
+      : a.phone ? "Ton téléphone le détecte tout seul quand tu y es."
+        : ytN ? "Relie ta chaîne YouTube : ce palier se débloque tout seul dès qu'elle a " + fmt(ytN) + " abonnés. Il compte alors au classement."
+          : a.honor ? (honorLeft
+            ? "Sur l'honneur : quand c'est fait, valide-le ici (" + HONOR_PER_DAY + " par jour au plus). Ça compte pour ton rang, pas au classement."
+            : "Tu as déjà validé " + HONOR_PER_DAY + " hauts faits sur l'honneur aujourd'hui. Celui-ci attendra demain.")
+            : hidden ? "C'est un secret. Continue d'explorer." : a.desc;
 
   const askHonor = () => Alert.alert("Tu l'as fait ?", a.title, [{ text: "Pas encore", style: "cancel" }, { text: "Oui, c'est fait", onPress: () => honor(a.id) }]);
   const toggleShow = () => {
@@ -125,7 +130,8 @@ export default function Fiche() {
               <T w="bold" size={16}>{done ? "Réussi" : "Ta mission"}</T>
             </View>
             <T size={15} color={C.ink2} style={{ lineHeight: 21 }}>{mission}</T>
-            {a.honor && !done ? <Button label="Je l'ai fait" icon="check" onPress={askHonor} /> : null}
+            {a.honor && !done && ytN ? <Button label={youtube ? "Voir ma chaîne YouTube" : "Relier ma chaîne YouTube"} icon="play" onPress={() => router.push("/youtube")} /> : null}
+            {a.honor && !done && !ytN ? <Button label={honorLeft ? "Je l'ai fait" : "Reviens demain"} icon="check" onPress={askHonor} disabled={!honorLeft} /> : null}
             {done ? <Button kind="dark" label={onShow ? "Retirer de la vitrine" : "Mettre en vitrine"} icon="star" onPress={toggleShow} /> : null}
             {!done ? <Button kind="dark" label={listed ? "Dans ta liste" : "Ajouter à ma liste"} icon={listed ? "check" : "bookmark"} onPress={() => toggleList(a)} /> : null}
           </Card>

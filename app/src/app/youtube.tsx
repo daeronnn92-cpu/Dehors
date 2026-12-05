@@ -1,0 +1,143 @@
+// Ta chaîne YouTube : tu prouves qu'elle est à toi en mettant un code dans sa description. Ensuite, ses paliers
+// d'abonnés se débloquent tout seuls et comptent au classement. Tout se vérifie sur le serveur (fonction youtube).
+import { YT_SUBS, fmt } from "@dehors/core";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, Alert, Share, TextInput, View } from "react-native";
+import { AchRow } from "@/components/rows";
+import { Screen } from "@/components/screen";
+import { Button, Card, Icon, SectionHead, T } from "@/components/ui";
+import { inputStyle } from "@/components/welcome";
+import { useGame, type YtAction, type YtPending } from "@/lib/game";
+import { C } from "@/lib/theme";
+
+const ERRORS: Record<string, string> = {
+  channel: "Colle le lien de ta chaîne (youtube.com/@…) ou ton @pseudo YouTube.",
+  notfound: "Aucune chaîne trouvée. Vérifie le lien ou le @pseudo.",
+  hidden: "Ta chaîne cache son nombre d'abonnés. Affiche-le dans les réglages de ta chaîne sur YouTube, puis réessaie.",
+  already: "Cette chaîne est déjà reliée à ton compte.",
+  wait: "Attends quelques secondes avant de réessayer.",
+  nocode: "Le code n'est pas encore dans la description. YouTube peut mettre quelques minutes à la mettre à jour : réessaie un peu plus tard.",
+  expired: "Ce code a expiré. Recommence pour en avoir un nouveau.",
+  state: "Rien à vérifier pour l'instant. Recommence depuis le début.",
+  quota: "Trop de vérifications aujourd'hui. Réessaie demain.",
+  config: "La vérification YouTube n'est pas encore ouverte. Réessaie bientôt.",
+  youtube: "YouTube ne répond pas. Réessaie dans un moment.",
+  account: "Ton compte n'est pas encore prêt. Vérifie ta connexion et réessaie.",
+  key: "Ton compte n'est pas encore prêt. Vérifie ta connexion et réessaie.",
+  net: "Connexion impossible. Vérifie ton réseau et réessaie.",
+};
+const errText = (e?: string) => (e && ERRORS[e]) || "Un souci est survenu. Réessaie dans un moment.";
+
+export default function YouTube() {
+  const { youtube, ytAction, byId } = useGame();
+  const [pending, setPending] = useState<YtPending | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [input, setInput] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const [news, setNews] = useState("");
+  const [other, setOther] = useState(false);
+
+  // Une vérification commencée plus tôt : on retrouve son code
+  useEffect(() => {
+    ytAction("state").then((r) => { if (r.ok) setPending(r.pending || null); }).finally(() => setLoading(false));
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const run = async (action: YtAction, channel?: string) => {
+    setBusy(true); setErr(""); setNews("");
+    const r = await ytAction(action, channel);
+    setBusy(false);
+    if (!r.ok) setErr(errText(r.error));
+    else if ("pending" in r) setPending(r.pending || null);
+    return r;
+  };
+  const start = async () => {
+    if (!input.trim() || busy) return;
+    const r = await run("start", input.trim());
+    if (r.ok) { setInput(""); setOther(false); }
+  };
+  const check = async () => {
+    const r = await run("check");
+    if (r.ok && r.yt) setNews("C'est fait : ta chaîne est reliée. Tu peux retirer le code de ta description.");
+  };
+  const refresh = async () => {
+    const r = await run("refresh");
+    if (r.ok && r.yt) setNews("Abonnés relus : " + fmt(r.yt.subs) + ".");
+  };
+  const unlink = () => Alert.alert("Délier ta chaîne ?", "Ses paliers restent dans ta collection, mais ne comptent plus au classement.", [
+    { text: "Annuler", style: "cancel" },
+    { text: "Délier", style: "destructive", onPress: () => { run("unlink").then((r) => r.ok && setNews("Ta chaîne n'est plus reliée.")); } },
+  ]);
+
+  const best = youtube ? youtube.best : 0;
+  const tiers = Object.entries(YT_SUBS).sort((p, q) => p[1] - q[1])
+    .map(([k, n]) => ({ a: byId["honneur:createurs:" + k], n })).filter((x) => !!x.a);
+  const askChannel = !loading && !pending && (!youtube || other);
+
+  return (
+    <Screen back title="Ta chaîne YouTube" keyboardShouldPersistTaps="handled">
+      {loading ? <ActivityIndicator color={C.lemon} style={{ marginTop: 30 }} /> : null}
+
+      {youtube ? (
+        <Card style={{ gap: 12 }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+            <Icon name="play" color={C.lemon} size={28} />
+            <View style={{ flex: 1 }}>
+              <T w="bold" size={17} numberOfLines={1}>{youtube.title || "Ta chaîne"}</T>
+              <T size={14} color={C.muted}>{fmt(youtube.subs)} abonnés{youtube.best > youtube.subs ? " · record : " + fmt(youtube.best) : ""}</T>
+            </View>
+          </View>
+          <T size={14} color={C.ink2} style={{ lineHeight: 20 }}>Chaîne vérifiée : ses paliers d’abonnés comptent au classement. Ses abonnés sont relus une fois par jour.</T>
+          <Button kind="dark" label={busy ? "Un instant…" : "Relire mes abonnés"} onPress={refresh} disabled={busy} />
+        </Card>
+      ) : null}
+
+      {!loading && pending ? (
+        <Card style={{ gap: 12 }}>
+          <T w="bold" size={17}>Dernière étape</T>
+          <T size={14} color={C.ink2} style={{ lineHeight: 20 }}>Pour prouver que « {pending.title} » est à toi, mets ce code dans la description de ta chaîne :</T>
+          <View style={{ backgroundColor: C.s2, borderRadius: 16, paddingVertical: 18, alignItems: "center" }}>
+            <T w="bold" size={24} selectable style={{ letterSpacing: 1.5 }}>{pending.code}</T>
+          </View>
+          <Button kind="dark" label="Copier ou envoyer le code" icon="share" onPress={() => Share.share({ message: pending.code }).catch(() => {})} />
+          <T size={14} color={C.ink2} style={{ lineHeight: 20 }}>Sur ton téléphone : ouvre ta chaîne dans l’app YouTube, touche le crayon, colle le code dans la description et enregistre. Sur ordinateur : YouTube Studio, puis Personnalisation.</T>
+          <Button label={busy ? "Vérification…" : "Vérifier"} icon="check" onPress={check} disabled={busy} />
+          <T size={13} color={C.muted}>Le code reste valable 24 h. Une fois la chaîne reliée, tu pourras le retirer.</T>
+        </Card>
+      ) : null}
+
+      {askChannel ? (
+        <Card style={{ gap: 12 }}>
+          <T w="bold" size={17}>{youtube ? "Relier une autre chaîne" : "Relie ta chaîne"}</T>
+          <T size={14} color={C.ink2} style={{ lineHeight: 20 }}>Tes paliers d’abonnés se débloquent tout seuls et comptent au classement. Colle le lien de ta chaîne ou ton @pseudo.</T>
+          <TextInput value={input} onChangeText={(t) => { setInput(t); setErr(""); }} autoCapitalize="none" autoCorrect={false} maxLength={200}
+            placeholder="youtube.com/@tachaine" placeholderTextColor={C.faint} style={inputStyle} accessibilityLabel="Lien ou @pseudo de ta chaîne"
+            returnKeyType="go" onSubmitEditing={start} />
+          <Button label={busy ? "Un instant…" : "Continuer"} onPress={start} disabled={busy || !input.trim()} />
+        </Card>
+      ) : null}
+
+      {err ? <T size={14} color={C.err} style={{ lineHeight: 20 }}>{err}</T> : null}
+      {news ? <T size={14} color={C.lemon} style={{ lineHeight: 20 }}>{news}</T> : null}
+
+      {tiers.length ? (
+        <View>
+          <SectionHead title="Les paliers" />
+          {tiers.map(({ a, n }, i) => (
+            <AchRow key={a.id} a={a} last={i === tiers.length - 1} sub={best >= n ? "Atteint par ta chaîne" : fmt(n) + " abonnés"} />
+          ))}
+        </View>
+      ) : null}
+
+      {!loading && (youtube || pending) ? (
+        <View style={{ gap: 10 }}>
+          {pending ? <Button kind="dark" label="Changer de chaîne" onPress={() => { setPending(null); setOther(true); setErr(""); }} /> : null}
+          {youtube && !pending && !other ? <Button kind="dark" label="Relier une autre chaîne" onPress={() => setOther(true)} /> : null}
+          {youtube ? <Button kind="dark" label="Délier ma chaîne" onPress={unlink} disabled={busy} /> : null}
+        </View>
+      ) : null}
+
+      <T size={12} color={C.faint} style={{ lineHeight: 17 }}>Dehors lit seulement le nom, la description et le nombre d’abonnés publics de ta chaîne. Rien n’est publié sur YouTube.</T>
+    </Screen>
+  );
+}

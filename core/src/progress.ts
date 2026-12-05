@@ -13,8 +13,11 @@ export function unlock(id: string, L: Achievement[], ctx: Ctx, events: GameEvent
   const a = L.find((x) => x.id === id);
   if (!a) return false;
   S.unlocked[id] = { at: ctx.now };
-  const k = dayKey(ctx.now);
-  if (!S.days.includes(k)) S.days.push(k);
+  // Un jour dehors, c'est une position validée ou un lieu partenaire : pas un haut fait sur l'honneur, ni ce qui en découle
+  if (!a.honor && !a.test) {
+    const k = dayKey(ctx.now);
+    if (!S.days.includes(k)) S.days.push(k);
+  }
   events.push({ type: "unlock", a });
   return true;
 }

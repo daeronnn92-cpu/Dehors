@@ -35,7 +35,7 @@ describe("données", () => {
       expect((core as any)[k], k).toEqual(plain(o.run(k)));
     }
     expect([...core.COAST]).toEqual(plain([...o.run<Set<string>>("COAST")]));
-    expect(core.CITIES).toHaveLength(149);
+    expect(core.CITIES).toHaveLength(287);
     expect(core.SITES).toHaveLength(89);
     expect(core.LOCAL).toHaveLength(52);
     expect(core.PHONE).toHaveLength(22);
@@ -89,6 +89,32 @@ describe("catalogue, statistiques et points", () => {
       expect(plain(ctx.state), "état " + i).toEqual(want.S);
       expect(tsEvents(ev), "événements " + i).toEqual(events(want.q));
     }
+  });
+});
+
+describe("classement des hauts faits prouvés et limite sur l'honneur", () => {
+  it("300 joueurs : mêmes points au classement et mêmes validations sur l'honneur du jour", () => {
+    const g = rng(13);
+    let counted = 0, today = 0;
+    for (let i = 0; i < 300; i++) {
+      const sc = randomScenario(g);
+      const yt = g.pick([0, 0, 150, 20000, 1500000, 20000000]);
+      // Quelques hauts faits sur l'honneur validés aujourd'hui, dont parfois des paliers YouTube
+      const honor = core.catalog(tsCtx(sc)).filter((a) => a.honor);
+      for (let k = 0, n = g.pick([0, 1, 2, 3, 5]); k < n; k++) sc.state.unlocked[g.pick(honor).id] = { at: sc.now - g.int(3600e3) };
+      if (g.chance(0.3)) ["ytor", "yt1k", "ytdiamant", "ytmonet"].forEach((k) => (sc.state.unlocked["honneur:createurs:" + k] = { at: sc.now - g.int(3600e3) }));
+      load(sc);
+      o.set({ acctYt: yt });
+      const want = plain(o.run(`(() => { const L = catalog(); return { b: boardPts(L), h: honorToday(L), t: totals(L).pts }; })()`)) as any;
+      const ctx = tsCtx(sc), L = core.catalog(ctx);
+      const got = { b: core.boardPoints(L, ctx.state, yt), h: core.honorToday(L, ctx.state, sc.now, yt), t: core.totals(L, ctx).pts };
+      expect(got, "classement " + i).toEqual(want);
+      expect(got.b).toBeLessThanOrEqual(got.t);
+      if (got.b < got.t) counted++;
+      if (got.h) today++;
+    }
+    expect(counted).toBeGreaterThan(100);
+    expect(today).toBeGreaterThan(100);
   });
 });
 

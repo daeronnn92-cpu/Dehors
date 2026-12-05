@@ -26,6 +26,7 @@ Les hauts faits de la vraie vie : villes, lieux mythiques, sport, food, culture.
 - **Recherche** : en haut de l'accueil et des hauts faits. Elle comprend les villes, les pays, les lieux célèbres par leur nom (« Longchamp ») et les envies dans une ville (« musée Marseille », « plage à Nice »).
 - **Ma liste** : la liste des choses à faire (« 100 choses à faire avant mes 30 ans »…), avec ses propres idées, les hauts faits et les lieux qu'on y ajoute, des packs tout prêts et trois hauts faits (Rêveur, Coché !, Cent choses).
 - **Spécialités et expériences locales** : une cinquantaine d'exploits sur l'honneur rattachés à leurs villes (bouillabaisse à Marseille, tram 28 à Lisbonne, onsen au Japon…).
+- **Villes** : 287 villes dans 65 pays. Les 138 villes d'Europe les plus touristiques (Liverpool, Grenade, Pise, Salzbourg, Cracovie, Tallinn…) sont arrivées le 5/12/2026, avec leurs incontournables et leurs parcs, construits sur le serveur comme pour les autres.
 - **Défis détectés par le téléphone** : lever et coucher du soleil, pleine lune, solstices, équinoxes (calculés depuis la position et l'heure), altitude, grand écart d'altitude, vitesse (compteur), méridien de Greenwich, équateur, tropiques, cercle polaire, hémisphère sud, deux pays le même jour, zone blanche, tour du cadran. Apple Santé et l'Apple Watch ne sont accessibles qu'à une app native : ils viendront avec la version App Store.
 
 ## Donner envie de revenir (app iPhone)
@@ -36,6 +37,15 @@ Les hauts faits de la vraie vie : villes, lieux mythiques, sport, food, culture.
 - **Légendes** : finir toute la collection d'une ville donne le titre « Légende de Marseille » (« d'Étretat », « du Caire »), avec une couronne d'or. Le titre reste, même si de nouveaux lieux arrivent ensuite dans la ville. Il se choisit dans le profil et s'affiche au classement.
 - **Titres des défis les plus durs** : 17 hauts faits Légendaires donnent maintenant un titre (Sub 3, Ultra-traileur, Ironman, Toit de l'Afrique, Nomade, Long-courrier, Explorateur polaire, Cent jours dehors…). La fiche d'un haut fait montre le titre qu'il rapporte.
 - **Plus tard, avec la version TestFlight** : l'alerte quand on passe près d'un lieu à débloquer (elle demande la position en arrière-plan) et le suivi par Apple Santé et l'Apple Watch. Expo Go ne permet ni l'un ni l'autre.
+
+## Classement et triche
+
+- **Le classement ne compte que ce qui est prouvé** : villes, pays et lieux (GPS), défis détectés par le téléphone, lieux partenaires (code donné sur place), défis de saison qui en dépendent, et paliers d'abonnés d'une chaîne YouTube vérifiée. Ce qui se valide sur l'honneur, Ma liste et les secrets qui comptent tous les hauts faits restent pour le rang et la collection, pas pour le classement. Le rang affiché au classement (de Touriste à Légende) compte, lui, tous les points (`players.rank`).
+- **3 validations sur l'honneur par jour**, au plus. Les paliers YouTube prouvés n'entrent pas dans les 3.
+- **Jours dehors** : un haut fait sur l'honneur ne compte plus comme un jour dehors (série, « Dehors depuis… ») : il faut une position validée ou un lieu partenaire.
+- **Chaîne YouTube** (app iPhone, Profil → Ta chaîne YouTube) : on colle le lien de sa chaîne, l'app donne un code (DEHORS-XXXXXX) à mettre dans la description de la chaîne, puis on touche « Vérifier ». Le serveur lit la description et le nombre d'abonnés public avec l'API YouTube : les paliers (100, 1 000, 10 000, 100 000, 1 million, 10 millions d'abonnés) se débloquent tout seuls et comptent au classement. Les abonnés sont relus une fois par jour ; un palier atteint reste acquis (record vérifié). Une chaîne ne compte que pour un seul compte : le dernier qui l'a prouvée.
+  - Base : `supabase/08_classement_et_youtube.sql` (colonne `players.rank`, table `youtube`, fonctions réservées au serveur). Fonction serveur : `supabase/functions/youtube`.
+  - Secret à définir dans Supabase (Edge Functions → Secrets) : `YOUTUBE_API_KEY`, une clé de l'API « YouTube Data API v3 » créée dans Google Cloud. Sans elle, l'écran répond que la vérification n'est pas encore ouverte.
 
 ## Dehors+ (offre payante)
 

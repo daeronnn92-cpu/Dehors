@@ -66,6 +66,8 @@ interface GameData {
   CAT_ICON: Record<string, string>;
   SEASON_SVG: Record<string, string>;
   SUB_ICON: Record<string, string>;
+  /** Paliers d'abonnés YouTube (clé du haut fait honneur:createurs:… → abonnés) : prouvés quand la chaîne est reliée */
+  YT_SUBS: Record<string, number>;
 }
 
 const D = raw as unknown as GameData;
@@ -73,7 +75,7 @@ const D = raw as unknown as GameData;
 export const {
   PRICES, CITIES, FLAGS, CATS, VENUE_MILESTONES, SITES, TIER_PTS, TIER_NAME, EU, RANKS, AVATARS, COLORS, TITLES,
   PLUS_COLORS, PLUS_AVATARS, PHONE, LIST_PACKS, CAT_COL, LOCAL, SEASON_NAMES, SEASON_ICONS, SEASON_AUTO, SEASON_HONOR,
-  SEASON_PLUS, SEASON_PLUS_HONOR, HINTS, METAS, LONG, TAG_HONOR, SITE_WIKI, CITY_WIKI, ICONS, CAT_ICON, SEASON_SVG, SUB_ICON,
+  SEASON_PLUS, SEASON_PLUS_HONOR, HINTS, METAS, LONG, TAG_HONOR, SITE_WIKI, CITY_WIKI, ICONS, CAT_ICON, SEASON_SVG, SUB_ICON, YT_SUBS,
 } = D;
 
 export const COAST = new Set(D.COAST);

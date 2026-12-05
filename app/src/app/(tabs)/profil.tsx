@@ -1,4 +1,4 @@
-// Ton profil : avatar, rang, chiffres, vitrine, tes collections de villes, puis le classement, Ma liste, le rappel et ton compte.
+// Ton profil : avatar, rang, chiffres, vitrine, tes collections de villes, puis le classement, Ma liste, ta chaîne YouTube, le rappel et ton compte.
 import { AVATARS, COLORS, allTitles, cityByName, cityCollection, fmt, legends, listStats, listTitle, ofCity, type Achievement, type Spot } from "@dehors/core";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
@@ -6,7 +6,7 @@ import { ScrollView, Switch, View } from "react-native";
 import { openCollection, openFiche } from "@/components/rows";
 import { Screen } from "@/components/screen";
 import { Bar, Card, Chip, CollectionMedal, Icon, Medal, Press, SectionHead, T } from "@/components/ui";
-import { useGame } from "@/lib/game";
+import { subsLabel, useGame } from "@/lib/game";
 import { reminderAvailable } from "@/lib/reminder";
 import { C } from "@/lib/theme";
 
@@ -47,7 +47,7 @@ function Row({ icon, label, detail, onPress, last }: { icon: string; label: stri
 }
 
 export default function Profil() {
-  const { S, T: tot, R, F, byId, plus, ctx, publicMe, setProfile, remind, setReminder } = useGame();
+  const { S, T: tot, R, F, byId, plus, ctx, publicMe, setProfile, remind, setReminder, boardPts, youtube } = useGame();
   const [edit, setEdit] = useState(false);
   const [allCities, setAllCities] = useState(false);
   const me = publicMe();
@@ -140,8 +140,9 @@ export default function Profil() {
       ) : null}
 
       <Card pad={4} style={{ paddingHorizontal: 16 }}>
-        <Row icon="trophy" label="Classement" onPress={() => router.push("/classement")} />
+        <Row icon="trophy" label="Classement" detail={fmt(boardPts) + " pts"} onPress={() => router.push("/classement")} />
         <Row icon="star" label={listTitle(S)} detail={ls.total ? ls.done + " / " + ls.total : undefined} onPress={() => router.push("/liste")} />
+        <Row icon="play" label="Ta chaîne YouTube" detail={youtube ? subsLabel(youtube.subs) : "À relier"} onPress={() => router.push("/youtube")} />
         {reminderAvailable ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: C.line }}>
             <Icon name="bell" size={22} color={C.lemon} />

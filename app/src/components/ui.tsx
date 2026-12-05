@@ -29,6 +29,7 @@ const EXTRA: Record<string, string> = {
   share: '<path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/>',
   target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
   bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
+  play: '<rect x="3" y="5" width="18" height="14" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/>',
 };
 export function Icon({ name, size = 22, color = C.ink, stroke = 2 }: { name: string; size?: number; color?: string; stroke?: number }) {
   const inner = EXTRA[name] || iconSvg(name);

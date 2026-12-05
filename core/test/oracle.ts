@@ -14,6 +14,7 @@ const FUNCS = [
   "seasonInfo", "seasonFromKey", "seasonAdj", "saisonDe", "daysLeft", "catalog", "facts", "totals", "unlock", "cascade",
   "checkin", "locating", "cityByName", "nearestCity", "lastCity", "universe", "universeFor", "nearby",
   "merge", "placeOf", "gmapsUrl", "colOf", "iconKey", "myPublicProfile", "serverState", "normKey", "fmtKey", "hashStr", "pseudoError", "PSEUDO_RE", "isPlus", "seasonPlusOK", "allTitles", "titleOf", "settleEarned", "earnedNow", "secretsLeft", "safeColor", "safeAvatar",
+  "SEASON_SELF", "COUNTS_ALL", "HONOR_PER_DAY", "ytNeed", "proven", "boardPts", "honorToday",
 ];
 
 type Stmt = { type: string; names: string[]; code: string };
@@ -32,7 +33,7 @@ function pwaCode(): string {
 
 const PRELUDE = `
 var S, venues = [], PLUS_ON = true, AUTH_ON = true, acctEmail = null, acctOk = false, acctPlan = "free", acctPlus = false,
-  acctUntil = null, acctPasses = [], toastQ = [], lastUnlock = null, __now = 0, __coords = null, __near = [], __cached = null;
+  acctUntil = null, acctPasses = [], acctYt = 0, toastQ = [], lastUnlock = null, __now = 0, __coords = null, __near = [], __cached = null;
 var navigator = { onLine: true };
 var localStorage = { getItem: () => null, setItem() {} };
 const __RealDate = Date;

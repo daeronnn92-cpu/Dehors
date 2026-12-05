@@ -15,3 +15,4 @@ export * from "./account";
 export * from "./look";
 export * from "./streak";
 export * from "./collections";
+export * from "./board";

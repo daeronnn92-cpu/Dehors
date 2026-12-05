@@ -10,19 +10,36 @@ import * as Location from "expo-location";
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
 import { AppState } from "react-native";
 import {
-  LIST_PACKS, NO_PLUS, STORAGE_KEY, byIdOf, cascade, catalog, checkin as coreCheckin, cityAt, cityByName, cityCollection, earnLegend, facts, fresh, hashStr,
-  isKey, lastCity, listAdd, listAddText, listRemove, loadState, merge, nearKey, newKey, plusFromMe, publicProfile, rankInfo, seasonPlusOK, serverState,
-  spotAch, spotFrom, spotsNearArgs, spotsSearchArgs, streakNow, totals, unlock, type Achievement, type Ctx, type Facts, type GameEvent, type MedalLevel,
-  type PlusStatus, type RankInfo, type Spot, type State, type Streak, type Totals, type Venue,
+  HONOR_PER_DAY, LIST_PACKS, NO_PLUS, STORAGE_KEY, boardPoints, byIdOf, cascade, catalog, checkin as coreCheckin, cityAt, cityByName, cityCollection, earnLegend,
+  facts, fresh, hashStr, honorToday, isKey, lastCity, listAdd, listAddText, listRemove, loadState, merge, nearKey, newKey, plusFromMe, publicProfile, rankInfo,
+  seasonPlusOK, serverState, spotAch, spotFrom, spotsNearArgs, spotsSearchArgs, streakNow, totals, unlock, ytEarned, ytNeed, type Achievement, type Ctx,
+  type Facts, type GameEvent, type MedalLevel, type PlusStatus, type RankInfo, type Spot, type State, type Streak, type Totals, type Venue,
 } from "@dehors/core";
-import { loadVenues, rpc } from "./api";
+import { edge, loadVenues, rpc } from "./api";
 import { enableReminder, disableReminder, loadRemindPref, syncReminder, type RemindPref } from "./reminder";
 
 const ACCT_KEY = "dehors_acct";
 const SPOTS_KEY = "dehors_spots";
 
-interface Acct { k: string | null; ok: boolean; rev: number | null; id: string | null; h: string; e: string | null; admin: boolean; plus: PlusStatus }
-const noAcct = (): Acct => ({ k: null, ok: false, rev: null, id: null, h: "", e: null, admin: false, plus: NO_PLUS });
+/** La chaîne YouTube reliée au compte, vérifiée par le serveur. best : le record d'abonnés vérifié (un palier atteint reste acquis). */
+export interface YtInfo { title: string; subs: number; best: number; at: string; checked: string | null }
+/** Une chaîne en cours de vérification : le code à mettre dans sa description. */
+export interface YtPending { title: string; code: string; at: string }
+export type YtAction = "state" | "start" | "check" | "refresh" | "unlink";
+export interface YtReply { ok: boolean; error?: string; yt?: YtInfo | null; pending?: YtPending | null; subs?: number }
+/** « 850 abonnés », « 12 k abonnés », « 1,2 M d'abonnés » */
+export function subsLabel(n: number): string {
+  if (n >= 1e6) return (Math.floor(n / 1e5) / 10).toLocaleString("fr-FR") + " M d'abonnés";
+  if (n >= 1e4) return Math.floor(n / 1000) + " k abonnés";
+  return n.toLocaleString("fr-FR") + (n > 1 ? " abonnés" : " abonné");
+}
+const ytOf = (y: any): YtInfo | null =>
+  y && typeof y === "object" && y.at ? { title: String(y.title || ""), subs: +y.subs || 0, best: +y.best || +y.subs || 0, at: String(y.at), checked: y.checked ? String(y.checked) : null } : null;
+
+interface Acct { k: string | null; ok: boolean; rev: number | null; id: string | null; h: string; e: string | null; admin: boolean; plus: PlusStatus; yt: YtInfo | null }
+const noAcct = (): Acct => ({ k: null, ok: false, rev: null, id: null, h: "", e: null, admin: false, plus: NO_PLUS, yt: null });
+/** Les abonnés vérifiés de la chaîne reliée (0 sans chaîne). */
+const ytBest = (a: Acct) => (a.yt ? a.yt.best : 0);
 
 /** Une notification à montrer : haut fait débloqué, récompense en attente, nouveau rang ou simple message. */
 export type Toast =
@@ -43,6 +60,10 @@ export interface Game {
   F: Facts;
   T: Totals;
   R: RankInfo;
+  /** Les points du classement : seulement les hauts faits prouvés (GPS, téléphone, lieux partenaires, chaîne YouTube). */
+  boardPts: number;
+  /** Validations sur l'honneur qui restent aujourd'hui (3 par jour). */
+  honorLeft: number;
   ctx: Ctx;
   venues: Venue[];
   plus: PlusStatus;
@@ -61,8 +82,12 @@ export interface Game {
   say: (text: string, error?: boolean) => void;
   /** « Je suis là » : lit le GPS et valide tout ce qui est à portée. */
   checkinNow: () => Promise<void>;
-  /** Valide un haut fait sur l'honneur (appui long). */
+  /** Valide un haut fait sur l'honneur (appui long), 3 par jour au plus. */
   honor: (id: string) => void;
+  /** La chaîne YouTube reliée, ou null. */
+  youtube: YtInfo | null;
+  /** Relier, vérifier, relire ou délier sa chaîne YouTube (fonction serveur youtube). */
+  ytAction: (action: YtAction, channel?: string) => Promise<YtReply>;
   toggleList: (a: Achievement) => boolean;
   addIdea: (text: string) => boolean;
   removeFromList: (id: string) => void;
@@ -93,8 +118,8 @@ export function useGame(): Game {
 type SpotCache = Record<string, { at: number; rows: unknown[] }>;
 let spotCache: SpotCache = {};
 const spotMem: Record<string, Spot[]> = {};
-/** Ce qui a été gardé avant cette date est redemandé : le serveur a changé (parcs et nature dans les 149 villes, langues retirées, le 4/12/2026). */
-const SPOTS_SINCE = Date.UTC(2026, 11, 4, 22, 20);
+/** Ce qui a été gardé avant cette date est redemandé : le serveur a changé (138 villes d'Europe en plus, construites dans la nuit du 5/12/2026 ; jusque-là, rien n'est gardé). */
+const SPOTS_SINCE = Date.UTC(2026, 11, 5, 8, 0);
 async function spotsLoad(k: string, fn: string, args: Record<string, unknown>): Promise<Spot[]> {
   const c = spotCache[k], ttl = c && c.rows.length ? 7 * 864e5 : 6 * 36e5, fresh1 = c && c.at > SPOTS_SINCE && Date.now() - c.at < ttl;
   if (c && !spotMem[k]) spotMem[k] = c.rows.map(spotFrom).filter(Boolean) as Spot[];
@@ -155,7 +180,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
     let merged = false;
     try {
       const ctx = makeCtx(), L = catalog(ctx), T = totals(L, ctx), pp = publicProfile(S.current, T, byIdOf(L), a.plus, ctx.now);
-      const player: Record<string, unknown> = { avatar: pp.avatar, color: pp.color, title: pp.title, bio: pp.bio, showcase: pp.showcase, points: T.pts, count: T.got, since: pp.since };
+      // Au classement, seulement les hauts faits prouvés ; le rang, lui, compte tous les points
+      const player: Record<string, unknown> = { avatar: pp.avatar, color: pp.color, title: pp.title, bio: pp.bio, showcase: pp.showcase,
+        points: boardPoints(L, S.current, ytBest(a)), rank: rankInfo(T.pts).i, count: T.got, since: pp.since };
       if (st.lastUnlock) player.last = st.lastUnlock;
       const pj = JSON.stringify(player), sh = hashStr(JSON.stringify(S.current)), args: Record<string, unknown> = { p_key: a.k };
       if (pj !== st.boardJSON) args.p_player = player;
@@ -240,6 +267,28 @@ export function GameProvider({ children }: { children: ReactNode }) {
     }
   }, [medalNews, push, saveLocal, schedule]);
 
+  /* ---------- Chaîne YouTube ---------- */
+  /** Les paliers d'abonnés atteints par la chaîne reliée : débloqués s'ils ne le sont pas encore. */
+  const ytUnlock = useCallback((): GameEvent[] => {
+    const events: GameEvent[] = [];
+    const ids = ytEarned(ytBest(acct.current)).filter((id) => !S.current.unlocked[id]);
+    if (ids.length) { const ctx = makeCtx(), L = catalog(ctx); ids.forEach((id) => unlock(id, L, ctx, events)); }
+    return events;
+  }, [makeCtx]);
+
+  const ytAction = useCallback(async (action: YtAction, channel?: string): Promise<YtReply> => {
+    const a = acct.current;
+    if (!a.ok || !a.k) return { ok: false, error: "account" };
+    let r: YtReply;
+    try { r = await edge<YtReply>("youtube", { key: a.k, action, channel }); } catch { return { ok: false, error: "net" }; }
+    if (r && r.ok && "yt" in r && a === acct.current) {
+      const before = JSON.stringify(a.yt);
+      a.yt = ytOf(r.yt);
+      if (JSON.stringify(a.yt) !== before) commit(ytUnlock());
+    }
+    return r && typeof r === "object" ? r : { ok: false, error: "server" };
+  }, [commit, ytUnlock]);
+
   /* ---------- Compte : création, ouverture, récupération ---------- */
   const register = useCallback(async (pseudo: string): Promise<{ ok: boolean; error?: string; pseudo?: string }> => {
     const a = acct.current;
@@ -261,12 +310,15 @@ export function GameProvider({ children }: { children: ReactNode }) {
     try { me = await rpc("me", { p_key: a.k, p_rev: a.rev }); } catch { return false; }
     if (!me) { acct.current = noAcct(); saveLocal(); if (S.current.pseudo) { const r = await register(S.current.pseudo); if (r.ok && r.pseudo) S.current.pseudo = r.pseudo; } return false; }
     Object.assign(a, { id: me.id, admin: !!me.admin, e: me.email || null, plus: plusFromMe(me) });
+    if ("yt" in me) a.yt = ytOf(me.yt);
     if (me.state) { merge(S.current, me.state); a.h = ""; }
     a.rev = me.rev;
     if (me.pseudo) S.current.pseudo = me.pseudo;
     saveLocal();
+    // Les abonnés de la chaîne reliée sont relus une fois par jour
+    if (a.yt && Date.now() - Date.parse(a.yt.checked || a.yt.at) > 864e5) ytAction("refresh").catch(() => {});
     return true;
-  }, [register, saveLocal]);
+  }, [register, saveLocal, ytAction]);
 
   const choosePseudo = useCallback(async (pseudo: string) => {
     const r = await register(pseudo);
@@ -278,14 +330,14 @@ export function GameProvider({ children }: { children: ReactNode }) {
     let me: any = null;
     try { me = await rpc("me", { p_key: code }); } catch { return { ok: false, error: "net" }; }
     if (!me) return { ok: false, error: "unknown" };
-    acct.current = { k: code, ok: true, id: me.id, rev: me.rev, h: "", e: me.email || null, admin: !!me.admin, plus: plusFromMe(me) };
+    acct.current = { k: code, ok: true, id: me.id, rev: me.rev, h: "", e: me.email || null, admin: !!me.admin, plus: plusFromMe(me), yt: ytOf(me.yt) };
     if (me.state) merge(S.current, me.state);
     S.current.pseudo = me.pseudo;
     sync.current.boardJSON = "";
-    commit();
+    commit(ytUnlock());
     say("Bon retour, " + me.pseudo + " !");
     return { ok: true };
-  }, [commit, say]);
+  }, [commit, say, ytUnlock]);
 
   /* ---------- Démarrage ---------- */
   useEffect(() => {
@@ -299,10 +351,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
         setReady(true);
       }
       loadVenues().then(setVenues).catch(() => {});
-      if (acct.current.k && acct.current.ok) { if (await openAccount()) commit(); }
+      if (acct.current.k && acct.current.ok) { if (await openAccount()) commit(ytUnlock()); }
       else if (S.current.pseudo) { const r = await register(S.current.pseudo); if (r.ok) commit(); }
     })();
-    const sub = AppState.addEventListener("change", (st) => { if (st === "active" && acct.current.ok) openAccount().then((ok) => ok && commit()); });
+    const sub = AppState.addEventListener("change", (st) => { if (st === "active" && acct.current.ok) openAccount().then((ok) => ok && commit(ytUnlock())); });
     loadRemindPref().then(setRemind).catch(() => {});
     return () => sub.remove();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -357,11 +409,18 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const honor = useCallback((id: string) => {
     const ctx = makeCtx(), L = catalog(ctx), a = L.find((x) => x.id === id);
-    if (!a || !a.honor) return;
+    if (!a || !a.honor || S.current.unlocked[id]) return;
+    // Les paliers d'abonnés se prouvent : ils se débloquent quand la chaîne YouTube est reliée
+    if (ytNeed(id)) { say("Ce palier se débloque tout seul quand tu relies ta chaîne YouTube, depuis ton profil.", true); return; }
+    if (honorToday(L, S.current, ctx.now, ytBest(acct.current)) >= HONOR_PER_DAY) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
+      say("Tu as déjà validé " + HONOR_PER_DAY + " hauts faits sur l'honneur aujourd'hui. Reviens demain !", true);
+      return;
+    }
     const events: GameEvent[] = [];
     unlock(id, L, ctx, events);
     commit(events);
-  }, [makeCtx, commit]);
+  }, [makeCtx, commit, say]);
 
   const toggleList = useCallback((a: Achievement) => {
     const inL = S.current.list.some((x) => x.id === a.id);
@@ -418,11 +477,14 @@ export function GameProvider({ children }: { children: ReactNode }) {
     // Les incontournables proches sont consultables (fiche, carte) sans entrer dans le pourcentage, comme dans la PWA
     const byId = byIdOf(L);
     nearSpots.concat(Object.values(seen)).forEach((sp) => { byId["spot:" + sp.qid] = byId["spot:" + sp.qid] || spotAch(sp); });
+    const yb = ytBest(acct.current);
     return {
-      ready, S: S.current, L, byId, F, T, R: rankInfo(T.pts), ctx, venues, plus: acct.current.plus,
+      ready, S: S.current, L, byId, F, T, R: rankInfo(T.pts), boardPts: boardPoints(L, S.current, yb),
+      honorLeft: Math.max(0, HONOR_PER_DAY - honorToday(L, S.current, ctx.now, yb)), ctx, venues, plus: acct.current.plus,
       account: { key: acct.current.k, ok: acct.current.ok, email: acct.current.e },
       nearSpots, streak: streakNow(S.current, ctx.now), remind, setReminder, locating, toasts, dropToast: () => setToasts((q) => q.slice(1)), say,
-      checkinNow, honor, toggleList, addIdea, removeFromList, toggleIdea, removeIdea, addPack, setListName, setProfile, choosePseudo, restore, spotsCity, spotsSearch, showSpots,
+      checkinNow, honor, youtube: acct.current.yt, ytAction,
+      toggleList, addIdea, removeFromList, toggleIdea, removeIdea, addPack, setListName, setProfile, choosePseudo, restore, spotsCity, spotsSearch, showSpots,
       publicMe: () => publicProfile(S.current, T, byId, acct.current.plus, ctx.now),
     };
   }, [version, ready, venues, nearSpots, seen, locating, toasts, remind]); // eslint-disable-line react-hooks/exhaustive-deps

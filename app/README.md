@@ -23,13 +23,14 @@ Les règles du jeu viennent de `../core` (`@dehors/core`), testées contre le co
 | `src/app/(tabs)/carte.tsx` | Carte (Plans d'Apple sur iPhone) avec recherche, filtres et fiche rapide |
 | `src/components/map.tsx`, `map.web.tsx` | La carte (react-native-maps) ; sur le web, un encadré la remplace car elle n'y fonctionne pas |
 | `src/app/(tabs)/hauts-faits.tsx` | Tous les hauts faits par catégorie ; appui long pour valider sur l'honneur |
-| `src/app/(tabs)/profil.tsx` | Profil, personnalisation, vitrine, tes collections de villes, liens vers le classement, Ma liste, le rappel du soir et le compte |
+| `src/app/(tabs)/profil.tsx` | Profil, personnalisation, vitrine, tes collections de villes, liens vers le classement (avec tes points prouvés), Ma liste, ta chaîne YouTube, le rappel du soir et le compte |
 | `src/app/collection.tsx` | Collection d'une ville : albums par thème, médailles, Légende, ce qui reste à faire du plus proche au plus loin |
-| `src/app/fiche/[id].tsx` | Fiche d'un lieu : photos créditées, mission, résumé Wikipédia, mini-carte, itinéraire |
-| `src/app/classement.tsx`, `liste.tsx`, `compte.tsx` | Classement, Ma liste, code de récupération |
+| `src/app/fiche/[id].tsx` | Fiche d'un lieu : photos créditées, mission (3 validations sur l'honneur par jour), résumé Wikipédia, mini-carte, itinéraire |
+| `src/app/youtube.tsx` | Ta chaîne YouTube : lien de la chaîne, code à mettre dans sa description, vérification, paliers d'abonnés |
+| `src/app/classement.tsx`, `liste.tsx`, `compte.tsx` | Classement (seulement les hauts faits prouvés, rang sur tous les points), Ma liste, code de récupération |
 | `src/components/welcome.tsx` | Premier lancement : pseudo ou code de récupération |
 
-La mémoire du jeu est dans `src/lib/game.tsx` (progression, compte sans mot de passe, envoi au serveur, médailles des collections). Le rappel du soir est dans `src/lib/reminder.ts` : une notification programmée sur le téléphone (`expo-notifications`), qui marche dans Expo Go ; `reminder.web.ts` le remplace par rien sur le web. Les appels au serveur sont dans `src/lib/api.ts`, et Wikipédia et Commons dans `src/lib/wiki.ts`.
+La mémoire du jeu est dans `src/lib/game.tsx` (progression, compte sans mot de passe, envoi au serveur, médailles des collections, limite sur l'honneur, chaîne YouTube). Les règles du classement viennent de `core/src/board.ts`. La chaîne YouTube passe par la fonction serveur `youtube` (`edge()` dans `src/lib/api.ts`). Le rappel du soir est dans `src/lib/reminder.ts` : une notification programmée sur le téléphone (`expo-notifications`), qui marche dans Expo Go ; `reminder.web.ts` le remplace par rien sur le web. Les appels au serveur sont dans `src/lib/api.ts`, et Wikipédia et Commons dans `src/lib/wiki.ts`.
 
 ## Vérifier
 
