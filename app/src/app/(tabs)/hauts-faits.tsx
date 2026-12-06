@@ -100,7 +100,7 @@ export default function HautsFaits() {
         return (x.tier || 0) - (y.tier || 0);
       });
       const key = c.id + "|" + sb;
-      return { key, title: sb.replace(" · validés par GPS", ""), got: list.filter(done).length, total: list.length, data: open[key] ? list : list.slice(0, LIM) };
+      return { key, title: sb === "Ma liste" ? "Ma liste de rêves" : sb.replace(" · validés par GPS", ""), got: list.filter(done).length, total: list.length, data: open[key] ? list : list.slice(0, LIM) };
     });
     return {
       id: c.id, isS, label: isS ? si.label : c.label, col: isS ? CAT_COL[si.type] : CAT_COL[c.id] || CAT_COL.secrets,
@@ -161,10 +161,10 @@ export default function HautsFaits() {
         renderItem={({ item, index, section }) => row(item, index === 0, index === section.data.length - 1)}
         ListEmptyComponent={
           <Card style={{ marginTop: 10, gap: 14 }}>
-            <T w="bold" size={17}>Pas encore de haut fait pour « {q.trim()} »</T>
-            <T size={15} color={C.ink2} style={{ lineHeight: 21 }}>Tu en as envie ? Garde l&apos;idée dans ta liste : tu la cocheras quand ce sera fait.</T>
-            <Button label={"Ajouter « " + q.trim().slice(0, 40) + " » à mes idées"} icon="plus"
-              onPress={() => { if (addIdea(q.trim())) say("Ajouté à ta liste : « " + q.trim() + " »"); else say("C'est déjà dans ta liste.", true); }} />
+            <T w="bold" size={17}>« {q.trim()} » n&apos;est pas encore dans Dehors</T>
+            <T size={15} color={C.ink2} style={{ lineHeight: 21 }}>Tu en rêves ? Note-le dans ta liste de rêves : tu le cocheras le jour où tu l&apos;auras fait.</T>
+            <Button label="Ajouter à ma liste de rêves" icon="plus"
+              onPress={() => { if (addIdea(q.trim())) say("Ajouté à ta liste de rêves : « " + q.trim() + " »"); else say("C'est déjà dans ta liste de rêves.", true); }} />
             <T size={13} w="semibold" color={C.muted}>Ou essaie</T>
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
               {IDEAS.map((w) => <Chip key={w} label={w} bg={C.s3} onPress={() => onQ(w)} />)}

@@ -19,3 +19,6 @@ export * from "./board";
 export * from "./search";
 export * from "./regions";
 export * from "./daily";
+export * from "./points";
+export * from "./photo";
+export * from "./dreams";

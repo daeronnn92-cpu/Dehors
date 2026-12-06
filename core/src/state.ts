@@ -38,7 +38,7 @@ export function listKey(x: unknown): string | null {
 
 /**
  * Fusionne la progression d'un autre appareil (venue de `me`) dans S : union des hauts faits (date la plus ancienne),
- * des positions, des jours, de la liste et des incontournables ; le profil le plus récent l'emporte.
+ * des positions, des jours, de la liste, des incontournables, des Légendes et des défis du jour ; le profil le plus récent l'emporte.
  */
 export function merge(S: State, remote: unknown): void {
   try {
@@ -70,6 +70,14 @@ export function merge(S: State, remote: unknown): void {
       Object.entries(r.legends as Record<string, any>).forEach(([k, v]) => { if (v && typeof v.at === "number" && (!m[k] || v.at < m[k].at)) m[k] = { at: v.at }; });
       S.legends = m;
     }
+    // Les défis du jour relevés : un par jour, le plus ancien l'emporte
+    if (r.daily && typeof r.daily === "object") {
+      const m = (S.daily && typeof S.daily === "object" ? S.daily : {}) as Record<string, { id: string; at: number }>;
+      Object.entries(r.daily as Record<string, any>).forEach(([k, v]) => {
+        if (/^\d{4}-\d\d-\d\d$/.test(k) && v && typeof v.id === "string" && typeof v.at === "number" && (!m[k] || v.at < m[k].at)) m[k] = { id: v.id.slice(0, 80), at: v.at };
+      });
+      S.daily = m;
+    }
     if (!S.listName && typeof r.listName === "string") S.listName = r.listName.slice(0, 60);
     if (!S.home && r.home) S.home = r.home;
     if (r.profile && (r.profile._t || 0) > ((S.profile && S.profile._t) || 0)) S.profile = Object.assign(fresh().profile, r.profile);
@@ -83,6 +91,8 @@ export function merge(S: State, remote: unknown): void {
 
 export const inList = (S: State, id: string) => (S.list || []).some((x) => x.id === id);
 export const listTitle = (S: State) => (S.listName || "").trim() || "Ma liste";
+/** Le nom de la liste dans l'app : « Ma liste de rêves » tant que le joueur ne l'a pas renommée (la PWA dit « Ma liste »). */
+export const dreamsTitle = (S: State) => (S.listName || "").trim() || "Ma liste de rêves";
 
 /** Ajoute un haut fait à Ma liste. Renvoie false s'il y est déjà ou si la liste est pleine. */
 export function listAdd(S: State, a: Achievement, now: number): boolean {

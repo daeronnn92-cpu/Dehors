@@ -1,7 +1,7 @@
 // Les briques visuelles de Dehors : texte, icônes, médailles, cartes, boutons, barre de progression.
 import { colOf, iconKey, iconSvg, ICONS, type Achievement } from "@dehors/core";
 import * as Haptics from "expo-haptics";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Animated, Easing, Pressable, StyleSheet, Text, View, type PressableProps, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from "react-native";
 import { SvgXml } from "react-native-svg";
 import { C, F, R } from "@/lib/theme";
@@ -96,15 +96,16 @@ export function Press({ children, style, haptic = true, onPress, ...rest }: Pres
   );
 }
 
-export function Button({ label, icon, onPress, kind = "primary", style, disabled, big }: {
-  label: string; icon?: string; onPress?: () => void; kind?: "primary" | "dark"; style?: StyleProp<ViewStyle>; disabled?: boolean; big?: boolean;
+/** Bouton jaune (ou sombre, ou de la couleur donnée, avec un texte noir). */
+export function Button({ label, icon, onPress, kind = "primary", style, disabled, big, color }: {
+  label: string; icon?: string; onPress?: () => void; kind?: "primary" | "dark"; style?: StyleProp<ViewStyle>; disabled?: boolean; big?: boolean; color?: string;
 }) {
-  const primary = kind === "primary";
+  const light = kind === "primary" || !!color, ink = light ? C.on : C.ink;
   return (
     <Press accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
-      style={[{ height: big ? 64 : 50, borderRadius: big ? 20 : 16, backgroundColor: primary ? C.lemon : C.s2, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, paddingHorizontal: 16, opacity: disabled ? 0.5 : 1 }, style]}>
-      {icon ? <Icon name={icon} size={big ? 22 : 20} color={primary ? C.on : C.ink} stroke={2.2} /> : null}
-      <T w="bold" size={big ? 18 : 15} color={primary ? C.on : C.ink}>{label}</T>
+      style={[{ height: big ? 64 : 50, borderRadius: big ? 20 : 16, backgroundColor: color || (kind === "primary" ? C.lemon : C.s2), flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, paddingHorizontal: 16, opacity: disabled ? 0.5 : 1 }, style]}>
+      {icon ? <Icon name={icon} size={big ? 22 : 20} color={ink} stroke={2.2} /> : null}
+      <T w="bold" size={big ? 18 : 15} color={ink} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={{ flexShrink: 1 }}>{label}</T>
     </Press>
   );
 }
@@ -142,61 +143,6 @@ export function Chip({ label, on, onPress, bg = "rgba(18,18,18,0.96)" }: { label
       style={{ height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: on ? C.ink : bg, justifyContent: "center" }}>
       <T w="semibold" size={13} color={on ? C.on : C.ink}>{label}</T>
     </Press>
-  );
-}
-
-/**
- * Un bouton à maintenir : le jaune se remplit sous le doigt, puis c'est validé, avec un retour haptique.
- * Pour valider sur l'honneur sans le faire par erreur. VoiceOver le valide d'un double toucher.
- */
-export function HoldButton({ label, holding = "Garde le doigt…", onDone, disabled, ms = 850, style, base = "rgba(10,10,10,0.9)", fill = C.lemon }: {
-  label: string; holding?: string; onDone: () => void; disabled?: boolean; ms?: number; style?: StyleProp<ViewStyle>;
-  /** Le fond du bouton, puis la couleur qui le remplit sous le doigt (claire : le texte passe en noir). */
-  base?: string; fill?: string;
-}) {
-  const [w, setW] = useState(0);
-  const [on, setOn] = useState(false);
-  const [p] = useState(() => new Animated.Value(0));
-  const run = useRef<Animated.CompositeAnimation | null>(null);
-  const start = () => {
-    if (disabled) return;
-    setOn(true);
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-    run.current = Animated.timing(p, { toValue: 1, duration: ms, easing: Easing.inOut(Easing.quad), useNativeDriver: true });
-    run.current.start(({ finished }) => {
-      if (!finished) return;
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-      setOn(false);
-      p.setValue(0);
-      onDone();
-    });
-  };
-  const stop = () => {
-    run.current?.stop();
-    setOn(false);
-    Animated.timing(p, { toValue: 0, duration: 160, useNativeDriver: true }).start();
-  };
-  const content = (color: string) => (
-    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, width: w || undefined, height: "100%" }}>
-      <Icon name="check" size={20} color={color} stroke={2.6} />
-      <T w="bold" size={16} color={color} numberOfLines={1}>{on ? holding : label}</T>
-    </View>
-  );
-  return (
-    <Pressable onPressIn={start} onPressOut={stop} disabled={disabled} onLayout={(e) => setW(e.nativeEvent.layout.width)}
-      accessibilityRole="button" accessibilityLabel={label} accessibilityHint="Garde le doigt appuyé pour valider" accessibilityState={{ disabled }}
-      accessibilityActions={[{ name: "activate" }]} onAccessibilityAction={(e) => { if (e.nativeEvent.actionName === "activate" && !disabled) onDone(); }}
-      style={[{ height: 58, borderRadius: 18, backgroundColor: base, overflow: "hidden", opacity: disabled ? 0.55 : 1 }, style]}>
-      {content(C.ink)}
-      {/* Le jaune qui avance, avec le même texte en noir dessus */}
-      <Animated.View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
-        style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: w, overflow: "hidden", backgroundColor: fill,
-        transform: [{ translateX: p.interpolate({ inputRange: [0, 1], outputRange: [-w, 0] }) }] }}>
-        <Animated.View style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: w, transform: [{ translateX: p.interpolate({ inputRange: [0, 1], outputRange: [w, 0] }) }] }}>
-          {content(C.on)}
-        </Animated.View>
-      </Animated.View>
-    </Pressable>
   );
 }
 

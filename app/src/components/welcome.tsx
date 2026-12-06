@@ -1,7 +1,9 @@
-// Premier lancement : choisir un pseudo, ou retrouver sa progression avec son code.
-import { isKey, normKey, pseudoError } from "@dehors/core";
+// Premier lancement, en trois écrans : l'accroche (« Tu as 100 envies en tête ? »), « Qu'est-ce que tu rêves de
+// faire ? » (les rêves choisis vont dans Ma liste de rêves), puis le pseudo. « J'ai déjà un compte » mène tout de
+// suite au code de récupération.
+import { DREAMS, isKey, normKey, pseudoError } from "@dehors/core";
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useGame } from "@/lib/game";
 import { C, F } from "@/lib/theme";
@@ -9,24 +11,54 @@ import { Button, Icon, Press, T } from "./ui";
 
 export const inputStyle = { height: 54, borderRadius: 16, backgroundColor: C.s2, color: C.ink, fontFamily: F.semibold, fontSize: 17, paddingHorizontal: 16 } as const;
 
+type Step = "hook" | "dreams" | "pseudo" | "code";
+
+/** Les trois points du haut : où on en est. */
+function Dots({ at }: { at: number }) {
+  return (
+    <View style={{ flexDirection: "row", gap: 6 }} accessible accessibilityLabel={"Étape " + (at + 1) + " sur 3"}>
+      {[0, 1, 2].map((i) => <View key={i} style={{ width: i === at ? 22 : 8, height: 8, borderRadius: 4, backgroundColor: i <= at ? C.lemon : C.s3 }} />)}
+    </View>
+  );
+}
+
+function HowRow({ icon, text }: { icon: string; text: string }) {
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
+      <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: C.s2, alignItems: "center", justifyContent: "center" }}>
+        <Icon name={icon} size={21} color={C.lemon} />
+      </View>
+      <T size={16} color={C.ink2} style={{ flex: 1, lineHeight: 22 }}>{text}</T>
+    </View>
+  );
+}
+
 export default function Welcome() {
-  const { choosePseudo, restore } = useGame();
+  const { choosePseudo, restore, addDreams, say } = useGame();
   const insets = useSafeAreaInsets();
-  const [mode, setMode] = useState<"pseudo" | "code">("pseudo");
+  const [step, setStep] = useState<Step>("hook");
+  const [picked, setPicked] = useState<string[]>([]);
+  const [own, setOwn] = useState("");
   const [v, setV] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
 
+  const goTo = (s: Step) => { setStep(s); setV(""); setErr(""); };
+  const pick = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
+  const nDreams = picked.length + (own.trim() ? 1 : 0);
+
   const go = async () => {
     if (busy) return;
-    if (mode === "pseudo") {
+    if (step === "pseudo") {
       const p = v.trim(), e = pseudoError(p);
       if (e) return setErr(e);
       setBusy(true);
       const r = await choosePseudo(p);
       setBusy(false);
-      if (!r.ok) setErr(pseudoError(p, r.error || "net"));
-    } else {
+      if (!r.ok) return setErr(pseudoError(p, r.error || "net"));
+      const n = addDreams(picked, own);
+      say(n ? "Bienvenue, " + p + " ! " + (n > 1 ? "Tes " + n + " rêves sont" : "Ton rêve est") + " dans ta liste de rêves, dans ton profil." : "Bienvenue, " + p + " ! Commence par le défi du jour.");
+    } else if (step === "code") {
       const k = normKey(v);
       if (!isKey(k)) return setErr("Le code fait 16 caractères, par exemple ABCD-EFGH-JKMN-PQRS.");
       setBusy(true);
@@ -36,26 +68,78 @@ export default function Welcome() {
     }
   };
 
+  const shell = { position: "absolute", inset: 0, backgroundColor: C.bg, zIndex: 40, paddingTop: insets.top + 24, paddingBottom: insets.bottom + 16, paddingHorizontal: 24 } as const;
+
+  /* ---------- 1. L'accroche ---------- */
+  if (step === "hook")
+    return (
+      <View style={shell}>
+        <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "center", gap: 16, paddingVertical: 12 }} showsVerticalScrollIndicator={false}>
+          <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: C.lemon, alignItems: "center", justifyContent: "center" }}>
+            <Icon name="compass" size={34} color={C.on} />
+          </View>
+          <T w="black" size={36} style={{ letterSpacing: -1, lineHeight: 40 }} accessibilityRole="header">Tu as 100 envies en tête ?</T>
+          <T size={17} color={C.ink2} style={{ lineHeight: 24 }}>Fais-en ta liste, puis avance, une envie après l&apos;autre. Chaque chose faite devient un haut fait : tu vois tout le chemin parcouru.</T>
+          <View style={{ gap: 14, marginTop: 8 }}>
+            <HowRow icon="star" text="Ta liste de rêves, à cocher une à une" />
+            <HowRow icon="target" text="Un défi par jour, simple, à relever en photo" />
+            <HowRow icon="pin" text="Les villes et les lieux où tu vas, validés par GPS" />
+          </View>
+        </ScrollView>
+        <Button label="C'est parti" big onPress={() => goTo("dreams")} />
+        <Press onPress={() => goTo("code")} accessibilityRole="button" style={{ alignItems: "center", paddingVertical: 14 }}>
+          <T w="semibold" size={15} color={C.ink2}>J&apos;ai déjà un compte</T>
+        </Press>
+      </View>
+    );
+
+  /* ---------- 2. Les rêves ---------- */
+  if (step === "dreams")
+    return (
+      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={shell}>
+        <ScrollView contentContainerStyle={{ gap: 14, paddingBottom: 16 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+          <Dots at={1} />
+          <T w="black" size={30} style={{ letterSpacing: -0.6, lineHeight: 34, marginTop: 6 }} accessibilityRole="header">Qu&apos;est-ce que tu rêves de faire ?</T>
+          <T size={16} color={C.muted} style={{ lineHeight: 22 }}>Choisis-en autant que tu veux, même ceux qui te semblent loin.</T>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+            {DREAMS.map((d) => {
+              const on = picked.includes(d.id);
+              return (
+                <Press key={d.id} onPress={() => pick(d.id)} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={d.label}
+                  style={{ flexDirection: "row", alignItems: "center", gap: 6, height: 40, paddingHorizontal: 12, borderRadius: 20, backgroundColor: on ? C.lemon : C.s2 }}>
+                  <T size={16}>{d.emoji}</T>
+                  <T w="semibold" size={14} color={on ? C.on : C.ink}>{d.label}</T>
+                </Press>
+              );
+            })}
+          </View>
+          <TextInput value={own} onChangeText={setOwn} maxLength={80} returnKeyType="done" placeholder="Un autre rêve ? Écris-le ici" placeholderTextColor={C.faint}
+            accessibilityLabel="Un autre rêve" style={[inputStyle, { fontSize: 16, marginTop: 4 }]} />
+        </ScrollView>
+        <Button label={nDreams ? (nDreams > 1 ? "Garder mes " + nDreams + " rêves" : "Garder mon rêve") : "Continuer"} big onPress={() => goTo("pseudo")} />
+        <T size={13} color={C.muted} style={{ textAlign: "center", paddingTop: 12 }}>Tu pourras en ajouter quand tu veux.</T>
+      </KeyboardAvoidingView>
+    );
+
+  /* ---------- 3. Le pseudo, ou le code de récupération ---------- */
+  const code = step === "code";
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined}
-      style={{ position: "absolute", inset: 0, backgroundColor: C.bg, zIndex: 40, paddingTop: insets.top + 40, paddingBottom: insets.bottom + 20, paddingHorizontal: 24 }}>
+    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={shell}>
       <View style={{ flex: 1, justifyContent: "center", gap: 14 }}>
-        <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: C.lemon, alignItems: "center", justifyContent: "center", marginBottom: 8 }}>
-          <Icon name="compass" size={38} color={C.on} />
-        </View>
-        <T w="black" size={40} style={{ letterSpacing: -1 }}>Dehors</T>
-        <T size={18} color={C.ink2} style={{ lineHeight: 25 }}>Sors, découvre, collectionne. Chaque ville, chaque lieu célèbre, chaque première fois devient un haut fait.</T>
-        <View style={{ height: 18 }} />
-        <T w="semibold" size={14} color={C.muted}>{mode === "pseudo" ? "Ton pseudo" : "Ton code de récupération"}</T>
+        {code ? null : <Dots at={2} />}
+        <T w="black" size={30} style={{ letterSpacing: -0.6, lineHeight: 34 }} accessibilityRole="header">{code ? "Bon retour !" : "Comment on t'appelle ?"}</T>
+        <T size={16} color={C.muted} style={{ lineHeight: 22 }}>
+          {code ? "Entre ton code de récupération. Tu le trouves dans Profil, puis Ton compte, sur ton autre téléphone." : "Ton pseudo apparaît au classement. Pas besoin d'e-mail ni de mot de passe."}
+        </T>
         <TextInput value={v} onChangeText={(t) => { setV(t); setErr(""); }} onSubmitEditing={go} returnKeyType="go" autoFocus
-          autoCapitalize={mode === "code" ? "characters" : "words"} autoCorrect={false} maxLength={mode === "code" ? 24 : 20}
-          placeholder={mode === "pseudo" ? "Par exemple : Marco" : "ABCD-EFGH-JKMN-PQRS"} placeholderTextColor={C.faint}
-          accessibilityLabel={mode === "pseudo" ? "Ton pseudo" : "Ton code de récupération"} style={inputStyle} />
+          autoCapitalize={code ? "characters" : "words"} autoCorrect={false} maxLength={code ? 24 : 20}
+          placeholder={code ? "ABCD-EFGH-JKMN-PQRS" : "Par exemple : Marco"} placeholderTextColor={C.faint}
+          accessibilityLabel={code ? "Ton code de récupération" : "Ton pseudo"} style={inputStyle} />
         {err ? <T size={14} color={C.err}>{err}</T> : null}
       </View>
-      <Button label={busy ? "Un instant…" : mode === "pseudo" ? "C'est parti" : "Retrouver ma progression"} big onPress={go} disabled={busy} />
-      <Press onPress={() => { setMode(mode === "pseudo" ? "code" : "pseudo"); setV(""); setErr(""); }} style={{ alignItems: "center", paddingVertical: 16 }}>
-        <T w="semibold" size={15} color={C.ink2}>{mode === "pseudo" ? "J'ai déjà un compte" : "Créer un nouveau compte"}</T>
+      <Button label={busy ? "Un instant…" : code ? "Retrouver ma progression" : "C'est parti"} big onPress={go} disabled={busy} />
+      <Press onPress={() => goTo(code ? "hook" : "dreams")} accessibilityRole="button" style={{ alignItems: "center", paddingVertical: 14 }}>
+        <T w="semibold" size={15} color={C.ink2}>{code ? "Créer un nouveau compte" : "Retour"}</T>
       </Press>
     </KeyboardAvoidingView>
   );

@@ -24,6 +24,7 @@ function Root() {
         <Stack.Screen name="classement" />
         <Stack.Screen name="liste" />
         <Stack.Screen name="collection" />
+        <Stack.Screen name="souvenirs" />
         <Stack.Screen name="youtube" />
         <Stack.Screen name="compte" options={{ presentation: "modal" }} />
         <Stack.Screen name="securite" options={{ presentation: "modal" }} />

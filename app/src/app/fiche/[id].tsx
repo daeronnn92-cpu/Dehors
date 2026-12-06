@@ -10,6 +10,7 @@ import MapView, { Marker } from "@/components/map";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AchRow, openCollection, openTheme } from "@/components/rows";
 import { Bar, Button, Card, CollectionMedal, Icon, Medal, Press, RoundButton, SectionHead, T } from "@/components/ui";
+import { useDaily, useRelever } from "@/lib/daily";
 import { useGame } from "@/lib/game";
 import { directions, openGmaps } from "@/lib/nav";
 import { C } from "@/lib/theme";
@@ -64,6 +65,10 @@ export default function Fiche() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const a: Achievement | undefined = byId[id || ""];
+  // Le défi du jour se relève en photo, ici comme sur l'accueil
+  const daily = useDaily();
+  const isDaily = !!a && !!daily.a && daily.a.id === a.id && !daily.done;
+  const shoot = useRelever(daily.day, () => g.say("Défi du jour relevé ! Ta photo est dans tes souvenirs."));
   const place = useMemo(() => (a ? placeOf(a, venues) : null), [a, venues]);
   const [info, setInfo] = useState<PlaceInfo | null>(null);
   const [citySpots, setCitySpots] = useState<Spot[]>([]);
@@ -126,6 +131,9 @@ export default function Fiche() {
       ? "Va sur place et appuie sur « Je suis là » : ton téléphone valide le haut fait."
       : a.phone ? "Ton téléphone le détecte tout seul quand tu y es."
         : ytN ? "Relie ta chaîne YouTube : ce palier se débloque tout seul dès qu'elle a " + fmt(ytN) + " abonnés. Il compte alors au classement."
+          : isDaily ? (honorLeft
+            ? "C'est le défi du jour ! Quand c'est fait, prends ta photo : elle reste sur ton téléphone, en souvenir. Ça compte pour ton rang, pas au classement."
+            : "C'est le défi du jour, mais tu as déjà validé " + HONOR_PER_DAY + " hauts faits sur l'honneur aujourd'hui. Il attendra demain.")
           : a.honor ? (honorLeft
             ? "Sur l'honneur : quand c'est fait, valide-le ici (" + HONOR_PER_DAY + " par jour au plus). Ça compte pour ton rang, pas au classement."
             : "Tu as déjà validé " + HONOR_PER_DAY + " hauts faits sur l'honneur aujourd'hui. Celui-ci attendra demain.")
@@ -186,9 +194,14 @@ export default function Fiche() {
               </View>
             ) : null}
             {a.honor && !done && ytN ? <Button label={youtube ? "Voir ma chaîne YouTube" : "Relier ma chaîne YouTube"} icon="play" onPress={() => router.push("/youtube")} /> : null}
-            {a.honor && !done && !ytN ? <Button label={honorLeft ? "Je l'ai fait" : "Reviens demain"} icon="check" onPress={askHonor} disabled={!honorLeft} /> : null}
+            {a.honor && !done && !ytN && !isDaily ? <Button label={honorLeft ? "Je l'ai fait" : "Reviens demain"} icon="check" onPress={askHonor} disabled={!honorLeft} /> : null}
+            {isDaily ? (
+              <Button label={shoot.step === "photo" ? "Ouverture de l'appareil photo…" : shoot.step === "check" ? "Je regarde ta photo…" : done ? "Relever le défi du jour en photo" : honorLeft ? "C'est fait ? Prends ta photo" : "Reviens demain"}
+                icon="camera" onPress={() => shoot.go(a)} disabled={(!done && !honorLeft) || !!shoot.step} />
+            ) : null}
+            {isDaily && shoot.fail ? <T size={14} color={C.err} style={{ lineHeight: 20 }}>{shoot.fail}</T> : null}
             {done ? <Button kind="dark" label={onShow ? "Retirer de la vitrine" : "Mettre en vitrine"} icon="star" onPress={toggleShow} /> : null}
-            {!done ? <Button kind="dark" label={listed ? "Dans ta liste" : "Ajouter à ma liste"} icon={listed ? "check" : "bookmark"} onPress={() => toggleList(a)} /> : null}
+            {!done ? <Button kind="dark" label={listed ? "Dans ta liste de rêves" : "Ajouter à ma liste de rêves"} icon={listed ? "check" : "bookmark"} onPress={() => toggleList(a)} /> : null}
           </Card>
 
           {steps.length ? (
@@ -246,7 +259,7 @@ export default function Fiche() {
 
       <View style={{ position: "absolute", top: insets.top + 8, left: 16, right: 16, flexDirection: "row", justifyContent: "space-between" }} pointerEvents="box-none">
         <RoundButton icon="back" label="Retour" onPress={() => router.back()} />
-        {!done ? <RoundButton icon={listed ? "check" : "bookmark"} label={listed ? "Retirer de ma liste" : "Ajouter à ma liste"} onPress={() => toggleList(a)} /> : null}
+        {!done ? <RoundButton icon={listed ? "check" : "bookmark"} label={listed ? "Retirer de ma liste de rêves" : "Ajouter à ma liste de rêves"} onPress={() => toggleList(a)} /> : null}
       </View>
 
       {place ? (

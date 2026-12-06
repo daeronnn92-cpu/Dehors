@@ -13,6 +13,8 @@ export const C = {
   lemon: "#F3EF5C",
   err: "#FF8A7A",
   blue: "#5B7CF6",
+  /** Les points sur l'honneur (carte « D'où viennent tes points »). */
+  honor: "#8FB4FF",
   tab: "#8C8C87",
 };
 

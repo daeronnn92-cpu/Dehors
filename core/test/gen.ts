@@ -100,6 +100,8 @@ export function randomScenario(g: Rng): Scenario {
   if (g.chance(0.3)) S.profile = { ...S.profile, avatar: "🦊", title: g.pick(["villes:1", "plus:membre", "meta:tdf", "legende:Marseille", ""]), _t: back() };
   // Villes finies à 100 % (Légendes), tirées de S.hrs pour ne pas changer la suite des nombres au hasard
   if (S.hrs % 3 === 0) S.legends = { Marseille: { at: now - (S.hrs % 50) * DAY }, ...(S.hrs % 2 ? { Atlantide: { at: now } } : {}), ...(S.hrs % 5 === 0 ? { Paris: { at: now - DAY } } : {}), ...(S.hrs % 7 === 0 ? { "Le Caire": { at: now - 2 * DAY }, "Étretat": { at: now - 3 * DAY } } : {}) };
+  // Défis du jour relevés en photo, tirés eux aussi de S.hrs
+  if (S.hrs % 4 === 1) S.daily = { "2026-12-05": { id: "honneur:sport:bowling", at: now - 2 * DAY + (S.hrs % 1000) }, ...(S.hrs % 3 ? { "2026-12-06": { id: "honneur:food:pique", at: now - DAY - (S.hrs % 777) } } : {}), ...(S.hrs % 5 === 1 ? { "pas-un-jour": { id: "x", at: now } } : {}) };
   const plan = g.pick(["free", "plus", "founder"] as const);
   const plus: PlusStatus = {
     ok: g.chance(0.8), plus: plan !== "free" && g.chance(0.9), plan,

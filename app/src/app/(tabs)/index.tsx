@@ -1,15 +1,16 @@
 // L'accueil, pour passer à l'action en un coup d'œil : ta série, ton rang, le défi du jour (le même pour tout le monde,
-// à valider en gardant le doigt appuyé, à partager), « Je suis là » et la saison. Plus bas : les hauts faits faciles
+// relevé en photo, compté à plusieurs, à partager), « Je suis là » et la saison. Plus bas : les hauts faits faciles
 // autour de toi, et de quoi inviter un ami.
-import { colOf, dailyPick, dayKey, daysLeft, easyAround, fmt, fmtDist, iconKey, nearby, seasonInfo, spotAch, streakGoal, SEASON_SVG, type Achievement } from "@dehors/core";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { colOf, daysLeft, easyAround, fmt, fmtDist, iconKey, nearby, seasonInfo, spotAch, streakGoal, SEASON_SVG } from "@dehors/core";
 import { router } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Animated, Share, View } from "react-native";
+import { useMemo, useState } from "react";
+import { ActivityIndicator, Animated, Image, Share, View } from "react-native";
 import { AchRow, openFiche } from "@/components/rows";
 import { Screen } from "@/components/screen";
-import { Bar, Burst, Button, Card, Glyph, HoldButton, Icon, Press, SectionHead, T } from "@/components/ui";
+import { Bar, Burst, Button, Card, Glyph, Icon, Press, SectionHead, T } from "@/components/ui";
+import { countLine, REROLLS, useDaily, useDailyCount, useRelever } from "@/lib/daily";
 import { useGame } from "@/lib/game";
+import { souvenirUri, useSouvenirs } from "@/lib/photo";
 import { reminderAvailable } from "@/lib/reminder";
 import { C } from "@/lib/theme";
 
@@ -17,61 +18,55 @@ import { C } from "@/lib/theme";
 const INK2 = "rgba(10,10,10,0.62)";
 /** L'adresse donnée quand on partage Dehors. */
 const LINK = "https://dehors-sandy.vercel.app";
-/** Combien de fois on peut demander un autre défi du jour. */
-const REROLLS = 2;
-const DEFI_KEY = "dehors_defi";
-
 /** Partage un texte (la feuille de partage d'iOS). Sur le web, sans partage, rien ne se passe. */
 async function shareText(message: string) {
   try { await Share.share({ message }); } catch { /* partage refusé ou indisponible */ }
 }
 const lowerFirst = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
 
-/** « Un autre défi » : combien de fois aujourd'hui, gardé sur le téléphone jusqu'au lendemain. */
-function useDailySkip(day: string): [number, () => void] {
-  const [skip, setSkip] = useState(0);
-  useEffect(() => {
-    let live = true;
-    AsyncStorage.getItem(DEFI_KEY).then((v) => {
-      let n = 0;
-      try { const o = JSON.parse(v || "null"); if (o && o.d === day) n = Math.max(0, Math.min(REROLLS, o.n | 0)); } catch { /* valeur abîmée */ }
-      if (live) setSkip(n);
-    }).catch(() => {});
-    return () => { live = false; };
-  }, [day]);
-  const next = () => setSkip((n) => {
-    const v = Math.min(REROLLS, n + 1);
-    AsyncStorage.setItem(DEFI_KEY, JSON.stringify({ d: day, n: v })).catch(() => {});
-    return v;
-  });
-  return [skip, next];
+/** Les avatars de ceux qui ont relevé le défi aujourd'hui, un peu les uns sur les autres. */
+function Faces({ who }: { who: { avatar: string; color: string }[] }) {
+  if (!who.length) return null;
+  return (
+    <View style={{ flexDirection: "row" }} accessible={false}>
+      {who.map((p, i) => (
+        <View key={i} style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: p.color || C.s3, alignItems: "center", justifyContent: "center", marginLeft: i ? -7 : 0, borderWidth: 2, borderColor: C.s1 }}>
+          <T size={13}>{p.avatar || "🧭"}</T>
+        </View>
+      ))}
+    </View>
+  );
 }
 
 /**
- * Le défi du jour : un haut fait simple, faisable aujourd'hui, à valider en gardant le doigt appuyé.
- * Le défi, c'est ce qu'on fait ; une fois relevé, c'est un haut fait gagné, avec ses points.
+ * Le défi du jour : un haut fait simple, faisable aujourd'hui, le même pour tout le monde. On le relève en photo
+ * (l'appareil photo, jamais la galerie), vérifiée sur le téléphone puis gardée en souvenir. Le défi, c'est ce qu'on
+ * fait ; une fois relevé, c'est un haut fait gagné, avec ses points. Le serveur compte combien l'ont relevé.
  */
 function DailyCard() {
-  const { L, S, ctx, honor, honorLeft } = useGame();
-  const [skip, nextSkip] = useDailySkip(dayKey(ctx.now));
+  const { honorLeft } = useGame();
+  const { day, a, done, wonToday, skip, nextSkip } = useDaily();
+  const souvenirs = useSouvenirs();
+  const [count, bump] = useDailyCount(day, a?.id);
   const [burst, setBurst] = useState(0);
   const [pop] = useState(() => new Animated.Value(1));
-  const a: Achievement | null = dailyPick(L, S, ctx.now, skip);
-  if (!a) return null;
-  const done = !!S.unlocked[a.id];
-  const col = colOf(a)[0];
-
-  const share = () => shareText(done
-    ? "J'ai relevé le défi du jour sur Dehors : « " + a.title + " » (" + lowerFirst(a.desc) + "). À ton tour ! " + LINK
-    : "Défi du jour sur Dehors : « " + a.title + " » (" + lowerFirst(a.desc) + "). Je te défie de le faire aujourd'hui ! " + LINK);
-  const win = () => {
-    honor(a.id);
-    setBurst((n) => n + 1);
+  const { go, step, fail } = useRelever(day, (n) => {
+    if (typeof n === "number") bump(n);
+    setBurst((k) => k + 1);
     Animated.sequence([
       Animated.timing(pop, { toValue: 1.035, duration: 110, useNativeDriver: true }),
       Animated.spring(pop, { toValue: 1, friction: 4, tension: 160, useNativeDriver: true }),
     ]).start();
-  };
+  });
+  if (!a) return null;
+  const col = colOf(a)[0];
+  const photo = done ? souvenirUri(souvenirs[day]) : null;
+  const canShoot = wonToday || honorLeft > 0;
+  const line = countLine(count, done);
+
+  const share = () => shareText(done
+    ? "J'ai relevé le défi du jour sur Dehors : « " + a.title + " » (" + lowerFirst(a.desc) + "). À ton tour ! " + LINK
+    : "Défi du jour sur Dehors : « " + a.title + " » (" + lowerFirst(a.desc) + "). Je te défie de le faire aujourd'hui ! " + LINK);
 
   return (
     <Animated.View style={{ transform: [{ scale: pop }] }}>
@@ -90,8 +85,9 @@ function DailyCard() {
 
         <Press onPress={() => openFiche(a.id)} accessibilityRole="button" accessibilityLabel={"Défi du jour : " + a.title + ". " + a.desc}
           style={{ flexDirection: "row", gap: 14, alignItems: "center" }}>
-          <View style={{ width: 64, height: 64, borderRadius: 20, backgroundColor: col, alignItems: "center", justifyContent: "center" }}>
-            {done ? <Icon name="check" size={34} color={C.on} stroke={3} /> : <Glyph name={iconKey(a)} size={38} color={C.on} bg={col} />}
+          <View style={{ width: 64, height: 64, borderRadius: 20, backgroundColor: col, alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
+            {photo ? <Image source={{ uri: photo }} style={{ width: 64, height: 64 }} accessibilityLabel="Ta photo du défi" />
+              : done ? <Icon name="check" size={34} color={C.on} stroke={3} /> : <Glyph name={iconKey(a)} size={38} color={C.on} bg={col} />}
           </View>
           <View style={{ flex: 1, gap: 3 }}>
             <T w="black" size={24} style={{ letterSpacing: -0.4, lineHeight: 28 }} numberOfLines={2}>{a.title}</T>
@@ -99,17 +95,28 @@ function DailyCard() {
           </View>
         </Press>
 
+        {line ? (
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }} accessible accessibilityLabel={line}>
+            <Faces who={count ? count.who : []} />
+            <T size={14} color={C.ink2} style={{ flex: 1, lineHeight: 19 }}>{line}</T>
+          </View>
+        ) : null}
+
         {done ? (
           <>
-            <T size={15} color={C.ink2} style={{ lineHeight: 21 }}>Bien joué ! Le prochain défi arrive demain. D&apos;ici là, défie un ami de le relever aussi.</T>
+            <T size={15} color={C.ink2} style={{ lineHeight: 21 }}>Bien joué !{photo ? " Ta photo est dans tes souvenirs." : ""} Le prochain défi arrive demain : d&apos;ici là, défie un ami.</T>
             <Button kind="dark" label="Défier un ami" icon="share" onPress={share} />
           </>
         ) : (
           <>
-            <HoldButton label={honorLeft ? "Fait ? Maintiens pour valider" : "Reviens demain pour le valider"} disabled={!honorLeft} onDone={win}
-              base={C.s2} fill={col} />
+            {wonToday ? <T size={15} color={C.ink2} style={{ lineHeight: 21 }}>Tu l&apos;as déjà validé. Prends ta photo pour relever le défi avec les autres.</T> : null}
+            <Button label={step === "photo" ? "Ouverture de l'appareil photo…" : step === "check" ? "Je regarde ta photo…" : canShoot ? "C'est fait ? Prends ta photo" : "Reviens demain pour le relever"}
+              icon="camera" color={col} onPress={() => go(a)} disabled={!canShoot || !!step} />
+            {fail ? <T size={14} color={C.err} style={{ lineHeight: 20 }}>{fail}</T> : (
+              <T size={12} color={C.muted} style={{ textAlign: "center" }}>Ta photo reste sur ton téléphone, en souvenir.</T>
+            )}
             <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-              {skip < REROLLS ? (
+              {wonToday ? <View /> : skip < REROLLS ? (
                 <Press onPress={nextSkip} hitSlop={10} accessibilityRole="button" accessibilityHint={"Encore " + (REROLLS - skip) + " fois aujourd'hui"}>
                   <T w="semibold" size={14} color={C.muted}>Pas pour moi : un autre</T>
                 </Press>

@@ -10,10 +10,10 @@ import * as Location from "expo-location";
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
 import { AppState } from "react-native";
 import {
-  HONOR_PER_DAY, LIST_PACKS, NO_PLUS, STORAGE_KEY, boardPoints, byIdOf, cascade, catalog, checkin as coreCheckin, cityAt, cityByName, cityCollection, earnLegend,
-  facts, fresh, hashStr, honorToday, isKey, lastCity, listAdd, listAddText, listRemove, loadState, merge, nearKey, newKey, plusFromMe, publicProfile, rankInfo,
+  HONOR_PER_DAY, LIST_PACKS, NO_PLUS, STORAGE_KEY, boardPoints, byIdOf, cascade, catalog, dayKey, checkin as coreCheckin, cityAt, cityByName, cityCollection, earnLegend,
+  facts, fresh, hashStr, honorToday, isKey, lastCity, listAdd, listAddText, listRemove, loadState, merge, nearKey, newKey, plusFromMe, pointsBreakdown, publicProfile, rankInfo,
   seasonPlusOK, serverState, spotAch, spotFrom, spotsNearArgs, spotsSearchArgs, streakNow, themeMedalsWon, totals, unlock, ytEarned, ytNeed, type Achievement, type Ctx,
-  type Facts, type GameEvent, type MedalLevel, type PlusStatus, type RankInfo, type Spot, type State, type Streak, type Totals, type Venue,
+  type Facts, type GameEvent, type MedalLevel, type PlusStatus, type PointsBreakdown, type RankInfo, type Spot, type State, type Streak, type Totals, type Venue,
 } from "@dehors/core";
 import { auth, edge, loadVenues, rpc } from "./api";
 import { enableReminder, disableReminder, loadRemindPref, syncReminder, type RemindPref } from "./reminder";
@@ -65,6 +65,8 @@ export interface Game {
   R: RankInfo;
   /** Les points du classement : seulement les hauts faits prouvés (GPS, téléphone, lieux partenaires, chaîne YouTube). */
   boardPts: number;
+  /** D'où viennent les points : prouvés (classement), sur l'honneur (dont les défis du jour) et bonus. */
+  points: PointsBreakdown;
   /** Validations sur l'honneur qui restent aujourd'hui (3 par jour). */
   honorLeft: number;
   ctx: Ctx;
@@ -87,6 +89,9 @@ export interface Game {
   checkinNow: () => Promise<void>;
   /** Valide un haut fait sur l'honneur (appui long), 3 par jour au plus. */
   honor: (id: string) => void;
+  /** Relève le défi du jour (photo prise et vérifiée) : valide le haut fait s'il ne l'est pas, note le jour dans S.daily,
+   *  et le signale au serveur. n : combien de joueurs l'ont relevé aujourd'hui, quand le serveur répond. */
+  relever: (id: string) => Promise<{ ok: boolean; error?: "limit" | "old" | "bad"; n?: number }>;
   /** La chaîne YouTube reliée, ou null. */
   youtube: YtInfo | null;
   /** Relier (avec Google ou avec un code), vérifier, relire ou délier sa chaîne YouTube (fonction serveur youtube).
@@ -94,8 +99,10 @@ export interface Game {
   ytAction: (action: YtAction, extra?: Record<string, string>) => Promise<YtReply>;
   toggleList: (a: Achievement) => boolean;
   addIdea: (text: string) => boolean;
+  /** Le premier lancement : ajoute les rêves choisis (des hauts faits) et le rêve écrit à Ma liste de rêves. */
+  addDreams: (ids: string[], text?: string) => number;
   removeFromList: (id: string) => void;
-  /** Coche ou décoche une idée perso de Ma liste. */
+  /** Coche ou décoche une idée perso de Ma liste (« Ma liste de rêves » dans l'app). */
   toggleIdea: (t: string) => void;
   removeIdea: (t: string) => void;
   /** Ajoute tout un pack (100 choses à faire…) ; renvoie le nombre de hauts faits ajoutés. */
@@ -472,15 +479,41 @@ export function GameProvider({ children }: { children: ReactNode }) {
     commit(events);
   }, [makeCtx, commit, say]);
 
+  const relever = useCallback(async (id: string) => {
+    const ctx = makeCtx(), L = catalog(ctx), a = L.find((x) => x.id === id), day = dayKey(ctx.now), s = S.current;
+    if (!a || !a.honor || ytNeed(id)) return { ok: false, error: "bad" as const };
+    if (s.daily && s.daily[day]) return { ok: true };
+    const u = s.unlocked[id];
+    // Un haut fait gagné un autre jour ne peut pas être le défi du jour ; validé tout à l'heure sur sa fiche, si
+    if (u && dayKey(u.at) !== day) return { ok: false, error: "old" as const };
+    if (!u && honorToday(L, s, ctx.now, ytBest(acct.current)) >= HONOR_PER_DAY) return { ok: false, error: "limit" as const };
+    const events: GameEvent[] = [];
+    if (!u) unlock(id, L, ctx, events);
+    s.daily = { ...(s.daily || {}), [day]: { id, at: ctx.now } };
+    commit(events);
+    // Le défi du jour à plusieurs : le serveur compte qui l'a relevé (sans la photo, qui reste sur le téléphone)
+    const k = acct.current.k;
+    const n = k ? await rpc<number>("daily_done", { p_key: k, p_day: day, p_id: id }).catch(() => undefined) : undefined;
+    return { ok: true, n: typeof n === "number" ? n : undefined };
+  }, [makeCtx, commit]);
+
   const toggleList = useCallback((a: Achievement) => {
     const inL = S.current.list.some((x) => x.id === a.id);
-    if (inL) listRemove(S.current, a.id); else if (!listAdd(S.current, a, Date.now())) { say("Ta liste est pleine (300 idées).", true); return false; }
+    if (inL) listRemove(S.current, a.id); else if (!listAdd(S.current, a, Date.now())) { say("Ta liste de rêves est pleine (300 lignes).", true); return false; }
     Haptics.selectionAsync().catch(() => {});
     commit();
     return !inL;
   }, [commit, say]);
 
   const addIdea = useCallback((t: string) => { const ok = listAddText(S.current, t, Date.now()); if (ok) commit(); return ok; }, [commit]);
+  const addDreams = useCallback((ids: string[], text = "") => {
+    const ctx = makeCtx(), byId = byIdOf(catalog(ctx));
+    let n = 0;
+    ids.forEach((id) => { if (byId[id] && listAdd(S.current, byId[id], ctx.now)) n++; });
+    if (text.trim() && listAddText(S.current, text.trim(), ctx.now)) n++;
+    if (n) commit();
+    return n;
+  }, [makeCtx, commit]);
   const removeFromList = useCallback((id: string) => { listRemove(S.current, id); commit(); }, [commit]);
   const toggleIdea = useCallback((t: string) => {
     const x = S.current.list.find((i) => !i.id && i.t === t);
@@ -527,14 +560,14 @@ export function GameProvider({ children }: { children: ReactNode }) {
     // Les incontournables proches sont consultables (fiche, carte) sans entrer dans le pourcentage, comme dans la PWA
     const byId = byIdOf(L);
     nearSpots.concat(Object.values(seen)).forEach((sp) => { byId["spot:" + sp.qid] = byId["spot:" + sp.qid] || spotAch(sp); });
-    const yb = ytBest(acct.current);
+    const yb = ytBest(acct.current), points = pointsBreakdown(L, S.current, yb);
     return {
-      ready, S: S.current, L, byId, F, T, R: rankInfo(T.pts), boardPts: boardPoints(L, S.current, yb),
+      ready, S: S.current, L, byId, F, T, R: rankInfo(T.pts), boardPts: points.proven, points,
       honorLeft: Math.max(0, HONOR_PER_DAY - honorToday(L, S.current, ctx.now, yb)), ctx, venues, plus: acct.current.plus,
       account: { key: acct.current.k, ok: acct.current.ok, email: acct.current.e },
       nearSpots, streak: streakNow(S.current, ctx.now), remind, setReminder, locating, toasts, dropToast: () => setToasts((q) => q.slice(1)), say,
-      checkinNow, honor, youtube: acct.current.yt, ytAction,
-      toggleList, addIdea, removeFromList, toggleIdea, removeIdea, addPack, setListName, setProfile, choosePseudo, restore, linkEmail, spotsCity, spotsSearch, showSpots,
+      checkinNow, honor, relever, youtube: acct.current.yt, ytAction,
+      toggleList, addIdea, addDreams, removeFromList, toggleIdea, removeIdea, addPack, setListName, setProfile, choosePseudo, restore, linkEmail, spotsCity, spotsSearch, showSpots,
       publicMe: () => publicProfile(S.current, T, byId, acct.current.plus, ctx.now),
     };
   }, [version, ready, venues, nearSpots, seen, locating, toasts, remind]); // eslint-disable-line react-hooks/exhaustive-deps

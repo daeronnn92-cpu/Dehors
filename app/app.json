@@ -39,6 +39,14 @@
         {
           "locationWhenInUsePermission": "Dehors utilise ta position quand tu appuies sur « Je suis là », pour valider les villes et les lieux où tu te trouves."
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Dehors utilise l'appareil photo pour ton défi du jour. La photo reste sur ton téléphone, en souvenir.",
+          "photosPermission": false,
+          "microphonePermission": false
+        }
       ]
     ],
     "experiments": {

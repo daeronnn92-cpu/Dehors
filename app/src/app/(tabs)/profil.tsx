@@ -1,6 +1,7 @@
-// Ton profil : avatar, rang, chiffres, vitrine, tes collections (par thème, puis tes villes), le classement, Ma liste, ta chaîne YouTube, le rappel et ton compte.
+// Ton profil : avatar, rang, chiffres, d'où viennent tes points, vitrine, tes collections (par thème, puis tes villes), le classement, tes souvenirs, ta liste de rêves, ta chaîne YouTube, le rappel et ton compte.
 import {
-  AVATARS, COLORS, allTitles, cityByName, cityCollection, fmt, legends, listStats, listTitle, ofCity, themeCollections, type Achievement, type Spot, type ThemeAlbum,
+  AVATARS, COLORS, allTitles, cityByName, cityCollection, dreamsTitle, fmt, legends, listStats, ofCity, themeCollections, type Achievement, type PointsBreakdown, type Spot,
+  type ThemeAlbum,
 } from "@dehors/core";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
@@ -9,6 +10,7 @@ import { openCollection, openFiche, openTheme } from "@/components/rows";
 import { Screen } from "@/components/screen";
 import { Bar, Card, Chip, CollectionMedal, Icon, Medal, Press, SectionHead, T } from "@/components/ui";
 import { subsLabel, useGame } from "@/lib/game";
+import { useSouvenirs } from "@/lib/photo";
 import { reminderAvailable } from "@/lib/reminder";
 import { C } from "@/lib/theme";
 
@@ -56,19 +58,50 @@ function ThemeCard({ al }: { al: ThemeAlbum }) {
   );
 }
 
+/** D'où viennent tes points : une barre en trois couleurs, puis le détail. Le classement ne garde que les prouvés. */
+function PointsCard({ b }: { b: PointsBreakdown }) {
+  const parts = [
+    { label: "Prouvés sur place", v: b.proven, col: C.lemon, sub: [[b.places, "Lieux"], [b.phone, "Téléphone"], [b.more, "Autres"]].filter(([v]) => v).map(([v, l]) => l + " " + fmt(+v)).join(" · ") },
+    { label: "Sur l'honneur", v: b.honor, col: C.honor, sub: b.daily.n ? "Dont " + b.daily.n + (b.daily.n > 1 ? " défis" : " défi") + " du jour : " + fmt(b.daily.pts) + " pts" : "" },
+    { label: "Bonus", v: b.other, col: C.faint, sub: "Liste de rêves, secrets et saison" },
+  ].filter((p) => p.v > 0);
+  return (
+    <Card style={{ gap: 14 }}>
+      <T w="bold" size={17} accessibilityRole="header">D&apos;où viennent tes points</T>
+      <View style={{ flexDirection: "row", height: 10, borderRadius: 5, overflow: "hidden", gap: 2 }}>
+        {parts.map((p) => <View key={p.label} style={{ flex: p.v, backgroundColor: p.col }} />)}
+      </View>
+      {parts.map((p) => (
+        <View key={p.label} style={{ flexDirection: "row", gap: 10 }} accessible accessibilityLabel={p.label + ", " + p.v + " points" + (p.sub ? ". " + p.sub : "")}>
+          <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: p.col, marginTop: 6 }} />
+          <View style={{ flex: 1, gap: 2 }}>
+            <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 8 }}>
+              <T w="semibold" size={15}>{p.label}</T>
+              <T w="bold" size={15}>{fmt(p.v)} pts</T>
+            </View>
+            {p.sub ? <T size={13} color={C.muted}>{p.sub}</T> : null}
+          </View>
+        </View>
+      ))}
+      <T size={13} color={C.muted} style={{ lineHeight: 18 }}>Ton rang compte tous tes points. Le classement, lui, ne garde que les prouvés : personne ne peut y tricher.</T>
+    </Card>
+  );
+}
+
 function Row({ icon, label, detail, onPress, last }: { icon: string; label: string; detail?: string; onPress: () => void; last?: boolean }) {
   return (
     <Press onPress={onPress} accessibilityRole="button" style={{ flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 15, borderBottomWidth: last ? 0 : 1, borderBottomColor: C.line }}>
       <Icon name={icon} size={22} color={C.lemon} />
-      <T w="semibold" size={16} style={{ flex: 1 }}>{label}</T>
-      {detail ? <T size={14} color={C.muted}>{detail}</T> : null}
+      <T w="semibold" size={16} numberOfLines={1}>{label}</T>
+      {/* Le détail prend la place qui reste (et se coupe s'il le faut) : le nom ne passe plus à la ligne */}
+      <T size={14} color={C.muted} numberOfLines={1} style={{ flex: 1, textAlign: "right" }}>{detail || ""}</T>
       <Icon name="chevron" size={18} color={C.faint} />
     </Press>
   );
 }
 
 export default function Profil() {
-  const { S, T: tot, R, F, byId, plus, ctx, publicMe, setProfile, remind, setReminder, boardPts, youtube, account } = useGame();
+  const { S, T: tot, R, F, byId, plus, ctx, publicMe, setProfile, remind, setReminder, boardPts, points, youtube, account } = useGame();
   const [edit, setEdit] = useState(false);
   const [allCities, setAllCities] = useState(false);
   const me = publicMe();
@@ -85,6 +118,7 @@ export default function Profil() {
     .sort((a, b) => (lastAt[b] || S.unlocked["ville:" + b].at) - (lastAt[a] || S.unlocked["ville:" + a].at));
   const shown = allCities ? cities : cities.slice(0, 5);
   const themes = themeCollections(byId, S);
+  const souvenirs = Object.keys(useSouvenirs()).length;
 
   return (
     <Screen title="Profil" right={<Press onPress={() => setEdit(!edit)} hitSlop={10} accessibilityRole="button"><T w="semibold" size={15} color={C.lemon}>{edit ? "Terminé" : "Modifier"}</T></Press>}>
@@ -137,6 +171,8 @@ export default function Profil() {
         ))}
       </View>
 
+      {points.total ? <PointsCard b={points} /> : null}
+
       {vitrine.length ? (
         <>
           <SectionHead title="Vitrine" />
@@ -172,7 +208,8 @@ export default function Profil() {
 
       <Card pad={4} style={{ paddingHorizontal: 16 }}>
         <Row icon="trophy" label="Classement" detail={fmt(boardPts) + " pts"} onPress={() => router.push("/classement")} />
-        <Row icon="star" label={listTitle(S)} detail={ls.total ? ls.done + " / " + ls.total : undefined} onPress={() => router.push("/liste")} />
+        <Row icon="camera" label="Tes souvenirs" detail={souvenirs ? souvenirs + (souvenirs > 1 ? " photos" : " photo") : "Défis du jour"} onPress={() => router.push("/souvenirs")} />
+        <Row icon="star" label={dreamsTitle(S)} detail={ls.total ? ls.done + " / " + ls.total : undefined} onPress={() => router.push("/liste")} />
         <Row icon="play" label="Ta chaîne YouTube" detail={youtube ? subsLabel(youtube.subs) : "À relier"} onPress={() => router.push("/youtube")} />
         {reminderAvailable ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: C.line }}>

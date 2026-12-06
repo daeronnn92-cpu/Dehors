@@ -1,5 +1,8 @@
 export interface Unlock { at: number }
 
+/** Un défi du jour relevé : le haut fait sur l'honneur et l'heure de la photo. */
+export interface DailyDone { id: string; at: number }
+
 export interface Checkin {
   city: string | null;
   lat: number;
@@ -35,6 +38,8 @@ export interface State {
   rankSeen?: number;
   /** Les villes faites à 100 % (titre « Légende de… »), avec la date. */
   legends?: Record<string, Unlock>;
+  /** Les défis du jour relevés en photo, par jour (« 2026-12-07 ») : le haut fait et l'heure. */
+  daily?: Record<string, DailyDone>;
   [extra: string]: unknown;
 }
 

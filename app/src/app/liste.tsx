@@ -1,5 +1,6 @@
-// Ma liste : ses idées perso, les hauts faits et lieux gardés pour plus tard, et les packs.
-import { LIST_PACKS, listStats, listTitle, type ListItem } from "@dehors/core";
+// Ma liste de rêves : ce que tu rêves de faire (écrit avec tes mots), les hauts faits et lieux gardés pour plus tard,
+// et les packs d'idées. On avance une ligne après l'autre, même vers ce qui semble inaccessible.
+import { LIST_PACKS, dreamsTitle, listStats, type ListItem } from "@dehors/core";
 import { useState } from "react";
 import { Alert, Share, TextInput, View } from "react-native";
 import { AchRow } from "@/components/rows";
@@ -19,10 +20,10 @@ export default function Liste() {
   const todo = items.filter((x) => (x.id ? !S.unlocked[x.id] : !x.done));
   const done = items.filter((x) => (x.id ? S.unlocked[x.id] : x.done));
 
-  const add = () => { if (addIdea(idea)) setIdea(""); else if (idea.trim()) say("Cette idée est déjà dans ta liste.", true); };
+  const add = () => { if (addIdea(idea)) setIdea(""); else if (idea.trim()) say("Ce rêve est déjà dans ta liste.", true); };
   const share = () => {
     const lines = items.map((x) => ((x.id ? S.unlocked[x.id] : x.done) ? "✅ " : "⬜ ") + (x.id ? byId[x.id].title : x.t));
-    Share.share({ message: listTitle(S) + "\n\n" + lines.join("\n") + "\n\nAvec Dehors" }).catch(() => {});
+    Share.share({ message: dreamsTitle(S) + "\n\n" + lines.join("\n") + "\n\nAvec Dehors" }).catch(() => {});
   };
   const rm = (x: ListItem) => Alert.alert("Retirer de ta liste ?", x.id ? byId[x.id].title : x.t, [
     { text: "Annuler", style: "cancel" },
@@ -43,7 +44,7 @@ export default function Liste() {
     );
 
   return (
-    <Screen back title={listTitle(S)} right={items.length ? <RoundButton icon="share" label="Partager ma liste" onPress={share} /> : undefined}>
+    <Screen back title={dreamsTitle(S)} right={items.length ? <RoundButton icon="share" label="Partager ma liste" onPress={share} /> : undefined}>
       {naming ? (
         <View style={{ flexDirection: "row", gap: 10 }}>
           <TextInput value={name} onChangeText={setName} maxLength={60} autoFocus placeholder="100 choses à faire avant mes 30 ans" placeholderTextColor={C.faint}
@@ -62,15 +63,15 @@ export default function Liste() {
       ) : null}
 
       <View style={{ flexDirection: "row", gap: 10 }}>
-        <TextInput value={idea} onChangeText={setIdea} onSubmitEditing={add} maxLength={80} returnKeyType="done" placeholder="Une idée : voir une aurore boréale…"
-          placeholderTextColor={C.faint} style={[inputStyle, { flex: 1, fontSize: 15 }]} accessibilityLabel="Ajouter une idée" />
+        <TextInput value={idea} onChangeText={setIdea} onSubmitEditing={add} maxLength={80} returnKeyType="done" placeholder="Un rêve : voir une aurore boréale…"
+          placeholderTextColor={C.faint} style={[inputStyle, { flex: 1, fontSize: 15 }]} accessibilityLabel="Ajouter un rêve" />
         <Press onPress={add} accessibilityLabel="Ajouter" style={{ width: 54, height: 54, borderRadius: 16, backgroundColor: C.lemon, alignItems: "center", justifyContent: "center" }}>
           <Icon name="plus" color={C.on} stroke={2.6} />
         </Press>
       </View>
 
       {todo.length ? <Card pad={4} style={{ paddingHorizontal: 14 }}>{todo.map(row)}</Card> : null}
-      {!items.length ? <T size={15} color={C.muted} style={{ lineHeight: 21 }}>Ta liste est vide. Ajoute une idée, garde un lieu depuis sa fiche, ou pioche dans un pack.</T> : null}
+      {!items.length ? <T size={15} color={C.muted} style={{ lineHeight: 21 }}>Qu&apos;est-ce que tu rêves de faire ? Écris-le, même si ça te semble loin. Tu peux aussi garder un lieu depuis sa fiche, ou piocher dans un pack. Tu cocheras chaque ligne le jour où tu l&apos;auras fait.</T> : null}
       {done.length ? (<><SectionHead title="Déjà fait" /><Card pad={4} style={{ paddingHorizontal: 14 }}>{done.map(row)}</Card></>) : null}
 
       <SectionHead title="Packs d'idées" />

@@ -18,6 +18,18 @@ C'est un portage fidèle de `dehors-site/index.html` : mêmes identifiants, mêm
 | `src/universe.ts` | Univers d'une ville ou d'un pays, lieux à découvrir autour de toi, hauts faits faciles autour de toi (`easyAround`, testé dans `test/easy.test.ts`) |
 | `src/spots.ts` | Incontournables (Wikidata) venus du serveur |
 | `src/account.ts` | Dehors+, titres, couleurs et avatars |
+| `src/board.ts` | Contre la triche : classement des seuls hauts faits prouvés (`proven`, `boardPoints`), 3 validations sur l'honneur par jour |
+| `src/points.ts` | D'où viennent les points d'un joueur : prouvés, sur l'honneur (dont les défis du jour), bonus (`pointsBreakdown`) |
+| `src/look.ts` | Couleur de médaille, icône et profil public, comme dans la PWA |
+| `src/seasons.ts` | Les saisons (type, dates, nom) |
+| `src/streak.ts` | Série de jours dehors et rappel du soir (`streakNow`, `streakReminder`) |
+| `src/collections.ts` | Collections d'une ville et par thème, médailles, Légendes |
+| `src/daily.ts` | Le défi du jour, le même pour tout le monde (`dailyPick`) |
+| `src/photo.ts` | Vérification de la photo du défi du jour : ni noire ni d'une seule couleur (`decodePng`, `photoVerdict`) |
+| `src/dreams.ts` | Les rêves proposés au premier lancement (`DREAMS`) |
+| `src/search.ts`, `src/regions.ts` | Recherche des hauts faits dans l'app (`achSearch`) : une phrase, une région, un pays ou une catégorie |
+
+Les règles propres à l'app (défi du jour, recherche, collections, série, rêves, photo, détail des points) n'existent pas dans la PWA : elles ont leurs propres tests dans `test/`.
 
 Rien ici ne lit l'heure, le GPS ou le réseau tout seul : l'app passe l'heure (`now`), la position et les incontournables proches dans un `Ctx`. Les fonctions renvoient des **événements** (haut fait débloqué, récompense en attente) que l'app transforme en notification, son et vibration.
 

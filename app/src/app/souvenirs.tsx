@@ -1,0 +1,60 @@
+// Tes souvenirs : la photo de chaque défi du jour relevé, du plus récent au plus ancien. De quoi être fier de tout
+// ce que tu as fait. Les photos restent sur ton téléphone : elles ne sont jamais envoyées.
+import { colOf, iconKey } from "@dehors/core";
+import { router } from "expo-router";
+import { FlatList, Image, useWindowDimensions, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { openFiche } from "@/components/rows";
+import { Glyph, Press, RoundButton, T } from "@/components/ui";
+import { useGame } from "@/lib/game";
+import { souvenirUri, useSouvenirs } from "@/lib/photo";
+import { C } from "@/lib/theme";
+
+const dateOf = (day: string) => new Date(day + "T12:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+
+export default function Souvenirs() {
+  const { byId } = useGame();
+  const all = useSouvenirs();
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const list = Object.values(all).filter((s) => byId[s.id]).sort((a, b) => b.at - a.at);
+  const w = Math.floor((Math.min(width, 640) - 40 - 12) / 2);
+
+  return (
+    <View style={{ flex: 1, backgroundColor: C.bg }}>
+      <FlatList
+        data={list}
+        keyExtractor={(s) => s.day}
+        numColumns={2}
+        columnWrapperStyle={{ gap: 12 }}
+        contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 30, paddingHorizontal: 20, gap: 16 }}
+        ListHeaderComponent={
+          <View style={{ gap: 12, marginBottom: 4 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+              <RoundButton icon="back" label="Retour" onPress={() => router.back()} />
+              <T w="black" size={24} accessibilityRole="header">Tes souvenirs</T>
+            </View>
+            <T size={15} color={C.muted} style={{ lineHeight: 21 }}>
+              {list.length
+                ? list.length + (list.length > 1 ? " défis relevés" : " défi relevé") + ", en photo. Regarde tout ce que tu as déjà fait."
+                : "Relève le défi du jour depuis l'accueil : ta photo viendra se ranger ici."}
+            </T>
+            <T size={13} color={C.faint}>Tes photos restent sur ton téléphone.</T>
+          </View>
+        }
+        renderItem={({ item: s }) => {
+          const a = byId[s.id], uri = souvenirUri(s), col = colOf(a)[0];
+          return (
+            <Press onPress={() => openFiche(s.id)} accessibilityRole="button" accessibilityLabel={a.title + ", " + dateOf(s.day)} style={{ width: w, gap: 6 }}>
+              <View style={{ width: w, height: Math.round(w * 1.25), borderRadius: 18, backgroundColor: col, overflow: "hidden", alignItems: "center", justifyContent: "center" }}>
+                {uri ? <Image source={{ uri }} style={{ width: "100%", height: "100%" }} resizeMode="cover" /> : <Glyph name={iconKey(a)} size={48} color={C.on} bg={col} />}
+              </View>
+              <T w="semibold" size={14} numberOfLines={1}>{a.title}</T>
+              <T size={12} color={C.muted} numberOfLines={1}>{dateOf(s.day)}</T>
+            </Press>
+          );
+        }}
+      />
+    </View>
+  );
+}
