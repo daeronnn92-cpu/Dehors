@@ -1,5 +1,5 @@
 // Les briques visuelles de Dehors : texte, icônes, médailles, cartes, boutons, barre de progression.
-import { colOf, iconKey, iconSvg, type Achievement } from "@dehors/core";
+import { colOf, iconKey, iconSvg, ICONS, type Achievement } from "@dehors/core";
 import * as Haptics from "expo-haptics";
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View, type PressableProps, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from "react-native";
@@ -34,6 +34,23 @@ const EXTRA: Record<string, string> = {
 export function Icon({ name, size = 22, color = C.ink, stroke = 2 }: { name: string; size?: number; color?: string; stroke?: number }) {
   const inner = EXTRA[name] || iconSvg(name);
   const xml = `<svg viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+  return <SvgXml xml={xml} width={size} height={size} />;
+}
+
+/* ---------- Icône pleine des tuiles et des en-têtes de catégorie (les icônes « fx » de la PWA) ---------- */
+// Remplies de la couleur du trait
+const SOLID = new Set(["heart", "bolt", "flame", "star", "moon", "flag", "plane", "monument", "columns", "user", "people", "trophy", "tree", "parachute", "hand", "lotus", "crown", "shoe", "glove", "mountain", "leaf"]);
+// Remplies, avec les détails découpés dans la couleur du fond
+const CUT = new Set(["mask", "city", "coin", "play", "camera", "card", "calendar", "clock", "ball", "globe", "map", "house", "compass", "pin", "briefcase", "diamond", "book", "stadium", "alert", "flower"]);
+export function Glyph({ name, size = 48, color = C.on, bg }: { name: string; size?: number; color?: string; bg: string }) {
+  const k = ICONS[name] ? name : "trophy";
+  let inner = iconSvg(k), paint = `fill="none" stroke="${color}" stroke-width="2.4"`;
+  if (SOLID.has(k)) paint = `fill="${color}" stroke="${color}" stroke-width="2.4"`;
+  else if (CUT.has(k)) paint = `fill="${color}" stroke="${bg}" stroke-width="1.7"`;
+  else if (k === "lock" || k === "mic" || k === "qr") inner = inner.replace(/<rect/g, `<rect fill="${color}"`);
+  else if (k === "sun" || k === "key") inner = inner.replace(/<circle/g, `<circle fill="${color}"`);
+  else if (k === "bowl") inner = inner.replace("<path", `<path fill="${color}"`);
+  const xml = `<svg viewBox="0 0 24 24" ${paint} stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
   return <SvgXml xml={xml} width={size} height={size} />;
 }
 
@@ -99,10 +116,10 @@ export function RoundButton({ icon, label, onPress, style }: { icon: string; lab
   );
 }
 
-export function Bar({ pct, height = 8 }: { pct: number; height?: number }) {
+export function Bar({ pct, height = 8, track = C.s3, fill = C.lemon }: { pct: number; height?: number; track?: string; fill?: string }) {
   return (
-    <View style={{ height, borderRadius: height / 2, backgroundColor: C.s3, overflow: "hidden" }}>
-      <View style={{ width: `${Math.max(2, Math.min(100, pct))}%`, height, borderRadius: height / 2, backgroundColor: C.lemon }} />
+    <View style={{ height, borderRadius: height / 2, backgroundColor: track, overflow: "hidden" }}>
+      <View style={{ width: `${Math.max(2, Math.min(100, pct))}%`, height, borderRadius: height / 2, backgroundColor: fill }} />
     </View>
   );
 }

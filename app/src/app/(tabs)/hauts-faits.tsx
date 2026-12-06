@@ -1,80 +1,250 @@
-// « Presque débloqués » en haut, puis tous les hauts faits, par catégorie. Appui long sur un haut fait « sur l'honneur » pour le valider.
-import { almostDone, CATS, fmt, normTxt, seasonInfo, type Achievement } from "@dehors/core";
+// Les hauts faits, rangés comme sur le site : la saison, puis une tuile de couleur par catégorie (les villes sont dans Explorer).
+// La recherche, en bas, comprend une phrase (« courir 10 kilomètres ») ; une fois effacée, les catégories reviennent.
+// Appui long sur un haut fait « sur l'honneur » pour le valider.
+import { achSearch, almostDone, CAT_COL, CAT_ICON, CATS, daysLeft, fmt, seasonInfo, SEASON_SVG, type Achievement } from "@dehors/core";
 import { useLocalSearchParams } from "expo-router";
-import { useMemo, useState } from "react";
-import { ScrollView, SectionList, TextInput, View } from "react-native";
+import { useMemo, useRef, useState } from "react";
+import { ScrollView, SectionList, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AchRow, openFiche } from "@/components/rows";
-import { Bar, Chip, Icon, Medal, Press, T } from "@/components/ui";
+import { BAR_H, DOCK, Dock, SearchField, useKeyboard } from "@/components/search";
+import { Bar, Card, Glyph, Icon, Medal, Press, T } from "@/components/ui";
 import { useGame } from "@/lib/game";
-import { C, F } from "@/lib/theme";
+import { C } from "@/lib/theme";
+
+type Filt = "tous" | "afaire" | "obtenus";
+const FILTS: [Filt, string][] = [["tous", "Tous"], ["afaire", "À faire"], ["obtenus", "Débloqués"]];
+// L'ordre des sous-catégories dans une catégorie, comme sur le site
+const ORDER = ["Lieux mythiques · validés par GPS", "Incontournables", "Lieux partenaires", "Villes", "Pays", "Jalons", "Grands accomplissements",
+  "Détectés par ton téléphone", "Ma liste", "Au long cours", "Rythme", "Spécialités locales", "Expériences locales"];
+const rankOf = (sub: string) => { const i = ORDER.indexOf(sub); return i < 0 ? 50 : i; };
+/** Hauts faits montrés par sous-catégorie avant « Voir les autres ». */
+const LIM = 6;
+/** Le texte secondaire posé sur une couleur. */
+const INK2 = "rgba(10,10,10,0.62)";
+const GOLD: [string, string] = ["#F3EF5C", "#D9D53F"];
+const seasonOf = (t: string) => (t === "ete" ? "d’été" : t === "automne" ? "d’automne" : t === "hiver" ? "d’hiver" : "de printemps");
+
+interface Group { key: string; title: string; col: [string, string]; icon: string; data: Achievement[] }
+interface Sub { key: string; title: string; got: number; total: number; data: Achievement[] }
 
 export default function HautsFaits() {
   const { L, F: facts, S, T: tot, ctx, honor } = useGame();
   const insets = useSafeAreaInsets();
-  const params = useLocalSearchParams<{ cat?: string }>();
-  const [cat, setCat] = useState(params.cat || "voyage");
+  const { width } = useWindowDimensions();
+  const kb = useKeyboard();
+  const params = useLocalSearchParams<{ cat?: string; k?: string }>();
+  const [cat, setCat] = useState<string | null>(params.cat || null);
   const [q, setQ] = useState("");
-  // Ouvert depuis l'accueil avec une catégorie (la saison) : on y va
-  const [lastParam, setLastParam] = useState(params.cat);
-  if (params.cat !== lastParam) { setLastParam(params.cat); if (params.cat) setCat(params.cat); }
+  const [filt, setFilt] = useState<Filt>("tous");
+  const [open, setOpen] = useState<Record<string, boolean>>({});
+  const results = useRef<SectionList<Achievement, Group>>(null);
+  // Ouvert depuis l'accueil sur une catégorie (la saison) : on y va, même si on y était déjà passé
+  const pkey = (params.cat || "") + "|" + (params.k || "");
+  const [lastKey, setLastKey] = useState(pkey);
+  if (pkey !== lastKey) { setLastKey(pkey); if (params.cat) { setCat(params.cat); setQ(""); setFilt("tous"); } }
+
   const si = seasonInfo(ctx.now);
+  // Ce qu'on montre : la saison en cours (et ce qu'on a gagné des autres), pas les archives
+  const vis = (a: Achievement) => !!S.unlocked[a.id] || (a.cat === "saison" ? a.season === si.key && !a.legacy : !a.legacy);
+  const done = (a: Achievement) => !!S.unlocked[a.id];
 
-  // Les hauts faits visibles d'une catégorie : la saison en cours seulement, les autres saisons si on les a eues
-  const shown = (a: Achievement) => (a.cat === "saison" ? a.season === si.key || !!S.unlocked[a.id] : true);
-  const cats = useMemo(() => CATS.map((c) => {
-    const list = L.filter((a) => a.cat === c.id && shown(a));
-    return { ...c, n: list.length, got: list.filter((a) => S.unlocked[a.id]).length };
-  }).filter((c) => c.n), [L, S]); // eslint-disable-line react-hooks/exhaustive-deps
-
+  /* ---------- La grille ---------- */
+  const tiles = useMemo(() => CATS.filter((c) => c.id !== "saison").map((c) => {
+    const all = L.filter((a) => a.cat === c.id && vis(a));
+    return { id: c.id, label: c.label, n: all.length, got: all.filter(done).length };
+  }), [L, S]); // eslint-disable-line react-hooks/exhaustive-deps
+  const season = useMemo(() => {
+    const all = L.filter((a) => a.cat === "saison" && !a.legacy && (!a.plus || ctx.seasonPlusOK || S.unlocked[a.id]));
+    return { n: all.length, got: all.filter(done).length };
+  }, [L, S, ctx.seasonPlusOK]); // eslint-disable-line react-hooks/exhaustive-deps
   // Les hauts faits commencés les plus avancés, comme sur l'accueil du site
   const almost = useMemo(() => almostDone(L, S, facts), [L, S, facts]);
 
-  const sections = useMemo(() => {
-    const n = normTxt(q);
-    const list = L.filter((a) => (n.length >= 2 ? !(a.hidden && !S.unlocked[a.id]) && normTxt(a.title + " " + a.desc).includes(n) : a.cat === cat && shown(a)));
-    const by: Record<string, Achievement[]> = {};
-    list.forEach((a) => { (by[a.sub] = by[a.sub] || []).push(a); });
-    // Les hauts faits à faire d'abord, ceux déjà faits ensuite
-    return Object.entries(by).map(([title, data]) => ({ title, got: data.filter((a) => S.unlocked[a.id]).length, data: data.slice().sort((x, y) => +!!S.unlocked[x.id] - +!!S.unlocked[y.id]) }));
-  }, [L, S, cat, q]); // eslint-disable-line react-hooks/exhaustive-deps
+  /* ---------- La recherche : tous les hauts faits visibles, sans dévoiler les secrets ---------- */
+  const search = useMemo(() => achSearch(L, (a) => vis(a) && !(a.hidden && !S.unlocked[a.id])), [L, S]); // eslint-disable-line react-hooks/exhaustive-deps
+  const found = useMemo(() => (q.trim() ? search(q) : null), [search, q]);
+  const groups = useMemo(() => {
+    const out: Group[] = [], by: Record<string, Group> = {};
+    (found || []).forEach((a) => {
+      const k = a.crit ? "meta" : a.cat;
+      if (!by[k]) {
+        const c = CATS.find((x) => x.id === k);
+        by[k] = k === "meta" ? { key: k, title: "Grands accomplissements", col: GOLD, icon: "crown", data: [] }
+          : k === "saison" ? { key: k, title: si.label, col: CAT_COL[si.type], icon: SEASON_SVG[si.type] || "leaf", data: [] }
+          : { key: k, title: c?.label || "Autres", col: CAT_COL[k] || CAT_COL.secrets, icon: CAT_ICON[k] || "trophy", data: [] };
+        out.push(by[k]); // les catégories viennent dans l'ordre de leur meilleur résultat
+      }
+      by[k].data.push(a);
+    });
+    return out;
+  }, [found, si.label, si.type]);
 
-  return (
-    <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: insets.top + 8 }}>
-      <View style={{ paddingHorizontal: 20, gap: 4 }}>
-        <T w="black" size={32} style={{ letterSpacing: -0.5 }} accessibilityRole="header">Hauts faits</T>
-        <T size={14} color={C.muted}>{tot.got} sur {tot.total} · {tot.pct} %</T>
-      </View>
-      <View style={{ marginHorizontal: 20, marginTop: 14, flexDirection: "row", alignItems: "center", gap: 10, height: 46, borderRadius: 14, backgroundColor: C.s1, paddingHorizontal: 14 }}>
-        <Icon name="search" size={18} color={C.muted} />
-        <TextInput value={q} onChangeText={setQ} placeholder="Chercher un haut fait" placeholderTextColor={C.faint} autoCorrect={false}
-          accessibilityLabel="Chercher un haut fait" style={{ flex: 1, color: C.ink, fontFamily: F.medium, fontSize: 15, height: 46 }} />
-      </View>
-      {q.length < 2 ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0, marginTop: 12 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 20 }}>
-          {cats.map((c) => <Chip key={c.id} label={(c.id === "saison" ? si.label : c.label) + "  " + c.got + "/" + c.n} on={cat === c.id} onPress={() => setCat(c.id)} />)}
-        </ScrollView>
-      ) : null}
-      <SectionList
-        sections={sections}
-        keyExtractor={(a) => a.id}
-        stickySectionHeadersEnabled={false}
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: insets.bottom + 110 }}
-        initialNumToRender={14}
+  /* ---------- Une catégorie ---------- */
+  const view = useMemo(() => {
+    if (!cat) return null;
+    const c = CATS.find((x) => x.id === cat) || CATS[1], isS = c.id === "saison";
+    const all = L.filter((a) => a.cat === c.id && vis(a));
+    const cur = all.filter((a) => !a.legacy && (!a.plus || ctx.seasonPlusOK || S.unlocked[a.id]));
+    const items = all.filter((a) => (filt === "afaire" ? !done(a) && !a.legacy : filt === "obtenus" ? done(a) : true));
+    const subs: Sub[] = [...new Set(items.map((a) => a.sub))].sort((x, y) => rankOf(x) - rankOf(y)).map((sb) => {
+      // Comme sur le site : les derniers débloqués d'abord, puis les plus faciles
+      const list = items.filter((a) => a.sub === sb).sort((x, y) => {
+        const ox = S.unlocked[x.id], oy = S.unlocked[y.id];
+        if (!!ox !== !!oy) return ox ? -1 : 1;
+        if (ox && oy) return oy.at - ox.at;
+        return (x.tier || 0) - (y.tier || 0);
+      });
+      const key = c.id + "|" + sb;
+      return { key, title: sb.replace(" · validés par GPS", ""), got: list.filter(done).length, total: list.length, data: open[key] ? list : list.slice(0, LIM) };
+    });
+    return {
+      id: c.id, isS, label: isS ? si.label : c.label, col: isS ? CAT_COL[si.type] : CAT_COL[c.id] || CAT_COL.secrets,
+      icon: isS ? SEASON_SVG[si.type] || "leaf" : CAT_ICON[c.id] || "trophy", got: cur.filter(done).length, total: cur.length, subs,
+    };
+  }, [cat, L, S, filt, open, ctx.seasonPlusOK]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const openCat = (id: string) => { setCat(id); setFilt("tous"); };
+  const onQ = (t: string) => {
+    setQ(t);
+    results.current?.getScrollResponder()?.scrollTo({ y: 0, animated: false });
+  };
+  // La liste finit au-dessus de la barre de recherche (et du clavier quand il est ouvert)
+  const pb = (kb.h ? kb.h : insets.bottom + DOCK) + BAR_H + 28;
+
+  const row = (a: Achievement, first: boolean, last: boolean) => (
+    <View style={{ backgroundColor: C.s1, paddingHorizontal: 14, paddingTop: first ? 4 : 0, paddingBottom: last ? 4 : 0,
+      borderTopLeftRadius: first ? 24 : 0, borderTopRightRadius: first ? 24 : 0, borderBottomLeftRadius: last ? 24 : 0, borderBottomRightRadius: last ? 24 : 0 }}>
+      <AchRow a={a} last={last} prog={a.prog ? a.prog(facts) : null}
+        sub={a.honor && !done(a) ? a.desc + " · appui long pour valider" : undefined}
+        onLongPress={a.honor && !done(a) ? () => honor(a.id) : undefined} />
+    </View>
+  );
+
+  const title = (
+    <View style={{ gap: 4, marginBottom: 6 }}>
+      <T w="black" size={32} style={{ letterSpacing: -0.5 }} accessibilityRole="header">Hauts faits</T>
+      <T size={14} color={C.muted}>
+        {found ? (found.length ? fmt(found.length) + " haut" + (found.length > 1 ? "s" : "") + " fait" + (found.length > 1 ? "s" : "") + " pour « " + q.trim() + " »" : "Aucun résultat")
+          : fmt(tot.got) + " sur " + fmt(tot.total) + " débloqués"}
+      </T>
+    </View>
+  );
+
+  const tileW = (width - 40 - 10) / 2;
+  const sc = CAT_COL[si.type] || CAT_COL.defis;
+
+  let body;
+  if (found) {
+    /* ---------- Les résultats, par catégorie ---------- */
+    body = (
+      <SectionList ref={results} sections={groups} keyExtractor={(a) => a.id} stickySectionHeadersEnabled={false}
+        keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" initialNumToRender={14}
+        contentContainerStyle={{ paddingTop: insets.top + 8, paddingHorizontal: 20, paddingBottom: pb }}
+        ListHeaderComponent={title}
         renderSectionHeader={({ section }) => (
-          <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", paddingTop: 22, paddingBottom: 4 }}>
-            <T w="bold" size={17} style={{ flex: 1 }} numberOfLines={1}>{section.title}</T>
-            <T size={13} color={C.muted}>{section.got}/{section.data.length}</T>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingTop: 18, paddingBottom: 10 }}>
+            <View style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: section.col[0], alignItems: "center", justifyContent: "center" }}>
+              <Glyph name={section.icon} size={20} bg={section.col[0]} />
+            </View>
+            <T w="bold" size={17} style={{ flex: 1 }} numberOfLines={1} accessibilityRole="header">{section.title}</T>
+            <T size={13} color={C.muted}>{section.data.length}</T>
           </View>
         )}
-        renderItem={({ item: a, index, section }) => (
-          <AchRow a={a} last={index === section.data.length - 1} prog={a.prog ? a.prog(facts) : null}
-            sub={a.honor && !S.unlocked[a.id] ? a.desc + " · appui long pour valider" : undefined}
-            onLongPress={a.honor && !S.unlocked[a.id] ? () => honor(a.id) : undefined} />
+        renderItem={({ item, index, section }) => row(item, index === 0, index === section.data.length - 1)}
+        ListEmptyComponent={
+          <Card style={{ marginTop: 10 }}>
+            <T size={15} color={C.ink2} style={{ lineHeight: 21 }}>Rien trouvé pour « {q.trim()} ». Essaie un autre mot : « vélo », « musée », « plage », « Marseille »…</T>
+          </Card>
+        } />
+    );
+  } else if (view) {
+    /* ---------- Une catégorie : en-tête de couleur, filtre, puis les sous-catégories ---------- */
+    body = (
+      <SectionList key={view.id} sections={view.subs} keyExtractor={(a) => a.id} stickySectionHeadersEnabled={false}
+        keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" initialNumToRender={14}
+        contentContainerStyle={{ paddingTop: insets.top + 4, paddingHorizontal: 20, paddingBottom: pb }}
+        ListHeaderComponent={
+          <View style={{ gap: 14 }}>
+            <Press onPress={() => setCat(null)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Retour aux catégories"
+              style={{ flexDirection: "row", alignItems: "center", gap: 2, alignSelf: "flex-start", paddingVertical: 6, paddingRight: 8 }}>
+              <Icon name="back" size={20} />
+              <T w="semibold" size={15}>Hauts faits</T>
+            </Press>
+            <View style={{ borderRadius: 30, paddingTop: 20, paddingHorizontal: 22, paddingBottom: 22, backgroundColor: view.col[0], gap: 2 }}>
+              <T w="black" size={30} color={C.on} style={{ paddingRight: 70, letterSpacing: -0.4 }} accessibilityRole="header">{view.label}</T>
+              <T size={15} color={INK2} style={{ paddingRight: 70 }}>
+                {view.isS ? "Encore " + daysLeft(si, ctx.now) + " · " + view.got + " sur " + view.total : fmt(view.got) + " sur " + fmt(view.total) + " débloqués"}
+              </T>
+              <View style={{ marginTop: 14 }}>
+                <Bar pct={view.total ? (view.got / view.total) * 100 : 0} track="rgba(0,0,0,0.14)" fill={C.on} />
+              </View>
+              <View style={{ position: "absolute", right: 20, top: 20 }}><Glyph name={view.icon} size={56} bg={view.col[0]} /></View>
+            </View>
+            {view.isS ? <T size={14} color={C.muted} style={{ lineHeight: 20 }}>Ces défis disparaissent à la fin de la saison. Ceux que tu obtiens restent dans ta collection.</T> : null}
+            <View accessibilityRole="tablist" style={{ flexDirection: "row", backgroundColor: C.s1, borderRadius: 16, padding: 4 }}>
+              {FILTS.map(([k, l]) => (
+                <Press key={k} onPress={() => setFilt(k)} accessibilityRole="tab" accessibilityState={{ selected: filt === k }}
+                  style={{ flex: 1, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: filt === k ? C.ink : "transparent" }}>
+                  <T w="semibold" size={14.5} color={filt === k ? C.on : C.muted}>{l}</T>
+                </Press>
+              ))}
+            </View>
+          </View>
+        }
+        renderSectionHeader={({ section }) => (
+          <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", paddingTop: 24, paddingBottom: 10 }}>
+            <T w="bold" size={17} style={{ flex: 1 }} numberOfLines={1} accessibilityRole="header">{section.title}</T>
+            <T size={13} color={C.muted}>{fmt(section.got)} / {fmt(section.total)}</T>
+          </View>
         )}
-        ListHeaderComponent={q.length < 2 && almost.length ? (
-          <View style={{ marginHorizontal: -20, paddingTop: 22 }}>
+        renderItem={({ item, index, section }) => row(item, index === 0, index === section.data.length - 1)}
+        renderSectionFooter={({ section }) => (section.total > LIM ? (
+          <Press onPress={() => setOpen((o) => ({ ...o, [section.key]: !o[section.key] }))} accessibilityRole="button"
+            style={{ marginTop: 8, height: 46, borderRadius: 16, backgroundColor: C.s1, alignItems: "center", justifyContent: "center" }}>
+            <T w="semibold" size={14.5} color={C.muted}>{open[section.key] ? "Réduire" : "Voir les " + fmt(section.total - LIM) + " autres"}</T>
+          </Press>
+        ) : null)}
+        ListEmptyComponent={
+          <Card style={{ marginTop: 16 }}>
+            <T size={15} color={C.muted} style={{ textAlign: "center" }}>
+              {filt === "obtenus" ? "Rien de débloqué ici pour l’instant. Jette un œil à « À faire »." : "Tout est débloqué ici. Bravo !"}
+            </T>
+          </Card>
+        } />
+    );
+  } else {
+    /* ---------- La grille : la saison, puis une tuile par catégorie ---------- */
+    body = (
+      <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
+        contentContainerStyle={{ paddingTop: insets.top + 8, paddingHorizontal: 20, paddingBottom: pb, gap: 10 }}>
+        {title}
+        {season.n ? (
+          <Press onPress={() => openCat("saison")} accessibilityRole="button" accessibilityLabel={"Défis " + seasonOf(si.type) + ", " + season.got + " sur " + season.n}
+            style={{ flexDirection: "row", alignItems: "center", gap: 14, borderRadius: 28, paddingVertical: 18, paddingLeft: 20, paddingRight: 16, backgroundColor: sc[0] }}>
+            <Glyph name={SEASON_SVG[si.type] || "leaf"} size={38} bg={sc[0]} />
+            <View style={{ flex: 1, gap: 1 }}>
+              <T w="black" size={18} color={C.on}>Défis {seasonOf(si.type)}</T>
+              <T size={14} color={INK2}>Encore {daysLeft(si, ctx.now)} · {season.got} sur {season.n}</T>
+            </View>
+            <Icon name="chevron" size={22} color={C.on} stroke={2.4} />
+          </Press>
+        ) : null}
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
+          {tiles.map((c) => {
+            const col = CAT_COL[c.id] || CAT_COL.secrets;
+            return (
+              <Press key={c.id} onPress={() => openCat(c.id)} accessibilityRole="button" accessibilityLabel={c.label + ", " + c.got + " sur " + c.n}
+                style={{ width: tileW, height: Math.max(132, tileW * 0.9), borderRadius: 30, paddingTop: 16, paddingHorizontal: 16, paddingBottom: 18, backgroundColor: col[0], justifyContent: "space-between" }}>
+                <T w="semibold" size={17} color={C.on} numberOfLines={2}>{c.label}</T>
+                <Glyph name={CAT_ICON[c.id] || "trophy"} size={48} bg={col[0]} />
+                <T w="bold" size={13} color={INK2} style={{ position: "absolute", right: 16, bottom: 18 }}>{fmt(c.got)}/{fmt(c.n)}</T>
+              </Press>
+            );
+          })}
+        </View>
+        {almost.length ? (
+          <View style={{ marginHorizontal: -20, paddingTop: 16 }}>
             <T w="bold" size={17} accessibilityRole="header" style={{ paddingHorizontal: 20, paddingBottom: 10 }}>Presque débloqués</T>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 20 }}>
               {almost.map(({ a, c, m }) => (
@@ -88,9 +258,19 @@ export default function HautsFaits() {
               ))}
             </ScrollView>
           </View>
-        ) : undefined}
-        ListEmptyComponent={<T size={15} color={C.muted} style={{ paddingTop: 30, textAlign: "center" }}>Aucun haut fait trouvé.</T>}
-      />
+        ) : null}
+      </ScrollView>
+    );
+  }
+
+  return (
+    <View style={{ flex: 1, backgroundColor: C.bg }}>
+      {body}
+      <Dock>
+        <View style={{ paddingHorizontal: 16 }}>
+          <SearchField value={q} onChangeText={onQ} placeholder="Courir, musée, Lyon…" label="Chercher un haut fait" />
+        </View>
+      </Dock>
     </View>
   );
 }

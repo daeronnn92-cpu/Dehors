@@ -8,7 +8,10 @@ import { Screen } from "@/components/screen";
 import { Bar, Button, Card, Icon, Press, SectionHead, T } from "@/components/ui";
 import { useGame } from "@/lib/game";
 import { reminderAvailable } from "@/lib/reminder";
-import { C } from "@/lib/theme";
+import { C, R as RAD } from "@/lib/theme";
+
+/** Le texte secondaire posé sur une couleur. */
+const INK2 = "rgba(10,10,10,0.62)";
 
 /** « 8 min à pied » jusqu'à une demi-heure de marche (4 km/h à vol d'oiseau, détours compris), sinon la distance. */
 function onFoot(d: number) {
@@ -72,6 +75,8 @@ export default function Home() {
   const si = seasonInfo(ctx.now);
   const season = L.filter((a) => a.season === si.key && !a.plus);
   const seasonGot = season.filter((a) => S.unlocked[a.id]).length;
+  // L'encart du rang prend la couleur choisie dans le profil
+  const col = g.publicMe().color;
 
   return (
     <Screen>
@@ -84,19 +89,19 @@ export default function Home() {
       </View>
 
       <Press onPress={() => router.navigate("/profil")} accessibilityRole="button" accessibilityLabel={"Rang " + R.cur[1] + ", " + fmt(tot.pts) + " points"}>
-        <Card style={{ gap: 12 }}>
+        <View style={{ backgroundColor: col, borderRadius: RAD.card, padding: 18, gap: 12 }}>
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" }}>
             <View>
-              <T size={13} color={C.muted} w="semibold">TON RANG</T>
-              <T w="bold" size={22}>{R.cur[1]}</T>
+              <T size={13} color={INK2} w="semibold">TON RANG</T>
+              <T w="bold" size={22} color={C.on}>{R.cur[1]}</T>
             </View>
-            <T w="bold" size={22} color={C.lemon}>{fmt(tot.pts)} <T size={14} color={C.muted}>pts</T></T>
+            <T w="bold" size={22} color={C.on}>{fmt(tot.pts)} <T size={14} color={INK2}>pts</T></T>
           </View>
-          <Bar pct={R.p} />
-          <T size={13} color={C.muted}>
+          <Bar pct={R.p} track="rgba(0,0,0,0.14)" fill={C.on} />
+          <T size={13} color={INK2}>
             {R.nxt ? "Encore " + fmt(R.nxt[0] - tot.pts) + " pts pour devenir " + R.nxt[1] : "Tu as atteint le rang le plus haut."}  ·  {tot.got} hauts faits
           </T>
-        </Card>
+        </View>
       </Press>
 
       <Button big label={locating ? "Je cherche où tu es…" : "Je suis là"} icon={locating ? undefined : "pin"} onPress={checkinNow} disabled={locating} />
@@ -120,7 +125,7 @@ export default function Home() {
       )}
 
       {season.length ? (
-        <Press onPress={() => router.navigate({ pathname: "/hauts-faits", params: { cat: "saison" } })} accessibilityRole="button">
+        <Press onPress={() => router.navigate({ pathname: "/hauts-faits", params: { cat: "saison", k: String(Date.now()) } })} accessibilityRole="button">
           <Card style={{ flexDirection: "row", gap: 14, alignItems: "center" }}>
             <View style={{ width: 52, height: 52, borderRadius: 16, backgroundColor: C.s2, alignItems: "center", justifyContent: "center" }}>
               <Icon name={SEASON_SVG[si.type] || "leaf"} size={28} color={C.lemon} />
