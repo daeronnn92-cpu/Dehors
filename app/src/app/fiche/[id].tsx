@@ -47,6 +47,16 @@ function CollectionCard({ level, icon, legend, label, title, name, got, total, o
   );
 }
 
+/** La mission d'un grand accomplissement, d'après ses étapes : des villes, des lieux, des défis sur l'honneur, ou un peu de tout. */
+function stepsMission(steps: Achievement[], left: number): string {
+  const n = steps.length, all = (p: string) => steps.every((x) => x.id.startsWith(p));
+  const how = all("ville:") ? "Visite ces " + n + " villes : dans chacune, appuie sur « Je suis là » pour la valider."
+    : all("site:") ? "Va voir ces " + n + " lieux : sur place, appuie sur « Je suis là »."
+      : all("honneur:") ? "Relève ces " + n + " défis, chacun depuis sa fiche (sur l'honneur)."
+        : "Valide ces " + n + " étapes : touche-en une pour savoir comment.";
+  return how + " " + (left === n ? "Le haut fait se débloque tout seul à la dernière." : left === 1 ? "Plus qu'une !" : "Il t'en reste " + left + ".");
+}
+
 export default function Fiche() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const g = useGame();
@@ -92,6 +102,14 @@ export default function Fiche() {
   const isLegend = !!homeCity && legends(S).some((x) => x.city === homeCity[0]);
   // Les collections par thème dont il fait partie (Stades de légende, Saveurs de France…)
   const themes = themesOf(a.id, byId, S);
+  // Un grand accomplissement : ses étapes (les 7 villes du tour de la Normandie…), et où tu en es
+  const steps = (a.crit || []).map((x) => byId[x]).filter((x): x is Achievement => !!x);
+  const stepsLeft = steps.filter((x) => !S.unlocked[x.id]).length;
+  const pr = !done && a.prog ? a.prog(g.F) : null;
+  const stepDist = (x: Achievement) => {
+    const p = last ? placeOf(x, venues) : null;
+    return p && last ? km(last.lat, last.lng, p.lat, p.lng) : undefined;
+  };
 
   // Ce qu'on peut faire d'autre dans la même ville (ou le même pays)
   const around: Achievement[] = (() => {
@@ -111,7 +129,9 @@ export default function Fiche() {
           : a.honor ? (honorLeft
             ? "Sur l'honneur : quand c'est fait, valide-le ici (" + HONOR_PER_DAY + " par jour au plus). Ça compte pour ton rang, pas au classement."
             : "Tu as déjà validé " + HONOR_PER_DAY + " hauts faits sur l'honneur aujourd'hui. Celui-ci attendra demain.")
-            : hidden ? "C'est un secret. Continue d'explorer." : a.desc;
+            : hidden ? "C'est un secret. Continue d'explorer."
+              : steps.length ? stepsMission(steps, stepsLeft)
+                : pr ? a.desc + " : tu en es à " + pr[0] + " sur " + pr[1] + ". Il se débloque tout seul quand c'est fait." : a.desc;
 
   const askHonor = () => Alert.alert("Tu l'as fait ?", a.title, [{ text: "Pas encore", style: "cancel" }, { text: "Oui, c'est fait", onPress: () => honor(a.id) }]);
   const toggleShow = () => {
@@ -159,11 +179,28 @@ export default function Fiche() {
               <T w="bold" size={16}>{done ? "Réussi" : "Ta mission"}</T>
             </View>
             <T size={15} color={C.ink2} style={{ lineHeight: 21 }}>{mission}</T>
+            {pr && pr[1] > 1 ? (
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }} accessible accessibilityLabel={"Progression : " + pr[0] + " sur " + pr[1]}>
+                <View style={{ flex: 1 }}><Bar pct={(pr[0] / pr[1]) * 100} /></View>
+                <T w="bold" size={14} color={C.lemon}>{pr[0]} / {pr[1]}</T>
+              </View>
+            ) : null}
             {a.honor && !done && ytN ? <Button label={youtube ? "Voir ma chaîne YouTube" : "Relier ma chaîne YouTube"} icon="play" onPress={() => router.push("/youtube")} /> : null}
             {a.honor && !done && !ytN ? <Button label={honorLeft ? "Je l'ai fait" : "Reviens demain"} icon="check" onPress={askHonor} disabled={!honorLeft} /> : null}
             {done ? <Button kind="dark" label={onShow ? "Retirer de la vitrine" : "Mettre en vitrine"} icon="star" onPress={toggleShow} /> : null}
             {!done ? <Button kind="dark" label={listed ? "Dans ta liste" : "Ajouter à ma liste"} icon={listed ? "check" : "bookmark"} onPress={() => toggleList(a)} /> : null}
           </Card>
+
+          {steps.length ? (
+            <View>
+              <SectionHead title={"Les étapes · " + (steps.length - stepsLeft) + " / " + steps.length} />
+              {steps.map((x, i) => (
+                <AchRow key={x.id} a={x} dist={stepDist(x)} last={i === steps.length - 1}
+                  where={x.honor ? "Sur l'honneur" : undefined}
+                  onLongPress={x.honor && !S.unlocked[x.id] ? () => honor(x.id) : undefined} />
+              ))}
+            </View>
+          ) : null}
 
           {album && homeCity ? (
             <CollectionCard level={album.medal} icon={album.k === "tout" ? "city" : album.icon} legend={album.k === "tout" && isLegend}

@@ -91,3 +91,46 @@ describe("achSearch", () => {
     expect(r).toContain("honneur:culture:eiffel_nuit");
   });
 });
+
+describe("achSearch : un endroit donne tout ce qu'on peut y faire", () => {
+  const { search } = setup();
+
+  it("« Normandie » : le tour de la Normandie, puis ses villes, ses lieux et ses spécialités", () => {
+    const r = ids(search("Normandie"));
+    expect(r[0]).toBe("meta:normandie");
+    for (const id of ["ville:Rouen", "ville:Étretat", "ville:Le Mont-Saint-Michel", "site:falaises", "site:msm", "site:cathrouen"]) expect(r).toContain(id);
+  });
+  it("« bretagne », « côte d'azur », « Pays basque » : les villes et les spécialités de la région", () => {
+    const br = ids(search("bretagne"));
+    for (const id of ["ville:Brest", "ville:Saint-Malo", "honneur:food:kouign"]) expect(br).toContain(id);
+    const az = ids(search("côte d'azur"));
+    for (const id of ["ville:Nice", "ville:Cannes", "honneur:food:socca", "site:promenade"]) expect(az).toContain(id);
+    expect(ids(search("Pays basque"))).toContain("ville:Biarritz");
+  });
+  it("un pays tapé en entier : le pays d'abord, puis ses villes et leurs lieux", () => {
+    const r = ids(search("italie"));
+    expect(r[0]).toBe("pays:Italie");
+    for (const id of ["ville:Rome", "site:colisee", "honneur:food:gelato"]) expect(r).toContain(id);
+  });
+  it("un mot qui n'est pas une région n'amène pas de villes en plus", () => {
+    expect(ids(search("courir 10 kilomètres")).some((id) => id.startsWith("ville:"))).toBe(false);
+  });
+});
+
+describe("achSearch : des défis pour tout et n'importe quoi", () => {
+  const { search } = setup();
+  it("« bowling » : le strike", () => {
+    expect(ids(search("bowling"))[0]).toBe("honneur:sport:bowling");
+  });
+  it("« voiture » : le covoiturage, les belles mécaniques, le road trip", () => {
+    const r = ids(search("voiture"));
+    for (const id of ["honneur:social:covoiturage", "honneur:culture:auto", "honneur:defis:roadtrip"]) expect(r).toContain(id);
+  });
+});
+
+describe("achSearch : les idées proposées quand rien ne sort donnent toujours quelque chose", () => {
+  const { search } = setup();
+  it.each(["bowling", "musée", "Normandie", "courir", "pique-nique", "karaoké", "Italie", "plage"])("« %s »", (q) => {
+    expect(search(q).length).toBeGreaterThan(0);
+  });
+});

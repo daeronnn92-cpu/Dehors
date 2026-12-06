@@ -9,7 +9,7 @@ import { ScrollView, SectionList, useWindowDimensions, View } from "react-native
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AchRow, openFiche } from "@/components/rows";
 import { SearchField, useKeyboard } from "@/components/search";
-import { Bar, Card, Glyph, Icon, Medal, Press, T } from "@/components/ui";
+import { Bar, Button, Card, Chip, Glyph, Icon, Medal, Press, T } from "@/components/ui";
 import { useGame } from "@/lib/game";
 import { C } from "@/lib/theme";
 
@@ -29,8 +29,11 @@ const seasonOf = (t: string) => (t === "ete" ? "d’été" : t === "automne" ? "
 interface Group { key: string; title: string; col: [string, string]; icon: string; data: Achievement[] }
 interface Sub { key: string; title: string; got: number; total: number; data: Achievement[] }
 
+/** Des recherches qui donnent toujours quelque chose, quand un mot ne donne rien. */
+const IDEAS = ["bowling", "musée", "Normandie", "courir", "pique-nique", "karaoké", "Italie", "plage"];
+
 export default function HautsFaits() {
-  const { L, F: facts, S, T: tot, ctx, honor } = useGame();
+  const { L, F: facts, S, T: tot, ctx, honor, addIdea, say } = useGame();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const kb = useKeyboard();
@@ -157,8 +160,15 @@ export default function HautsFaits() {
         )}
         renderItem={({ item, index, section }) => row(item, index === 0, index === section.data.length - 1)}
         ListEmptyComponent={
-          <Card style={{ marginTop: 10 }}>
-            <T size={15} color={C.ink2} style={{ lineHeight: 21 }}>Rien trouvé pour « {q.trim()} ». Essaie un autre mot : « vélo », « musée », « plage », « Marseille »…</T>
+          <Card style={{ marginTop: 10, gap: 14 }}>
+            <T w="bold" size={17}>Pas encore de haut fait pour « {q.trim()} »</T>
+            <T size={15} color={C.ink2} style={{ lineHeight: 21 }}>Tu en as envie ? Garde l&apos;idée dans ta liste : tu la cocheras quand ce sera fait.</T>
+            <Button label={"Ajouter « " + q.trim().slice(0, 40) + " » à mes idées"} icon="plus"
+              onPress={() => { if (addIdea(q.trim())) say("Ajouté à ta liste : « " + q.trim() + " »"); else say("C'est déjà dans ta liste.", true); }} />
+            <T size={13} w="semibold" color={C.muted}>OU ESSAIE</T>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+              {IDEAS.map((w) => <Chip key={w} label={w} bg={C.s3} onPress={() => onQ(w)} />)}
+            </View>
           </Card>
         } />
     );

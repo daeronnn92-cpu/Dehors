@@ -2,7 +2,10 @@
 // Règle propre à l'app (la PWA cherche le texte tel quel). Les mots vides sont ignorés (« faire », « le », « de »),
 // les mots d'une même famille se retrouvent (courir, course, coureur), les unités s'écrivent en entier ou non
 // (kilomètres → km) et les nombres se comparent en entier (10 ne trouve pas 100).
-import { CATS } from "./data";
+import { CATS, CITIES, SITES } from "./data";
+import { cityByName } from "./universe";
+import { cityLocal, citySites } from "./collections";
+import { REGIONS } from "./regions";
 import type { Achievement } from "./types";
 import { normTxt } from "./util";
 
@@ -19,7 +22,7 @@ const STOP = new Set(
 const FAMILIES: [string, string][] = [
   ["course", "course courir coureur coureurs coureuse couru running jogging footing run"],
   ["nage", "nage nager nageur nageuse natation"],
-  ["baignade", "baignade baignades baigner baigne bain bains"],
+  ["baignade", "baignade baignades baigner baigne bain bains plage plages"],
   ["randonnee", "randonnee randonnees rando randos randonner randonneur randonneurs randonneuse marcher marcheur marcheuse balade balades balader"],
   ["velo", "velo velos cyclisme cycliste cyclistes vtt bicyclette pedaler"],
   ["escalade", "escalade escalader grimper grimpe grimpeur grimpeuse varappe"],
@@ -29,6 +32,7 @@ const FAMILIES: [string, string][] = [
   ["foot", "foot football footballeur"],
   ["montagne", "montagne montagnes sommet sommets alpinisme alpiniste"],
   ["parachute", "parachute parachutisme parachutiste"],
+  ["voiture", "voiture voitures auto autos automobile automobiles conduire conduite supercar supercars bolide bolides"],
   // Les unités, écrites en entier ou non
   ["km", "km kms kilometre kilometres kilometer kilometers"],
   ["m", "m metre metres meter meters"],
@@ -84,6 +88,8 @@ const field = (t: unknown, w: number): Field => {
  * 2. ceux qui ont tous les mots mais pas tous les nombres ou unités (les autres courses : 5 km, semi-marathon…) ;
  * 3. s'il n'y a rien de tout ça, ceux qui ont au moins un mot rare de la recherche.
  * Le titre compte plus que la description, qui compte plus que la sous-catégorie et la catégorie.
+ * Un endroit amène ce qu'on peut y faire : une région (« Normandie ») ou un pays tapé en entier donne ses villes,
+ * leurs lieux mythiques et leurs spécialités ; un grand accomplissement (« Normand d'adoption ») donne ses étapes.
  */
 export function achSearch(L: Achievement[], visible: (a: Achievement) => boolean = () => true): (q: string, max?: number) => Achievement[] {
   const catLabel: Record<string, string> = {};
@@ -92,6 +98,7 @@ export function achSearch(L: Achievement[], visible: (a: Achievement) => boolean
     const f = [field(a.title, 3), field(a.desc, 2), field(a.sub, 1), field(catLabel[a.cat], 1)];
     return { a, f, t: f[0].raws.join(" ") };
   });
+  const shown = new Map(docs.map((d) => [d.a.id, d.a]));
 
   return (q: string, max = 120) => {
     const seen = new Set<string>();
@@ -137,9 +144,32 @@ export function achSearch(L: Achievement[], visible: (a: Achievement) => boolean
       const top = loose.reduce((m, s) => Math.max(m, s.score), 0);
       out = loose.filter((s) => s.score >= top * 0.4);
     }
-    return out
+    const list = out
       .sort((x, y) => x.tier - y.tier || y.score - x.score || (x.a.tier || 0) - (y.a.tier || 0))
-      .slice(0, max)
       .map((s) => s.a);
+
+    // Ce qu'on peut faire dans un endroit : ses villes, leurs lieux mythiques et leurs spécialités
+    const more: string[] = [];
+    const place = (city: string) => {
+      const c = cityByName(city);
+      if (c) more.push("ville:" + c[0], ...citySites(c), ...cityLocal(c));
+    };
+    const qn = toks.map((t) => t.raw).join(" ");
+    REGIONS.filter((r) => [r.name, ...r.words].some((w) => searchWords(w).join(" ") === qn)).forEach((r) => {
+      r.cities.forEach(place);
+      (r.sites || []).forEach((k) => { if (SITES.some((x) => x[0] === k)) more.push("site:" + k); });
+    });
+    // Un pays tapé en entier : ses grandes villes (les premières de la liste)
+    list.filter((a) => a.id.startsWith("pays:") && searchWords(a.title).join(" ") === qn)
+      .forEach((a) => CITIES.filter((c) => c[1] === a.id.slice(5)).slice(0, 12).forEach((c) => place(c[0])));
+    // Un grand accomplissement trouvé : ses étapes
+    out.filter((s) => s.tier === 0 && s.a.crit).forEach((s) => more.push(...(s.a.crit || [])));
+
+    const seenIds = new Set(list.map((a) => a.id));
+    more.forEach((id) => {
+      const a = shown.get(id);
+      if (a && !seenIds.has(id)) { seenIds.add(id); list.push(a); }
+    });
+    return list.slice(0, max);
   };
 }

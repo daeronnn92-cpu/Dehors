@@ -1,0 +1,42 @@
+// Les régions, pour chercher « Normandie », « Côte d'Azur » ou « Pays basque » et trouver tout ce qu'on peut y faire.
+// Règle propre à l'app. Chaque région : son nom, ce qu'on tape pour la trouver, ses villes (noms de CITIES)
+// et, au besoin, des lieux mythiques loin de ses villes (le Pont du Gard, Chambord…).
+export interface Region { name: string; words: string[]; cities: string[]; sites?: string[] }
+
+export const REGIONS: Region[] = [
+  { name: "Normandie", words: ["normandie", "normand", "normande"], cities: ["Rouen", "Caen", "Le Havre", "Deauville", "Honfleur", "Étretat", "Le Mont-Saint-Michel"] },
+  { name: "Bretagne", words: ["bretagne", "breton", "bretonne"], cities: ["Rennes", "Brest", "Saint-Malo", "Quimper", "Vannes", "Lorient"] },
+  { name: "Provence-Alpes-Côte d'Azur", words: ["paca", "provence alpes cote d azur", "region sud"], sites: ["verdon"],
+    cities: ["Marseille", "Nice", "Toulon", "Aix-en-Provence", "Avignon", "Arles", "Cannes", "Saint-Tropez", "Menton"] },
+  { name: "Provence", words: ["provence", "provencal", "provencale"], cities: ["Marseille", "Aix-en-Provence", "Avignon", "Arles", "Toulon"], sites: ["verdon"] },
+  { name: "Côte d'Azur", words: ["cote d azur", "riviera", "french riviera"], cities: ["Nice", "Cannes", "Menton", "Saint-Tropez", "Monaco"] },
+  { name: "Occitanie", words: ["occitanie", "languedoc", "midi pyrenees"], sites: ["pontdugard", "gavarnie", "tourmalet"],
+    cities: ["Toulouse", "Montpellier", "Nîmes", "Perpignan", "Carcassonne", "Lourdes"] },
+  { name: "Pyrénées", words: ["pyrenees"], cities: ["Lourdes", "Pau", "Perpignan"], sites: ["gavarnie", "tourmalet"] },
+  { name: "Nouvelle-Aquitaine", words: ["nouvelle aquitaine", "aquitaine"], sites: ["pilat"],
+    cities: ["Bordeaux", "La Rochelle", "Biarritz", "Bayonne", "Pau", "Poitiers", "Limoges"] },
+  { name: "Pays basque", words: ["pays basque", "basque", "euskadi"], cities: ["Biarritz", "Bayonne", "Saint-Sébastien"] },
+  { name: "Auvergne-Rhône-Alpes", words: ["auvergne rhone alpes", "rhone alpes"], sites: ["alpedhuez"],
+    cities: ["Lyon", "Grenoble", "Saint-Étienne", "Clermont-Ferrand", "Annecy", "Chamonix"] },
+  { name: "Auvergne", words: ["auvergne", "auvergnat"], cities: ["Clermont-Ferrand"] },
+  { name: "Alpes", words: ["alpes", "savoie", "haute savoie", "alpes francaises"], cities: ["Grenoble", "Annecy", "Chamonix"], sites: ["alpedhuez"] },
+  { name: "Île-de-France", words: ["ile de france", "idf", "region parisienne"], cities: ["Paris", "Versailles"] },
+  { name: "Hauts-de-France", words: ["hauts de france", "nord", "nord pas de calais", "picardie"], cities: ["Lille", "Amiens", "Calais", "Dunkerque"] },
+  { name: "Grand Est", words: ["grand est"], cities: ["Strasbourg", "Reims", "Metz", "Nancy", "Colmar", "Mulhouse", "Troyes"] },
+  { name: "Alsace", words: ["alsace", "alsacien", "alsacienne"], cities: ["Strasbourg", "Colmar", "Mulhouse"] },
+  { name: "Lorraine", words: ["lorraine", "lorrain"], cities: ["Metz", "Nancy"] },
+  { name: "Champagne", words: ["champagne", "champagne ardenne"], cities: ["Reims", "Troyes"] },
+  { name: "Bourgogne-Franche-Comté", words: ["bourgogne", "franche comte", "bourgogne franche comte"], cities: ["Dijon", "Besançon"] },
+  { name: "Centre-Val de Loire", words: ["centre val de loire", "val de loire", "loire", "chateaux de la loire"], cities: ["Tours", "Orléans", "Chartres"], sites: ["chambord"] },
+  { name: "Pays de la Loire", words: ["pays de la loire"], cities: ["Nantes", "Angers", "Le Mans"] },
+  { name: "Corse", words: ["corse", "corsica"], cities: ["Ajaccio", "Bastia", "Bonifacio"] },
+  { name: "Outre-mer", words: ["outre mer", "dom tom", "dom", "drom"], sites: ["fournaise"],
+    cities: ["Saint-Denis (La Réunion)", "Fort-de-France", "Pointe-à-Pitre", "Cayenne", "Nouméa", "Papeete"] },
+  { name: "Antilles", words: ["antilles"], cities: ["Fort-de-France", "Pointe-à-Pitre"] },
+  { name: "La Réunion", words: ["la reunion", "reunion", "ile de la reunion", "974"], cities: ["Saint-Denis (La Réunion)"], sites: ["fournaise"] },
+  { name: "Martinique", words: ["martinique"], cities: ["Fort-de-France"] },
+  { name: "Guadeloupe", words: ["guadeloupe"], cities: ["Pointe-à-Pitre"] },
+  { name: "Guyane", words: ["guyane"], cities: ["Cayenne"] },
+  { name: "Nouvelle-Calédonie", words: ["nouvelle caledonie", "caledonie"], cities: ["Nouméa"] },
+  { name: "Polynésie", words: ["polynesie", "tahiti"], cities: ["Papeete"] },
+];

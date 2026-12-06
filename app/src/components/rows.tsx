@@ -16,9 +16,11 @@ export const openTheme = (theme: string) => router.push({ pathname: "/collection
 
 /** `where` remplace la distance à droite (« 8 min à pied », « Sur l'honneur »). */
 export function AchRow({ a, dist, where, last, sub, onLongPress, prog }: { a: Achievement; dist?: number; where?: string; last?: boolean; sub?: string; onLongPress?: () => void; prog?: [number, number] | null }) {
-  const { S } = useGame();
+  const { S, byId } = useGame();
   const done = !!S.unlocked[a.id];
   const hidden = a.hidden && !done;
+  // Un grand accomplissement dit tout de suite ses étapes : « Faire le tour de la Normandie : Rouen, Caen… »
+  const steps = a.crit && !hidden ? a.crit.map((x) => byId[x]?.title).filter(Boolean).join(", ") : "";
   return (
     <Press onPress={() => openFiche(a.id)} onLongPress={onLongPress} delayLongPress={450} accessibilityRole="button"
       accessibilityHint={onLongPress ? "Appui long pour valider sur l'honneur" : undefined}
@@ -27,7 +29,7 @@ export function AchRow({ a, dist, where, last, sub, onLongPress, prog }: { a: Ac
       <Medal a={a} done={done} />
       <View style={{ flex: 1, gap: 2 }}>
         <T w="semibold" size={16} numberOfLines={1}>{hidden ? "Secret" : a.title}</T>
-        <T size={13} color={C.muted} numberOfLines={2}>{sub ?? (hidden ? "Continue d'explorer pour le découvrir" : a.desc)}</T>
+        <T size={13} color={C.muted} numberOfLines={2}>{sub ?? (hidden ? "Continue d'explorer pour le découvrir" : steps ? a.desc + " : " + steps : a.desc)}</T>
         {prog && !done && !hidden ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 4 }}>
             <View style={{ flex: 1 }}><Bar pct={(prog[0] / prog[1]) * 100} height={5} /></View>

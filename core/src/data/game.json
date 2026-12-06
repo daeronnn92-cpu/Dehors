@@ -2758,6 +2758,134 @@
     "🦅",
     "Sensations fortes",
     3
+   ],
+   [
+    "bowling",
+    "Strike !",
+    "Faire une partie de bowling",
+    "🎳",
+    "Découverte",
+    1
+   ],
+   [
+    "karting",
+    "Pilote du dimanche",
+    "Faire une course de karting",
+    "🏎️",
+    "Découverte",
+    1
+   ],
+   [
+    "laser",
+    "Laser game",
+    "Faire une partie de laser game entre amis",
+    "💥",
+    "Découverte",
+    1
+   ],
+   [
+    "accrobranche",
+    "Dans les arbres",
+    "Faire un parcours d'accrobranche",
+    "🌲",
+    "Découverte",
+    1
+   ],
+   [
+    "minigolf",
+    "Trou en un",
+    "Faire une partie de mini-golf",
+    "⛳",
+    "Découverte",
+    1
+   ],
+   [
+    "trampoline",
+    "Rebond",
+    "Sauter dans un trampoline park",
+    "🤸",
+    "Découverte",
+    1
+   ],
+   [
+    "petanque",
+    "Tu tires ou tu pointes ?",
+    "Faire une partie de pétanque",
+    "🎯",
+    "Découverte",
+    1
+   ],
+   [
+    "billard",
+    "Bille en tête",
+    "Faire une partie de billard",
+    "🎱",
+    "Découverte",
+    1
+   ],
+   [
+    "danse",
+    "Pas de danse",
+    "Prendre un cours de danse",
+    "💃",
+    "Découverte",
+    1
+   ],
+   [
+    "pingpong",
+    "Ping-pong",
+    "Faire une partie de ping-pong",
+    "🏓",
+    "Raquettes",
+    1
+   ],
+   [
+    "patinoire",
+    "Sur la glace",
+    "Patiner à la patinoire",
+    "⛸️",
+    "Glisse",
+    1
+   ],
+   [
+    "luge",
+    "Tout schuss",
+    "Dévaler une piste de luge",
+    "🛷",
+    "Glisse",
+    1
+   ],
+   [
+    "roller",
+    "Sur roulettes",
+    "Faire du roller ou du skate",
+    "🛼",
+    "Glisse",
+    1
+   ],
+   [
+    "rafting",
+    "Rafting",
+    "Descendre une rivière en rafting",
+    "🚣",
+    "Eau",
+    2
+   ],
+   [
+    "piscine",
+    "Longueurs",
+    "Nager 20 longueurs à la piscine",
+    "🏊",
+    "Eau",
+    1
+   ],
+   [
+    "basket",
+    "Panier !",
+    "Jouer au basket sur un terrain en plein air",
+    "🏀",
+    "Sports collectifs",
+    1
    ]
   ],
   "food": [
@@ -2936,6 +3064,22 @@
     "🍽️",
     "Exploits sur l'honneur",
     3
+   ],
+   [
+    "barbecue",
+    "Barbecue",
+    "Organiser un barbecue entre amis",
+    "🍖",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "fromages",
+    "Fromager",
+    "Goûter 5 fromages que tu ne connais pas",
+    "🧀",
+    "Exploits sur l'honneur",
+    1
    ]
   ],
   "culture": [
@@ -3082,6 +3226,54 @@
     "🧠",
     "Exploits sur l'honneur",
     2
+   ],
+   [
+    "plein_air",
+    "Toile étoilée",
+    "Voir un film en plein air",
+    "🎞️",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "humour",
+    "Fou rire",
+    "Voir un spectacle d'humour",
+    "😂",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "brocante",
+    "Chineur",
+    "Chiner dans une brocante ou un vide-grenier",
+    "🧸",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "auto",
+    "Belles mécaniques",
+    "Admirer des voitures de collection dans un musée ou un salon de l'auto",
+    "🚘",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "street_art",
+    "Street art",
+    "Partir à la chasse au street art dans ta ville",
+    "🎨",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "planetarium",
+    "Tête dans les étoiles",
+    "Aller au planétarium",
+    "🔭",
+    "Exploits sur l'honneur",
+    1
    ]
   ],
   "nature": [
@@ -3244,6 +3436,30 @@
     "🏞️",
     "Exploits sur l'honneur",
     2
+   ],
+   [
+    "oiseaux",
+    "Ornithologue",
+    "Observer des oiseaux dans la nature",
+    "🐦",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "frontale",
+    "Balade à la frontale",
+    "Faire une balade de nuit à la lampe frontale",
+    "🔦",
+    "Exploits sur l'honneur",
+    2
+   ],
+   [
+    "jardin",
+    "Main verte",
+    "Faire pousser une plante, des herbes ou un potager",
+    "🌱",
+    "Exploits sur l'honneur",
+    1
    ]
   ],
   "argent": [
@@ -3762,6 +3978,62 @@
     "🎒",
     "Exploits sur l'honneur",
     3
+   ],
+   [
+    "escape",
+    "Évadé",
+    "Sortir d'un escape game avant la fin du temps",
+    "🔐",
+    "Exploits sur l'honneur",
+    2
+   ],
+   [
+    "karaoke",
+    "Star du karaoké",
+    "Chanter au karaoké",
+    "🎤",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "jeux",
+    "Soirée jeux",
+    "Organiser une soirée jeux de société",
+    "🎲",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "covoiturage",
+    "Covoitureur",
+    "Partager une voiture le temps d'un trajet en covoiturage",
+    "🚗",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "quiz",
+    "Cerveau du bar",
+    "Participer à un quiz dans un bar",
+    "🧠",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "groupe",
+    "En bande",
+    "Rejoindre une sortie de groupe : rando, course ou visite",
+    "👥",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "embarque",
+    "Embarqué",
+    "Emmener un ami relever un défi avec toi",
+    "🤝",
+    "Exploits sur l'honneur",
+    1
    ]
   ],
   "mental": [
@@ -3898,6 +4170,22 @@
     "Cap",
     "Écrire tes objectifs de l'année",
     "🎯",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "table_solo",
+    "Table pour un",
+    "Manger seul au restaurant, sans téléphone",
+    "🍽️",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "lecture_parc",
+    "Lecture au vert",
+    "Lire un livre dans un parc",
+    "📖",
     "Exploits sur l'honneur",
     1
    ]
@@ -4184,6 +4472,46 @@
     "💯",
     "Exploits sur l'honneur",
     5
+   ],
+   [
+    "chemin",
+    "Nouveau chemin",
+    "Rentrer chez toi par un chemin que tu ne connais pas",
+    "🧭",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "oui",
+    "Oui à tout",
+    "Dire oui à une sortie que tu aurais refusée",
+    "✅",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "micro",
+    "Micro-aventure",
+    "Partir à l'aventure à moins d'une heure de chez toi",
+    "🎒",
+    "Exploits sur l'honneur",
+    1
+   ],
+   [
+    "billet",
+    "Billet surprise",
+    "Prendre un train pour une ville où tu n'es jamais allé",
+    "🎫",
+    "Exploits sur l'honneur",
+    2
+   ],
+   [
+    "roadtrip",
+    "Sur la route",
+    "Partir en road trip en voiture, au moins 3 jours",
+    "🚙",
+    "Exploits sur l'honneur",
+    2
    ]
   ],
   "createurs": [

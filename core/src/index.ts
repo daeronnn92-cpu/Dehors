@@ -17,3 +17,5 @@ export * from "./streak";
 export * from "./collections";
 export * from "./board";
 export * from "./search";
+export * from "./regions";
+export * from "./daily";

@@ -1,8 +1,8 @@
 // Les briques visuelles de Dehors : texte, icônes, médailles, cartes, boutons, barre de progression.
 import { colOf, iconKey, iconSvg, ICONS, type Achievement } from "@dehors/core";
 import * as Haptics from "expo-haptics";
-import type { ReactNode } from "react";
-import { Pressable, StyleSheet, Text, View, type PressableProps, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from "react-native";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Animated, Easing, Pressable, StyleSheet, Text, View, type PressableProps, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from "react-native";
 import { SvgXml } from "react-native-svg";
 import { C, F, R } from "@/lib/theme";
 
@@ -135,12 +135,98 @@ export function SectionHead({ title, action, onAction }: { title: string; action
   );
 }
 
-export function Chip({ label, on, onPress }: { label: string; on?: boolean; onPress?: () => void }) {
+/** Une pastille à toucher. `bg` : son fond quand elle n'est pas choisie (plus clair, posée dans une carte). */
+export function Chip({ label, on, onPress, bg = "rgba(18,18,18,0.96)" }: { label: string; on?: boolean; onPress?: () => void; bg?: string }) {
   return (
     <Press accessibilityRole="button" accessibilityState={{ selected: !!on }} onPress={onPress}
-      style={{ height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: on ? C.ink : "rgba(18,18,18,0.96)", justifyContent: "center" }}>
+      style={{ height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: on ? C.ink : bg, justifyContent: "center" }}>
       <T w="semibold" size={13} color={on ? C.on : C.ink}>{label}</T>
     </Press>
+  );
+}
+
+/**
+ * Un bouton à maintenir : le jaune se remplit sous le doigt, puis c'est validé, avec un retour haptique.
+ * Pour valider sur l'honneur sans le faire par erreur. VoiceOver le valide d'un double toucher.
+ */
+export function HoldButton({ label, holding = "Garde le doigt…", onDone, disabled, ms = 850, style }: {
+  label: string; holding?: string; onDone: () => void; disabled?: boolean; ms?: number; style?: StyleProp<ViewStyle>;
+}) {
+  const [w, setW] = useState(0);
+  const [on, setOn] = useState(false);
+  const [p] = useState(() => new Animated.Value(0));
+  const run = useRef<Animated.CompositeAnimation | null>(null);
+  const start = () => {
+    if (disabled) return;
+    setOn(true);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    run.current = Animated.timing(p, { toValue: 1, duration: ms, easing: Easing.inOut(Easing.quad), useNativeDriver: true });
+    run.current.start(({ finished }) => {
+      if (!finished) return;
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      setOn(false);
+      p.setValue(0);
+      onDone();
+    });
+  };
+  const stop = () => {
+    run.current?.stop();
+    setOn(false);
+    Animated.timing(p, { toValue: 0, duration: 160, useNativeDriver: true }).start();
+  };
+  const content = (color: string) => (
+    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, width: w || undefined, height: "100%" }}>
+      <Icon name="check" size={20} color={color} stroke={2.6} />
+      <T w="bold" size={16} color={color} numberOfLines={1}>{on ? holding : label}</T>
+    </View>
+  );
+  return (
+    <Pressable onPressIn={start} onPressOut={stop} disabled={disabled} onLayout={(e) => setW(e.nativeEvent.layout.width)}
+      accessibilityRole="button" accessibilityLabel={label} accessibilityHint="Garde le doigt appuyé pour valider" accessibilityState={{ disabled }}
+      accessibilityActions={[{ name: "activate" }]} onAccessibilityAction={(e) => { if (e.nativeEvent.actionName === "activate" && !disabled) onDone(); }}
+      style={[{ height: 58, borderRadius: 18, backgroundColor: "rgba(10,10,10,0.9)", overflow: "hidden", opacity: disabled ? 0.55 : 1 }, style]}>
+      {content(C.ink)}
+      {/* Le jaune qui avance, avec le même texte en noir dessus */}
+      <Animated.View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+        style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: w, overflow: "hidden", backgroundColor: C.lemon,
+        transform: [{ translateX: p.interpolate({ inputRange: [0, 1], outputRange: [-w, 0] }) }] }}>
+        <Animated.View style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: w, transform: [{ translateX: p.interpolate({ inputRange: [0, 1], outputRange: [w, 0] }) }] }}>
+          {content(C.on)}
+        </Animated.View>
+      </Animated.View>
+    </Pressable>
+  );
+}
+
+/** Des confettis qui jaillissent du centre, pour fêter un défi réussi. Augmente `play` pour les relancer. */
+export function Burst({ play, colors = [C.lemon, "#FFFFFF", "#F2645A", "#5B7CF6", "#80CB9E"], spread = 150 }: { play: number; colors?: string[]; spread?: number }) {
+  const [t] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    if (!play) return;
+    t.setValue(0);
+    Animated.timing(t, { toValue: 1, duration: 900, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [play, t]);
+  if (!play) return null;
+  const N = 18;
+  return (
+    <View pointerEvents="none" style={{ position: "absolute", left: "50%", top: "50%", width: 0, height: 0 }}>
+      {Array.from({ length: N }, (_, i) => {
+        const ang = (i / N) * Math.PI * 2 + (i % 2) * 0.2, r = spread * (i % 3 === 0 ? 1 : i % 3 === 1 ? 0.75 : 0.55);
+        return (
+          <Animated.View key={i} style={{
+            position: "absolute", left: -3, top: -6, width: 6, height: 12, borderRadius: 2, backgroundColor: colors[i % colors.length],
+            opacity: t.interpolate({ inputRange: [0, 0.08, 0.7, 1], outputRange: [0, 1, 1, 0] }),
+            transform: [
+              { translateX: t.interpolate({ inputRange: [0, 1], outputRange: [0, Math.cos(ang) * r] }) },
+              // Un peu de gravité : les confettis retombent en fin de course
+              { translateY: t.interpolate({ inputRange: [0, 0.6, 1], outputRange: [0, Math.sin(ang) * r * 0.85, Math.sin(ang) * r + 40] }) },
+              { rotate: t.interpolate({ inputRange: [0, 1], outputRange: ["0deg", (i % 2 ? 540 : -480) + "deg"] }) },
+              { scale: t.interpolate({ inputRange: [0, 0.25, 1], outputRange: [0.4, 1.15, 0.8] }) },
+            ],
+          }} />
+        );
+      })}
+    </View>
   );
 }
 
