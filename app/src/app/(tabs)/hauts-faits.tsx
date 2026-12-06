@@ -1,5 +1,6 @@
-// Les hauts faits, rangés comme sur le site : la saison, puis une tuile de couleur par catégorie (les villes sont dans Explorer).
-// La recherche, en bas, comprend une phrase (« courir 10 kilomètres ») ; une fois effacée, les catégories reviennent.
+// Les hauts faits, rangés comme sur le site : la recherche en haut, les « Presque débloqués », la saison,
+// puis une tuile de couleur par catégorie (les villes sont dans Explorer).
+// La recherche comprend une phrase (« courir 10 kilomètres ») ; une fois effacée, les catégories reviennent.
 // Appui long sur un haut fait « sur l'honneur » pour le valider.
 import { achSearch, almostDone, CAT_COL, CAT_ICON, CATS, daysLeft, fmt, seasonInfo, SEASON_SVG, type Achievement } from "@dehors/core";
 import { useLocalSearchParams } from "expo-router";
@@ -7,7 +8,7 @@ import { useMemo, useRef, useState } from "react";
 import { ScrollView, SectionList, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AchRow, openFiche } from "@/components/rows";
-import { BAR_H, DOCK, Dock, SearchField, useKeyboard } from "@/components/search";
+import { SearchField, useKeyboard } from "@/components/search";
 import { Bar, Card, Glyph, Icon, Medal, Press, T } from "@/components/ui";
 import { useGame } from "@/lib/game";
 import { C } from "@/lib/theme";
@@ -109,8 +110,8 @@ export default function HautsFaits() {
     setQ(t);
     results.current?.getScrollResponder()?.scrollTo({ y: 0, animated: false });
   };
-  // La liste finit au-dessus de la barre de recherche (et du clavier quand il est ouvert)
-  const pb = (kb.h ? kb.h : insets.bottom + DOCK) + BAR_H + 28;
+  // La liste finit au-dessus de la barre d'onglets, ou du clavier quand il est ouvert
+  const pb = kb.h ? kb.h + 20 : insets.bottom + 110;
 
   const row = (a: Achievement, first: boolean, last: boolean) => (
     <View style={{ backgroundColor: C.s1, paddingHorizontal: 14, paddingTop: first ? 4 : 0, paddingBottom: last ? 4 : 0,
@@ -121,13 +122,17 @@ export default function HautsFaits() {
     </View>
   );
 
-  const title = (
-    <View style={{ gap: 4, marginBottom: 6 }}>
-      <T w="black" size={32} style={{ letterSpacing: -0.5 }} accessibilityRole="header">Hauts faits</T>
-      <T size={14} color={C.muted}>
-        {found ? (found.length ? fmt(found.length) + " haut" + (found.length > 1 ? "s" : "") + " fait" + (found.length > 1 ? "s" : "") + " pour « " + q.trim() + " »" : "Aucun résultat")
-          : fmt(tot.got) + " sur " + fmt(tot.total) + " débloqués"}
-      </T>
+  // Le haut de la page, qui ne bouge pas : le titre et la recherche (le champ reste le même quand les résultats remplacent les tuiles)
+  const header = (
+    <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 20, paddingBottom: 10, gap: 12, backgroundColor: C.bg }}>
+      <View style={{ gap: 4 }}>
+        <T w="black" size={32} style={{ letterSpacing: -0.5 }} accessibilityRole="header">Hauts faits</T>
+        <T size={14} color={C.muted} numberOfLines={1}>
+          {found ? (found.length ? fmt(found.length) + " haut" + (found.length > 1 ? "s" : "") + " fait" + (found.length > 1 ? "s" : "") + " pour « " + q.trim() + " »" : "Aucun résultat")
+            : fmt(tot.got) + " sur " + fmt(tot.total) + " débloqués"}
+        </T>
+      </View>
+      <SearchField inline value={q} onChangeText={onQ} placeholder="Courir, musée, Lyon…" label="Chercher un haut fait" />
     </View>
   );
 
@@ -140,8 +145,7 @@ export default function HautsFaits() {
     body = (
       <SectionList ref={results} sections={groups} keyExtractor={(a) => a.id} stickySectionHeadersEnabled={false}
         keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" initialNumToRender={14}
-        contentContainerStyle={{ paddingTop: insets.top + 8, paddingHorizontal: 20, paddingBottom: pb }}
-        ListHeaderComponent={title}
+        contentContainerStyle={{ paddingTop: 2, paddingHorizontal: 20, paddingBottom: pb }}
         renderSectionHeader={({ section }) => (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingTop: 18, paddingBottom: 10 }}>
             <View style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: section.col[0], alignItems: "center", justifyContent: "center" }}>
@@ -214,11 +218,26 @@ export default function HautsFaits() {
         } />
     );
   } else {
-    /* ---------- La grille : la saison, puis une tuile par catégorie ---------- */
+    /* ---------- La grille : les presque débloqués, la saison, puis une tuile par catégorie ---------- */
     body = (
       <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
-        contentContainerStyle={{ paddingTop: insets.top + 8, paddingHorizontal: 20, paddingBottom: pb, gap: 10 }}>
-        {title}
+        contentContainerStyle={{ paddingTop: 6, paddingHorizontal: 20, paddingBottom: pb, gap: 10 }}>
+        {almost.length ? (
+          <View style={{ marginHorizontal: -20, paddingTop: 4, paddingBottom: 8 }}>
+            <T w="bold" size={17} accessibilityRole="header" style={{ paddingHorizontal: 20, paddingBottom: 10 }}>Presque débloqués</T>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 20 }}>
+              {almost.map(({ a, c, m }) => (
+                <Press key={a.id} onPress={() => openFiche(a.id)} accessibilityRole="button" accessibilityLabel={a.title + ", " + fmt(c) + " sur " + fmt(m)}
+                  style={{ width: 150, backgroundColor: C.s1, borderRadius: 22, padding: 14, gap: 9 }}>
+                  <Medal a={a} />
+                  <T w="semibold" size={14.5} numberOfLines={2} style={{ minHeight: 38 }}>{a.title}</T>
+                  <Bar pct={(c / m) * 100} height={5} />
+                  <T w="bold" size={13} color={C.lemon}>{fmt(c)} / {fmt(m)}</T>
+                </Press>
+              ))}
+            </ScrollView>
+          </View>
+        ) : null}
         {season.n ? (
           <Press onPress={() => openCat("saison")} accessibilityRole="button" accessibilityLabel={"Défis " + seasonOf(si.type) + ", " + season.got + " sur " + season.n}
             style={{ flexDirection: "row", alignItems: "center", gap: 14, borderRadius: 28, paddingVertical: 18, paddingLeft: 20, paddingRight: 16, backgroundColor: sc[0] }}>
@@ -243,34 +262,14 @@ export default function HautsFaits() {
             );
           })}
         </View>
-        {almost.length ? (
-          <View style={{ marginHorizontal: -20, paddingTop: 16 }}>
-            <T w="bold" size={17} accessibilityRole="header" style={{ paddingHorizontal: 20, paddingBottom: 10 }}>Presque débloqués</T>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 20 }}>
-              {almost.map(({ a, c, m }) => (
-                <Press key={a.id} onPress={() => openFiche(a.id)} accessibilityRole="button" accessibilityLabel={a.title + ", " + fmt(c) + " sur " + fmt(m)}
-                  style={{ width: 150, backgroundColor: C.s1, borderRadius: 22, padding: 14, gap: 9 }}>
-                  <Medal a={a} />
-                  <T w="semibold" size={14.5} numberOfLines={2} style={{ minHeight: 38 }}>{a.title}</T>
-                  <Bar pct={(c / m) * 100} height={5} />
-                  <T w="semibold" size={12} color={C.muted}>{fmt(c)} / {fmt(m)}</T>
-                </Press>
-              ))}
-            </ScrollView>
-          </View>
-        ) : null}
       </ScrollView>
     );
   }
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
+      {view && !found ? null : header}
       {body}
-      <Dock>
-        <View style={{ paddingHorizontal: 16 }}>
-          <SearchField value={q} onChangeText={onQ} placeholder="Courir, musée, Lyon…" label="Chercher un haut fait" />
-        </View>
-      </Dock>
     </View>
   );
 }

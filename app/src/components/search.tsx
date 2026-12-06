@@ -1,4 +1,5 @@
-// La recherche en bas de l'écran, à portée de pouce : elle remonte au-dessus du clavier, et une croix efface et referme le clavier.
+// La recherche : en bas de l'écran sur la carte (elle remonte au-dessus du clavier), en haut de la page dans les hauts faits.
+// Dans les deux cas, une croix efface la recherche et referme le clavier.
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from "react";
 import { Animated, Easing, Keyboard, Platform, TextInput, View, type StyleProp, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -42,19 +43,23 @@ export function Dock({ children, style }: { children: ReactNode; style?: StylePr
 }
 
 /** Le champ de recherche : la loupe, le texte, et la croix (visible pendant la frappe) qui efface et ferme le clavier. */
-export function SearchField({ value, onChangeText, placeholder, label, onFocus, onBlur, style }: {
+export function SearchField({ value, onChangeText, placeholder, label, onFocus, onBlur, style, inline }: {
   value: string; onChangeText: (t: string) => void; placeholder: string; label: string; onFocus?: () => void; onBlur?: () => void; style?: StyleProp<ViewStyle>;
+  /** Posé dans la page (en haut d'une liste) plutôt que flottant : fond plus clair, bord jaune pendant la frappe. */
+  inline?: boolean;
 }) {
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   const [focus, setFocus] = useState(false);
   const close = () => { onChangeText(""); input.current?.blur(); Keyboard.dismiss(); };
   return (
-    <View style={[{ flexDirection: "row", alignItems: "center", gap: 10, height: BAR_H, borderRadius: BAR_H / 2, backgroundColor: FLOAT, paddingLeft: 16, paddingRight: 8,
-      borderWidth: 1, borderColor: "rgba(255,255,255,0.08)", shadowColor: "#000", shadowOpacity: 0.45, shadowRadius: 16, shadowOffset: { width: 0, height: 6 } }, style]}>
-      <Icon name="search" size={20} color={C.muted} />
+    <View style={[{ flexDirection: "row", alignItems: "center", gap: 10, paddingRight: 8 }, inline
+      ? { height: 50, borderRadius: 16, backgroundColor: C.s2, paddingLeft: 14, borderWidth: 1.5, borderColor: focus ? C.lemon : "rgba(255,255,255,0.12)" }
+      : { height: BAR_H, borderRadius: BAR_H / 2, backgroundColor: FLOAT, paddingLeft: 16, borderWidth: 1, borderColor: "rgba(255,255,255,0.08)",
+        shadowColor: "#000", shadowOpacity: 0.45, shadowRadius: 16, shadowOffset: { width: 0, height: 6 } }, style]}>
+      <Icon name="search" size={20} color={inline ? C.lemon : C.muted} />
       <TextInput ref={input} value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={C.faint} accessibilityLabel={label}
         returnKeyType="search" autoCorrect={false} keyboardAppearance="dark" onFocus={() => { setFocus(true); onFocus?.(); }} onBlur={() => { setFocus(false); onBlur?.(); }}
-        style={{ flex: 1, color: C.ink, fontFamily: F.medium, fontSize: 16, height: BAR_H }} />
+        style={{ flex: 1, alignSelf: "stretch", color: C.ink, fontFamily: F.medium, fontSize: 16 }} />
       {focus || value ? (
         <Press onPress={close} accessibilityRole="button" accessibilityLabel="Effacer et fermer le clavier" hitSlop={10}
           style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: C.s3, alignItems: "center", justifyContent: "center" }}>

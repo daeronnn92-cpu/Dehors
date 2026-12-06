@@ -105,11 +105,12 @@ export default function Profil() {
         </Card>
       ) : null}
 
-      <View style={{ flexDirection: "row", gap: 10 }}>
+      {/* Tes chiffres : centrés et sur une seule ligne (« hauts faits » passait à la ligne, calé à gauche) */}
+      <View style={{ flexDirection: "row", gap: 8 }}>
         {[[fmt(tot.pts), "points"], [String(tot.got), "hauts faits"], [String(F.cities), F.cities > 1 ? "villes" : "ville"], [String(F.countries), "pays"]].map(([v, l]) => (
-          <Card key={l} pad={12} style={{ flex: 1, alignItems: "center", gap: 2 }}>
-            <T w="bold" size={20}>{v}</T>
-            <T size={12} color={C.muted}>{l}</T>
+          <Card key={l} pad={0} style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: 2, paddingVertical: 12, paddingHorizontal: 4 }}>
+            <T w="bold" size={20} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ alignSelf: "stretch", textAlign: "center" }}>{v}</T>
+            <T size={12} color={C.muted} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ alignSelf: "stretch", textAlign: "center" }}>{l}</T>
           </Card>
         ))}
       </View>
