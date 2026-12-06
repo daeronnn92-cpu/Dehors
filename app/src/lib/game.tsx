@@ -395,15 +395,27 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, [ready, version, remind]);
 
   /* ---------- Actions ---------- */
-  const checkinNow = useCallback(async () => {
-    if (locating) return;
-    setLocating(true);
+  // auto : la vérification toute seule (au démarrage, au retour dans l'app, toutes les 10 minutes) :
+  // jamais de demande d'autorisation, ni de message si rien n'est nouveau ou si la position ne vient pas.
+  const busyLoc = useRef(false), lastAuto = useRef(0);
+  const doCheckin = useCallback(async (auto: boolean) => {
+    if (busyLoc.current) return;
+    if (auto) {
+      if (!S.current.pseudo || Date.now() - lastAuto.current < 5 * 60000) return;
+      const p = await Location.getForegroundPermissionsAsync().catch(() => null);
+      if (!p || p.status !== "granted") return;
+      lastAuto.current = Date.now();
+    }
+    busyLoc.current = true;
+    if (!auto) setLocating(true);
     try {
-      const perm = await Location.requestForegroundPermissionsAsync();
-      if (perm.status !== "granted") { say("Autorise la localisation dans les réglages pour valider tes découvertes.", true); return; }
+      if (!auto) {
+        const perm = await Location.requestForegroundPermissionsAsync();
+        if (perm.status !== "granted") { say("Autorise la localisation dans les réglages pour valider tes découvertes.", true); return; }
+      }
       const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
       const c = pos.coords;
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+      if (!auto) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
       // La ville où tu es : sa collection est notée avant la validation, pour annoncer les médailles gagnées
       const here = cityAt(c.latitude, c.longitude);
       let near: Spot[] = [], online = true;
@@ -419,13 +431,26 @@ export function GameProvider({ children }: { children: ReactNode }) {
       const res = coreCheckin(ctx, c, { nearSpots: near, online });
       setNearSpots(near);
       commit(res.events);
-      if (res.nothingNew) say(res.city ? "Tu es à " + res.city[0] + ", déjà dans ta collection. Va voir plus loin !" : "Position enregistrée. Aucune ville connue ici, mais l'aventure continue.");
+      if (res.nothingNew && !auto) say(res.city ? "Tu es à " + res.city[0] + ", déjà dans ta collection. Va voir plus loin !" : "Position enregistrée. Aucune ville connue ici, mais l'aventure continue.");
     } catch {
-      say("Position introuvable. Réessaie dehors, loin des murs épais.", true);
+      if (!auto) say("Position introuvable. Réessaie dehors, loin des murs épais.", true);
     } finally {
-      setLocating(false);
+      busyLoc.current = false;
+      if (!auto) setLocating(false);
     }
-  }, [locating, makeCtx, commit, rememberCity, say]);
+  }, [makeCtx, commit, rememberCity, say]);
+  const checkinNow = useCallback(() => doCheckin(false), [doCheckin]);
+
+  // Vérification toute seule : au démarrage, au retour dans l'app, puis toutes les 10 minutes tant qu'elle est ouverte
+  const autoRef = useRef(doCheckin);
+  autoRef.current = doCheckin;
+  useEffect(() => {
+    if (!ready) return;
+    const go = () => { if (AppState.currentState === "active") autoRef.current(true).catch(() => {}); };
+    const t0 = setTimeout(go, 1500), iv = setInterval(go, 10 * 60000);
+    const sub = AppState.addEventListener("change", (st) => { if (st === "active") go(); });
+    return () => { clearTimeout(t0); clearInterval(iv); sub.remove(); };
+  }, [ready]);
 
   const honor = useCallback((id: string) => {
     const ctx = makeCtx(), L = catalog(ctx), a = L.find((x) => x.id === id);
