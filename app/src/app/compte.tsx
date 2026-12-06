@@ -44,7 +44,8 @@ export default function Compte() {
             <Button kind="dark" label="L'enregistrer ailleurs" icon="share" onPress={() => Share.share({ message: "Mon code Dehors (à garder pour moi) : " + key }).catch(() => {})} />
           </>
         ) : <T size={14} color={C.muted}>Ton compte se crée dès que tu es connecté à Internet.</T>}
-        {account.email ? <T size={13} color={C.muted}>Compte relié à {account.email}.</T> : null}
+        {account.email ? <T size={13} color={C.muted}>Compte relié à {account.email}.</T>
+          : account.ok ? <Button kind="dark" label="Sécuriser avec mon e-mail" icon="lock" onPress={() => router.push("/securite")} /> : null}
       </Card>
 
       <Card style={{ gap: 12 }}>

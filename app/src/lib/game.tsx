@@ -15,7 +15,7 @@ import {
   seasonPlusOK, serverState, spotAch, spotFrom, spotsNearArgs, spotsSearchArgs, streakNow, totals, unlock, ytEarned, ytNeed, type Achievement, type Ctx,
   type Facts, type GameEvent, type MedalLevel, type PlusStatus, type RankInfo, type Spot, type State, type Streak, type Totals, type Venue,
 } from "@dehors/core";
-import { edge, loadVenues, rpc } from "./api";
+import { auth, edge, loadVenues, rpc } from "./api";
 import { enableReminder, disableReminder, loadRemindPref, syncReminder, type RemindPref } from "./reminder";
 
 const ACCT_KEY = "dehors_acct";
@@ -102,6 +102,8 @@ export interface Game {
   setProfile: (patch: Partial<State["profile"]>) => void;
   choosePseudo: (pseudo: string) => Promise<{ ok: boolean; error?: string }>;
   restore: (code: string) => Promise<{ ok: boolean; error?: string }>;
+  /** Relie le compte à l'adresse e-mail de la session Auth (jeton), puis la referme. */
+  linkEmail: (token: string) => Promise<{ ok: boolean; error?: string; email?: string; pseudo?: string }>;
   spotsCity: (city: string) => Promise<Spot[]>;
   spotsSearch: (q: string) => Promise<Spot[]>;
   /** Rend des incontournables consultables (fiche, carte) sans les compter dans le pourcentage. */
@@ -341,6 +343,22 @@ export function GameProvider({ children }: { children: ReactNode }) {
     return { ok: true };
   }, [commit, say, ytUnlock]);
 
+  /** Relie le compte à l'adresse de la session Auth (link_account), puis referme la session. */
+  const linkEmail = useCallback(async (token: string): Promise<{ ok: boolean; error?: string; email?: string; pseudo?: string }> => {
+    const a = acct.current;
+    let r: any = null;
+    try {
+      if (!a.ok || !a.k) return { ok: false, error: "key" };
+      r = await rpc("link_account", { p_key: a.k }, token);
+    } catch { return { ok: false, error: "net" }; } finally { auth("logout", {}, token).catch(() => {}); }
+    if (r && r.ok) {
+      a.e = r.email || a.e; saveLocal(); commit();
+      rpc("track", { p_step: "secured" }).catch(() => {});
+      return { ok: true, email: a.e || undefined };
+    }
+    return { ok: false, error: (r && r.error) || "server", email: r && r.email, pseudo: r && r.pseudo };
+  }, [commit, saveLocal]);
+
   /* ---------- Démarrage ---------- */
   useEffect(() => {
     (async () => {
@@ -486,7 +504,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       account: { key: acct.current.k, ok: acct.current.ok, email: acct.current.e },
       nearSpots, streak: streakNow(S.current, ctx.now), remind, setReminder, locating, toasts, dropToast: () => setToasts((q) => q.slice(1)), say,
       checkinNow, honor, youtube: acct.current.yt, ytAction,
-      toggleList, addIdea, removeFromList, toggleIdea, removeIdea, addPack, setListName, setProfile, choosePseudo, restore, spotsCity, spotsSearch, showSpots,
+      toggleList, addIdea, removeFromList, toggleIdea, removeIdea, addPack, setListName, setProfile, choosePseudo, restore, linkEmail, spotsCity, spotsSearch, showSpots,
       publicMe: () => publicProfile(S.current, T, byId, acct.current.plus, ctx.now),
     };
   }, [version, ready, venues, nearSpots, seen, locating, toasts, remind]); // eslint-disable-line react-hooks/exhaustive-deps

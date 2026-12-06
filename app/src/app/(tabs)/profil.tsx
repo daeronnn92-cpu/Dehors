@@ -47,7 +47,7 @@ function Row({ icon, label, detail, onPress, last }: { icon: string; label: stri
 }
 
 export default function Profil() {
-  const { S, T: tot, R, F, byId, plus, ctx, publicMe, setProfile, remind, setReminder, boardPts, youtube } = useGame();
+  const { S, T: tot, R, F, byId, plus, ctx, publicMe, setProfile, remind, setReminder, boardPts, youtube, account } = useGame();
   const [edit, setEdit] = useState(false);
   const [allCities, setAllCities] = useState(false);
   const me = publicMe();
@@ -154,7 +154,8 @@ export default function Profil() {
               trackColor={{ true: C.lemon, false: C.s3 }} thumbColor={C.ink} ios_backgroundColor={C.s3} />
           </View>
         ) : null}
-        <Row icon="key" label="Ton compte" detail="Code de récupération" onPress={() => router.push("/compte")} last />
+        {account.ok && !account.email ? <Row icon="lock" label="Sécurise ta progression" detail="Relie ton e-mail, sans mot de passe" onPress={() => router.push("/securite")} /> : null}
+        <Row icon="key" label="Ton compte" detail={account.email ? "Relié à " + account.email : "Code de récupération"} onPress={() => router.push("/compte")} last />
       </Card>
     </Screen>
   );

@@ -26,6 +26,7 @@ function Root() {
         <Stack.Screen name="collection" />
         <Stack.Screen name="youtube" />
         <Stack.Screen name="compte" options={{ presentation: "modal" }} />
+        <Stack.Screen name="securite" options={{ presentation: "modal" }} />
       </Stack>
       {!S.pseudo ? <Welcome /> : null}
       <Toasts />

@@ -7,11 +7,12 @@ export class NetError extends Error {
   status?: number;
 }
 
-async function sb<T = unknown>(path: string, body?: unknown): Promise<T> {
+async function sb<T = unknown>(path: string, body?: unknown, token?: string): Promise<T> {
   const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 15000);
   try {
     const h: Record<string, string> = { apikey: SUPA_KEY };
     if (body) h["Content-Type"] = "application/json";
+    if (token) h.Authorization = "Bearer " + token;
     const r = await fetch(SUPA_URL + "/rest/v1/" + path, { method: body ? "POST" : "GET", headers: h, body: body ? JSON.stringify(body) : undefined, signal: ctl.signal });
     const t = await r.text();
     let j: any = null;
@@ -23,7 +24,24 @@ async function sb<T = unknown>(path: string, body?: unknown): Promise<T> {
   }
 }
 
-export const rpc = <T = any>(fn: string, args: Record<string, unknown> = {}) => sb<T>("rpc/" + fn, args);
+export const rpc = <T = any>(fn: string, args: Record<string, unknown> = {}, token?: string) => sb<T>("rpc/" + fn, args, token);
+
+/** Supabase Auth (e-mail avec un code à 6 chiffres) : sert seulement à relier le compte, puis la session est refermée. */
+export async function auth<T = any>(path: string, body: Record<string, unknown> = {}, token?: string): Promise<T> {
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 15000);
+  try {
+    const h: Record<string, string> = { apikey: SUPA_KEY, "Content-Type": "application/json" };
+    if (token) h.Authorization = "Bearer " + token;
+    const r = await fetch(SUPA_URL + "/auth/v1/" + path, { method: "POST", headers: h, body: JSON.stringify(body), signal: ctl.signal });
+    const t = await r.text();
+    let j: any = null;
+    try { j = t ? JSON.parse(t) : null; } catch { /* réponse vide */ }
+    if (!r.ok) { const er = new NetError(String((j && (j.error_code || j.error)) || "")); er.status = r.status; throw er; }
+    return j as T;
+  } finally {
+    clearTimeout(tm);
+  }
+}
 
 /** Appelle une fonction serveur (Edge), comme youtube. Elle répond toujours en JSON : { error } quand elle refuse. */
 export async function edge<T = any>(name: string, body: Record<string, unknown>): Promise<T> {
