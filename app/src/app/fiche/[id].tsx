@@ -1,11 +1,14 @@
 // La fiche d'un lieu ou d'un haut fait : photos créditées, mission, résumé Wikipédia, mini-carte, et l'itinéraire en bas.
-import { CATS, HONOR_PER_DAY, TIER_NAME, TITLES, atCity, cityByName, cityCollection, fmt, inList, km, fmtDist, legends, placeOf, spotAch, universe, universeFor, ytNeed, type Achievement, type Spot } from "@dehors/core";
+import {
+  CATS, HONOR_PER_DAY, TIER_NAME, TITLES, atCity, cityByName, cityCollection, fmt, inList, km, fmtDist, legends, ofCity, placeOf, spotAch, themesOf, universe, universeFor, ytNeed,
+  type Achievement, type MedalLevel, type Spot,
+} from "@dehors/core";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { Alert, Image, Linking, ScrollView, useWindowDimensions, View } from "react-native";
 import MapView, { Marker } from "@/components/map";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { AchRow, openCollection } from "@/components/rows";
+import { AchRow, openCollection, openTheme } from "@/components/rows";
 import { Bar, Button, Card, CollectionMedal, Icon, Medal, Press, RoundButton, SectionHead, T } from "@/components/ui";
 import { useGame } from "@/lib/game";
 import { directions, openGmaps } from "@/lib/nav";
@@ -17,6 +20,30 @@ function Tag({ label, lemon }: { label: string; lemon?: boolean }) {
     <View style={{ height: 30, paddingHorizontal: 12, borderRadius: 15, backgroundColor: lemon ? C.lemon : C.s2, justifyContent: "center" }}>
       <T w="semibold" size={13} color={lemon ? C.on : C.ink}>{label}</T>
     </View>
+  );
+}
+
+/** Une collection dont fait partie ce haut fait : sa médaille, son nom et où elle en est. */
+function CollectionCard({ level, icon, legend, label, title, name, got, total, onPress }: {
+  level: MedalLevel; icon: string; legend?: boolean; label: string; title: string; got: number; total: number; onPress: () => void;
+  /** Le nom lu par VoiceOver (« Lieux mythiques, collection de Marseille »). */
+  name: string;
+}) {
+  return (
+    <Press onPress={onPress} accessibilityRole="button" accessibilityLabel={name + ", " + got + " sur " + total}>
+      <Card style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
+        <CollectionMedal level={level} icon={icon} legend={legend} size={48} />
+        <View style={{ flex: 1, gap: 4 }}>
+          <T size={12} w="semibold" color={C.muted} numberOfLines={1}>{label}</T>
+          <T w="bold" size={16} numberOfLines={1}>{title}</T>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginTop: 2 }}>
+            <View style={{ flex: 1 }}><Bar pct={(got / total) * 100} height={5} /></View>
+            <T w="semibold" size={13} color={C.muted}>{got} / {total}</T>
+          </View>
+        </View>
+        <Icon name="chevron" size={18} color={C.faint} />
+      </Card>
+    </Press>
   );
 }
 
@@ -63,6 +90,8 @@ export default function Fiche() {
     ? a.id.startsWith("ville:") ? col.all : col.albums.find((al) => al.items.some((x) => x.id === a.id)) || (col.all.items.some((x) => x.id === a.id) ? col.all : null)
     : null;
   const isLegend = !!homeCity && legends(S).some((x) => x.city === homeCity[0]);
+  // Les collections par thème dont il fait partie (Stades de légende, Saveurs de France…)
+  const themes = themesOf(a.id, byId, S);
 
   // Ce qu'on peut faire d'autre dans la même ville (ou le même pays)
   const around: Achievement[] = (() => {
@@ -137,20 +166,15 @@ export default function Fiche() {
           </Card>
 
           {album && homeCity ? (
-            <Press onPress={() => openCollection(homeCity[0], album.k === "tout" ? undefined : album.k)} accessibilityRole="button"
-              accessibilityLabel={"Collection " + (album.k === "tout" ? homeCity[0] : album.title + ", " + homeCity[0]) + ", " + album.got + " sur " + album.items.length}>
-              <Card style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
-                <CollectionMedal level={album.medal} icon={album.k === "tout" ? "city" : album.icon} legend={album.k === "tout" && isLegend} size={48} />
-                <View style={{ flex: 1, gap: 6 }}>
-                  <T size={12} w="semibold" color={C.muted}>{album.k === "tout" ? "COLLECTION" : "FAIT PARTIE DE LA COLLECTION"}</T>
-                  <T w="bold" size={16} numberOfLines={1}>{album.k === "tout" ? homeCity[0] : album.title + " · " + homeCity[0]}</T>
-                  <Bar pct={(album.got / album.items.length) * 100} height={5} />
-                </View>
-                <T w="semibold" size={14} color={C.muted}>{album.got} / {album.items.length}</T>
-                <Icon name="chevron" size={18} color={C.faint} />
-              </Card>
-            </Press>
+            <CollectionCard level={album.medal} icon={album.k === "tout" ? "city" : album.icon} legend={album.k === "tout" && isLegend}
+              label={album.k === "tout" ? "COLLECTION" : ("Collection " + ofCity(homeCity[0])).toUpperCase()} title={album.k === "tout" ? homeCity[0] : album.title}
+              name={album.k === "tout" ? "Collection " + ofCity(homeCity[0]) : album.title + ", collection " + ofCity(homeCity[0])}
+              got={album.got} total={album.items.length} onPress={() => openCollection(homeCity[0], album.k === "tout" ? undefined : album.k)} />
           ) : null}
+          {themes.map((al) => (
+            <CollectionCard key={al.k} level={al.medal} icon={al.icon} label="COLLECTION PAR THÈME" title={al.title} name={"Collection " + al.title}
+              got={al.got} total={al.items.length} onPress={() => openTheme(al.k)} />
+          ))}
 
           {info?.text ? (
             <View style={{ gap: 8 }}>

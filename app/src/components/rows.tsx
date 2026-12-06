@@ -11,6 +11,8 @@ import { Bar, CollectionMedal, Icon, MEDAL_COLORS, Medal, Press, T } from "./ui"
 export const openFiche = (id: string) => router.push({ pathname: "/fiche/[id]", params: { id } });
 /** La collection d'une ville, ouverte sur un album (k) ou sur tout. */
 export const openCollection = (city: string, k?: string) => router.push({ pathname: "/collection", params: k ? { city, k } : { city } });
+/** Une collection par thème (Stades de légende, Saveurs de France…). */
+export const openTheme = (theme: string) => router.push({ pathname: "/collection", params: { theme } });
 
 /** `where` remplace la distance à droite (« 8 min à pied », « Sur l'honneur »). */
 export function AchRow({ a, dist, where, last, sub, onLongPress, prog }: { a: Achievement; dist?: number; where?: string; last?: boolean; sub?: string; onLongPress?: () => void; prog?: [number, number] | null }) {
@@ -52,7 +54,7 @@ export function Toasts() {
     y.setValue(-160);
     const anim = Animated.sequence([
       Animated.spring(y, { toValue: 0, useNativeDriver: true, speed: 14, bounciness: 8 }),
-      Animated.delay(t.kind === "legend" ? 3800 : t.kind === "info" || t.kind === "medal" ? 2600 : 2200),
+      Animated.delay(t.kind === "legend" ? 3800 : t.kind === "info" || t.kind === "medal" || t.kind === "theme" ? 2600 : 2200),
       Animated.timing(y, { toValue: -160, duration: 220, useNativeDriver: true }),
     ]);
     anim.start(({ finished }) => { if (finished) dropToast(); });
@@ -62,7 +64,11 @@ export function Toasts() {
   return (
     <Animated.View pointerEvents="box-none" accessibilityLiveRegion="polite"
       style={{ position: "absolute", left: 12, right: 12, top: insets.top + 6, transform: [{ translateY: y }], zIndex: 50 }}>
-      <Press onPress={() => { dropToast(); if (t.kind === "medal" || t.kind === "legend") openCollection(t.city, t.kind === "medal" ? t.k : undefined); }} haptic={false}
+      <Press onPress={() => {
+        dropToast();
+        if (t.kind === "theme") openTheme(t.k);
+        else if (t.kind === "medal" || t.kind === "legend") openCollection(t.city, t.kind === "medal" ? t.k : undefined);
+      }} haptic={false}
         style={{ backgroundColor: C.s2, borderRadius: 22, padding: 14, flexDirection: "row", alignItems: "center", gap: 12, shadowColor: "#000", shadowOpacity: 0.6, shadowRadius: 20, shadowOffset: { width: 0, height: 10 } }}>
         <ToastBody t={t} />
       </Press>
@@ -76,11 +82,11 @@ function ToastBody({ t }: { t: Toast }) {
   if (t.kind === "rank")
     return (<><View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: C.lemon, alignItems: "center", justifyContent: "center" }}><Icon name="crown" color={C.on} /></View>
       <View style={{ flex: 1 }}><T size={12} color={C.lemon} w="semibold">NOUVEAU RANG</T><T w="bold" size={17}>{t.title}</T></View></>);
-  if (t.kind === "medal")
+  if (t.kind === "medal" || t.kind === "theme")
     return (<><CollectionMedal level={t.level} icon={t.icon} />
       <View style={{ flex: 1 }}>
         <T size={12} color={MEDAL_COLORS[t.level]} w="semibold">{["", "MÉDAILLE DE BRONZE", "MÉDAILLE D'ARGENT", "MÉDAILLE D'OR"][t.level]}</T>
-        <T w="bold" size={16} numberOfLines={1}>{t.title === t.city ? "Collection " + ofCity(t.city) : t.title + " · " + t.city}</T>
+        <T w="bold" size={16} numberOfLines={1}>{t.kind === "theme" ? t.title : t.title === t.city ? "Collection " + ofCity(t.city) : t.title + " · " + t.city}</T>
       </View></>);
   if (t.kind === "legend")
     return (<><CollectionMedal level={3} icon="crown" legend />

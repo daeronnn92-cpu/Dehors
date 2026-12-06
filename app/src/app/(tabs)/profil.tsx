@@ -1,9 +1,11 @@
-// Ton profil : avatar, rang, chiffres, vitrine, tes collections de villes, puis le classement, Ma liste, ta chaîne YouTube, le rappel et ton compte.
-import { AVATARS, COLORS, allTitles, cityByName, cityCollection, fmt, legends, listStats, listTitle, ofCity, type Achievement, type Spot } from "@dehors/core";
+// Ton profil : avatar, rang, chiffres, vitrine, tes collections (par thème, puis tes villes), le classement, Ma liste, ta chaîne YouTube, le rappel et ton compte.
+import {
+  AVATARS, COLORS, allTitles, cityByName, cityCollection, fmt, legends, listStats, listTitle, ofCity, themeCollections, type Achievement, type Spot, type ThemeAlbum,
+} from "@dehors/core";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { ScrollView, Switch, View } from "react-native";
-import { openCollection, openFiche } from "@/components/rows";
+import { openCollection, openFiche, openTheme } from "@/components/rows";
 import { Screen } from "@/components/screen";
 import { Bar, Card, Chip, CollectionMedal, Icon, Medal, Press, SectionHead, T } from "@/components/ui";
 import { subsLabel, useGame } from "@/lib/game";
@@ -31,6 +33,25 @@ function CityLine({ city, last }: { city: string; last?: boolean }) {
         <Bar pct={col && col.all.items.length ? (col.all.got / col.all.items.length) * 100 : 0} height={5} />
       </View>
       <Icon name="chevron" size={18} color={C.faint} />
+    </Press>
+  );
+}
+
+const MEDAL_OF = ["", "de bronze", "d'argent", "d'or"];
+
+/** Une collection par thème, en carte : sa médaille, son nom et où elle en est. */
+function ThemeCard({ al }: { al: ThemeAlbum }) {
+  return (
+    <Press onPress={() => openTheme(al.k)} accessibilityRole="button"
+      accessibilityLabel={"Collection " + al.title + ", " + al.got + " sur " + al.items.length + (al.medal ? ", médaille " + MEDAL_OF[al.medal] : "")}>
+      <Card pad={14} style={{ width: 150, gap: 10 }}>
+        <CollectionMedal level={al.medal} icon={al.icon} size={44} />
+        <T w="bold" size={15} numberOfLines={2} style={{ minHeight: 38, lineHeight: 19 }}>{al.title}</T>
+        <View style={{ gap: 6 }}>
+          <T size={13} color={C.muted}>{al.got} / {al.items.length}</T>
+          <Bar pct={(al.got / al.items.length) * 100} height={5} />
+        </View>
+      </Card>
     </Press>
   );
 }
@@ -63,6 +84,7 @@ export default function Profil() {
   const cities = Object.keys(S.unlocked).filter((id) => id.startsWith("ville:") && cityByName(id.slice(6))).map((id) => id.slice(6))
     .sort((a, b) => (lastAt[b] || S.unlocked["ville:" + b].at) - (lastAt[a] || S.unlocked["ville:" + a].at));
   const shown = allCities ? cities : cities.slice(0, 5);
+  const themes = themeCollections(byId, S);
 
   return (
     <Screen title="Profil" right={<Press onPress={() => setEdit(!edit)} hitSlop={10} accessibilityRole="button"><T w="semibold" size={15} color={C.lemon}>{edit ? "Terminé" : "Modifier"}</T></Press>}>
@@ -131,13 +153,21 @@ export default function Profil() {
         </>
       ) : null}
 
+      {/* Tes collections : par thème (stades, merveilles, saveurs…), puis celles de tes villes */}
+      <SectionHead title="Tes collections" />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0, marginHorizontal: -20 }}
+        contentContainerStyle={{ gap: 10, paddingHorizontal: 20 }}>
+        {themes.map((al) => <ThemeCard key={al.k} al={al} />)}
+      </ScrollView>
       {cities.length ? (
-        <>
-          <SectionHead title="Tes collections" action={cities.length > 5 ? (allCities ? "Moins" : "Toutes (" + cities.length + ")") : undefined} onAction={() => setAllCities(!allCities)} />
-          <Card pad={4} style={{ paddingHorizontal: 16 }}>
-            {shown.map((c, i) => <CityLine key={c} city={c} last={i === shown.length - 1} />)}
-          </Card>
-        </>
+        <Card pad={4} style={{ paddingHorizontal: 16 }}>
+          {shown.map((c, i) => <CityLine key={c} city={c} last={i === shown.length - 1 && cities.length <= 5} />)}
+          {cities.length > 5 ? (
+            <Press onPress={() => setAllCities(!allCities)} accessibilityRole="button" style={{ paddingVertical: 14, alignItems: "center" }}>
+              <T w="semibold" size={14} color={C.lemon}>{allCities ? "Réduire" : "Voir tes " + cities.length + " villes"}</T>
+            </Press>
+          ) : null}
+        </Card>
       ) : null}
 
       <Card pad={4} style={{ paddingHorizontal: 16 }}>

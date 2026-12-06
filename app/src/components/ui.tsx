@@ -30,6 +30,8 @@ const EXTRA: Record<string, string> = {
   target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
   bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
   play: '<rect x="3" y="5" width="18" height="14" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/>',
+  // Le panier de la collection « Grands marchés »
+  basket: '<path d="M3 10h18"/><path d="M5 10l1.5 8.3A2 2 0 0 0 8.5 20h7a2 2 0 0 0 2-1.7L19 10"/><path d="M8 10l3-6M16 10l-3-6"/><path d="M10 14v2.5M14 14v2.5"/>',
 };
 export function Icon({ name, size = 22, color = C.ink, stroke = 2 }: { name: string; size?: number; color?: string; stroke?: number }) {
   const inner = EXTRA[name] || iconSvg(name);

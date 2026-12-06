@@ -12,7 +12,7 @@ import { AppState } from "react-native";
 import {
   HONOR_PER_DAY, LIST_PACKS, NO_PLUS, STORAGE_KEY, boardPoints, byIdOf, cascade, catalog, checkin as coreCheckin, cityAt, cityByName, cityCollection, earnLegend,
   facts, fresh, hashStr, honorToday, isKey, lastCity, listAdd, listAddText, listRemove, loadState, merge, nearKey, newKey, plusFromMe, publicProfile, rankInfo,
-  seasonPlusOK, serverState, spotAch, spotFrom, spotsNearArgs, spotsSearchArgs, streakNow, totals, unlock, ytEarned, ytNeed, type Achievement, type Ctx,
+  seasonPlusOK, serverState, spotAch, spotFrom, spotsNearArgs, spotsSearchArgs, streakNow, themeMedalsWon, totals, unlock, ytEarned, ytNeed, type Achievement, type Ctx,
   type Facts, type GameEvent, type MedalLevel, type PlusStatus, type RankInfo, type Spot, type State, type Streak, type Totals, type Venue,
 } from "@dehors/core";
 import { auth, edge, loadVenues, rpc } from "./api";
@@ -49,6 +49,8 @@ export type Toast =
   | { kind: "rank"; title: string }
   /** Nouvelle médaille d'une collection (title : l'album, ou la ville pour toute sa collection). */
   | { kind: "medal"; level: MedalLevel; title: string; icon: string; city: string; k: string }
+  /** Nouvelle médaille d'une collection par thème (Stades de légende, Saveurs de France…). */
+  | { kind: "theme"; level: MedalLevel; title: string; icon: string; k: string }
   /** Ville faite à 100 % : le titre « Légende de… ». */
   | { kind: "legend"; city: string }
   | { kind: "info"; text: string; error?: boolean };
@@ -246,10 +248,13 @@ export function GameProvider({ children }: { children: ReactNode }) {
     const out: Toast[] = events.map((e) => (e.type === "earned" ? { kind: "earned", a: e.a } : { kind: "unlock", a: e.a }));
     const unlocked = events.filter((e) => e.type === "unlock");
     if (unlocked.length) sync.current.lastUnlock = { t: unlocked[unlocked.length - 1].a.title, at: ctx.now };
-    const rk = rankInfo(totals(catalog(ctx), ctx).pts);
+    const L = catalog(ctx), rk = rankInfo(totals(L, ctx).pts);
     if (S.current.rankSeen != null && rk.i > S.current.rankSeen && out.length) out.push({ kind: "rank", title: rk.cur[1] });
     S.current.rankSeen = rk.i;
     out.push(...medalNews(Object.keys(cityMem.current), true));
+    // Les collections par thème qui passent une médaille grâce à ce qui vient d'être débloqué
+    themeMedalsWon(unlocked.map((e) => e.a.id), byIdOf(L), S.current)
+      .forEach((al) => out.push({ kind: "theme", level: al.medal, title: al.title, icon: al.icon, k: al.k }));
     if (out.length) { push(out); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {}); }
     saveLocal();
     bump();

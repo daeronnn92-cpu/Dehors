@@ -23,8 +23,8 @@ Les règles du jeu viennent de `../core` (`@dehors/core`), testées contre le co
 | `src/app/(tabs)/carte.tsx` | Carte (Plans d'Apple sur iPhone) avec recherche, filtres et fiche rapide |
 | `src/components/map.tsx`, `map.web.tsx` | La carte (react-native-maps) ; sur le web, un encadré la remplace car elle n'y fonctionne pas |
 | `src/app/(tabs)/hauts-faits.tsx` | Tous les hauts faits par catégorie ; appui long pour valider sur l'honneur |
-| `src/app/(tabs)/profil.tsx` | Profil, personnalisation, vitrine, tes collections de villes, liens vers le classement (avec tes points prouvés), Ma liste, ta chaîne YouTube, le rappel du soir et le compte |
-| `src/app/collection.tsx` | Collection d'une ville : albums par thème, médailles, Légende, ce qui reste à faire du plus proche au plus loin |
+| `src/app/(tabs)/profil.tsx` | Profil, personnalisation, vitrine, tes collections (par thème, puis tes villes), liens vers le classement (avec tes points prouvés), Ma liste, ta chaîne YouTube, le rappel du soir et le compte |
+| `src/app/collection.tsx` | Collection d'une ville (albums par thème, médailles, Légende) ou collection par thème (Stades de légende, Saveurs de France…) : ce qui reste à faire du plus proche au plus loin |
 | `src/app/fiche/[id].tsx` | Fiche d'un lieu : photos créditées, mission (3 validations sur l'honneur par jour), résumé Wikipédia, mini-carte, itinéraire |
 | `src/app/youtube.tsx` | Ta chaîne YouTube : « Relier avec Google » (connexion dans le navigateur du téléphone, retour dans l'app par `dehors://` ou `exp://`), ou lien de la chaîne et code à mettre dans sa description ; paliers d'abonnés |
 | `src/app/classement.tsx`, `liste.tsx`, `compte.tsx` | Classement (seulement les hauts faits prouvés, rang sur tous les points), Ma liste, code de récupération |
