@@ -15,6 +15,24 @@ const STOP = new Set(
     "l la le les leur lui ma mes moi mon n ne nous on ou par plus pour qu que quoi qui s sa se ses son sur t ta te tes ton tu un une veux vos votre vous y").split(" "),
 );
 
+/** Les autres mots d'une catégorie, en plus de son nom (« Bien-être », « Rencontres »…). */
+const CAT_WORDS: Record<string, string[]> = {
+  voyage: ["explorer", "exploration", "voyage", "voyages", "voyager", "villes"],
+  nature: ["nature", "plein air"],
+  food: ["food", "nourriture", "manger", "gastronomie", "bouffe"],
+  culture: ["culture", "culturel", "culturelle", "art", "arts"],
+  social: ["rencontres", "rencontre", "social", "amis", "potes"],
+  sport: ["sport", "sports", "sportif", "sportive"],
+  mental: ["bien-être", "mental", "zen", "détente", "santé mentale"],
+  defis: ["défis", "défi", "challenge", "challenges"],
+  carriere: ["carrière", "travail", "boulot", "job"],
+  createurs: ["créateurs", "créateur", "réseaux sociaux"],
+  argent: ["argent", "finance", "finances", "épargne"],
+  luxe: ["luxe"],
+  secrets: ["secrets", "secret"],
+  saison: ["saison", "saisons"],
+};
+
 /**
  * Les mots d'une même famille, rangés sous une même clé. Seulement des mots sans double sens dans le jeu :
  * « marche » (le marché, les marches) et « courses » (faire ses courses) restent à part.
@@ -144,31 +162,45 @@ export function achSearch(L: Achievement[], visible: (a: Achievement) => boolean
       const top = loose.reduce((m, s) => Math.max(m, s.score), 0);
       out = loose.filter((s) => s.score >= top * 0.4);
     }
-    const list = out
-      .sort((x, y) => x.tier - y.tier || y.score - x.score || (x.a.tier || 0) - (y.a.tier || 0))
-      .map((s) => s.a);
+    const ranked = out.sort((x, y) => x.tier - y.tier || y.score - x.score || (x.a.tier || 0) - (y.a.tier || 0));
+    const qn = toks.map((t) => t.raw).join(" ");
+    const same = (w: string) => searchWords(w).join(" ") === qn;
 
-    // Ce qu'on peut faire dans un endroit : ses villes, leurs lieux mythiques et leurs spécialités
-    const more: string[] = [];
+    // Un endroit ou une catégorie tapés en entier passent devant : ce qu'on peut y faire
+    const lead: string[] = [];
     const place = (city: string) => {
       const c = cityByName(city);
-      if (c) more.push("ville:" + c[0], ...citySites(c), ...cityLocal(c));
+      if (c) lead.push("ville:" + c[0], ...citySites(c), ...cityLocal(c));
     };
-    const qn = toks.map((t) => t.raw).join(" ");
-    REGIONS.filter((r) => [r.name, ...r.words].some((w) => searchWords(w).join(" ") === qn)).forEach((r) => {
+    const regions = REGIONS.filter((r) => [r.name, ...r.words].some(same));
+    regions.forEach((r) => {
+      (r.metas || []).forEach((k) => lead.push("meta:" + k));
       r.cities.forEach(place);
-      (r.sites || []).forEach((k) => { if (SITES.some((x) => x[0] === k)) more.push("site:" + k); });
+      (r.sites || []).forEach((k) => { if (SITES.some((x) => x[0] === k)) lead.push("site:" + k); });
+      // Un continent ou un groupe de pays : chaque pays, avec ses villes s'ils sont peu nombreux, sinon sa grande ville
+      const per = (r.countries || []).length <= 5 ? 6 : 1;
+      (r.countries || []).forEach((n) => {
+        lead.push("pays:" + n);
+        CITIES.filter((c) => c[1] === n).slice(0, per).forEach((c) => (per > 1 ? place(c[0]) : lead.push("ville:" + c[0])));
+      });
     });
     // Un pays tapé en entier : ses grandes villes (les premières de la liste)
-    list.filter((a) => a.id.startsWith("pays:") && searchWords(a.title).join(" ") === qn)
-      .forEach((a) => CITIES.filter((c) => c[1] === a.id.slice(5)).slice(0, 12).forEach((c) => place(c[0])));
-    // Un grand accomplissement trouvé : ses étapes
-    out.filter((s) => s.tier === 0 && s.a.crit).forEach((s) => more.push(...(s.a.crit || [])));
+    const country = ranked.find((x) => x.a.id.startsWith("pays:") && same(x.a.title))?.a;
+    if (country) CITIES.filter((c) => c[1] === country.id.slice(5)).slice(0, 12).forEach((c) => place(c[0]));
+    // Une catégorie (« sport », « bien-être », « rencontres »…) : tous ses hauts faits, des plus faciles aux plus durs
+    const cat = CATS.find((c) => [c.id, c.label, ...(CAT_WORDS[c.id] || [])].some(same));
+    if (cat) docs.filter((d) => d.a.cat === cat.id).sort((x, y) => (x.a.tier || 0) - (y.a.tier || 0)).forEach((d) => lead.push(d.a.id));
 
-    const seenIds = new Set(list.map((a) => a.id));
-    more.forEach((id) => {
+    // Devant tout : le pays et les grands accomplissements qui ont tous les mots, puis l'endroit, puis leurs étapes
+    const top = ranked.filter((x) => x.tier === 0 && (x.a.crit || x.a === country)).map((x) => x.a.id);
+    const steps = ranked.filter((x) => x.tier === 0 && x.a.crit).flatMap((x) => x.a.crit || []);
+    // Après une région ou une catégorie, seulement ce qui a tous les mots (pas toutes les villes de « France » pour « Île-de-France »)
+    const rest = (regions.length || cat ? ranked.filter((x) => x.tier === 0) : ranked).map((x) => x.a.id);
+
+    const taken = new Set<string>(), list: Achievement[] = [];
+    [...top, ...lead, ...steps, ...rest].forEach((id) => {
       const a = shown.get(id);
-      if (a && !seenIds.has(id)) { seenIds.add(id); list.push(a); }
+      if (a && !taken.has(id)) { taken.add(id); list.push(a); }
     });
     return list.slice(0, max);
   };

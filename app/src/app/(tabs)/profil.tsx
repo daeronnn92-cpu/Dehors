@@ -98,7 +98,7 @@ export default function Profil() {
 
       {edit ? (
         <Card style={{ gap: 14 }}>
-          <T w="semibold" size={14} color={C.muted}>AVATAR</T>
+          <T w="semibold" size={14} color={C.muted}>Avatar</T>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
             {AVATARS.map((a) => (
               <Press key={a} onPress={() => setProfile({ avatar: a })} accessibilityLabel={"Avatar " + a}
@@ -107,7 +107,7 @@ export default function Profil() {
               </Press>
             ))}
           </ScrollView>
-          <T w="semibold" size={14} color={C.muted}>COULEUR</T>
+          <T w="semibold" size={14} color={C.muted}>Couleur</T>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
             {COLORS.map(([n, c]) => (
               <Press key={c} onPress={() => setProfile({ color: c })} accessibilityLabel={"Couleur " + n}
@@ -116,7 +116,7 @@ export default function Profil() {
           </ScrollView>
           {titles.length ? (
             <>
-              <T w="semibold" size={14} color={C.muted}>TITRE</T>
+              <T w="semibold" size={14} color={C.muted}>Titre</T>
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
                 <Chip label="Aucun" on={!S.profile.title} onPress={() => setProfile({ title: "" })} />
                 {titles.map(([id, t]) => <Chip key={id} label={t} on={S.profile.title === id} onPress={() => setProfile({ title: id })} />)}

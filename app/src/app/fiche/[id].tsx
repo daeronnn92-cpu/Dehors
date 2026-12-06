@@ -204,12 +204,12 @@ export default function Fiche() {
 
           {album && homeCity ? (
             <CollectionCard level={album.medal} icon={album.k === "tout" ? "city" : album.icon} legend={album.k === "tout" && isLegend}
-              label={album.k === "tout" ? "COLLECTION" : ("Collection " + ofCity(homeCity[0])).toUpperCase()} title={album.k === "tout" ? homeCity[0] : album.title}
+              label={album.k === "tout" ? "Collection" : "Collection " + ofCity(homeCity[0])} title={album.k === "tout" ? homeCity[0] : album.title}
               name={album.k === "tout" ? "Collection " + ofCity(homeCity[0]) : album.title + ", collection " + ofCity(homeCity[0])}
               got={album.got} total={album.items.length} onPress={() => openCollection(homeCity[0], album.k === "tout" ? undefined : album.k)} />
           ) : null}
           {themes.map((al) => (
-            <CollectionCard key={al.k} level={al.medal} icon={al.icon} label="COLLECTION PAR THÈME" title={al.title} name={"Collection " + al.title}
+            <CollectionCard key={al.k} level={al.medal} icon={al.icon} label="Collection par thème" title={al.title} name={"Collection " + al.title}
               got={al.got} total={al.items.length} onPress={() => openTheme(al.k)} />
           ))}
 

@@ -134,3 +134,30 @@ describe("achSearch : les idées proposées quand rien ne sort donnent toujours 
     expect(search(q).length).toBeGreaterThan(0);
   });
 });
+
+describe("achSearch : toutes les régions, les continents et les catégories", () => {
+  const { search } = setup();
+  it("« Île-de-France » : Paris, Versailles et leurs lieux d'abord, pas toutes les villes de France", () => {
+    const r = ids(search("Île-de-France"));
+    for (const id of ["meta:parisien", "ville:Paris", "ville:Versailles", "site:eiffel", "site:louvre", "site:versailles"]) expect(r).toContain(id);
+    expect(r).not.toContain("ville:Lyon");
+    expect(r.indexOf("ville:Paris")).toBeLessThan(5);
+  });
+  it("une région à l'étranger : « Toscane », « Écosse »", () => {
+    expect(ids(search("Toscane"))).toEqual(expect.arrayContaining(["ville:Florence", "ville:Pise", "site:pise"]));
+    expect(ids(search("écosse"))).toContain("ville:Édimbourg");
+  });
+  it("un continent ou un groupe de pays : ses pays et leurs villes", () => {
+    const asie = ids(search("asie"));
+    for (const id of ["pays:Japon", "ville:Tokyo", "pays:Thaïlande"]) expect(asie).toContain(id);
+    const sc = ids(search("Scandinavie"));
+    for (const id of ["meta:nordique", "pays:Norvège", "ville:Oslo", "ville:Bergen"]) expect(sc).toContain(id);
+  });
+  it("une catégorie : tous ses hauts faits, des plus faciles aux plus durs", () => {
+    const sport = search("sport");
+    expect(sport.length).toBeGreaterThan(60);
+    expect(sport.slice(0, 20).every((a) => a.cat === "sport")).toBe(true);
+    expect(search("bien-être")[0].cat).toBe("mental");
+    expect(ids(search("rencontres"))).toContain("honneur:social:inconnu");
+  });
+});

@@ -70,7 +70,7 @@ export default function Collection() {
             <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
               <CollectionMedal level={album.medal} icon={whole ? "city" : album.icon} legend={whole && legend} size={60} />
               <View style={{ flex: 1, gap: 2 }}>
-                <T size={13} w="semibold" color={C.muted}>{th ? "COLLECTION PAR THÈME" : whole ? "TOUTE LA COLLECTION" : "ALBUM"}</T>
+                <T size={13} w="semibold" color={C.muted}>{th ? "Collection par thème" : whole ? "Toute la collection" : "Album"}</T>
                 <T w="bold" size={20} numberOfLines={2}>{whole ? c![0] : album.title}</T>
                 <T size={14} color={C.muted}>{album.got} / {album.items.length} faits{album.medal ? " · médaille " + MEDAL_OF[album.medal] : ""}</T>
               </View>

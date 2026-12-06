@@ -1,7 +1,9 @@
-// Les régions, pour chercher « Normandie », « Côte d'Azur » ou « Pays basque » et trouver tout ce qu'on peut y faire.
-// Règle propre à l'app. Chaque région : son nom, ce qu'on tape pour la trouver, ses villes (noms de CITIES)
-// et, au besoin, des lieux mythiques loin de ses villes (le Pont du Gard, Chambord…).
-export interface Region { name: string; words: string[]; cities: string[]; sites?: string[] }
+// Les régions, pour chercher « Normandie », « Toscane », « Scandinavie » ou « Asie » et trouver tout ce qu'on peut y faire.
+// Règle propre à l'app. Chaque région : son nom, ce qu'on tape pour la trouver, ses villes (noms de CITIES),
+// au besoin des lieux mythiques loin de ses villes (le Pont du Gard, Chambord…), ou des pays entiers (continents, groupes de pays).
+import { EU } from "./data";
+
+export interface Region { name: string; words: string[]; cities: string[]; sites?: string[]; countries?: string[]; metas?: string[] }
 
 export const REGIONS: Region[] = [
   { name: "Normandie", words: ["normandie", "normand", "normande"], cities: ["Rouen", "Caen", "Le Havre", "Deauville", "Honfleur", "Étretat", "Le Mont-Saint-Michel"] },
@@ -20,7 +22,7 @@ export const REGIONS: Region[] = [
     cities: ["Lyon", "Grenoble", "Saint-Étienne", "Clermont-Ferrand", "Annecy", "Chamonix"] },
   { name: "Auvergne", words: ["auvergne", "auvergnat"], cities: ["Clermont-Ferrand"] },
   { name: "Alpes", words: ["alpes", "savoie", "haute savoie", "alpes francaises"], cities: ["Grenoble", "Annecy", "Chamonix"], sites: ["alpedhuez"] },
-  { name: "Île-de-France", words: ["ile de france", "idf", "region parisienne"], cities: ["Paris", "Versailles"] },
+  { name: "Île-de-France", words: ["ile de france", "idf", "region parisienne"], cities: ["Paris", "Versailles"], metas: ["parisien"] },
   { name: "Hauts-de-France", words: ["hauts de france", "nord", "nord pas de calais", "picardie"], cities: ["Lille", "Amiens", "Calais", "Dunkerque"] },
   { name: "Grand Est", words: ["grand est"], cities: ["Strasbourg", "Reims", "Metz", "Nancy", "Colmar", "Mulhouse", "Troyes"] },
   { name: "Alsace", words: ["alsace", "alsacien", "alsacienne"], cities: ["Strasbourg", "Colmar", "Mulhouse"] },
@@ -39,4 +41,49 @@ export const REGIONS: Region[] = [
   { name: "Guyane", words: ["guyane"], cities: ["Cayenne"] },
   { name: "Nouvelle-Calédonie", words: ["nouvelle caledonie", "caledonie"], cities: ["Nouméa"] },
   { name: "Polynésie", words: ["polynesie", "tahiti"], cities: ["Papeete"] },
+
+  // Ailleurs en Europe et dans le monde
+  { name: "Toscane", words: ["toscane", "tuscany"], cities: ["Florence", "Pise", "Sienne", "Lucques", "San Gimignano"] },
+  { name: "Sicile", words: ["sicile"], cities: ["Palerme", "Catane", "Taormine"] },
+  { name: "Côte amalfitaine", words: ["cote amalfitaine", "amalfitaine", "campanie"], cities: ["Naples", "Amalfi", "Positano", "Sorrente", "Capri", "Pompéi"] },
+  { name: "Lacs italiens", words: ["lacs italiens", "lombardie", "lac de come", "lac de garde"], cities: ["Milan", "Côme", "Bergame", "Sirmione"] },
+  { name: "Vénétie", words: ["venetie"], cities: ["Venise", "Vérone"] },
+  { name: "Ligurie", words: ["ligurie"], cities: ["Gênes", "Cinque Terre"] },
+  { name: "Sardaigne", words: ["sardaigne"], cities: ["Cagliari"] },
+  { name: "Pouilles", words: ["pouilles"], cities: ["Bari"] },
+  { name: "Andalousie", words: ["andalousie"], cities: ["Séville", "Malaga", "Grenade", "Cordoue", "Cadix", "Ronda", "Marbella"] },
+  { name: "Catalogne", words: ["catalogne"], cities: ["Barcelone", "Gérone", "Tarragone"] },
+  { name: "Baléares", words: ["baleares", "iles baleares", "majorque"], cities: ["Ibiza", "Palma"] },
+  { name: "Algarve", words: ["algarve"], cities: ["Faro", "Lagos", "Albufeira"] },
+  { name: "Angleterre", words: ["angleterre", "england"], cities: ["Londres", "Manchester", "Liverpool", "Oxford", "Cambridge", "Bath", "York", "Brighton", "Windsor"] },
+  { name: "Écosse", words: ["ecosse", "scotland"], cities: ["Édimbourg", "Glasgow"] },
+  { name: "Pays de Galles", words: ["pays de galles"], cities: ["Cardiff"] },
+  { name: "Bavière", words: ["baviere"], cities: ["Munich", "Füssen", "Nuremberg", "Rothenburg ob der Tauber"] },
+  { name: "Tyrol", words: ["tyrol"], cities: ["Innsbruck", "Kitzbühel"] },
+  { name: "Alpes suisses", words: ["alpes suisses"], cities: ["Zermatt", "Interlaken", "Saint-Moritz", "Lucerne"] },
+  { name: "Îles grecques", words: ["iles grecques", "ile grecque"], cities: ["Santorin", "Mykonos", "Corfou", "Rhodes", "Héraklion", "La Canée"] },
+  { name: "Cyclades", words: ["cyclades"], cities: ["Santorin", "Mykonos"] },
+  { name: "Crète", words: ["crete"], cities: ["Héraklion", "La Canée"] },
+  { name: "Dalmatie", words: ["dalmatie"], cities: ["Dubrovnik", "Split", "Zadar", "Hvar"] },
+  { name: "Laponie", words: ["laponie"], cities: ["Rovaniemi", "Tromsø"] },
+  { name: "Fjords", words: ["fjords", "fjord"], cities: ["Bergen", "Geiranger", "Stavanger"], sites: ["geiranger"] },
+  { name: "Californie", words: ["californie", "california"], cities: ["Los Angeles", "San Francisco"] },
+  { name: "Ouest américain", words: ["ouest americain", "far west", "nevada"], cities: ["Los Angeles", "San Francisco", "Las Vegas"], sites: ["grandcanyon"] },
+  { name: "Floride", words: ["floride"], cities: ["Miami"] },
+
+  // Continents et groupes de pays
+  { name: "Europe", words: ["europe"], cities: [], countries: EU.slice(), metas: ["capitales"] },
+  { name: "Asie", words: ["asie"], cities: [], countries: ["Japon", "Chine", "Corée du Sud", "Thaïlande", "Indonésie", "Singapour", "Inde", "Maldives", "Émirats arabes unis", "Qatar", "Turquie"] },
+  { name: "Afrique", words: ["afrique"], cities: [], countries: ["Maroc", "Tunisie", "Algérie", "Égypte", "Sénégal", "Côte d'Ivoire", "Afrique du Sud"] },
+  { name: "Amérique", words: ["amerique", "ameriques"], cities: [], countries: ["États-Unis", "Canada", "Mexique", "Brésil", "Argentine"] },
+  { name: "Amérique du Nord", words: ["amerique du nord"], cities: [], countries: ["États-Unis", "Canada", "Mexique"] },
+  { name: "Amérique latine", words: ["amerique latine", "amerique du sud"], cities: [], countries: ["Mexique", "Brésil", "Argentine"] },
+  { name: "Océanie", words: ["oceanie"], cities: ["Nouméa", "Papeete"], countries: ["Australie"] },
+  { name: "Moyen-Orient", words: ["moyen orient"], cities: [], countries: ["Émirats arabes unis", "Qatar", "Turquie"] },
+  { name: "Maghreb", words: ["maghreb"], cities: [], countries: ["Maroc", "Tunisie", "Algérie"] },
+  { name: "Scandinavie", words: ["scandinavie", "pays scandinaves"], cities: [], countries: ["Danemark", "Suède", "Norvège"], metas: ["nordique"] },
+  { name: "Pays nordiques", words: ["pays nordiques", "nordique", "nordiques"], cities: [], countries: ["Danemark", "Suède", "Norvège", "Finlande", "Islande"], metas: ["nordique"] },
+  { name: "Pays baltes", words: ["pays baltes", "baltes", "baltique"], cities: [], countries: ["Estonie", "Lettonie", "Lituanie"] },
+  { name: "Balkans", words: ["balkans"], cities: [], countries: ["Croatie", "Slovénie", "Serbie", "Monténégro", "Bosnie-Herzégovine", "Albanie", "Macédoine du Nord", "Bulgarie"] },
+  { name: "Benelux", words: ["benelux"], cities: [], countries: ["Belgique", "Pays-Bas", "Luxembourg"] },
 ];

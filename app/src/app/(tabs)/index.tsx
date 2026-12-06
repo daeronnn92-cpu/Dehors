@@ -47,7 +47,10 @@ function useDailySkip(day: string): [number, () => void] {
   return [skip, next];
 }
 
-/** Le défi du jour : un geste simple, faisable aujourd'hui, à valider en gardant le doigt appuyé. */
+/**
+ * Le défi du jour : un haut fait simple, faisable aujourd'hui, à valider en gardant le doigt appuyé.
+ * Le défi, c'est ce qu'on fait ; une fois relevé, c'est un haut fait gagné, avec ses points.
+ */
 function DailyCard() {
   const { L, S, ctx, honor, honorLeft } = useGame();
   const [skip, nextSkip] = useDailySkip(dayKey(ctx.now));
@@ -72,55 +75,53 @@ function DailyCard() {
 
   return (
     <Animated.View style={{ transform: [{ scale: pop }] }}>
-      <View style={{ backgroundColor: col, borderRadius: 28, padding: 18, gap: 14 }}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-          <T size={12} w="bold" color={INK2} style={{ flex: 1, letterSpacing: 0.8 }}>{done ? "DÉFI RÉUSSI" : "DÉFI DU JOUR"}</T>
-          <View style={{ height: 28, paddingHorizontal: 11, borderRadius: 14, backgroundColor: "rgba(10,10,10,0.88)", justifyContent: "center" }}>
-            <T w="bold" size={13} color={col}>+{a.pts} pts</T>
+      <Card style={{ gap: 14 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+          <Icon name={done ? "check" : "target"} size={20} color={col} stroke={done ? 2.6 : 2} />
+          <T w="bold" size={16} style={{ flex: 1 }}>{done ? "Haut fait gagné" : "Défi du jour"}</T>
+          <View style={{ height: 28, paddingHorizontal: 11, borderRadius: 14, backgroundColor: col, justifyContent: "center" }}>
+            <T w="bold" size={13} color={C.on}>+{a.pts} pts</T>
           </View>
           <Press onPress={share} hitSlop={8} accessibilityRole="button" accessibilityLabel={done ? "Partager ma réussite" : "Partager le défi avec un ami"}
-            style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: "rgba(10,10,10,0.1)", alignItems: "center", justifyContent: "center" }}>
-            <Icon name="share" size={17} color={C.on} stroke={2.2} />
+            style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: C.s2, alignItems: "center", justifyContent: "center" }}>
+            <Icon name="share" size={17} color={C.ink} stroke={2.2} />
           </Press>
         </View>
 
         <Press onPress={() => openFiche(a.id)} accessibilityRole="button" accessibilityLabel={"Défi du jour : " + a.title + ". " + a.desc}
           style={{ flexDirection: "row", gap: 14, alignItems: "center" }}>
-          <View style={{ width: 68, height: 68, borderRadius: 22, backgroundColor: "rgba(10,10,10,0.1)", alignItems: "center", justifyContent: "center" }}>
-            {done ? <Icon name="check" size={36} color={C.on} stroke={3} /> : <Glyph name={iconKey(a)} size={40} color={C.on} bg={col} />}
+          <View style={{ width: 64, height: 64, borderRadius: 20, backgroundColor: col, alignItems: "center", justifyContent: "center" }}>
+            {done ? <Icon name="check" size={34} color={C.on} stroke={3} /> : <Glyph name={iconKey(a)} size={38} color={C.on} bg={col} />}
           </View>
           <View style={{ flex: 1, gap: 3 }}>
-            <T w="black" size={25} color={C.on} style={{ letterSpacing: -0.5, lineHeight: 29 }} numberOfLines={2}>{a.title}</T>
-            <T size={15} color={INK2} style={{ lineHeight: 20 }} numberOfLines={3}>{a.desc}</T>
+            <T w="black" size={24} style={{ letterSpacing: -0.4, lineHeight: 28 }} numberOfLines={2}>{a.title}</T>
+            <T size={15} color={C.muted} style={{ lineHeight: 20 }} numberOfLines={3}>{a.desc}</T>
           </View>
         </Press>
 
         {done ? (
           <>
-            <T size={15} w="semibold" color={C.on} style={{ lineHeight: 21 }}>Bien joué ! Le prochain défi arrive demain. D&apos;ici là, défie un ami de le relever aussi.</T>
-            <Press onPress={share} accessibilityRole="button"
-              style={{ height: 54, borderRadius: 18, backgroundColor: "rgba(10,10,10,0.9)", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10 }}>
-              <Icon name="share" size={19} color={C.ink} stroke={2.2} />
-              <T w="bold" size={16}>Défier un ami</T>
-            </Press>
+            <T size={15} color={C.ink2} style={{ lineHeight: 21 }}>Bien joué ! Le prochain défi arrive demain. D&apos;ici là, défie un ami de le relever aussi.</T>
+            <Button kind="dark" label="Défier un ami" icon="share" onPress={share} />
           </>
         ) : (
           <>
-            <HoldButton label={honorLeft ? "Fait ? Maintiens pour valider" : "Reviens demain pour le valider"} disabled={!honorLeft} onDone={win} />
+            <HoldButton label={honorLeft ? "Fait ? Maintiens pour valider" : "Reviens demain pour le valider"} disabled={!honorLeft} onDone={win}
+              base={C.s2} fill={col} />
             <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
               {skip < REROLLS ? (
                 <Press onPress={nextSkip} hitSlop={10} accessibilityRole="button" accessibilityHint={"Encore " + (REROLLS - skip) + " fois aujourd'hui"}>
-                  <T w="semibold" size={14} color={INK2}>Pas pour moi : un autre</T>
+                  <T w="semibold" size={14} color={C.muted}>Pas pour moi : un autre</T>
                 </Press>
-              ) : <T size={14} color={INK2}>Celui-ci, c&apos;est le bon</T>}
+              ) : <T size={14} color={C.muted}>Celui-ci, c&apos;est le bon</T>}
               <Press onPress={share} hitSlop={10} accessibilityRole="button">
-                <T w="bold" size={14} color={C.on}>Défier un ami</T>
+                <T w="semibold" size={14} color={C.lemon}>Défier un ami</T>
               </Press>
             </View>
           </>
         )}
-      </View>
-      <Burst play={burst} />
+      </Card>
+      <Burst play={burst} colors={[col, C.lemon, "#FFFFFF"]} />
     </Animated.View>
   );
 }

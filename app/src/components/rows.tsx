@@ -83,17 +83,17 @@ function ToastBody({ t }: { t: Toast }) {
     return (<><Icon name={t.error ? "alert" : "compass"} color={t.error ? C.err : C.lemon} /><T w="medium" size={14} style={{ flex: 1 }}>{t.text}</T></>);
   if (t.kind === "rank")
     return (<><View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: C.lemon, alignItems: "center", justifyContent: "center" }}><Icon name="crown" color={C.on} /></View>
-      <View style={{ flex: 1 }}><T size={12} color={C.lemon} w="semibold">NOUVEAU RANG</T><T w="bold" size={17}>{t.title}</T></View></>);
+      <View style={{ flex: 1 }}><T size={12} color={C.lemon} w="semibold">Nouveau rang</T><T w="bold" size={17}>{t.title}</T></View></>);
   if (t.kind === "medal" || t.kind === "theme")
     return (<><CollectionMedal level={t.level} icon={t.icon} />
       <View style={{ flex: 1 }}>
-        <T size={12} color={MEDAL_COLORS[t.level]} w="semibold">{["", "MÉDAILLE DE BRONZE", "MÉDAILLE D'ARGENT", "MÉDAILLE D'OR"][t.level]}</T>
+        <T size={12} color={MEDAL_COLORS[t.level]} w="semibold">{["", "Médaille de bronze", "Médaille d'argent", "Médaille d'or"][t.level]}</T>
         <T w="bold" size={16} numberOfLines={1}>{t.kind === "theme" ? t.title : t.title === t.city ? "Collection " + ofCity(t.city) : t.title + " · " + t.city}</T>
       </View></>);
   if (t.kind === "legend")
     return (<><CollectionMedal level={3} icon="crown" legend />
       <View style={{ flex: 1 }}>
-        <T size={12} color={MEDAL_COLORS[3]} w="semibold">{("Tu as tout fait " + atCity(t.city)).toUpperCase()}</T>
+        <T size={12} color={MEDAL_COLORS[3]} w="semibold">{"Tu as tout fait " + atCity(t.city)}</T>
         <T w="bold" size={16} numberOfLines={1}>{legendTitle(t.city)}</T>
         <T size={12} color={C.muted}>Nouveau titre, à choisir dans ton profil</T>
       </View></>);
@@ -102,7 +102,7 @@ function ToastBody({ t }: { t: Toast }) {
     <>
       <Medal a={a} />
       <View style={{ flex: 1 }}>
-        <T size={12} color={C.lemon} w="semibold">{t.kind === "earned" ? "RÉCOMPENSE DEHORS+ EN ATTENTE" : "HAUT FAIT DÉBLOQUÉ"}</T>
+        <T size={12} color={C.lemon} w="semibold">{t.kind === "earned" ? "Récompense Dehors+ en attente" : "Haut fait débloqué"}</T>
         <T w="bold" size={16} numberOfLines={1}>{a.title}</T>
       </View>
       <T w="bold" size={15} color={C.lemon}>+{a.pts}</T>

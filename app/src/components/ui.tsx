@@ -149,8 +149,10 @@ export function Chip({ label, on, onPress, bg = "rgba(18,18,18,0.96)" }: { label
  * Un bouton à maintenir : le jaune se remplit sous le doigt, puis c'est validé, avec un retour haptique.
  * Pour valider sur l'honneur sans le faire par erreur. VoiceOver le valide d'un double toucher.
  */
-export function HoldButton({ label, holding = "Garde le doigt…", onDone, disabled, ms = 850, style }: {
+export function HoldButton({ label, holding = "Garde le doigt…", onDone, disabled, ms = 850, style, base = "rgba(10,10,10,0.9)", fill = C.lemon }: {
   label: string; holding?: string; onDone: () => void; disabled?: boolean; ms?: number; style?: StyleProp<ViewStyle>;
+  /** Le fond du bouton, puis la couleur qui le remplit sous le doigt (claire : le texte passe en noir). */
+  base?: string; fill?: string;
 }) {
   const [w, setW] = useState(0);
   const [on, setOn] = useState(false);
@@ -184,11 +186,11 @@ export function HoldButton({ label, holding = "Garde le doigt…", onDone, disab
     <Pressable onPressIn={start} onPressOut={stop} disabled={disabled} onLayout={(e) => setW(e.nativeEvent.layout.width)}
       accessibilityRole="button" accessibilityLabel={label} accessibilityHint="Garde le doigt appuyé pour valider" accessibilityState={{ disabled }}
       accessibilityActions={[{ name: "activate" }]} onAccessibilityAction={(e) => { if (e.nativeEvent.actionName === "activate" && !disabled) onDone(); }}
-      style={[{ height: 58, borderRadius: 18, backgroundColor: "rgba(10,10,10,0.9)", overflow: "hidden", opacity: disabled ? 0.55 : 1 }, style]}>
+      style={[{ height: 58, borderRadius: 18, backgroundColor: base, overflow: "hidden", opacity: disabled ? 0.55 : 1 }, style]}>
       {content(C.ink)}
       {/* Le jaune qui avance, avec le même texte en noir dessus */}
       <Animated.View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
-        style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: w, overflow: "hidden", backgroundColor: C.lemon,
+        style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: w, overflow: "hidden", backgroundColor: fill,
         transform: [{ translateX: p.interpolate({ inputRange: [0, 1], outputRange: [-w, 0] }) }] }}>
         <Animated.View style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: w, transform: [{ translateX: p.interpolate({ inputRange: [0, 1], outputRange: [w, 0] }) }] }}>
           {content(C.on)}

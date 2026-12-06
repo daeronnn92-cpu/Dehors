@@ -165,7 +165,7 @@ export default function HautsFaits() {
             <T size={15} color={C.ink2} style={{ lineHeight: 21 }}>Tu en as envie ? Garde l&apos;idée dans ta liste : tu la cocheras quand ce sera fait.</T>
             <Button label={"Ajouter « " + q.trim().slice(0, 40) + " » à mes idées"} icon="plus"
               onPress={() => { if (addIdea(q.trim())) say("Ajouté à ta liste : « " + q.trim() + " »"); else say("C'est déjà dans ta liste.", true); }} />
-            <T size={13} w="semibold" color={C.muted}>OU ESSAIE</T>
+            <T size={13} w="semibold" color={C.muted}>Ou essaie</T>
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
               {IDEAS.map((w) => <Chip key={w} label={w} bg={C.s3} onPress={() => onQ(w)} />)}
             </View>
