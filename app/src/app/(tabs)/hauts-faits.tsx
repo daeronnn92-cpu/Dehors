@@ -1,9 +1,9 @@
 // Les hauts faits, rangés comme sur le site : la recherche en haut, les « Presque débloqués », la saison,
-// puis une tuile de couleur par catégorie (les villes sont dans Explorer).
+// puis ta liste de rêves et une tuile de couleur par catégorie (les villes sont dans Explorer).
 // La recherche comprend une phrase (« courir 10 kilomètres ») ; une fois effacée, les catégories reviennent.
 // Appui long sur un haut fait « sur l'honneur » pour le valider.
-import { achSearch, almostDone, CAT_COL, CAT_ICON, CATS, daysLeft, fmt, seasonInfo, SEASON_SVG, type Achievement } from "@dehors/core";
-import { useLocalSearchParams } from "expo-router";
+import { achSearch, almostDone, CAT_COL, CAT_ICON, CATS, daysLeft, dreamsTitle, fmt, listStats, seasonInfo, SEASON_SVG, type Achievement } from "@dehors/core";
+import { router, useLocalSearchParams } from "expo-router";
 import { useMemo, useRef, useState } from "react";
 import { ScrollView, SectionList, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -33,7 +33,7 @@ interface Sub { key: string; title: string; got: number; total: number; data: Ac
 const IDEAS = ["bowling", "musée", "Normandie", "courir", "pique-nique", "karaoké", "Italie", "plage"];
 
 export default function HautsFaits() {
-  const { L, F: facts, S, T: tot, ctx, honor, addIdea, say } = useGame();
+  const { L, F: facts, S, T: tot, ctx, byId, honor, addIdea, say } = useGame();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const kb = useKeyboard();
@@ -64,6 +64,7 @@ export default function HautsFaits() {
   }, [L, S, ctx.seasonPlusOK]); // eslint-disable-line react-hooks/exhaustive-deps
   // Les hauts faits commencés les plus avancés, comme sur l'accueil du site
   const almost = useMemo(() => almostDone(L, S, facts), [L, S, facts]);
+  const dreams = listStats(S, byId);
 
   /* ---------- La recherche : tous les hauts faits visibles, sans dévoiler les secrets ---------- */
   const search = useMemo(() => achSearch(L, (a) => vis(a) && !(a.hidden && !S.unlocked[a.id])), [L, S]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -260,6 +261,14 @@ export default function HautsFaits() {
           </Press>
         ) : null}
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
+          {/* Ta liste de rêves, en premier : ce que toi, tu as envie de faire */}
+          <Press onPress={() => router.push("/liste")} accessibilityRole="button"
+            accessibilityLabel={dreamsTitle(S) + (dreams.total ? ", " + dreams.done + " sur " + dreams.total + " faits" : ", vide pour l'instant")}
+            style={{ width: tileW, height: Math.max(132, tileW * 0.9), borderRadius: 30, paddingTop: 16, paddingHorizontal: 16, paddingBottom: 18, backgroundColor: C.s1, borderWidth: 1.5, borderColor: C.lemon, justifyContent: "space-between" }}>
+            <T w="semibold" size={17} numberOfLines={2}>{dreamsTitle(S)}</T>
+            <Glyph name="star" size={48} color={C.lemon} bg={C.s1} />
+            <T w="bold" size={13} color={C.muted} style={{ position: "absolute", right: 16, bottom: 18 }}>{dreams.total ? dreams.done + "/" + dreams.total : "Écris-en un"}</T>
+          </Press>
           {tiles.map((c) => {
             const col = CAT_COL[c.id] || CAT_COL.secrets;
             return (

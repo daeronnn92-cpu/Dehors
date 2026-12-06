@@ -1,6 +1,6 @@
 // La fiche d'un lieu ou d'un haut fait : photos créditées, mission, résumé Wikipédia, mini-carte, et l'itinéraire en bas.
 import {
-  CATS, HONOR_PER_DAY, TIER_NAME, TITLES, atCity, cityByName, cityCollection, fmt, inList, km, fmtDist, legends, ofCity, placeOf, spotAch, themesOf, universe, universeFor, ytNeed,
+  CATS, HONOR_PER_DAY, TIER_NAME, TITLES, atCity, cityByName, cityCollection, fmt, inList, km, fmtDist, legends, ofCity, placeOf, rarity, spotAch, themesOf, universe, universeFor, ytNeed,
   type Achievement, type MedalLevel, type Spot,
 } from "@dehors/core";
 import { router, useLocalSearchParams } from "expo-router";
@@ -13,6 +13,7 @@ import { Bar, Button, Card, CollectionMedal, Icon, Medal, Press, RoundButton, Se
 import { useDaily, useRelever } from "@/lib/daily";
 import { useGame } from "@/lib/game";
 import { directions, openGmaps } from "@/lib/nav";
+import { useRarity } from "@/lib/rarity";
 import { C } from "@/lib/theme";
 import { placeInfo, type PlaceInfo } from "@/lib/wiki";
 
@@ -69,6 +70,8 @@ export default function Fiche() {
   const daily = useDaily();
   const isDaily = !!a && !!daily.a && daily.a.id === a.id && !daily.done;
   const shoot = useRelever(daily.day, () => g.say("Défi du jour relevé ! Ta photo est dans tes souvenirs."));
+  // Combien de joueurs l'ont (« 12 % des joueurs l'ont »)
+  const counts = useRarity(a ? [a.id] : []);
   const place = useMemo(() => (a ? placeOf(a, venues) : null), [a, venues]);
   const [info, setInfo] = useState<PlaceInfo | null>(null);
   const [citySpots, setCitySpots] = useState<Spot[]>([]);
@@ -91,6 +94,8 @@ export default function Fiche() {
   }
 
   const done = !!S.unlocked[a.id], hidden = a.hidden && !done, listed = inList(S, a.id), ytN = ytNeed(a.id);
+  // Les hauts faits de la liste elle-même (Rêveur, Coché !…) ne s'ajoutent pas à la liste
+  const listable = !done && !a.id.startsWith("liste:");
   const last = S.checkins[S.checkins.length - 1];
   const dist = place && last ? km(last.lat, last.lng, place.lat, place.lng) : null;
   const cat = CATS.find((c) => c.id === a.cat);
@@ -111,6 +116,7 @@ export default function Fiche() {
   const steps = (a.crit || []).map((x) => byId[x]).filter((x): x is Achievement => !!x);
   const stepsLeft = steps.filter((x) => !S.unlocked[x.id]).length;
   const pr = !done && a.prog ? a.prog(g.F) : null;
+  const rar = counts && !hidden ? rarity(counts.n[a.id] ?? 0, counts.total, done) : null;
   const stepDist = (x: Achievement) => {
     const p = last ? placeOf(x, venues) : null;
     return p && last ? km(last.lat, last.lng, p.lat, p.lng) : undefined;
@@ -193,6 +199,16 @@ export default function Fiche() {
                 <T w="bold" size={14} color={C.lemon}>{pr[0]} / {pr[1]}</T>
               </View>
             ) : null}
+            {rar ? (
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }} accessible accessibilityLabel={rar.line + (rar.detail ? " " + rar.detail : "")}>
+                <Icon name="people" size={18} color={C.muted} />
+                <T size={14} color={C.ink2} style={{ flex: 1, lineHeight: 19 }}>
+                  {rar.line}{rar.detail ? <T size={13} color={C.muted}>{"  " + rar.detail}</T> : null}
+                </T>
+                {rar.tag ? <Tag label={rar.tag} lemon /> : null}
+              </View>
+            ) : null}
+            {a.id.startsWith("liste:") ? <Button label="Ouvrir ma liste de rêves" icon="star" onPress={() => router.push("/liste")} /> : null}
             {a.honor && !done && ytN ? <Button label={youtube ? "Voir ma chaîne YouTube" : "Relier ma chaîne YouTube"} icon="play" onPress={() => router.push("/youtube")} /> : null}
             {a.honor && !done && !ytN && !isDaily ? <Button label={honorLeft ? "Je l'ai fait" : "Reviens demain"} icon="check" onPress={askHonor} disabled={!honorLeft} /> : null}
             {isDaily ? (
@@ -201,7 +217,7 @@ export default function Fiche() {
             ) : null}
             {isDaily && shoot.fail ? <T size={14} color={C.err} style={{ lineHeight: 20 }}>{shoot.fail}</T> : null}
             {done ? <Button kind="dark" label={onShow ? "Retirer de la vitrine" : "Mettre en vitrine"} icon="star" onPress={toggleShow} /> : null}
-            {!done ? <Button kind="dark" label={listed ? "Dans ta liste de rêves" : "Ajouter à ma liste de rêves"} icon={listed ? "check" : "bookmark"} onPress={() => toggleList(a)} /> : null}
+            {listable ? <Button kind="dark" label={listed ? "Dans ta liste de rêves" : "Ajouter à ma liste de rêves"} icon={listed ? "check" : "bookmark"} onPress={() => toggleList(a)} /> : null}
           </Card>
 
           {steps.length ? (
@@ -259,7 +275,7 @@ export default function Fiche() {
 
       <View style={{ position: "absolute", top: insets.top + 8, left: 16, right: 16, flexDirection: "row", justifyContent: "space-between" }} pointerEvents="box-none">
         <RoundButton icon="back" label="Retour" onPress={() => router.back()} />
-        {!done ? <RoundButton icon={listed ? "check" : "bookmark"} label={listed ? "Retirer de ma liste de rêves" : "Ajouter à ma liste de rêves"} onPress={() => toggleList(a)} /> : null}
+        {listable ? <RoundButton icon={listed ? "check" : "bookmark"} label={listed ? "Retirer de ma liste de rêves" : "Ajouter à ma liste de rêves"} onPress={() => toggleList(a)} /> : null}
       </View>
 
       {place ? (

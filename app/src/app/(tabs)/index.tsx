@@ -1,16 +1,19 @@
-// L'accueil, pour passer à l'action en un coup d'œil : ta série, ton rang, le défi du jour (le même pour tout le monde,
-// relevé en photo, compté à plusieurs, à partager), « Je suis là » et la saison. Plus bas : les hauts faits faciles
-// autour de toi, et de quoi inviter un ami.
+// L'accueil, pour passer à l'action en un coup d'œil : ta série, ton rang, tes derniers hauts faits (un toucher dit
+// quand, comment et combien de joueurs l'ont), le défi du jour (le même pour tout le monde, relevé en photo, compté à
+// plusieurs, à partager), « Je suis là » et la saison. Plus bas : les hauts faits faciles autour de toi, et de quoi
+// inviter un ami.
 import { colOf, daysLeft, easyAround, fmt, fmtDist, iconKey, nearby, seasonInfo, spotAch, streakGoal, SEASON_SVG } from "@dehors/core";
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
-import { ActivityIndicator, Animated, Image, Share, View } from "react-native";
+import { ActivityIndicator, Animated, Image, ScrollView, Share, View } from "react-native";
 import { AchRow, openFiche } from "@/components/rows";
 import { Screen } from "@/components/screen";
+import { AchSheet } from "@/components/sheet";
 import { Bar, Burst, Button, Card, Glyph, Icon, Press, SectionHead, T } from "@/components/ui";
 import { countLine, REROLLS, useDaily, useDailyCount, useRelever } from "@/lib/daily";
 import { useGame } from "@/lib/game";
 import { souvenirUri, useSouvenirs } from "@/lib/photo";
+import { useRarity } from "@/lib/rarity";
 import { reminderAvailable } from "@/lib/reminder";
 import { C } from "@/lib/theme";
 
@@ -133,6 +136,34 @@ function DailyCard() {
   );
 }
 
+/** Tes derniers hauts faits, en médailles, du plus récent au plus ancien. Un toucher ouvre sa carte (AchSheet). */
+function RecentRow({ onOpen }: { onOpen: (id: string) => void }) {
+  const { S, byId, T: tot } = useGame();
+  const recent = Object.entries(S.unlocked).filter(([id]) => byId[id]).sort((x, y) => y[1].at - x[1].at).slice(0, 12).map(([id]) => byId[id]);
+  // La rareté est demandée tout de suite pour toute la rangée : la carte s'ouvre sans attendre
+  useRarity(recent.map((a) => a.id));
+  if (!recent.length) return null;
+  return (
+    <View style={{ gap: 10 }}>
+      <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 10 }}>
+        <T w="bold" size={16} accessibilityRole="header">Tes derniers hauts faits</T>
+        <T size={13} color={C.muted}>{tot.got} en tout</T>
+      </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, marginHorizontal: -20 }} contentContainerStyle={{ gap: 10, paddingHorizontal: 20 }}>
+        {recent.map((a) => {
+          const col = colOf(a)[0];
+          return (
+            <Press key={a.id} onPress={() => onOpen(a.id)} accessibilityRole="button" accessibilityLabel={a.title} accessibilityHint="Quand tu l'as eu, et combien de joueurs l'ont"
+              style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: col, alignItems: "center", justifyContent: "center" }}>
+              <Glyph name={iconKey(a)} size={28} bg={col} />
+            </Press>
+          );
+        })}
+      </ScrollView>
+    </View>
+  );
+}
+
 /** Plus bas sur l'accueil : inviter un ami. */
 function InviteCard() {
   const invite = () => shareText("Je collectionne des hauts faits dans la vraie vie avec Dehors : des villes, des lieux mythiques, un défi par jour… Viens, on sort ! " + LINK);
@@ -216,6 +247,8 @@ export default function Home() {
   const seasonGot = season.filter((a) => S.unlocked[a.id]).length;
   // L'encart du rang prend la couleur choisie dans le profil
   const col = g.publicMe().color;
+  // Le haut fait dont la carte est ouverte
+  const [sheet, setSheet] = useState<string | null>(null);
 
   return (
     <Screen>
@@ -239,6 +272,8 @@ export default function Home() {
           </T>
         </View>
       </Press>
+
+      <RecentRow onOpen={setSheet} />
 
       <DailyCard />
 
@@ -285,6 +320,7 @@ export default function Home() {
       )}
 
       <InviteCard />
+      <AchSheet id={sheet} onClose={() => setSheet(null)} />
     </Screen>
   );
 }

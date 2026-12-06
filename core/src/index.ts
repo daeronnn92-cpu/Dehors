@@ -22,3 +22,4 @@ export * from "./daily";
 export * from "./points";
 export * from "./photo";
 export * from "./dreams";
+export * from "./rarity";

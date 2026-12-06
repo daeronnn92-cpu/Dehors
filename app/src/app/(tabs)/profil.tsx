@@ -1,6 +1,7 @@
-// Ton profil : avatar, rang, chiffres, d'où viennent tes points, vitrine, tes collections (par thème, puis tes villes), le classement, tes souvenirs, ta liste de rêves, ta chaîne YouTube, le rappel et ton compte.
+// Ton profil : avatar, rang, chiffres, d'où viennent tes points, vitrine, tes collections (par thème, puis tes villes), le classement, tes souvenirs, ta chaîne YouTube, le rappel et ton compte.
+// Ta liste de rêves est dans l'onglet Hauts faits, avec ce qu'il y a à faire.
 import {
-  AVATARS, COLORS, allTitles, cityByName, cityCollection, dreamsTitle, fmt, legends, listStats, ofCity, themeCollections, type Achievement, type PointsBreakdown, type Spot,
+  AVATARS, COLORS, allTitles, cityByName, cityCollection, fmt, legends, ofCity, themeCollections, type Achievement, type PointsBreakdown, type Spot,
   type ThemeAlbum,
 } from "@dehors/core";
 import { router } from "expo-router";
@@ -40,6 +41,8 @@ function CityLine({ city, last }: { city: string; last?: boolean }) {
 }
 
 const MEDAL_OF = ["", "de bronze", "d'argent", "d'or"];
+/** La couleur des points bonus (le lilas de la Culture). */
+const BONUS = "#C8B8F6";
 
 /** Une collection par thème, en carte : sa médaille, son nom et où elle en est. */
 function ThemeCard({ al }: { al: ThemeAlbum }) {
@@ -58,32 +61,32 @@ function ThemeCard({ al }: { al: ThemeAlbum }) {
   );
 }
 
-/** D'où viennent tes points : une barre en trois couleurs, puis le détail. Le classement ne garde que les prouvés. */
+/** D'où viennent tes points : trois médailles, comme un tableau des scores (prouvés, sur l'honneur, bonus). */
 function PointsCard({ b }: { b: PointsBreakdown }) {
   const parts = [
-    { label: "Prouvés sur place", v: b.proven, col: C.lemon, sub: [[b.places, "Lieux"], [b.phone, "Téléphone"], [b.more, "Autres"]].filter(([v]) => v).map(([v, l]) => l + " " + fmt(+v)).join(" · ") },
-    { label: "Sur l'honneur", v: b.honor, col: C.honor, sub: b.daily.n ? "Dont " + b.daily.n + (b.daily.n > 1 ? " défis" : " défi") + " du jour : " + fmt(b.daily.pts) + " pts" : "" },
-    { label: "Bonus", v: b.other, col: C.faint, sub: "Liste de rêves, secrets et saison" },
+    { k: "p", icon: "pin", col: C.lemon, v: b.proven, label: "Prouvés", sub: "par GPS ou ton téléphone" },
+    { k: "h", icon: "hand", col: C.honor, v: b.honor, label: "Sur l'honneur", sub: b.daily.n ? "dont " + b.daily.n + (b.daily.n > 1 ? " défis" : " défi") + " du jour" : "ta parole suffit" },
+    { k: "b", icon: "spark", col: BONUS, v: b.other, label: "Bonus", sub: "liste, secrets, saison" },
   ].filter((p) => p.v > 0);
   return (
-    <Card style={{ gap: 14 }}>
+    <Card style={{ gap: 16 }}>
       <T w="bold" size={17} accessibilityRole="header">D&apos;où viennent tes points</T>
-      <View style={{ flexDirection: "row", height: 10, borderRadius: 5, overflow: "hidden", gap: 2 }}>
-        {parts.map((p) => <View key={p.label} style={{ flex: p.v, backgroundColor: p.col }} />)}
-      </View>
-      {parts.map((p) => (
-        <View key={p.label} style={{ flexDirection: "row", gap: 10 }} accessible accessibilityLabel={p.label + ", " + p.v + " points" + (p.sub ? ". " + p.sub : "")}>
-          <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: p.col, marginTop: 6 }} />
-          <View style={{ flex: 1, gap: 2 }}>
-            <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 8 }}>
-              <T w="semibold" size={15}>{p.label}</T>
-              <T w="bold" size={15}>{fmt(p.v)} pts</T>
+      <View style={{ flexDirection: "row", gap: 6 }}>
+        {parts.map((p) => (
+          <View key={p.k} style={{ flex: 1, alignItems: "center", gap: 4 }} accessible accessibilityLabel={p.label + " : " + fmt(p.v) + " points, " + p.sub}>
+            <View style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: p.col, alignItems: "center", justifyContent: "center", marginBottom: 4 }}>
+              <Icon name={p.icon} size={27} color={C.on} stroke={2.2} />
             </View>
-            {p.sub ? <T size={13} color={C.muted}>{p.sub}</T> : null}
+            <T w="black" size={23} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{fmt(p.v)}</T>
+            <T w="semibold" size={14} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>{p.label}</T>
+            <T size={12} color={C.muted} numberOfLines={2} style={{ textAlign: "center", lineHeight: 16 }}>{p.sub}</T>
           </View>
-        </View>
-      ))}
-      <T size={13} color={C.muted} style={{ lineHeight: 18 }}>Ton rang compte tous tes points. Le classement, lui, ne garde que les prouvés : personne ne peut y tricher.</T>
+        ))}
+      </View>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: C.s2, borderRadius: 16, paddingVertical: 11, paddingHorizontal: 12 }}>
+        <Icon name="trophy" size={18} color={C.lemon} />
+        <T size={13} color={C.ink2} style={{ flex: 1, lineHeight: 18 }}>Au classement, seuls tes points prouvés comptent. Ton rang, lui, compte tout.</T>
+      </View>
     </Card>
   );
 }
@@ -105,7 +108,6 @@ export default function Profil() {
   const [edit, setEdit] = useState(false);
   const [allCities, setAllCities] = useState(false);
   const me = publicMe();
-  const ls = listStats(S, byId);
   // La vitrine choisie, sinon les derniers hauts faits débloqués
   const chosen = (S.profile.showcase || []).filter((id) => S.unlocked[id] && byId[id]);
   const recent = Object.entries(S.unlocked).sort((a, b) => b[1].at - a[1].at).map(([id]) => byId[id]).filter(Boolean);
@@ -209,7 +211,6 @@ export default function Profil() {
       <Card pad={4} style={{ paddingHorizontal: 16 }}>
         <Row icon="trophy" label="Classement" detail={fmt(boardPts) + " pts"} onPress={() => router.push("/classement")} />
         <Row icon="camera" label="Tes souvenirs" detail={souvenirs ? souvenirs + (souvenirs > 1 ? " photos" : " photo") : "Défis du jour"} onPress={() => router.push("/souvenirs")} />
-        <Row icon="star" label={dreamsTitle(S)} detail={ls.total ? ls.done + " / " + ls.total : undefined} onPress={() => router.push("/liste")} />
         <Row icon="play" label="Ta chaîne YouTube" detail={youtube ? subsLabel(youtube.subs) : "À relier"} onPress={() => router.push("/youtube")} />
         {reminderAvailable ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: C.line }}>

@@ -6,6 +6,7 @@ import { Animated, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useGame, type Toast } from "@/lib/game";
 import { C } from "@/lib/theme";
+import { useSwiped } from "./swipe";
 import { Bar, CollectionMedal, Icon, MEDAL_COLORS, Medal, Press, T } from "./ui";
 
 export const openFiche = (id: string) => router.push({ pathname: "/fiche/[id]", params: { id } });
@@ -14,15 +15,19 @@ export const openCollection = (city: string, k?: string) => router.push({ pathna
 /** Une collection par thème (Stades de légende, Saveurs de France…). */
 export const openTheme = (theme: string) => router.push({ pathname: "/collection", params: { theme } });
 
-/** `where` remplace la distance à droite (« 8 min à pied », « Sur l'honneur »). */
-export function AchRow({ a, dist, where, last, sub, onLongPress, prog }: { a: Achievement; dist?: number; where?: string; last?: boolean; sub?: string; onLongPress?: () => void; prog?: [number, number] | null }) {
+/** `where` remplace la distance à droite (« 8 min à pied », « Sur l'honneur »). `onDelete` : action « Supprimer » pour VoiceOver. */
+export function AchRow({ a, dist, where, last, sub, onLongPress, prog, onDelete }: { a: Achievement; dist?: number; where?: string; last?: boolean; sub?: string; onLongPress?: () => void; prog?: [number, number] | null; onDelete?: () => void }) {
   const { S, byId } = useGame();
+  // Dans une ligne qu'on fait glisser (liste de rêves), le glissement n'ouvre pas la fiche
+  const swiped = useSwiped();
   const done = !!S.unlocked[a.id];
   const hidden = a.hidden && !done;
   // Un grand accomplissement dit tout de suite ses étapes : « Faire le tour de la Normandie : Rouen, Caen… »
   const steps = a.crit && !hidden ? a.crit.map((x) => byId[x]?.title).filter(Boolean).join(", ") : "";
   return (
-    <Press onPress={() => openFiche(a.id)} onLongPress={onLongPress} delayLongPress={450} accessibilityRole="button"
+    <Press onPress={() => { if (!swiped()) openFiche(a.id); }} onLongPress={onLongPress} delayLongPress={450} accessibilityRole="button"
+      accessibilityActions={onDelete ? [{ name: "delete", label: "Supprimer" }] : undefined}
+      onAccessibilityAction={onDelete ? (e) => { if (e.nativeEvent.actionName === "delete") onDelete(); } : undefined}
       accessibilityHint={onLongPress ? "Appui long pour valider sur l'honneur" : undefined}
       accessibilityLabel={(hidden ? "Secret" : a.title) + (done ? ", débloqué" : "") + ", " + a.pts + " points" + (where ? ", " + where : dist != null ? ", à " + fmtDist(dist) : "")}
       style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, borderBottomWidth: last ? 0 : 1, borderBottomColor: C.line }}>

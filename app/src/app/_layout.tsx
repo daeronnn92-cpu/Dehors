@@ -4,6 +4,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { View } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { Toasts } from "@/components/rows";
 import { GameProvider, useGame } from "@/lib/game";
 import { C } from "@/lib/theme";
@@ -40,11 +41,14 @@ export default function Layout() {
   useEffect(() => { if (loaded || error) SplashScreen.hideAsync(); }, [loaded, error]);
   if (!loaded && !error) return null;
   return (
-    <ThemeProvider value={theme}>
-      <StatusBar style="light" />
-      <GameProvider>
-        <Root />
-      </GameProvider>
-    </ThemeProvider>
+    // Les gestes (glisser une ligne pour la supprimer) ont besoin de cette racine
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: C.bg }}>
+      <ThemeProvider value={theme}>
+        <StatusBar style="light" />
+        <GameProvider>
+          <Root />
+        </GameProvider>
+      </ThemeProvider>
+    </GestureHandlerRootView>
   );
 }

@@ -57,7 +57,7 @@ export default function Welcome() {
       setBusy(false);
       if (!r.ok) return setErr(pseudoError(p, r.error || "net"));
       const n = addDreams(picked, own);
-      say(n ? "Bienvenue, " + p + " ! " + (n > 1 ? "Tes " + n + " rêves sont" : "Ton rêve est") + " dans ta liste de rêves, dans ton profil." : "Bienvenue, " + p + " ! Commence par le défi du jour.");
+      say(n ? "Bienvenue, " + p + " ! " + (n > 1 ? "Tes " + n + " rêves sont" : "Ton rêve est") + " dans ta liste de rêves, dans l'onglet Hauts faits." : "Bienvenue, " + p + " ! Commence par le défi du jour.");
     } else if (step === "code") {
       const k = normKey(v);
       if (!isKey(k)) return setErr("Le code fait 16 caractères, par exemple ABCD-EFGH-JKMN-PQRS.");

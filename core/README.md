@@ -27,6 +27,7 @@ C'est un portage fidèle de `dehors-site/index.html` : mêmes identifiants, mêm
 | `src/daily.ts` | Le défi du jour, le même pour tout le monde (`dailyPick`) |
 | `src/photo.ts` | Vérification de la photo du défi du jour : ni noire ni d'une seule couleur (`decodePng`, `photoVerdict`) |
 | `src/dreams.ts` | Les rêves proposés au premier lancement (`DREAMS`) |
+| `src/rarity.ts` | Ce que raconte un haut fait gagné : sa rareté (« 12 % des joueurs l'ont », Rare, Très rare, Rarissime), comment il a été validé, quand (`rarity`, `howWon`, `wonWhen`) |
 | `src/search.ts`, `src/regions.ts` | Recherche des hauts faits dans l'app (`achSearch`) : une phrase, une région, un pays ou une catégorie |
 
 Les règles propres à l'app (défi du jour, recherche, collections, série, rêves, photo, détail des points) n'existent pas dans la PWA : elles ont leurs propres tests dans `test/`.

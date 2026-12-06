@@ -1,14 +1,34 @@
 // Ma liste de rêves : ce que tu rêves de faire (écrit avec tes mots), les hauts faits et lieux gardés pour plus tard,
-// et les packs d'idées. On avance une ligne après l'autre, même vers ce qui semble inaccessible.
-import { LIST_PACKS, dreamsTitle, listStats, type ListItem } from "@dehors/core";
+// et les packs d'idées. On avance une ligne après l'autre, même vers ce qui semble inaccessible. Ouverte depuis
+// l'onglet Hauts faits. Glisser une ligne vers la gauche la supprime.
+import { CAT_COL, LIST_PACKS, dreamsTitle, listStats, type ListItem } from "@dehors/core";
 import { useState } from "react";
-import { Alert, Share, TextInput, View } from "react-native";
+import { Share, TextInput, View } from "react-native";
 import { AchRow } from "@/components/rows";
 import { Screen } from "@/components/screen";
-import { Bar, Button, Card, Icon, Press, RoundButton, SectionHead, T } from "@/components/ui";
+import { SwipeToDelete, useSwiped } from "@/components/swipe";
+import { Bar, Button, Card, Glyph, Icon, Press, RoundButton, SectionHead, T } from "@/components/ui";
 import { inputStyle } from "@/components/welcome";
 import { useGame } from "@/lib/game";
 import { C } from "@/lib/theme";
+
+// Couleur de l'icône de chaque pack, comme dans la PWA (pa.ic est un nom d'icône, pas un emoji)
+const PACK_CAT: Record<string, string> = { star: "defis", globe: "voyage", flag: "voyage", bowl: "food", moon: "secrets" };
+
+/** Un rêve écrit avec tes mots : un toucher le coche (pas le toucher qui termine un glissement). */
+function IdeaRow({ x, last, onToggle, onDelete }: { x: ListItem; last: boolean; onToggle: () => void; onDelete: () => void }) {
+  const swiped = useSwiped();
+  return (
+    <Press onPress={() => { if (!swiped()) onToggle(); }} accessibilityRole="checkbox" accessibilityState={{ checked: !!x.done }}
+      accessibilityActions={[{ name: "delete", label: "Supprimer" }]} onAccessibilityAction={(e) => { if (e.nativeEvent.actionName === "delete") onDelete(); }}
+      style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 14, borderBottomWidth: last ? 0 : 1, borderBottomColor: C.line }}>
+      <View style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 2, borderColor: x.done ? C.lemon : C.s3, backgroundColor: x.done ? C.lemon : "transparent", alignItems: "center", justifyContent: "center" }}>
+        {x.done ? <Icon name="check" color={C.on} stroke={3} size={20} /> : null}
+      </View>
+      <T w="semibold" size={16} style={{ flex: 1, textDecorationLine: x.done ? "line-through" : "none" }} color={x.done ? C.muted : C.ink}>{x.t}</T>
+    </Press>
+  );
+}
 
 export default function Liste() {
   const { S, byId, addIdea, toggleIdea, removeIdea, removeFromList, setListName, addPack, say } = useGame();
@@ -25,26 +45,23 @@ export default function Liste() {
     const lines = items.map((x) => ((x.id ? S.unlocked[x.id] : x.done) ? "✅ " : "⬜ ") + (x.id ? byId[x.id].title : x.t));
     Share.share({ message: dreamsTitle(S) + "\n\n" + lines.join("\n") + "\n\nAvec Dehors" }).catch(() => {});
   };
-  const rm = (x: ListItem) => Alert.alert("Retirer de ta liste ?", x.id ? byId[x.id].title : x.t, [
-    { text: "Annuler", style: "cancel" },
-    { text: "Retirer", style: "destructive", onPress: () => (x.id ? removeFromList(x.id) : removeIdea(x.t!)) },
-  ]);
+  const del = (x: ListItem) => (x.id ? removeFromList(x.id) : removeIdea(x.t!));
 
-  const row = (x: ListItem, i: number, arr: ListItem[]) =>
-    x.id ? (
-      <AchRow key={x.id} a={byId[x.id]} last={i === arr.length - 1} onLongPress={() => rm(x)} />
-    ) : (
-      <Press key={"t" + x.t} onPress={() => toggleIdea(x.t!)} onLongPress={() => rm(x)} accessibilityRole="checkbox" accessibilityState={{ checked: !!x.done }}
-        style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 14, borderBottomWidth: i === arr.length - 1 ? 0 : 1, borderBottomColor: C.line }}>
-        <View style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 2, borderColor: x.done ? C.lemon : C.s3, backgroundColor: x.done ? C.lemon : "transparent", alignItems: "center", justifyContent: "center" }}>
-          {x.done ? <Icon name="check" color={C.on} stroke={3} size={20} /> : null}
-        </View>
-        <T w="semibold" size={16} style={{ flex: 1, textDecorationLine: x.done ? "line-through" : "none" }} color={x.done ? C.muted : C.ink}>{x.t}</T>
-      </Press>
-    );
+  // Chaque ligne glisse vers la gauche pour faire apparaître « Supprimer »
+  const row = (x: ListItem, i: number, arr: ListItem[]) => (
+    <SwipeToDelete key={x.id || "t" + x.t} onDelete={() => del(x)}>
+      <View style={{ paddingHorizontal: 14 }}>
+        {x.id ? <AchRow a={byId[x.id]} last={i === arr.length - 1} onDelete={() => del(x)} />
+          : <IdeaRow x={x} last={i === arr.length - 1} onToggle={() => toggleIdea(x.t!)} onDelete={() => del(x)} />}
+      </View>
+    </SwipeToDelete>
+  );
 
   return (
     <Screen back title={dreamsTitle(S)} right={items.length ? <RoundButton icon="share" label="Partager ma liste" onPress={share} /> : undefined}>
+      <T size={15} color={C.ink2} style={{ lineHeight: 21 }}>
+        Note ce dont tu rêves, même si ça te semble loin, puis avance une ligne après l&apos;autre. Les hauts faits se cochent tout seuls le jour où tu les gagnes ; tes idées à toi, tu les coches d&apos;un toucher.
+      </T>
       {naming ? (
         <View style={{ flexDirection: "row", gap: 10 }}>
           <TextInput value={name} onChangeText={setName} maxLength={60} autoFocus placeholder="100 choses à faire avant mes 30 ans" placeholderTextColor={C.faint}
@@ -70,16 +87,19 @@ export default function Liste() {
         </Press>
       </View>
 
-      {todo.length ? <Card pad={4} style={{ paddingHorizontal: 14 }}>{todo.map(row)}</Card> : null}
+      {todo.length ? <Card pad={0} style={{ overflow: "hidden" }}>{todo.map(row)}</Card> : null}
       {!items.length ? <T size={15} color={C.muted} style={{ lineHeight: 21 }}>Qu&apos;est-ce que tu rêves de faire ? Écris-le, même si ça te semble loin. Tu peux aussi garder un lieu depuis sa fiche, ou piocher dans un pack. Tu cocheras chaque ligne le jour où tu l&apos;auras fait.</T> : null}
-      {done.length ? (<><SectionHead title="Déjà fait" /><Card pad={4} style={{ paddingHorizontal: 14 }}>{done.map(row)}</Card></>) : null}
+      {done.length ? (<><SectionHead title="Déjà fait" /><Card pad={0} style={{ overflow: "hidden" }}>{done.map(row)}</Card></>) : null}
 
       <SectionHead title="Packs d'idées" />
       {LIST_PACKS.map((p) => {
         const n = p.ids.filter((id) => byId[id]).length, inL = p.ids.filter((id) => S.list.some((x) => x.id === id)).length;
+        const pc = (CAT_COL[PACK_CAT[p.ic]] || CAT_COL.defis)[0];
         return (
           <Card key={p.k} style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-            <T size={28}>{p.ic}</T>
+            <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: pc, alignItems: "center", justifyContent: "center" }}>
+              <Glyph name={p.ic} size={24} bg={pc} />
+            </View>
             <View style={{ flex: 1 }}>
               <T w="bold" size={15}>{p.t}</T>
               <T size={13} color={C.muted} numberOfLines={2}>{p.d}</T>
@@ -93,7 +113,7 @@ export default function Liste() {
           </Card>
         );
       })}
-      {items.length ? <T size={12} color={C.faint}>Appui long sur une ligne pour la retirer.</T> : null}
+      {items.length ? <T size={12} color={C.faint}>Fais glisser une ligne vers la gauche pour la supprimer.</T> : null}
     </Screen>
   );
 }
