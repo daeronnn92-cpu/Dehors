@@ -44,7 +44,7 @@ export function AchRow({ a, dist, where, last, sub, onLongPress, prog, onDelete 
       </View>
       <View style={{ alignItems: "flex-end", gap: 2 }}>
         {where || dist != null ? <T w="semibold" size={14}>{where || fmtDist(dist!)}</T> : null}
-        <T w="semibold" size={12} color={done ? C.muted : C.lemon}>{done ? "Fait" : "+" + a.pts + " pts"}</T>
+        <T w="semibold" size={12} color={done ? C.muted : C.gold}>{done ? "Fait" : "+" + a.pts + " pts"}</T>
       </View>
     </Press>
   );
@@ -86,10 +86,10 @@ export function Toasts() {
 function ToastBody({ t }: { t: Toast }) {
   const { S } = useGame();
   if (t.kind === "info")
-    return (<><Icon name={t.error ? "alert" : "compass"} color={t.error ? C.err : C.lemon} /><T w="medium" size={14} style={{ flex: 1 }}>{t.text}</T></>);
+    return (<><Icon name={t.error ? "alert" : "compass"} color={t.error ? C.err : C.gold} /><T w="medium" size={14} style={{ flex: 1 }}>{t.text}</T></>);
   if (t.kind === "rank")
     return (<><View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: C.lemon, alignItems: "center", justifyContent: "center" }}><Icon name="crown" color={C.on} /></View>
-      <View style={{ flex: 1 }}><T size={12} color={C.lemon} w="semibold">Nouveau rang</T><T w="bold" size={17}>{t.title}</T></View></>);
+      <View style={{ flex: 1 }}><T size={12} color={C.gold} w="semibold">Nouveau rang</T><T w="bold" size={17}>{t.title}</T></View></>);
   if (t.kind === "medal" || t.kind === "theme")
     return (<><CollectionMedal level={t.level} icon={t.icon} />
       <View style={{ flex: 1 }}>
@@ -110,10 +110,10 @@ function ToastBody({ t }: { t: Toast }) {
     <>
       <Medal a={a} />
       <View style={{ flex: 1 }}>
-        <T size={12} color={C.lemon} w="semibold">{t.kind === "earned" ? "Récompense Dehors+ en attente" : dream ? "Rêve réalisé !" : "Haut fait débloqué"}</T>
+        <T size={12} color={C.gold} w="semibold">{t.kind === "earned" ? "Récompense Dehors+ en attente" : dream ? "Rêve réalisé !" : "Haut fait débloqué"}</T>
         <T w="bold" size={16} numberOfLines={1}>{a.title}</T>
       </View>
-      <T w="bold" size={15} color={C.lemon}>+{a.pts}</T>
+      <T w="bold" size={15} color={C.gold}>+{a.pts}</T>
     </>
   );
 }

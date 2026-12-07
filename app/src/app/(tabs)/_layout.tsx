@@ -3,7 +3,7 @@ import { C, F } from "@/lib/theme";
 
 export default function TabsLayout() {
   return (
-    <NativeTabs tintColor={C.lemon} labelStyle={{ fontFamily: F.semibold, color: C.tab }} backgroundColor={C.bg}>
+    <NativeTabs tintColor={C.gold} labelStyle={{ fontFamily: F.semibold, color: C.tab }} backgroundColor={C.bg}>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>Accueil</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: "house", selected: "house.fill" }} md="home" />

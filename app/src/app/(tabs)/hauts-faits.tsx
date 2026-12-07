@@ -201,7 +201,7 @@ export default function HautsFaits() {
               {FILTS.map(([k, l]) => (
                 <Press key={k} onPress={() => setFilt(k)} accessibilityRole="tab" accessibilityState={{ selected: filt === k }}
                   style={{ flex: 1, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: filt === k ? C.ink : "transparent" }}>
-                  <T w="semibold" size={14.5} color={filt === k ? C.on : C.muted}>{l}</T>
+                  <T w="semibold" size={14.5} color={filt === k ? C.bg : C.muted}>{l}</T>
                 </Press>
               ))}
             </View>
@@ -243,7 +243,7 @@ export default function HautsFaits() {
                   <Medal a={a} />
                   <T w="semibold" size={14.5} numberOfLines={2} style={{ minHeight: 38 }}>{a.title}</T>
                   <Bar pct={(c / m) * 100} height={5} />
-                  <T w="bold" size={13} color={C.lemon}>{fmt(c)} / {fmt(m)}</T>
+                  <T w="bold" size={13} color={C.gold}>{fmt(c)} / {fmt(m)}</T>
                 </Press>
               ))}
             </ScrollView>
@@ -266,7 +266,7 @@ export default function HautsFaits() {
             accessibilityLabel={dreamsTitle(S) + (dreams.total ? ", " + dreams.done + " sur " + dreams.total + " faits" : ", vide pour l'instant")}
             style={{ width: tileW, height: Math.max(132, tileW * 0.9), borderRadius: 30, paddingTop: 16, paddingHorizontal: 16, paddingBottom: 18, backgroundColor: C.s1, borderWidth: 1.5, borderColor: C.lemon, justifyContent: "space-between" }}>
             <T w="semibold" size={17} numberOfLines={2}>{dreamsTitle(S)}</T>
-            <Glyph name="star" size={48} color={C.lemon} bg={C.s1} />
+            <Glyph name="star" size={48} color={C.gold} bg={C.s1} />
             <T w="bold" size={13} color={C.muted} style={{ position: "absolute", right: 16, bottom: 18 }}>{dreams.total ? dreams.done + "/" + dreams.total : "Écris-en un"}</T>
           </Press>
           {tiles.map((c) => {

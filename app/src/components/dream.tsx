@@ -76,12 +76,12 @@ export function DreamParty({ t, onClose }: { t: string | null; onClose: () => vo
           </View>
 
           <Animated.View style={{ alignItems: "center", gap: 12, opacity: rise, transform: [{ translateY: rise.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }] }}>
-            <T w="black" size={36} color={C.lemon} style={{ letterSpacing: -0.6, textAlign: "center" }} accessibilityRole="header">Rêve réalisé !</T>
+            <T w="black" size={36} color={C.gold} style={{ letterSpacing: -0.6, textAlign: "center" }} accessibilityRole="header">Rêve réalisé !</T>
             <T w="bold" size={24} style={{ textAlign: "center", lineHeight: 30 }}>« {x.t} »</T>
             {since ? <T size={16} color={C.ink2} style={{ textAlign: "center", lineHeight: 22 }}>{since}</T> : null}
             {n > 0 ? (
               <View style={{ marginTop: 6, flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: C.s2, borderRadius: 18, paddingVertical: 9, paddingHorizontal: 14 }}>
-                <Icon name="star" size={16} color={C.lemon} />
+                <Icon name="star" size={16} color={C.gold} />
                 <T w="semibold" size={14}>C&apos;est ton {ordinal(n)} rêve réalisé</T>
               </View>
             ) : null}

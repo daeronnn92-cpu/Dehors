@@ -120,7 +120,7 @@ function DailyCard() {
                 </Press>
               ) : <T size={14} color={C.muted}>Celui-ci, c&apos;est le bon</T>}
               <Press onPress={share} hitSlop={10} accessibilityRole="button">
-                <T w="semibold" size={14} color={C.lemon}>Défier un ami</T>
+                <T w="semibold" size={14} color={C.gold}>Défier un ami</T>
               </Press>
             </View>
           </>
@@ -166,7 +166,7 @@ function InviteCard() {
     <Card style={{ gap: 14 }}>
       <View style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
         <View style={{ width: 46, height: 46, borderRadius: 15, backgroundColor: C.s2, alignItems: "center", justifyContent: "center" }}>
-          <Icon name="people" size={24} color={C.lemon} />
+          <Icon name="people" size={24} color={C.gold} />
         </View>
         <View style={{ flex: 1, gap: 2 }}>
           <T w="bold" size={16}>Plus on est, plus on sort</T>
@@ -194,7 +194,7 @@ function StreakPill({ n, today }: { n: number; today: boolean }) {
   return (
     <View accessible accessibilityLabel={"Série de " + n + " jour" + (n > 1 ? "s" : "") + (today ? "" : ", à garder aujourd'hui")}
       style={{ flexDirection: "row", alignItems: "center", gap: 6, height: 40, paddingHorizontal: 14, borderRadius: 20, backgroundColor: today ? C.s2 : C.bg, borderWidth: today ? 0 : 1.5, borderColor: C.s3, marginBottom: 2 }}>
-      <Icon name="flame" size={20} color={today ? C.lemon : C.muted} />
+      <Icon name="flame" size={20} color={today ? C.gold : C.muted} />
       <T w="bold" size={17} color={today ? C.ink : C.muted}>{n}</T>
     </View>
   );
@@ -208,7 +208,7 @@ function StreakLine() {
   if (!today)
     return (
       <View style={{ flexDirection: "row", gap: 10, alignItems: "center", paddingHorizontal: 4 }}>
-        <Icon name="flame" size={18} color={C.lemon} />
+        <Icon name="flame" size={18} color={C.gold} />
         <T size={14} color={C.ink2} style={{ flex: 1, lineHeight: 20 }}>
           Ta série de {n} jour{n > 1 ? "s" : ""} s&apos;arrête à minuit : valide ta position aujourd&apos;hui pour la garder.
         </T>
@@ -217,8 +217,8 @@ function StreakLine() {
   if (remind === null && reminderAvailable)
     return (
       <Press onPress={() => setReminder(true)} accessibilityRole="button" hitSlop={8} style={{ flexDirection: "row", gap: 10, alignItems: "center", paddingHorizontal: 4 }}>
-        <Icon name="bell" size={18} color={C.lemon} />
-        <T w="semibold" size={14} color={C.lemon} style={{ flex: 1 }}>Me prévenir à 19 h si ma série est en danger</T>
+        <Icon name="bell" size={18} color={C.gold} />
+        <T w="semibold" size={14} color={C.gold} style={{ flex: 1 }}>Me prévenir à 19 h si ma série est en danger</T>
       </Press>
     );
   const goal = streakGoal(n);
@@ -273,14 +273,14 @@ export default function Home() {
       <DailyCard />
 
       <Button big label={locating ? "Je cherche où tu es…" : "Je suis là"} icon={locating ? undefined : "pin"} onPress={checkinNow} disabled={locating} />
-      {locating ? <ActivityIndicator color={C.lemon} /> : <StreakLine />}
+      {locating ? <ActivityIndicator color={C.gold} /> : <StreakLine />}
 
       {season.length ? (
         <Press onPress={() => router.navigate({ pathname: "/hauts-faits", params: { cat: "saison", k: String(Date.now()) } })} accessibilityRole="button"
           accessibilityLabel={si.label + ", " + seasonGot + " défis sur " + season.length + ", encore " + daysLeft(si, ctx.now)}>
           <Card pad={14} style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
             <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: C.s2, alignItems: "center", justifyContent: "center" }}>
-              <Icon name={SEASON_SVG[si.type] || "leaf"} size={24} color={C.lemon} />
+              <Icon name={SEASON_SVG[si.type] || "leaf"} size={24} color={C.gold} />
             </View>
             <View style={{ flex: 1, gap: 7 }}>
               <View style={{ flexDirection: "row", alignItems: "baseline", gap: 8 }}>

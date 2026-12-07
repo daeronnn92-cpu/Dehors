@@ -74,7 +74,7 @@ export default function Liste() {
             <Button label="OK" onPress={() => { setListName(name); setNaming(false); }} />
           </View>
         ) : (
-          <Press onPress={() => setNaming(true)} hitSlop={8}><T w="semibold" size={14} color={C.lemon}>Renommer ma liste</T></Press>
+          <Press onPress={() => setNaming(true)} hitSlop={8}><T w="semibold" size={14} color={C.gold}>Renommer ma liste</T></Press>
         )}
 
         {st.total ? (
@@ -109,7 +109,7 @@ export default function Liste() {
                 <T w="bold" size={15}>{p.t}</T>
                 <T size={13} color={C.muted} numberOfLines={2}>{p.d}</T>
               </View>
-              {inL >= n ? <Icon name="check" color={C.lemon} /> : (
+              {inL >= n ? <Icon name="check" color={C.gold} /> : (
                 <Press onPress={() => { const k = addPack(p.k); say(k ? k + " idées ajoutées à ta liste." : "Ta liste est pleine.", !k); }} accessibilityLabel={"Ajouter le pack " + p.t}
                   style={{ height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: C.s2, justifyContent: "center" }}>
                   <T w="semibold" size={13}>Ajouter</T>

@@ -6,7 +6,7 @@ import { FlatList, Keyboard, ScrollView, useWindowDimensions, View } from "react
 import MapView, { Marker, type Region } from "@/components/map";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { openFiche } from "@/components/rows";
-import { BAR_H, DOCK, Dock, FLOAT, SearchField, useKeyboard } from "@/components/search";
+import { BAR_H, DOCK, Dock, SearchField, useKeyboard } from "@/components/search";
 import { Button, Card, Chip, Icon, Medal, Press, RoundButton, T } from "@/components/ui";
 import { useGame } from "@/lib/game";
 import { directions } from "@/lib/nav";
@@ -111,7 +111,7 @@ export default function Carte() {
         /* La fiche rapide du lieu touché, à la place de la recherche */
         <Dock>
           <View style={{ paddingHorizontal: 12 }}>
-            <Card style={{ gap: 14, backgroundColor: FLOAT }}>
+            <Card style={{ gap: 14, backgroundColor: C.float }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
                 <Medal a={sel.a} done={done} size={48} />
                 <View style={{ flex: 1 }}>
@@ -134,7 +134,7 @@ export default function Carte() {
         <Dock>
           <View style={{ paddingHorizontal: 12, gap: 10 }}>
             {normTxt(q).length >= 2 ? (
-              <Card pad={4} style={{ maxHeight: listMax, paddingHorizontal: 12, backgroundColor: FLOAT }}>
+              <Card pad={4} style={{ maxHeight: listMax, paddingHorizontal: 12, backgroundColor: C.float }}>
                 <FlatList keyboardShouldPersistTaps="handled" data={results} keyExtractor={(p) => p.a.id}
                   ListEmptyComponent={<T size={14} color={C.muted} style={{ padding: 12 }}>Rien trouvé pour l’instant…</T>}
                   renderItem={({ item, index }) => (
@@ -153,8 +153,8 @@ export default function Carte() {
                 onFocus={() => setTyping(true)} onBlur={() => setTyping(false)} style={{ flex: 1 }} />
               {last && !typing && !q ? (
                 <Press onPress={recenter} accessibilityRole="button" accessibilityLabel="Revenir à ma position" hitSlop={4}
-                  style={{ width: BAR_H, height: BAR_H, borderRadius: BAR_H / 2, backgroundColor: FLOAT, alignItems: "center", justifyContent: "center",
-                    borderWidth: 1, borderColor: "rgba(255,255,255,0.08)", shadowColor: "#000", shadowOpacity: 0.45, shadowRadius: 16, shadowOffset: { width: 0, height: 6 } }}>
+                  style={{ width: BAR_H, height: BAR_H, borderRadius: BAR_H / 2, backgroundColor: C.float, alignItems: "center", justifyContent: "center",
+                    borderWidth: 1, borderColor: C.line2, shadowColor: "#000", shadowOpacity: 0.45, shadowRadius: 16, shadowOffset: { width: 0, height: 6 } }}>
                   <Icon name="navigate" size={20} color={C.ink} />
                 </Press>
               ) : null}

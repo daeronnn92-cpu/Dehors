@@ -137,17 +137,17 @@ export function SectionHead({ title, action, onAction }: { title: string; action
   return (
     <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", marginTop: 6 }}>
       <T w="bold" size={18} accessibilityRole="header">{title}</T>
-      {action ? <Press onPress={onAction} hitSlop={10}><T w="semibold" size={14} color={C.lemon}>{action}</T></Press> : null}
+      {action ? <Press onPress={onAction} hitSlop={10}><T w="semibold" size={14} color={C.gold}>{action}</T></Press> : null}
     </View>
   );
 }
 
 /** Une pastille à toucher. `bg` : son fond quand elle n'est pas choisie (plus clair, posée dans une carte). */
-export function Chip({ label, on, onPress, bg = "rgba(18,18,18,0.96)" }: { label: string; on?: boolean; onPress?: () => void; bg?: string }) {
+export function Chip({ label, on, onPress, bg }: { label: string; on?: boolean; onPress?: () => void; bg?: string }) {
   return (
     <Press accessibilityRole="button" accessibilityState={{ selected: !!on }} onPress={onPress}
-      style={{ height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: on ? C.ink : bg, justifyContent: "center" }}>
-      <T w="semibold" size={13} color={on ? C.on : C.ink}>{label}</T>
+      style={{ height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: on ? C.ink : bg || C.chip, justifyContent: "center" }}>
+      <T w="semibold" size={13} color={on ? C.bg : C.ink}>{label}</T>
     </Press>
   );
 }
@@ -186,5 +186,5 @@ export function Burst({ play, colors = [C.lemon, "#FFFFFF", "#F2645A", "#5B7CF6"
 
 export const S = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 12 },
-  divider: { height: StyleSheet.hairlineWidth, backgroundColor: "rgba(255,255,255,0.12)" },
+  divider: { height: StyleSheet.hairlineWidth, backgroundColor: "rgba(127,127,127,0.25)" },
 });

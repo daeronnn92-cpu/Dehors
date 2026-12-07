@@ -64,7 +64,7 @@ export default function Collection() {
 
   return (
     <Screen back title={th ? th.title : c![0]}>
-      {!album || (!th && !col) ? <ActivityIndicator color={C.lemon} style={{ marginTop: 40 }} /> : (
+      {!album || (!th && !col) ? <ActivityIndicator color={C.gold} style={{ marginTop: 40 }} /> : (
         <>
           <Card style={{ gap: 12 }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
