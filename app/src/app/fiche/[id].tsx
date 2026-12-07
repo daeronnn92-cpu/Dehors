@@ -189,14 +189,14 @@ export default function Fiche() {
 
           <Card style={{ gap: 12 }}>
             <View style={{ flexDirection: "row", gap: 10, alignItems: "center" }}>
-              <Icon name={done ? "check" : "target"} color={C.gold} size={20} />
+              <Icon name={done ? "check" : "target"} color={C.tint} size={20} />
               <T w="bold" size={16}>{done ? "Réussi" : "Ta mission"}</T>
             </View>
             <T size={15} color={C.ink2} style={{ lineHeight: 21 }}>{mission}</T>
             {pr && pr[1] > 1 ? (
               <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }} accessible accessibilityLabel={"Progression : " + pr[0] + " sur " + pr[1]}>
                 <View style={{ flex: 1 }}><Bar pct={(pr[0] / pr[1]) * 100} /></View>
-                <T w="bold" size={14} color={C.gold}>{pr[0]} / {pr[1]}</T>
+                <T w="bold" size={14} color={C.tint}>{pr[0]} / {pr[1]}</T>
               </View>
             ) : null}
             {rar ? (

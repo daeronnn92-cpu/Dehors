@@ -243,7 +243,7 @@ export default function HautsFaits() {
                   <Medal a={a} />
                   <T w="semibold" size={14.5} numberOfLines={2} style={{ minHeight: 38 }}>{a.title}</T>
                   <Bar pct={(c / m) * 100} height={5} />
-                  <T w="bold" size={13} color={C.gold}>{fmt(c)} / {fmt(m)}</T>
+                  <T w="bold" size={13} color={C.tint}>{fmt(c)} / {fmt(m)}</T>
                 </Press>
               ))}
             </ScrollView>
@@ -264,9 +264,9 @@ export default function HautsFaits() {
           {/* Ta liste de rêves, en premier : ce que toi, tu as envie de faire */}
           <Press onPress={() => router.push("/liste")} accessibilityRole="button"
             accessibilityLabel={dreamsTitle(S) + (dreams.total ? ", " + dreams.done + " sur " + dreams.total + " faits" : ", vide pour l'instant")}
-            style={{ width: tileW, height: Math.max(132, tileW * 0.9), borderRadius: 30, paddingTop: 16, paddingHorizontal: 16, paddingBottom: 18, backgroundColor: C.s1, borderWidth: 1.5, borderColor: C.lemon, justifyContent: "space-between" }}>
+            style={{ width: tileW, height: Math.max(132, tileW * 0.9), borderRadius: 30, paddingTop: 16, paddingHorizontal: 16, paddingBottom: 18, backgroundColor: C.s1, borderWidth: 1.5, borderColor: C.accent, justifyContent: "space-between" }}>
             <T w="semibold" size={17} numberOfLines={2}>{dreamsTitle(S)}</T>
-            <Glyph name="star" size={48} color={C.gold} bg={C.s1} />
+            <Glyph name="star" size={48} color={C.tint} bg={C.s1} />
             <T w="bold" size={13} color={C.muted} style={{ position: "absolute", right: 16, bottom: 18 }}>{dreams.total ? dreams.done + "/" + dreams.total : "Écris-en un"}</T>
           </Press>
           {tiles.map((c) => {

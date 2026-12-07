@@ -26,7 +26,7 @@ function HowRow({ icon, text }: { icon: string; text: string }) {
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
       <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: C.s2, alignItems: "center", justifyContent: "center" }}>
-        <Icon name={icon} size={21} color={C.gold} />
+        <Icon name={icon} size={21} color={C.tint} />
       </View>
       <T size={16} color={C.ink2} style={{ flex: 1, lineHeight: 22 }}>{text}</T>
     </View>

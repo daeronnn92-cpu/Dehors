@@ -119,12 +119,12 @@ export default function YouTube() {
 
   return (
     <Screen back title="Ta chaîne YouTube" keyboardShouldPersistTaps="handled">
-      {loading ? <ActivityIndicator color={C.gold} style={{ marginTop: 30 }} /> : null}
+      {loading ? <ActivityIndicator color={C.tint} style={{ marginTop: 30 }} /> : null}
 
       {youtube ? (
         <Card style={{ gap: 12 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-            <Icon name="play" color={C.gold} size={28} />
+            <Icon name="play" color={C.tint} size={28} />
             <View style={{ flex: 1 }}>
               <T w="bold" size={17} numberOfLines={1}>{youtube.title || "Ta chaîne"}</T>
               <T size={14} color={C.muted}>{fmt(youtube.subs)} abonnés{youtube.best > youtube.subs ? " · record : " + fmt(youtube.best) : ""}</T>
@@ -173,7 +173,7 @@ export default function YouTube() {
       ) : null}
 
       {err ? <T size={14} color={C.err} style={{ lineHeight: 20 }}>{err}</T> : null}
-      {news ? <T size={14} color={C.gold} style={{ lineHeight: 20 }}>{news}</T> : null}
+      {news ? <T size={14} color={C.tint} style={{ lineHeight: 20 }}>{news}</T> : null}
 
       {tiers.length ? (
         <View>

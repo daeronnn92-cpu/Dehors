@@ -16,7 +16,7 @@ function Info({ icon, text, sub, last }: { icon: string; text: string; sub?: str
     <View accessible accessibilityLabel={text + (sub ? ". " + sub : "")}
       style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, borderBottomWidth: last ? 0 : 1, borderBottomColor: C.line }}>
       <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: C.s3, alignItems: "center", justifyContent: "center" }}>
-        <Icon name={icon} size={19} color={C.gold} />
+        <Icon name={icon} size={19} color={C.tint} />
       </View>
       <View style={{ flex: 1, gap: 1 }}>
         <T w="semibold" size={15} style={{ lineHeight: 20 }}>{text}</T>

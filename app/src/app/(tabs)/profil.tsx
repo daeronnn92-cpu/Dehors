@@ -84,11 +84,19 @@ function PointsCard({ b }: { b: PointsBreakdown }) {
           </View>
         ))}
       </View>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: C.s2, borderRadius: 16, paddingVertical: 11, paddingHorizontal: 12 }}>
-        <Icon name="trophy" size={18} color={C.gold} />
-        <T size={13} color={C.ink2} style={{ flex: 1, lineHeight: 18 }}>Au classement, seuls tes points prouvés comptent. Ton rang, lui, compte tout.</T>
+      <View style={{ backgroundColor: C.s2, borderRadius: 16, paddingVertical: 11, paddingHorizontal: 14 }}>
+        <T size={13} color={C.ink2} style={{ lineHeight: 18, textAlign: "center" }}>Au classement, seuls tes points prouvés comptent. Ton rang, lui, compte tout.</T>
       </View>
     </Card>
+  );
+}
+
+/** L'icône d'un réglage : une pastille à la couleur du profil, comme les réglages de l'iPhone. */
+function SetIcon({ name }: { name: string }) {
+  return (
+    <View style={{ width: 32, height: 32, borderRadius: 9, backgroundColor: C.accent, alignItems: "center", justifyContent: "center" }}>
+      <Icon name={name} size={18} color={C.on} stroke={2.2} />
+    </View>
   );
 }
 
@@ -99,7 +107,7 @@ function Appearance() {
   return (
     <View style={{ paddingVertical: 12, gap: 10, borderBottomWidth: 1, borderBottomColor: C.line }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
-        <Icon name={mode === "light" ? "sun" : "moon"} size={22} color={C.gold} />
+        <SetIcon name={mode === "light" ? "sun" : "moon"} />
         <View style={{ flex: 1 }}>
           <T w="semibold" size={16}>Apparence</T>
           <T size={13} color={C.muted}>{mode === "auto" ? "Comme ton téléphone" : mode === "light" ? "Toujours claire" : "Toujours sombre"}</T>
@@ -120,7 +128,7 @@ function Appearance() {
 function Row({ icon, label, detail, onPress, last }: { icon: string; label: string; detail?: string; onPress: () => void; last?: boolean }) {
   return (
     <Press onPress={onPress} accessibilityRole="button" style={{ flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 15, borderBottomWidth: last ? 0 : 1, borderBottomColor: C.line }}>
-      <Icon name={icon} size={22} color={C.gold} />
+      <SetIcon name={icon} />
       <T w="semibold" size={16} numberOfLines={1}>{label}</T>
       {/* Le détail prend la place qui reste (et se coupe s'il le faut) : le nom ne passe plus à la ligne */}
       <T size={14} color={C.muted} numberOfLines={1} style={{ flex: 1, textAlign: "right" }}>{detail || ""}</T>
@@ -149,7 +157,7 @@ export default function Profil() {
   const souvenirs = Object.keys(useSouvenirs()).length;
 
   return (
-    <Screen title="Profil" right={<Press onPress={() => setEdit(!edit)} hitSlop={10} accessibilityRole="button"><T w="semibold" size={15} color={C.gold}>{edit ? "Terminé" : "Modifier"}</T></Press>}>
+    <Screen title="Profil" right={<Press onPress={() => setEdit(!edit)} hitSlop={10} accessibilityRole="button"><T w="semibold" size={15} color={C.tint}>{edit ? "Terminé" : "Modifier"}</T></Press>}>
       <View style={{ alignItems: "center", gap: 8, paddingVertical: 6 }}>
         <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: me.color, alignItems: "center", justifyContent: "center" }}>
           <T size={50}>{me.avatar}</T>
@@ -228,7 +236,7 @@ export default function Profil() {
           {shown.map((c, i) => <CityLine key={c} city={c} last={i === shown.length - 1 && cities.length <= 5} />)}
           {cities.length > 5 ? (
             <Press onPress={() => setAllCities(!allCities)} accessibilityRole="button" style={{ paddingVertical: 14, alignItems: "center" }}>
-              <T w="semibold" size={14} color={C.gold}>{allCities ? "Réduire" : "Voir tes " + cities.length + " villes"}</T>
+              <T w="semibold" size={14} color={C.tint}>{allCities ? "Réduire" : "Voir tes " + cities.length + " villes"}</T>
             </Press>
           ) : null}
         </Card>
@@ -241,13 +249,13 @@ export default function Profil() {
         <Appearance />
         {reminderAvailable ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: C.line }}>
-            <Icon name="bell" size={22} color={C.gold} />
+            <SetIcon name="bell" />
             <View style={{ flex: 1 }}>
               <T w="semibold" size={16}>Rappel du soir</T>
               <T size={13} color={C.muted}>À 19 h, si ta série est en danger</T>
             </View>
             <Switch value={remind === "on"} onValueChange={(v) => { setReminder(v); }} accessibilityLabel="Rappel du soir"
-              trackColor={{ true: C.lemon, false: C.s3 }} thumbColor="#FFFFFF" ios_backgroundColor={C.s3} />
+              trackColor={{ true: C.accent, false: C.s3 }} thumbColor="#FFFFFF" ios_backgroundColor={C.s3} />
           </View>
         ) : null}
         {account.ok && !account.email ? <Row icon="lock" label="Sécurise ta progression" detail="Relie ton e-mail, sans mot de passe" onPress={() => router.push("/securite")} /> : null}

@@ -24,7 +24,7 @@ function IdeaRow({ x, last, onToggle, onDelete }: { x: ListItem; last: boolean; 
     <Press onPress={() => { if (!swiped()) onToggle(); }} accessibilityRole="checkbox" accessibilityState={{ checked: !!x.done }}
       accessibilityActions={[{ name: "delete", label: "Supprimer" }]} onAccessibilityAction={(e) => { if (e.nativeEvent.actionName === "delete") onDelete(); }}
       style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 14, borderBottomWidth: last ? 0 : 1, borderBottomColor: C.line }}>
-      <View style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 2, borderColor: x.done ? C.lemon : C.s3, backgroundColor: x.done ? C.lemon : "transparent", alignItems: "center", justifyContent: "center" }}>
+      <View style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 2, borderColor: x.done ? C.accent : C.s3, backgroundColor: x.done ? C.lemon : "transparent", alignItems: "center", justifyContent: "center" }}>
         {x.done ? <Icon name="check" color={C.on} stroke={3} size={20} /> : null}
       </View>
       <T w="semibold" size={16} style={{ flex: 1, textDecorationLine: x.done ? "line-through" : "none" }} color={x.done ? C.muted : C.ink}>{x.t}</T>
@@ -74,7 +74,7 @@ export default function Liste() {
             <Button label="OK" onPress={() => { setListName(name); setNaming(false); }} />
           </View>
         ) : (
-          <Press onPress={() => setNaming(true)} hitSlop={8}><T w="semibold" size={14} color={C.gold}>Renommer ma liste</T></Press>
+          <Press onPress={() => setNaming(true)} hitSlop={8}><T w="semibold" size={14} color={C.tint}>Renommer ma liste</T></Press>
         )}
 
         {st.total ? (
@@ -87,7 +87,7 @@ export default function Liste() {
         <View style={{ flexDirection: "row", gap: 10 }}>
           <TextInput value={idea} onChangeText={setIdea} onSubmitEditing={add} maxLength={80} returnKeyType="done" placeholder="Un rêve : voir une aurore boréale…"
             placeholderTextColor={C.faint} style={[inputStyle, { flex: 1, fontSize: 15 }]} accessibilityLabel="Ajouter un rêve" />
-          <Press onPress={add} accessibilityLabel="Ajouter" style={{ width: 54, height: 54, borderRadius: 16, backgroundColor: C.lemon, alignItems: "center", justifyContent: "center" }}>
+          <Press onPress={add} accessibilityLabel="Ajouter" style={{ width: 54, height: 54, borderRadius: 16, backgroundColor: C.accent, alignItems: "center", justifyContent: "center" }}>
             <Icon name="plus" color={C.on} stroke={2.6} />
           </Press>
         </View>
@@ -109,7 +109,7 @@ export default function Liste() {
                 <T w="bold" size={15}>{p.t}</T>
                 <T size={13} color={C.muted} numberOfLines={2}>{p.d}</T>
               </View>
-              {inL >= n ? <Icon name="check" color={C.gold} /> : (
+              {inL >= n ? <Icon name="check" color={C.tint} /> : (
                 <Press onPress={() => { const k = addPack(p.k); say(k ? k + " idées ajoutées à ta liste." : "Ta liste est pleine.", !k); }} accessibilityLabel={"Ajouter le pack " + p.t}
                   style={{ height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: C.s2, justifyContent: "center" }}>
                   <T w="semibold" size={13}>Ajouter</T>

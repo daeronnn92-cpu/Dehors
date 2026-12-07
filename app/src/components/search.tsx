@@ -52,10 +52,10 @@ export function SearchField({ value, onChangeText, placeholder, label, onFocus, 
   const close = () => { onChangeText(""); input.current?.blur(); Keyboard.dismiss(); };
   return (
     <View style={[{ flexDirection: "row", alignItems: "center", gap: 10, paddingRight: 8 }, inline
-      ? { height: 50, borderRadius: 16, backgroundColor: C.s2, paddingLeft: 14, borderWidth: 1.5, borderColor: focus ? C.lemon : C.line2 }
+      ? { height: 50, borderRadius: 16, backgroundColor: C.s2, paddingLeft: 14, borderWidth: 1.5, borderColor: focus ? C.accent : C.line2 }
       : { height: BAR_H, borderRadius: BAR_H / 2, backgroundColor: C.float, paddingLeft: 16, borderWidth: 1, borderColor: C.line2,
         shadowColor: "#000", shadowOpacity: 0.45, shadowRadius: 16, shadowOffset: { width: 0, height: 6 } }, style]}>
-      <Icon name="search" size={20} color={inline ? C.gold : C.muted} />
+      <Icon name="search" size={20} color={inline ? C.tint : C.muted} />
       <TextInput ref={input} value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={C.faint} accessibilityLabel={label}
         returnKeyType="search" autoCorrect={false} keyboardAppearance="dark" onFocus={() => { setFocus(true); onFocus?.(); }} onBlur={() => { setFocus(false); onBlur?.(); }}
         style={{ flex: 1, alignSelf: "stretch", color: C.ink, fontFamily: F.medium, fontSize: 16 }} />

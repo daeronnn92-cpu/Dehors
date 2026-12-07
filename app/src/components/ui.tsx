@@ -109,7 +109,7 @@ export function Button({ label, icon, onPress, kind = "primary", style, disabled
   const light = kind === "primary" || !!color, ink = light ? C.on : C.ink;
   return (
     <Press accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
-      style={[{ height: big ? 64 : 50, borderRadius: big ? 20 : 16, backgroundColor: color || (kind === "primary" ? C.lemon : C.s2), flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, paddingHorizontal: 16, opacity: disabled ? 0.5 : 1 }, style]}>
+      style={[{ height: big ? 64 : 50, borderRadius: big ? 20 : 16, backgroundColor: color || (kind === "primary" ? C.accent : C.s2), flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, paddingHorizontal: 16, opacity: disabled ? 0.5 : 1 }, style]}>
       {icon ? <Icon name={icon} size={big ? 22 : 20} color={ink} stroke={2.2} /> : null}
       <T w="bold" size={big ? 18 : 15} color={ink} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={{ flexShrink: 1 }}>{label}</T>
     </Press>
@@ -125,7 +125,7 @@ export function RoundButton({ icon, label, onPress, style }: { icon: string; lab
   );
 }
 
-export function Bar({ pct, height = 8, track = C.s3, fill = C.lemon }: { pct: number; height?: number; track?: string; fill?: string }) {
+export function Bar({ pct, height = 8, track = C.s3, fill = C.accent }: { pct: number; height?: number; track?: string; fill?: string }) {
   return (
     <View style={{ height, borderRadius: height / 2, backgroundColor: track, overflow: "hidden" }}>
       <View style={{ width: `${Math.max(2, Math.min(100, pct))}%`, height, borderRadius: height / 2, backgroundColor: fill }} />
@@ -137,7 +137,7 @@ export function SectionHead({ title, action, onAction }: { title: string; action
   return (
     <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", marginTop: 6 }}>
       <T w="bold" size={18} accessibilityRole="header">{title}</T>
-      {action ? <Press onPress={onAction} hitSlop={10}><T w="semibold" size={14} color={C.gold}>{action}</T></Press> : null}
+      {action ? <Press onPress={onAction} hitSlop={10}><T w="semibold" size={14} color={C.tint}>{action}</T></Press> : null}
     </View>
   );
 }

@@ -16,7 +16,7 @@ SplashScreen.preventAutoHideAsync();
 /** Le thème de la navigation, d'après la palette en place dans C. */
 const navTheme = (s: Scheme) => {
   const base = s === "light" ? DefaultTheme : DarkTheme;
-  return { ...base, colors: { ...base.colors, background: C.bg, card: C.bg, primary: C.gold, text: C.ink, border: C.line } };
+  return { ...base, colors: { ...base.colors, background: C.bg, card: C.bg, primary: C.tint, text: C.ink, border: C.line } };
 };
 
 function Root() {
@@ -41,6 +41,19 @@ function Root() {
   );
 }
 
+/** La palette du thème et la couleur du profil vont dans C, puis tout est redessiné (key) : chaque couleur est relue. */
+function Themed({ scheme }: { scheme: Scheme }) {
+  const { publicMe } = useGame();
+  const color = publicMe().color;
+  applyScheme(scheme, color);
+  return (
+    <ThemeProvider value={navTheme(scheme)}>
+      <StatusBar style={scheme === "light" ? "dark" : "light"} />
+      <Root key={scheme + color} />
+    </ThemeProvider>
+  );
+}
+
 /** Retire l'écran de démarrage une fois l'app dessinée. */
 function Splash() {
   useEffect(() => { SplashScreen.hideAsync(); }, []);
@@ -53,17 +66,13 @@ export default function Layout() {
     <AppearanceProvider>
       {(ready, scheme) => {
         if ((!loaded && !error) || !ready) return null;
-        // La palette du thème va dans C, puis tout l'écran est redessiné (key) : chaque couleur est relue
         applyScheme(scheme);
         return (
           // Les gestes (glisser une ligne pour la supprimer) ont besoin de cette racine
           <GestureHandlerRootView style={{ flex: 1, backgroundColor: C.bg }}>
             <Splash />
             <GameProvider>
-              <ThemeProvider value={navTheme(scheme)}>
-                <StatusBar style={scheme === "light" ? "dark" : "light"} />
-                <Root key={scheme} />
-              </ThemeProvider>
+              <Themed scheme={scheme} />
             </GameProvider>
           </GestureHandlerRootView>
         );

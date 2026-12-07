@@ -1,4 +1,5 @@
-// Les couleurs et la typographie de Dehors, reprises de la PWA : thème sombre et thème clair.
+// Les couleurs et la typographie de Dehors, reprises de la PWA : thème sombre et thème clair,
+// plus la couleur choisie dans le profil (accent, tint).
 // C est l'objet lu partout. applyScheme() y recopie la palette choisie ; la racine (_layout.tsx) redessine alors
 // toute l'app (lib/appearance.tsx garde le choix Auto / Clair / Sombre).
 
@@ -20,8 +21,10 @@ const DARK = {
   on: "#0A0A0A",
   /** Le jaune citron des fonds (boutons, médailles, barres). */
   lemon: "#F3EF5C",
-  /** Le jaune des textes et des icônes : le citron sur fond sombre, un or foncé sur fond clair (lisible). */
-  gold: "#F3EF5C",
+  /** La couleur choisie dans le profil : fonds des boutons, interrupteurs, barres (texte foncé posé dessus). */
+  accent: "#C8B8F6",
+  /** La même couleur pour les textes et les icônes : telle quelle sur fond sombre, assombrie sur fond clair (lisible). */
+  tint: "#C8B8F6",
   err: "#FF8A7A",
   blue: "#5B7CF6",
   /** Les points sur l'honneur (carte « D'où viennent tes points »). */
@@ -48,7 +51,8 @@ const LIGHT: typeof DARK = {
   faint: "#9C9A93",
   on: "#0A0A0A",
   lemon: "#F3EF5C",
-  gold: "#857300",
+  accent: "#C8B8F6",
+  tint: "#C8B8F6",
   err: "#B3261E",
   blue: "#5B7CF6",
   honor: "#8FB4FF",
@@ -61,10 +65,28 @@ const LIGHT: typeof DARK = {
 export const C = { ...DARK };
 export let scheme: Scheme = "dark";
 
-/** Met la palette du thème dans C. */
-export function applyScheme(s: Scheme) {
+const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const lum = (c: number[]) => {
+  const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const hex = (c: number[]) => "#" + c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("").toUpperCase();
+
+/** La couleur du profil, assombrie juste ce qu'il faut pour se lire sur le fond (contraste 4,5 au moins). */
+export function readable(color: string, bg: string) {
+  if (!/^#[0-9a-f]{6}$/i.test(color)) return color;
+  const lb = lum(rgb(bg));
+  let c = rgb(color);
+  for (let i = 0; i < 20 && (lb + 0.05) / (lum(c) + 0.05) < 4.5; i++) c = c.map((v) => v * 0.9);
+  return hex(c);
+}
+
+/** Met la palette du thème et la couleur du profil dans C. */
+export function applyScheme(s: Scheme, color = "#C8B8F6") {
   scheme = s;
   Object.assign(C, s === "light" ? LIGHT : DARK);
+  C.accent = color;
+  C.tint = s === "light" ? readable(color, C.bg) : color;
 }
 
 export const F = {
