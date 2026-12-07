@@ -5,7 +5,7 @@
 import { colOf, daysLeft, easyAround, fmt, fmtDist, iconKey, nearby, seasonInfo, spotAch, streakGoal, SEASON_SVG } from "@dehors/core";
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
-import { ActivityIndicator, Animated, Image, ScrollView, Share, View } from "react-native";
+import { ActivityIndicator, Animated, Image, ScrollView, View } from "react-native";
 import { AchRow, openFiche } from "@/components/rows";
 import { Screen } from "@/components/screen";
 import { AchSheet } from "@/components/sheet";
@@ -15,16 +15,11 @@ import { useGame } from "@/lib/game";
 import { souvenirUri, useSouvenirs } from "@/lib/photo";
 import { useRarity } from "@/lib/rarity";
 import { reminderAvailable } from "@/lib/reminder";
+import { SITE as LINK, shareText } from "@/lib/share";
 import { C } from "@/lib/theme";
 
 /** Le texte secondaire posé sur une couleur. */
 const INK2 = "rgba(10,10,10,0.62)";
-/** L'adresse donnée quand on partage Dehors. */
-const LINK = "https://dehors-sandy.vercel.app";
-/** Partage un texte (la feuille de partage d'iOS). Sur le web, sans partage, rien ne se passe. */
-async function shareText(message: string) {
-  try { await Share.share({ message }); } catch { /* partage refusé ou indisponible */ }
-}
 const lowerFirst = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
 
 /** Les avatars de ceux qui ont relevé le défi aujourd'hui, un peu les uns sur les autres. */

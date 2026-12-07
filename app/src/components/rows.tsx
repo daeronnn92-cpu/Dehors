@@ -84,6 +84,7 @@ export function Toasts() {
 }
 
 function ToastBody({ t }: { t: Toast }) {
+  const { S } = useGame();
   if (t.kind === "info")
     return (<><Icon name={t.error ? "alert" : "compass"} color={t.error ? C.err : C.lemon} /><T w="medium" size={14} style={{ flex: 1 }}>{t.text}</T></>);
   if (t.kind === "rank")
@@ -103,11 +104,13 @@ function ToastBody({ t }: { t: Toast }) {
         <T size={12} color={C.muted}>Nouveau titre, à choisir dans ton profil</T>
       </View></>);
   const a = t.a;
+  // Un haut fait qui était dans ta liste de rêves : c'est un rêve réalisé
+  const dream = t.kind === "unlock" && (S.list || []).some((x) => x.id === a.id);
   return (
     <>
       <Medal a={a} />
       <View style={{ flex: 1 }}>
-        <T size={12} color={C.lemon} w="semibold">{t.kind === "earned" ? "Récompense Dehors+ en attente" : "Haut fait débloqué"}</T>
+        <T size={12} color={C.lemon} w="semibold">{t.kind === "earned" ? "Récompense Dehors+ en attente" : dream ? "Rêve réalisé !" : "Haut fait débloqué"}</T>
         <T w="bold" size={16} numberOfLines={1}>{a.title}</T>
       </View>
       <T w="bold" size={15} color={C.lemon}>+{a.pts}</T>

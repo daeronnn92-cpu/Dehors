@@ -28,7 +28,8 @@ export function SwipeToDelete({ children, onDelete, bg = C.s1 }: { children: Rea
       renderRightActions={() => (
         // Pas de close() avant : la ligne disparaît, et la refermer après coup réveillait un geste déjà retiré (erreur « No handler for tag »)
         <Pressable onPress={() => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {}); onDelete(); }}
-          accessibilityRole="button" accessibilityLabel="Supprimer"
+          // Caché pour VoiceOver : la ligne elle-même a l'action « Supprimer » (accessibilityActions)
+          accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
           style={{ width: 104, backgroundColor: DANGER, alignItems: "center", justifyContent: "center", gap: 4 }}>
           <Icon name="trash" size={22} color="#FFFFFF" stroke={2.2} />
           <T w="semibold" size={13} color="#FFFFFF">Supprimer</T>

@@ -519,9 +519,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
     const x = S.current.list.find((i) => !i.id && i.t === t);
     if (!x) return;
     x.done = x.done ? 0 : Date.now();
-    if (x.done) { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {}); say("Bravo, une chose de plus de faite !"); }
+    // La fête est dans la liste (moment « Rêve réalisé », components/dream.tsx) : ici, seulement la vibration
+    if (x.done) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     commit();
-  }, [commit, say]);
+  }, [commit]);
   const removeIdea = useCallback((t: string) => { S.current.list = S.current.list.filter((i) => i.id || i.t !== t); commit(); }, [commit]);
   const addPack = useCallback((k: string) => {
     const ctx = makeCtx(), byId = byIdOf(catalog(ctx)), pack = LIST_PACKS.find((p) => p.k === k);
