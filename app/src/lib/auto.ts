@@ -144,7 +144,7 @@ async function onRegion({ eventType, region }: Event): Promise<void> {
   // On choisit les prochains lieux depuis ici, sans ceux qui viennent d'être gagnés
   if (r || zone) {
     replayArrivals({ state: S, now, venues: [], plusOn: true, authOn: true, seasonPlusOK: false, secured: false }, r ? pending.concat(r.arrival) : pending);
-    await watchNow(S);
+    await watchNow(S).catch(() => {}); // l'arrivée est déjà notée : elle compte, même si la surveillance n'a pas pu être refaite
   }
   if (r) subs.forEach((f) => f());
 }
