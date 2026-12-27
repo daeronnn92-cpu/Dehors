@@ -3,7 +3,7 @@ import { atCity, fmtDist, legendTitle, ofCity, ytNeed, type Achievement } from "
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { Animated, View } from "react-native";
+import { AccessibilityInfo, Animated, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useGame, type Toast } from "@/lib/game";
 import { still } from "@/lib/motion";
@@ -103,6 +103,7 @@ export function Toasts() {
   const t = toasts[0];
   useEffect(() => {
     if (!t) return;
+    if (t.kind === "info") AccessibilityInfo.announceForAccessibility(t.text); // iOS ne lit pas tout seul ce qui apparaît
     const calm = still();
     y.setValue(calm ? 0 : -160);
     const anim = Animated.sequence([

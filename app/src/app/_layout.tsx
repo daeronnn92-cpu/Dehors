@@ -11,6 +11,7 @@ import { WhySheet } from "@/components/why";
 import { GameProvider, useGame } from "@/lib/game";
 import { AppearanceProvider } from "@/lib/appearance";
 import { askToSave } from "@/lib/offer";
+import { loadToSee } from "@/lib/report";
 import { applyScheme, C, type Scheme } from "@/lib/theme";
 import Welcome from "@/components/welcome";
 
@@ -67,6 +68,18 @@ function SaveOffer() {
   return null;
 }
 
+/** Administrateurs : les lieux signalés, relus à chaque retour dans l'app. Leur nombre est sur l'onglet Profil. */
+function ToSee() {
+  const { account } = useGame(), key = account.admin ? account.key : null;
+  useEffect(() => {
+    if (!key) return;
+    loadToSee(key);
+    const sub = AppState.addEventListener("change", (s) => { if (s === "active") loadToSee(key); });
+    return () => sub.remove();
+  }, [key]);
+  return null;
+}
+
 function Root({ scheme }: { scheme: Scheme }) {
   const { ready, S, bye, first } = useGame();
   if (!ready) return <View style={{ flex: 1, backgroundColor: C.bg }} />;
@@ -82,15 +95,20 @@ function Root({ scheme }: { scheme: Scheme }) {
         <Stack.Screen name="collection" />
         <Stack.Screen name="souvenirs" />
         <Stack.Screen name="youtube" />
+        <Stack.Screen name="apropos" />
+        <Stack.Screen name="licences" />
+        <Stack.Screen name="signalements" />
         <Stack.Screen name="compte" options={{ presentation: "modal" }} />
         <Stack.Screen name="connexion" options={{ presentation: "modal" }} />
         <Stack.Screen name="recuperation" options={{ presentation: "modal" }} />
         <Stack.Screen name="supprimer" options={{ presentation: "modal" }} />
+        <Stack.Screen name="signaler" options={{ presentation: "modal" }} />
       </Stack>
       {(!S.pseudo || bye) && !first.length ? <Welcome /> : null}
       <FirstParty />
       <LostAccount />
       <SaveOffer />
+      <ToSee />
       <WhySheet />
       <Toasts />
     </View>

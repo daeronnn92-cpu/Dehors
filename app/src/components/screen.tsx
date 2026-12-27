@@ -1,15 +1,30 @@
 // Le cadre d'un écran : fond noir, défilement, marges et titre.
 import { router } from "expo-router";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ComponentRef, type ReactNode } from "react";
-import { Dimensions, Platform, ScrollView, View, type ScrollViewProps } from "react-native";
+import { Keyboard, Platform, ScrollView, View, type ScrollViewProps } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { still } from "@/lib/motion";
 import { C } from "@/lib/theme";
 import { RoundButton, T } from "./ui";
 
-/** Fait défiler l'écran, juste assez pour qu'un message qui vient d'apparaître se voie en entier au-dessus des onglets. */
-const Reveal = createContext<(v: ComponentRef<typeof View> | null) => void>(() => {});
+/** Fait défiler l'écran, juste assez pour qu'un message qui vient d'apparaître se voie en entier au-dessus des onglets ou du
+ *  clavier. Plus haut que l'écran (très grandes lettres), il montre son début, ou sa fin avec end. */
+const Reveal = createContext<(v: ComponentRef<typeof View> | null, end?: boolean) => void>(() => {});
 export const useReveal = () => useContext(Reveal);
+
+/** Un champ et son bouton, en bas d'une page : ils passent ensemble au-dessus du clavier, et y restent quand le texte
+ *  s'allonge. À mettre dans un Screen qui a automaticallyAdjustKeyboardInsets. */
+export function AboveKeyboard({ children }: { children: ReactNode }) {
+  const reveal = useReveal(), box = useRef<ComponentRef<typeof View>>(null), open = useRef(false);
+  useEffect(() => {
+    const subs = [
+      Keyboard.addListener("keyboardDidShow", () => { open.current = true; reveal(box.current, true); }),
+      Keyboard.addListener("keyboardDidHide", () => { open.current = false; }),
+    ];
+    return () => subs.forEach((s) => s.remove());
+  }, [reveal]);
+  return <View ref={box} onLayout={() => { if (open.current) reveal(box.current, true); }} style={{ gap: 16 }}>{children}</View>;
+}
 
 /** Où en était un défilement quand l'app s'est redessinée en entier (thème, couleur du profil) : il y revient, au lieu de
  *  repartir du début, loin du bouton qu'on vient de toucher. */
@@ -34,21 +49,34 @@ export function Screen({ children, title, back, onBack, right, sheet, keep, ...r
     const t = setTimeout(() => { goal.current = 0; }, 600);
     return () => clearTimeout(t);
   }, []);
-  const reveal = useCallback((v: ComponentRef<typeof View> | null) => v?.measureInWindow((_x, from, _w, h) => {
-    const hidden = from + h + 12 - (Dimensions.get("window").height - insets.bottom); // les onglets sont compris dans insets.bottom
-    // Plus haut que l'écran (très grandes lettres) : on s'arrête à sa première ligne, sinon on lirait la fin sans le début
-    const by = Math.min(hidden, from - insets.top - 12);
-    if (by > 0) scroll.current?.scrollTo({ y: y.current + by, animated: !still() });
-  }), [insets.bottom, insets.top]);
+  // La hauteur du clavier ouvert, 0 sinon (sur Android, c'est la page qui raccourcit)
+  const kb = useRef(0);
+  useEffect(() => {
+    if (Platform.OS !== "ios") return;
+    const subs = [Keyboard.addListener("keyboardWillShow", (e) => { kb.current = e.endCoordinates.height; }), Keyboard.addListener("keyboardWillHide", () => { kb.current = 0; })];
+    return () => subs.forEach((s) => s.remove());
+  }, []);
+  // La place du message se mesure dans la page, pas sur l'écran : juste même pendant qu'elle défile, ou dans une feuille
+  const tall = useRef(0);
+  const reveal = useCallback((v: ComponentRef<typeof View> | null, end?: boolean) => {
+    const page = scroll.current?.getInnerViewRef();
+    if (!v || !page) return;
+    v.measureLayout(page, (_x, from, _w, h) => {
+      const low = from + h + 12 - (tall.current - (kb.current || insets.bottom)); // les onglets sont compris dans insets.bottom
+      const to = end ? low : Math.min(low, from - (sheet ? 0 : insets.top) - 12);
+      if (to > y.current) scroll.current?.scrollTo({ y: to, animated: !still() });
+    }, () => {});
+  }, [insets.bottom, insets.top, sheet]);
+  // Avec de très grandes lettres, un titre d'un seul mot rapetisse au lieu de se couper au milieu
   return (
     <Reveal.Provider value={reveal}>
       <ScrollView ref={scroll} contentOffset={{ x: 0, y: start }} onScroll={(e) => { y.current = e.nativeEvent.contentOffset.y; moved(y.current); }} scrollEventThrottle={32}
-        onContentSizeChange={() => { if (goal.current) scroll.current?.scrollTo({ y: goal.current, animated: false }); }} keyboardShouldPersistTaps="handled" {...rest} style={{ flex: 1, backgroundColor: C.bg }} contentInsetAdjustmentBehavior="never"
+        onLayout={(e) => { tall.current = e.nativeEvent.layout.height; }} onContentSizeChange={() => { if (goal.current) scroll.current?.scrollTo({ y: goal.current, animated: false }); }} keyboardShouldPersistTaps="handled" {...rest} style={{ flex: 1, backgroundColor: C.bg }} contentInsetAdjustmentBehavior="never"
         contentContainerStyle={{ paddingTop: top, paddingBottom: insets.bottom + 110, paddingHorizontal: 20, gap: 16 }}>
         {back || title ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44 }}>
             {back ? <RoundButton icon="back" label="Retour" onPress={onBack || (() => router.back())} /> : null}
-            {title ? <T w="black" size={back ? 22 : 32} style={{ flex: 1, letterSpacing: -0.5 }} accessibilityRole="header" numberOfLines={2}>{title}</T> : <View style={{ flex: 1 }} />}
+            {title ? <T w="black" size={back ? 22 : 32} style={{ flex: 1, letterSpacing: -0.5 }} accessibilityRole="header" numberOfLines={title.includes(" ") ? 2 : 1} adjustsFontSizeToFit minimumFontScale={0.6}>{title}</T> : <View style={{ flex: 1 }} />}
             {right}
           </View>
         ) : null}

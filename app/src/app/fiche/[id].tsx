@@ -1,6 +1,6 @@
 // La fiche d'un lieu ou d'un haut fait : photos créditées, mission, résumé Wikipédia, mini-carte, et l'itinéraire en bas.
 import {
-  CATS, HONOR_PER_DAY, TIER_NAME, TITLES, atCity, cityByName, cityCollection, colOf, fmt, iconKey, inList, km, fmtDist, legends, ofCity, placeOf, rarity, spotAch, themesOf, universe, universeFor, ytNeed,
+  CATS, HONOR_PER_DAY, TIER_NAME, TITLES, atCity, canReport, cityByName, cityCollection, colOf, fmt, iconKey, inList, km, fmtDist, legends, ofCity, placeOf, rarity, spotAch, themesOf, universe, universeFor, ytNeed,
   type Achievement, type MedalLevel, type Spot,
 } from "@dehors/core";
 import { router, useLocalSearchParams } from "expo-router";
@@ -16,6 +16,7 @@ import { useDaily, useRelever } from "@/lib/daily";
 import { useGame } from "@/lib/game";
 import { directions, openGmaps } from "@/lib/nav";
 import { useRarity } from "@/lib/rarity";
+import { useReported } from "@/lib/report";
 import { C } from "@/lib/theme";
 import { keptInfo, placeInfo, type PlaceInfo } from "@/lib/wiki";
 
@@ -48,6 +49,19 @@ function CollectionCard({ level, icon, legend, label, title, name, got, total, o
         </View>
         <Icon name="chevron" size={18} color={C.faint} />
       </Card>
+    </Press>
+  );
+}
+
+/** Sous la carte du lieu : dire ce qui ne va pas. Déjà fait : la ligne le rappelle, et permet de corriger. */
+function ReportLine({ id }: { id: string }) {
+  const { ctx } = useGame();
+  const done = !!useReported(id, ctx.now);
+  return (
+    <Press onPress={() => router.push({ pathname: "/signaler", params: { id } })} accessibilityRole="button"
+      style={{ minHeight: 44, paddingTop: 4, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 }}>
+      <Icon name={done ? "check" : "flag"} size={17} color={C.muted} />
+      <T w="semibold" size={14} color={C.muted} style={{ flexShrink: 1 }}>{done ? "Problème signalé, merci" : "Signaler un problème"}</T>
     </Press>
   );
 }
@@ -257,12 +271,15 @@ export default function Fiche() {
           ) : null}
 
           {place ? (
+            <View>
             <View style={{ borderRadius: 24, overflow: "hidden", height: 180 }}>
               <MapView style={{ flex: 1 }} userInterfaceStyle="dark" scrollEnabled={false} zoomEnabled={false} rotateEnabled={false} pitchEnabled={false}
                 initialRegion={{ latitude: place.lat, longitude: place.lng, latitudeDelta: [0.01, 0.01, 0.04, 0.3][place.zoom], longitudeDelta: [0.01, 0.01, 0.04, 0.3][place.zoom] }}
                 onPress={() => openGmaps(place)}>
                 <Marker coordinate={{ latitude: place.lat, longitude: place.lng }} pinColor={C.lemon} />
               </MapView>
+            </View>
+            {canReport(a.id) ? <ReportLine id={a.id} /> : null}
             </View>
           ) : null}
 

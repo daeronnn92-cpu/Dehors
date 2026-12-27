@@ -34,10 +34,11 @@ C'est un portage fidèle de `dehors-site/index.html` : mêmes identifiants, mêm
 | `src/pseudo.ts` | Le pseudo du premier lancement : ce qui gêne, pendant la frappe (`pseudoIssue`, `pseudoCheck`), et trois variantes quand il est pris, sans jamais couper un mot (`pseudoIdeas`) |
 | `src/first.ts` | Le tout premier haut fait : qui est un nouveau joueur (`isNew`), et ce qu'on fête ensemble (`firstWins`) |
 | `src/outings.ts` | Loin de tout : que faire quand rien de facile n'est à portée (`outings`), et de quand à quand dure le prochain coucher de soleil (`skyNext`) |
+| `src/report.ts` | « Signaler un problème » : les raisons selon le lieu (`reportWhys`), quand on peut envoyer (`reportReady`), la file de ce qui attend, et ce que lisent les administrateurs (`readReports`, `countWhys`), testés dans `test/report.test.ts` |
 | `src/rarity.ts` | Ce que raconte un haut fait gagné : sa rareté (« 12 % des joueurs l'ont », Rare, Très rare, Rarissime), comment il a été validé, quand (`rarity`, `howWon`, `wonWhen`) |
 | `src/search.ts`, `src/regions.ts` | Recherche des hauts faits dans l'app (`achSearch`) : une phrase, une région, un pays ou une catégorie |
 
-Les règles propres à l'app (premier lancement, défi du jour, position, validation automatique, recherche, collections, série, rêves, photo, détail des points) n'existent pas dans la PWA : elles ont leurs propres tests dans `test/`.
+Les règles propres à l'app (premier lancement, défi du jour, position, validation automatique, signalements, recherche, collections, série, rêves, photo, détail des points) n'existent pas dans la PWA : elles ont leurs propres tests dans `test/`.
 
 Rien ici ne lit l'heure, le GPS ou le réseau tout seul : l'app passe l'heure (`now`), la position et les incontournables proches dans un `Ctx`. Les fonctions renvoient des **événements** (haut fait débloqué, récompense en attente) que l'app transforme en notification, son et vibration.
 

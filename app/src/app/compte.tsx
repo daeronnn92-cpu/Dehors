@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { AccessibilityInfo, Alert, Linking, View } from "react-native";
 import { Screen } from "@/components/screen";
 import { Button, Card, Icon, Press, SetIcon, SetRow, T, useLarge } from "@/components/ui";
+import { CONTACT, writeUs } from "@/lib/contact";
 import { useGame, type SaveTrouble } from "@/lib/game";
 import { useGoogle } from "@/lib/signin";
 import { C } from "@/lib/theme";
@@ -41,7 +42,7 @@ function Line({ icon, off, title, text, one }: { icon: string; off?: string; tit
 
 /** L'état de la sauvegarde en ligne. Les annonces du haut passent sous cette feuille : ici, tout se dit sur place. */
 function Online() {
-  const { account, savedAt, saveNow, ctx } = useGame();
+  const { S, account, savedAt, saveNow, ctx } = useGame();
   const [busy, setBusy] = useState(false);
   const [miss, setMiss] = useState(false);
   const { trouble } = account, at = savedAt(), when = at ? lower(wonWhen(at, Math.max(at, ctx.now))) : "";
@@ -68,6 +69,11 @@ function Online() {
       {miss && trouble === "net" ? (
         <Press onPress={() => { Linking.openSettings().catch(() => {}); }} accessibilityRole="button" style={{ minHeight: 44, alignItems: "center", justifyContent: "center" }}>
           <T w="semibold" size={16} color={C.tint}>Ouvrir les Réglages</T>
+        </Press>
+      ) : null}
+      {miss && bad && CONTACT ? (
+        <Press onPress={() => writeUs(S.pseudo, "Sauvegarde en panne")} accessibilityRole="button" style={{ minHeight: 44, alignItems: "center", justifyContent: "center" }}>
+          <T w="semibold" size={16} color={C.tint}>Nous écrire</T>
         </Press>
       ) : null}
     </>

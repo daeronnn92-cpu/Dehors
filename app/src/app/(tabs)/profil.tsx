@@ -1,4 +1,4 @@
-// Ton profil : avatar, rang, chiffres, d'où viennent tes points, vitrine, tes collections (par thème, puis tes villes), le classement, inviter un ami, tes souvenirs, ta chaîne YouTube, le rappel, l'apparence (Auto, Clair, Sombre) et ton compte.
+// Ton profil : avatar, rang, chiffres, d'où viennent tes points, vitrine, tes collections (par thème, puis tes villes), le classement, inviter un ami, tes souvenirs, ta chaîne YouTube, le rappel, l'apparence (Auto, Clair, Sombre), ton compte et « À propos ».
 // Ta liste de rêves est dans l'onglet Hauts faits, avec ce qu'il y a à faire.
 import {
   AVATARS, COLORS, allTitles, cityByName, cityCollection, fmt, legends, ofCity, themeCollections, type Achievement, type PointsBreakdown, type Spot,
@@ -15,6 +15,7 @@ import { autoAvailable } from "@/lib/auto";
 import { subsLabel, useGame } from "@/lib/game";
 import { useSouvenirs } from "@/lib/photo";
 import { reminderAvailable } from "@/lib/reminder";
+import { useToSee } from "@/lib/report";
 import { invite } from "@/lib/share";
 import { useAppearance, type Mode } from "@/lib/appearance";
 import { store } from "@/lib/store";
@@ -141,6 +142,7 @@ export default function Profil() {
   const access = useAccess();
   const edit = editing.useValue();
   const [allCities, setAllCities] = useState(false);
+  const toSee = useToSee(); // administrateurs : les lieux signalés à regarder
   const me = publicMe();
   // La vitrine choisie, sinon les derniers hauts faits débloqués
   const chosen = (S.profile.showcase || []).filter((id) => S.unlocked[id] && byId[id]);
@@ -248,7 +250,10 @@ export default function Profil() {
         <SetRow icon="trophy" label="Classement" detail={fmt(boardPts) + " pts"} onPress={() => router.push("/classement")} />
         <SetRow icon="people" label="Inviter un ami" onPress={invite} />
         <SetRow icon="camera" label="Tes souvenirs" detail={souvenirs ? souvenirs + (souvenirs > 1 ? " photos" : " photo") : "Défis du jour"} onPress={() => router.push("/souvenirs")} />
-        <SetRow icon="play" label="Ta chaîne YouTube" detail={youtube ? subsLabel(youtube.subs) : "À relier"} onPress={() => router.push("/youtube")} />
+        <SetRow icon="play" label="Ta chaîne YouTube" detail={youtube ? subsLabel(youtube.subs) : "À relier"} onPress={() => router.push("/youtube")} last />
+      </Card>
+
+      <Card pad={4} style={{ paddingHorizontal: 16 }}>
         <Appearance />
         {autoAvailable ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: C.line }}>
@@ -258,7 +263,7 @@ export default function Profil() {
               <T size={13} color={C.muted}>{auto === "on" && access === "coarse" ? "Il manque « Position exacte » : active-la dans les Réglages" : "Tes hauts faits se débloquent quand tu arrives, même app fermée"}</T>
             </View>
             <Switch value={auto === "on"} onValueChange={(v) => { if (v) askAuto(setAuto, say); else setAuto(false); }} accessibilityLabel="Validation automatique"
-              trackColor={{ true: C.accent, false: C.s3 }} thumbColor="#FFFFFF" ios_backgroundColor={C.s3} />
+              trackColor={{ true: C.accent, false: C.s3 }} thumbColor="#FFFFFF" ios_backgroundColor={C.s3} style={{ alignSelf: "center" }} />
           </View>
         ) : null}
         {reminderAvailable ? (
@@ -269,10 +274,12 @@ export default function Profil() {
               <T size={13} color={C.muted}>À 19 h, une sortie pour garder ta série</T>
             </View>
             <Switch value={remind === "on"} onValueChange={(v) => { setReminder(v); }} accessibilityLabel="Rappel du soir"
-              trackColor={{ true: C.accent, false: C.s3 }} thumbColor="#FFFFFF" ios_backgroundColor={C.s3} />
+              trackColor={{ true: C.accent, false: C.s3 }} thumbColor="#FFFFFF" ios_backgroundColor={C.s3} style={{ alignSelf: "center" }} />
           </View>
         ) : null}
-        <SetRow icon="user" label="Ton compte" detail={account.lost ? "À reconnecter" : account.trouble ? { net: "Hors ligne", server: "En attente", refused: "Sauvegarde en panne" }[account.trouble] : account.email || "Ajoute ton e-mail"} onPress={() => router.push("/compte")} last />
+        <SetRow icon="user" label="Ton compte" detail={account.lost ? "À reconnecter" : account.trouble ? { net: "Hors ligne", server: "En attente", refused: "Sauvegarde en panne" }[account.trouble] : account.email || "Ajoute ton e-mail"} onPress={() => router.push("/compte")} />
+        {account.admin ? <SetRow icon="flag" label="Signalements" detail={toSee ? (toSee.length ? toSee.length + " à voir" : "Aucun") : ""} onPress={() => router.push("/signalements")} /> : null}
+        <SetRow icon="info" label="À propos" onPress={() => router.push("/apropos")} last />
       </Card>
     </Screen>
   );

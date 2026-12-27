@@ -58,6 +58,9 @@ const EXTRA: Record<string, string> = {
   // La sauvegarde en ligne : faite, ou en attente
   cloud: '<path d="M7.5 18.5A5 5 0 0 1 6.6 8.6A6 6 0 0 1 17.9 9.9A4.3 4.3 0 0 1 17.5 18.5z"/><path d="M9.2 13.3l2.2 2.2 3.9-4"/>',
   cloudoff: '<path d="M6.6 8.6A5 5 0 0 0 7.5 18.5H16.1"/><path d="M8.6 6.2A6 6 0 0 1 17.9 9.9A4.3 4.3 0 0 1 20.1 17.7"/><path d="M4.2 4.2l15.6 15.6"/>',
+  // À propos, et un lieu où l'on ne peut pas aller (le panneau sens interdit)
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/>',
+  noentry: '<circle cx="12" cy="12" r="9"/><path d="M7.5 12h9"/>',
   // Détecté par le téléphone
   phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/>',
   // Sur l'honneur : la main levée
@@ -162,7 +165,8 @@ export function SetRow({ icon, label, detail, onPress, last }: { icon: string; l
       <SetIcon name={icon} />
       {large ? (
         <View style={{ flex: 1 }}>
-          <T w="semibold" size={16}>{label}</T>
+          {/* Un mot seul (« Signalements ») rapetisse au lieu de se couper */}
+          <T w="semibold" size={16} numberOfLines={label.includes(" ") ? undefined : 1} adjustsFontSizeToFit={!label.includes(" ")} minimumFontScale={0.6}>{label}</T>
           {detail ? <T size={14} color={C.muted}>{detail}</T> : null}
         </View>
       ) : (

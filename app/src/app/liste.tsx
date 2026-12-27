@@ -3,15 +3,15 @@
 // l'onglet Hauts faits. Glisser une ligne vers la gauche la supprime. Cocher un rêve écrit avec tes mots lance le
 // moment « Rêve réalisé » (components/dream.tsx).
 import { CAT_COL, LIST_PACKS, dreamsTitle, listStats, type GoneItem, type ListItem } from "@dehors/core";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { AccessibilityInfo, Share, TextInput, View } from "react-native";
 import { DreamParty } from "@/components/dream";
 import { AchRow } from "@/components/rows";
 import { Screen } from "@/components/screen";
 import { SwipeToDelete, useSwiped } from "@/components/swipe";
+import { Undo, useGone } from "@/components/undo";
 import { Bar, Button, Card, Glyph, Icon, Press, RoundButton, SectionHead, T } from "@/components/ui";
 import { inputStyle } from "@/components/signin";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useGame } from "@/lib/game";
 import { C } from "@/lib/theme";
 
@@ -51,13 +51,7 @@ export default function Liste() {
     Share.share({ message: dreamsTitle(S) + "\n\n" + lines.join("\n") + "\n\nAvec Dehors" }).catch(() => {});
   };
   // Une ligne supprimée peut revenir pendant quelques secondes
-  const insets = useSafeAreaInsets();
-  const [gone, setGone] = useState<GoneItem | null>(null);
-  useEffect(() => {
-    if (!gone) return;
-    const t = setTimeout(() => setGone(null), 8000);
-    return () => clearTimeout(t);
-  }, [gone]);
+  const [gone, setGone] = useGone<GoneItem>();
   const del = (x: ListItem) => {
     setGone(dropLine(x));
     AccessibilityInfo.announceForAccessibility("Supprimé. Le bouton Annuler est en bas de l'écran.");
@@ -130,14 +124,7 @@ export default function Liste() {
         })}
         {items.length ? <T size={13} color={C.faint}>Fais glisser une ligne vers la gauche pour la supprimer.</T> : null}
       </Screen>
-      {gone ? (
-        <View style={{ position: "absolute", left: 16, right: 16, bottom: insets.bottom + 16, flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: C.s2, borderRadius: 18, paddingLeft: 16, paddingRight: 6, borderWidth: 1, borderColor: C.line2 }}>
-          <T w="medium" size={15} style={{ flex: 1 }} numberOfLines={1}>Supprimé : {gone.x.id ? byId[gone.x.id]?.title : gone.x.t}</T>
-          <Press onPress={() => { putBack(gone); setGone(null); }} accessibilityRole="button" style={{ minHeight: 52, paddingHorizontal: 12, justifyContent: "center" }}>
-            <T w="bold" size={15} color={C.tint}>Annuler</T>
-          </Press>
-        </View>
-      ) : null}
+      {gone ? <Undo text={"Supprimé : " + (gone.x.id ? byId[gone.x.id]?.title : gone.x.t)} onPress={() => { putBack(gone); setGone(null); }} /> : null}
       <DreamParty t={party} onClose={() => setParty(null)} />
     </View>
   );

@@ -10,7 +10,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useReducer,
 import { AppState } from "react-native";
 import {
   HONOR_PER_DAY, LIST_PACKS, NO_PLUS, STORAGE_KEY, boardPoints, byIdOf, cascade, catalog, dayKey, checkin as coreCheckin, cityAt, cityByName, cityCollection, earnLegend,
-  facts, firstWins, fresh, hashStr, honorToday, isKey, lastCity, lateSpots, lifetimeTotals, listAdd, listAddText, listDrop, listPutBack, listRename, listTick, loadState, merge, missOf, newKey, plusFromMe, pointsBreakdown, publicProfile, rankInfo, replayArrivals, roomy,
+  facts, firstWins, fresh, hashStr, honorToday, isKey, lastCity, lateSpots, lifetimeTotals, listAdd, listAddText, listDrop, listPutBack, listRename, listTick, loadState, merge, missOf, newKey, plusFromMe, pointsBreakdown, publicProfile, rankInfo, replayArrivals, reportNote, roomy,
   seasonPlusOK, serverState, setLook, spotAch, spotFrom, spotsSearchArgs, streakNow, themeMedalsWon, totals, unlock, vagueMiss, ytEarned, ytNeed, type Achievement, type Ctx,
   type Facts, type GameEvent, type GoneItem, type ListItem, type MedalLevel, type Miss, type PlusStatus, type PointsBreakdown, type RankInfo, type Spot, type State, type Streak, type Totals, type Venue,
 } from "@dehors/core";
@@ -21,6 +21,7 @@ import { forgetAll } from "./forget";
 import { forgetAsk } from "./offer";
 import { clearSouvenirs } from "./photo";
 import { clearReminders, enableReminder, disableReminder, loadRemindPref, syncReminder, type RemindPref } from "./reminder";
+import { clearReports, flushReports, sendReport } from "./report";
 import { spotsAround, spotsHere, spotsLoad } from "./spots";
 import { clearWaiting, keepWaiting, takeWaiting } from "./waiting";
 import { allow, findMe, noPlace, readAccess, useAccess } from "./where";
@@ -127,6 +128,8 @@ export interface Game {
   checkinNow: () => Promise<Miss | null>;
   /** Valide un haut fait sur l'honneur (appui long), 3 par jour au plus. */
   honor: (id: string) => void;
+  /** Signale un problème sur un lieu. later : pas de réseau, il partira tout seul. limit : trop pour aujourd'hui. */
+  report: (id: string, why: string, note: string) => Promise<"ok" | "later" | "limit">;
   /** Relève le défi du jour (photo prise et vérifiée) : valide le haut fait s'il ne l'est pas, note le jour dans S.daily,
    *  et le signale au serveur. n : combien de joueurs l'ont relevé aujourd'hui, quand le serveur répond. */
   relever: (id: string) => Promise<{ ok: boolean; error?: "limit" | "old" | "bad"; n?: number }>;
@@ -263,11 +266,13 @@ export function GameProvider({ children }: { children: ReactNode }) {
     if (st.retry) clearTimeout(st.retry);
     st.retry = null;
   }, []);
-  /** Tout est enregistré en ligne. Le réseau est là : les lieux visités sans lui peuvent se débloquer. */
+  /** Tout est enregistré en ligne. Le réseau est là : les lieux visités sans lui peuvent se débloquer, et ce qu'on a signalé
+   *  sans lui peut partir. */
   const settled = useCallback(() => {
     Object.assign(sync.current, { wait: 0, fails: 0, why: null });
     setTrouble(null);
     waitingRef.current();
+    if (acct.current.ok) flushReports(acct.current.k);
   }, []);
   /** Ce téléphone a quelque chose que le serveur n'a pas encore (ou le compte n'est pas encore créé, faute de réseau). */
   const unsaved = useCallback(() => (acct.current.ok ? acct.current.h !== hashStr(JSON.stringify(S.current)) : !!S.current.pseudo), []);
@@ -447,6 +452,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     a.rev = me.rev;
     if (me.pseudo) S.current.pseudo = me.pseudo;
     saveLocal();
+    flushReports(a.k);
     // Les abonnés de la chaîne reliée sont relus une fois par jour
     if (a.yt && Date.now() - Date.parse(a.yt.checked || a.yt.at) > 864e5) ytAction("refresh").catch(() => {});
     return true;
@@ -538,9 +544,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const empty = useCallback(() => {
     const st = sync.current;
     if (st.timer) clearTimeout(st.timer);
-    Object.assign(st, { timer: null, again: false, boardJSON: "", conflicts: 0, lastUnlock: null });
+    // Pas settled() : il enverrait ce qui attend, avec la clé du compte qu'on quitte
+    Object.assign(st, { timer: null, again: false, boardJSON: "", conflicts: 0, lastUnlock: null, wait: 0, fails: 0, why: null });
+    setTrouble(null);
     reached();
-    settled();
     acct.current = noAcct();
     S.current = fresh();
     cityMem.current = {};
@@ -556,14 +563,15 @@ export function GameProvider({ children }: { children: ReactNode }) {
     forgetAsk();
     saveLocal();
     bump();
-  }, [saveLocal, reached, settled]);
+  }, [saveLocal, reached]);
 
   // La clé n'est pas annulée sur le serveur (pas de logout_device) : le même code peut servir sur un autre téléphone,
   // et sans e-mail relié, c'est lui qui permet de revenir.
   const signOut = useCallback(async (onLeave?: () => void) => {
     const no = () => ({ ok: false, error: sync.current.why || "net" as const });
     if (!(await flush())) return no();
-    await Promise.all([clearArrivals(), clearWaiting()]).catch(() => {});
+    await flushReports(acct.current.k);
+    await Promise.all([clearArrivals(), clearWaiting(), clearReports()]).catch(() => {});
     onLeave?.();
     await new Promise((r) => setTimeout(r, 500)); // le temps que l'écran se ferme
     if (!(await flush())) return no();
@@ -592,7 +600,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     setBye(end);
     setRemind(null);
     setAutoPref(null);
-    await Promise.all([clearArrivals(), clearWaiting()]).catch(() => {});
+    await Promise.all([clearArrivals(), clearWaiting(), clearReports()]).catch(() => {});
     await forgetAll().catch(() => {});
     deleting.current = false;
     return { ok: true };
@@ -617,6 +625,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
     acct.current = old; S.current.pseudo = ""; saveLocal(); bump();
     return { ok: false, error: "taken" };
   }, [register, commit, say, saveLocal, failed]);
+
+  const report = useCallback(async (id: string, why: string, note: string) => {
+    const a = acct.current, r = await sendReport({ id, why, note: reportNote(note), at: Date.now() }, a.ok ? a.k : null);
+    if (r === "later") later();
+    return r;
+  }, [later]);
 
   /** Relie le compte à l'adresse de la session Auth (link_account). L'écran referme la session quand il a fini. */
   const linkEmail = useCallback(async (token: string): Promise<{ ok: boolean; error?: string; email?: string; pseudo?: string }> => {
@@ -902,7 +916,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       honorLeft: Math.max(0, HONOR_PER_DAY - honorToday(L, S.current, ctx.now, yb)), ctx, venues, plus: acct.current.plus,
       account: { key: acct.current.k, ok: acct.current.ok, email: acct.current.e, admin: acct.current.admin, lost, trouble: lost ? null : trouble }, savedAt: () => acct.current.at || 0, reachable, saveNow,
       nearSpots, nearReady, streak: streakNow(S.current, ctx.now), remind, setReminder, auto, setAuto, locating, toasts, dropToast: () => setToasts((q) => q.slice(1)), first, endFirst: () => setFirst([]), say,
-      checkinNow, honor, relever, youtube: acct.current.yt, ytAction,
+      checkinNow, honor, report, relever, youtube: acct.current.yt, ytAction,
       toggleList, addIdea, addDreams, toggleIdea, dropLine, putBack, addPack, setListName, setProfile, choosePseudo, restore, loginEmail, signOut, deleteAccount, reopen, bye, taken, linkEmail, spotsCity, spotsSearch, showSpots,
       publicMe: () => publicProfile(S.current, T, byId, acct.current.plus, ctx.now),
     };

@@ -2,6 +2,7 @@ import { useNavigation, useSegments } from "expo-router";
 import { NativeTabs } from "expo-router/native-tabs";
 import { useEffect, useState } from "react";
 import { useAppearance } from "@/lib/appearance";
+import { useToSee } from "@/lib/report";
 import { C, F } from "@/lib/theme";
 
 export default function TabsLayout() {
@@ -10,6 +11,7 @@ export default function TabsLayout() {
   const seg = useSegments() as string[], { scheme } = useAppearance(), nav = useNavigation();
   const [onMap, setOnMap] = useState(false);
   if (seg[0] === "(tabs)" && (seg[1] === "carte") !== onMap) setOnMap(!onMap);
+  const reports = useToSee()?.length; // administrateurs : les lieux signalés à regarder
   useEffect(() => { nav.setOptions({ statusBarStyle: onMap || scheme === "dark" ? "light" : "dark" }); }, [nav, onMap, scheme]);
   // disableAutomaticContentInsets : nos écrans posent déjà leurs marges. Sans lui, iOS en rajoute une et le haut est vide.
   return (
@@ -29,6 +31,7 @@ export default function TabsLayout() {
       <NativeTabs.Trigger name="profil" disableAutomaticContentInsets>
         <NativeTabs.Trigger.Label>Profil</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: "person", selected: "person.fill" }} md="person" />
+        {reports ? <NativeTabs.Trigger.Badge>{String(reports)}</NativeTabs.Trigger.Badge> : null}
       </NativeTabs.Trigger>
     </NativeTabs>
   );
