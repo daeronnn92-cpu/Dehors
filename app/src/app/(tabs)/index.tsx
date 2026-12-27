@@ -1,28 +1,31 @@
-// L'accueil, pour passer à l'action en un coup d'œil : ta série, ton rang, le défi du jour (un lieu tout près, prouvé
-// par GPS ; sinon un défi en photo, le même pour tout le monde et compté à plusieurs) avec « Je suis là » juste dessous,
-// tes derniers hauts faits (un toucher dit quand, comment et combien de joueurs l'ont) et la saison. Plus bas : les hauts faits faciles autour de toi, et de quoi
-// inviter un ami.
-import { colOf, daysLeft, easyAround, fmt, fmtDist, iconKey, km, nearby, placeOf, seasonInfo, spotAch, streakGoal, SEASON_SVG, type Miss } from "@dehors/core";
+// L'accueil : une chose à faire en grand, le reste en une ligne ou en icônes, et tout tient sur un écran d'iPhone. De haut en
+// bas : ta série, ton rang, le défi du jour (un lieu tout près, prouvé par GPS ; sinon un défi en photo, le même pour tout le
+// monde et compté à plusieurs), « Je suis là » juste dessous avec une ligne au plus, tes derniers hauts faits en médailles
+// (recent.tsx), puis ce qu'il y a autour de toi (autour.tsx) et la saison. Avant d'y ajouter quoi que ce soit : est-ce qu'une
+// icône suffit, et est-ce que ça tient encore ?
+// Un nouveau joueur, lui, n'y trouve qu'une chose à faire : gagner son premier haut fait (first.tsx).
+import { colOf, daysLeft, fmt, fmtDist, iconKey, isNew, km, placeOf, seasonInfo, streakGoal, SEASON_SVG, type Miss } from "@dehors/core";
 import { router } from "expo-router";
 import * as Haptics from "expo-haptics";
-import { useEffect, useMemo, useRef, useState, type ComponentRef } from "react";
-import { AccessibilityInfo, Animated, Image, ScrollView, View } from "react-native";
-import { AchRow, openFiche } from "@/components/rows";
+import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from "react";
+import { AccessibilityInfo, Animated, Image, View } from "react-native";
+import { FirstStep } from "@/components/first";
+import { Recent } from "@/components/recent";
+import { openFiche } from "@/components/rows";
 import { Screen, useReveal } from "@/components/screen";
-import { AchSheet } from "@/components/sheet";
-import { Bar, Burst, Button, Card, Glyph, Icon, Press, SectionHead, T, useLarge } from "@/components/ui";
-import { countLine, REROLLS, useDaily, useDailyCount, useRelever } from "@/lib/daily";
 import { SkelDaily } from "@/components/skeleton";
-import { useGame } from "@/lib/game";
+import { Bar, Burst, Button, Card, Glyph, Icon, Press, T, useLarge } from "@/components/ui";
+import { onFoot, teaser, useAround } from "@/lib/around";
 import { askAuto, openSettings } from "@/lib/ask";
 import { autoAvailable } from "@/lib/auto";
+import { countLine, REROLLS, useDaily, useDailyCount, useRelever } from "@/lib/daily";
+import { useGame } from "@/lib/game";
+import { still } from "@/lib/motion";
 import { directions } from "@/lib/nav";
 import { souvenirUri, useSouvenirs } from "@/lib/photo";
-import { useRarity } from "@/lib/rarity";
 import { reminderAvailable } from "@/lib/reminder";
 import { SITE as LINK, shareText } from "@/lib/share";
-import { still } from "@/lib/motion";
-import { C } from "@/lib/theme";
+import { C, readable, scheme } from "@/lib/theme";
 import { useWaiting } from "@/lib/waiting";
 import { noPlace, useAccess } from "@/lib/where";
 
@@ -45,7 +48,7 @@ function Faces({ who }: { who: { avatar: string; color: string }[] }) {
 }
 
 /** « Je suis là », le seul bouton pour valider où l'on est. Dessous : sa réponse (ce qui a manqué et quoi faire, ou combien il
- *  reste jusqu'au défi du jour, why : "far"), sinon la série et une proposition au plus. */
+ *  reste jusqu'au défi du jour, why : "far"), sinon une ligne au plus (Under). */
 type Reply = Omit<Miss, "why"> & { why: Miss["why"] | "far" };
 function Here({ onPress, reply }: { onPress: () => void; reply: Reply | null }) {
   const { locating } = useGame();
@@ -74,25 +77,28 @@ function Here({ onPress, reply }: { onPress: () => void; reply: Reply | null }) 
             </Press>
           ) : null}
         </View>
-      ) : <><AutoOffer /><StreakLine /></>}
+      ) : <Under />}
     </View>
   );
 }
 
 /**
- * Le défi du jour et, juste dessous, « Je suis là » : le seul bouton pour valider où l'on est. Un lieu facile tout près de toi : tu y vas, le GPS le prouve. S'il n'y en a pas (ou
- * après « un autre »), un haut fait simple, faisable aujourd'hui, le même pour tout le monde. On le relève en photo
- * (l'appareil photo, jamais la galerie), vérifiée sur le téléphone puis gardée en souvenir. Le défi, c'est ce qu'on
- * fait ; une fois relevé, c'est un haut fait gagné, avec ses points. Le serveur compte combien l'ont relevé.
+ * Le défi du jour et, juste dessous, « Je suis là » : le seul bouton de couleur, pour valider où l'on est. Un lieu facile tout
+ * près : tu y vas, le GPS le prouve. S'il n'y en a pas (ou après « Un autre »), un haut fait simple, faisable aujourd'hui, le
+ * même pour tout le monde, relevé en photo (l'appareil photo, jamais la galerie), vérifiée sur le téléphone puis gardée en
+ * souvenir. Le défi, c'est ce qu'on fait ; une fois relevé, c'est un haut fait gagné. Ce qu'il faut pour se décider, rien de
+ * plus : quoi, combien de points, combien de temps à pied ; le reste est sur sa fiche.
+ * first : l'accueil d'un nouveau joueur. Le même bloc, pour que la réponse de « Je suis là » reste quand l'accueil change.
  */
-function DailyBlock() {
-  const { latest, auto, honorLeft, checkinNow, venues } = useGame();
+function DailyBlock({ first }: { first: boolean }) {
+  const { latest, honorLeft, checkinNow, venues } = useGame();
   const large = useLarge();
   const { day, a, kind, dist, looking, done, wonToday, skip, nextSkip } = useDaily();
   const isPlace = kind === "place";
   const souvenirs = useSouvenirs();
   const [count, bump] = useDailyCount(day, isPlace || looking ? undefined : a?.id);
-  const [reply, setReply] = useState<Reply | null>(null);
+  // of : le lieu dont parle « Encore 800 m jusqu'à ton défi ». Après un long trajet, le défi change : la phrase s'en va avec lui
+  const [reply, setReply] = useState<(Reply & { of?: string }) | null>(null);
   const [burst, setBurst] = useState(0);
   const [pop] = useState(() => new Animated.Value(1));
   const party = () => {
@@ -105,7 +111,7 @@ function DailyBlock() {
   };
   const { go, step, fail } = useRelever(day, (n) => { if (typeof n === "number") bump(n); party(); });
   const spot = a && isPlace ? placeOf(a, venues) : null;
-  const answer = (r: Reply) => { setReply(r); AccessibilityInfo.announceForAccessibility(r.text); };
+  const answer = (r: Reply & { of?: string }) => { setReply(r); AccessibilityInfo.announceForAccessibility(r.text); };
   // « Je suis là » : valide la ville et les lieux ; si le défi du jour est un lieu, dit aussi combien il reste
   const arrive = async () => {
     setReply(null);
@@ -123,10 +129,11 @@ function DailyBlock() {
       const d = km(last.lat, last.lng, spot.lat, spot.lng);
       // Avec une position trop vague, la distance ne voudrait rien dire ; sans réseau, on n'en parle que tout près
       if (!miss || (miss.why === "offline" && d < 0.3))
-        answer({ why: "far", settings: false, text: d < 0.3 ? "Tu y es presque ! Approche-toi encore un peu, puis réessaie." : "Encore " + fmtDist(d) + " jusqu'à ton défi du jour." });
+        answer({ why: "far", of: a.id, settings: false, text: d < 0.3 ? "Tu y es presque ! Approche-toi encore un peu, puis réessaie." : "Encore " + fmtDist(d) + " jusqu'à ton défi du jour." });
     }
   };
-  const here = <Here onPress={arrive} reply={reply && !(reply.why === "far" && done) ? reply : null} />;
+  const here = <Here onPress={arrive} reply={reply && !(reply.why === "far" && (done || reply.of !== a?.id)) ? reply : null} />;
+  if (first) return <FirstStep here={here} daily={looking ? null : a} />;
   if (looking) return <><SkelDaily />{here}</>;
   if (!a) return here;
   const col = colOf(a)[0];
@@ -144,62 +151,63 @@ function DailyBlock() {
     <>
     <Animated.View style={{ transform: [{ scale: pop }] }}>
       <Card style={{ gap: 14 }}>
-        <View style={large ? { alignItems: "flex-start", gap: 10 } : { flexDirection: "row", alignItems: "center", gap: 10 }}>
-          <Icon name={done ? "check" : "target"} size={20} color={col} stroke={done ? 2.6 : 2} />
-          <T w="bold" size={16} style={{ flex: large ? undefined : 1 }}>{done ? "Haut fait gagné" : "Défi du jour"}</T>
-          <View style={{ minHeight: 28, paddingHorizontal: 11, borderRadius: 14, backgroundColor: col, justifyContent: "center" }}>
-            <T w="bold" size={13} color={C.on}>+{a.pts} pts</T>
-          </View>
+        <View style={{ flexDirection: "row", flexWrap: large ? "wrap" : "nowrap", alignItems: "center", gap: 8 }}>
+          <Icon name={done ? "check" : "target"} size={18} color={scheme === "light" ? readable(col, C.s1) : col} stroke={done ? 2.8 : 2.2} />
+          <T w="bold" size={15} style={{ flex: large ? undefined : 1 }}>{done ? "Haut fait gagné" : "Défi du jour"}</T>
+          {done || wonToday || skip >= REROLLS ? null : (
+            <Press onPress={nextSkip} hitSlop={{ top: 14, bottom: 14, left: 14, right: 10 }} accessibilityRole="button" accessibilityLabel="Un autre défi"
+              accessibilityHint={"Encore " + (REROLLS - skip) + " fois aujourd'hui"} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+              <T w="semibold" size={14} color={C.muted}>Un autre</T>
+              <Icon name="again" size={16} color={C.muted} stroke={2.2} />
+            </Press>
+          )}
         </View>
 
-        <Press onPress={() => openFiche(a.id)} accessibilityRole="button" accessibilityLabel={"Défi du jour : " + a.title + ". " + a.desc}
+        <Press onPress={() => openFiche(a.id)} accessibilityRole="button" accessibilityLabel={"Défi du jour : " + a.title + ". " + a.desc + ". " + a.pts + " points" + (dist == null || done ? "" : ", " + onFoot(dist))}
           style={large ? { gap: 14 } : { flexDirection: "row", gap: 14, alignItems: "center" }}>
-          <View style={{ width: 64, height: 64, borderRadius: 20, backgroundColor: col, alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
-            {photo ? <Image source={{ uri: photo }} style={{ width: 64, height: 64 }} accessibilityLabel="Ta photo du défi" />
-              : done ? <Icon name="check" size={34} color={C.on} stroke={3} /> : <Glyph name={iconKey(a)} size={38} color={C.on} bg={col} />}
+          <View style={{ width: 60, height: 60, borderRadius: 18, backgroundColor: col, alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
+            {photo ? <Image source={{ uri: photo }} style={{ width: 60, height: 60 }} accessibilityLabel="Ta photo du défi" />
+              : done ? <Icon name="check" size={32} color={C.on} stroke={3} /> : <Glyph name={iconKey(a)} size={36} color={C.on} bg={col} />}
           </View>
           <View style={{ flex: large ? undefined : 1, gap: 3 }}>
-            <T w="black" size={24} style={{ letterSpacing: -0.4, lineHeight: 28 }} numberOfLines={large ? undefined : 2}>{a.title}</T>
-            <T size={15} color={C.muted} style={{ lineHeight: 20 }} numberOfLines={large ? undefined : 3}>{a.desc}</T>
+            <T w="black" size={22} style={{ letterSpacing: -0.4, lineHeight: 26 }} numberOfLines={large ? undefined : 2}>{a.title}</T>
+            <T size={15} color={C.muted} style={{ lineHeight: 20 }} numberOfLines={large ? undefined : 2}>{a.desc}</T>
+            {/* Ce que ça rapporte et ce que ça demande, côte à côte */}
+            <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 10, rowGap: 6, marginTop: 5 }}>
+              <View style={{ minHeight: 24, paddingHorizontal: 9, borderRadius: 12, backgroundColor: col, justifyContent: "center" }}>
+                <T w="bold" size={13} color={C.on}>+{a.pts} pts</T>
+              </View>
+              {dist == null || done ? null : <T w="semibold" size={14}>{onFoot(dist)}</T>}
+            </View>
           </View>
         </Press>
 
         {line ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }} accessible accessibilityLabel={line}>
             <Faces who={count ? count.who : []} />
-            <T size={14} color={C.ink2} style={{ flex: 1, lineHeight: 19 }}>{line}</T>
+            {/* À côté des visages, « personnes » se comprend tout seul */}
+            <T size={14} color={C.ink2} style={{ flex: 1, lineHeight: 19 }}>{count?.who.length && !done ? line.replace(" personnes", "") : line}</T>
           </View>
         ) : null}
 
         {done ? (
           <>
-            <T size={16} color={C.ink2} style={{ lineHeight: 23 }}>Bien joué !{isPlace ? " Prouvé par GPS : ces points comptent au classement." : ""}{photo ? " Ta photo est dans tes souvenirs." : ""} Le prochain défi arrive demain : d&apos;ici là, défie un ami.</T>
+            <T size={15} color={C.ink2} style={{ lineHeight: 21 }}>Bien joué ! Le prochain arrive demain.</T>
             <Button kind="dark" label="Défier un ami" icon="share" onPress={share} />
           </>
         ) : (
           <>
-            {wonToday ? <T size={16} color={C.ink2} style={{ lineHeight: 23 }}>Tu l&apos;as déjà validé. Prends ta photo pour relever le défi avec les autres.</T> : null}
-            {isPlace ? (
-              <>
-                <T size={14} color={C.ink2} style={{ lineHeight: 19 }}>{dist == null ? "" : dist < 0.1 ? "Juste à côté de toi. " : "À " + onFoot(dist) + ". "}{auto === "on" ? "Vas-y : il se débloque tout seul quand tu arrives." : "Sur place, appuie sur « Je suis là » : ces points comptent au classement."}</T>
-                {spot ? <Button kind="dark" label="Itinéraire" icon="navigate" onPress={() => directions(spot)} /> : null}
-              </>
-            ) : <Button label={step === "photo" ? "Ouverture de l'appareil photo…" : step === "check" ? "Je regarde ta photo…" : canShoot ? "C'est fait ? Prends ta photo" : "Reviens demain pour le relever"}
-              icon="camera" color={col} onPress={() => go(a)} busy={!!step} disabled={!canShoot} />}
-            {isPlace ? null : fail ? <T size={14} color={C.err} style={{ lineHeight: 20 }}>{fail}</T> : (
-              <T size={13} color={C.muted} style={{ textAlign: "center" }}>Ta photo reste sur ton téléphone, en souvenir.</T>
-            )}
-            {/* Trop larges pour une ligne (grandes lettres) : ils passent l'un sous l'autre */}
-            <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", columnGap: 16, rowGap: 20 }}>
-              {wonToday ? <View /> : skip < REROLLS ? (
-                <Press onPress={nextSkip} hitSlop={14} accessibilityRole="button" accessibilityHint={"Encore " + (REROLLS - skip) + " fois aujourd'hui"}>
-                  <T w="semibold" size={14} color={C.muted}>Pas pour moi : un autre</T>
-                </Press>
-              ) : <T size={14} color={C.muted}>Celui-ci, c&apos;est le bon</T>}
-              <Press onPress={share} hitSlop={14} accessibilityRole="button">
-                <T w="semibold" size={14} color={C.tint}>Défier un ami</T>
+            {wonToday ? <T size={15} color={C.ink2} style={{ lineHeight: 21 }}>Déjà validé : il ne manque que ta photo.</T> : null}
+            <View style={{ flexDirection: "row", gap: 10 }}>
+              {isPlace ? (spot ? <Button kind="dark" label="Itinéraire" icon="navigate" onPress={() => directions(spot)} style={{ flex: 1 }} /> : null)
+                : <Button kind="dark" label={step === "photo" ? "Un instant…" : step === "check" ? "Je regarde ta photo…" : wonToday ? "Prends ta photo" : canShoot ? "C'est fait ? Prends ta photo" : "Reviens demain pour le relever"}
+                  icon="camera" onPress={() => go(a)} busy={!!step} disabled={!canShoot} style={{ flex: 1 }} />}
+              <Press onPress={share} accessibilityRole="button" accessibilityLabel="Défier un ami"
+                style={{ width: 50, minHeight: 50, borderRadius: 16, backgroundColor: C.s2, alignItems: "center", justifyContent: "center" }}>
+                <Icon name="share" size={20} stroke={2.2} />
               </Press>
             </View>
+            {fail && !isPlace ? <T size={14} color={C.err} style={{ lineHeight: 20 }}>{fail}</T> : null}
           </>
         )}
       </Card>
@@ -208,59 +216,6 @@ function DailyBlock() {
     {here}
     </>
   );
-}
-
-/** Tes derniers hauts faits, en médailles, du plus récent au plus ancien. Un toucher ouvre sa carte (AchSheet). */
-function RecentRow({ onOpen }: { onOpen: (id: string) => void }) {
-  const { S, byId, T: tot } = useGame();
-  const recent = Object.entries(S.unlocked).filter(([id]) => byId[id]).sort((x, y) => y[1].at - x[1].at).slice(0, 12).map(([id]) => byId[id]);
-  // La rareté est demandée tout de suite pour toute la rangée : la carte s'ouvre sans attendre
-  useRarity(recent.map((a) => a.id));
-  if (!recent.length) return null;
-  return (
-    <View style={{ gap: 10 }}>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", justifyContent: "space-between", columnGap: 10 }}>
-        <T w="bold" size={16} accessibilityRole="header">Tes derniers hauts faits</T>
-        <T size={13} color={C.muted}>{tot.got} en tout</T>
-      </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, marginHorizontal: -20 }} contentContainerStyle={{ gap: 10, paddingHorizontal: 20 }}>
-        {recent.map((a) => {
-          const col = colOf(a)[0];
-          return (
-            <Press key={a.id} onPress={() => onOpen(a.id)} accessibilityRole="button" accessibilityLabel={a.title} accessibilityHint="Quand tu l'as eu, et combien de joueurs l'ont"
-              style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: col, alignItems: "center", justifyContent: "center" }}>
-              <Glyph name={iconKey(a)} size={28} bg={col} />
-            </Press>
-          );
-        })}
-      </ScrollView>
-    </View>
-  );
-}
-
-/** Plus bas sur l'accueil : inviter un ami. */
-function InviteCard() {
-  const invite = () => shareText("Je collectionne des hauts faits dans la vraie vie avec Dehors : des villes, des lieux mythiques, un défi par jour… Viens, on sort ! " + LINK);
-  return (
-    <Card style={{ gap: 14 }}>
-      <View style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
-        <View style={{ width: 46, height: 46, borderRadius: 15, backgroundColor: C.s2, alignItems: "center", justifyContent: "center" }}>
-          <Icon name="people" size={24} color={C.tint} />
-        </View>
-        <View style={{ flex: 1, gap: 2 }}>
-          <T w="bold" size={16}>Plus on est, plus on sort</T>
-          <T size={14} color={C.muted} style={{ lineHeight: 19 }}>Invite un ami : relevez le défi du jour ensemble, c&apos;est plus drôle à deux.</T>
-        </View>
-      </View>
-      <Button kind="dark" label="Inviter un ami" icon="share" onPress={invite} />
-    </Card>
-  );
-}
-
-/** « 8 min à pied » jusqu'à une demi-heure de marche (4 km/h à vol d'oiseau, détours compris), sinon la distance. */
-function onFoot(d: number) {
-  const m = Math.max(1, Math.round(d * 15));
-  return m <= 30 ? m + " min à pied" : fmtDist(d);
 }
 
 function hello(now: number) {
@@ -284,7 +239,7 @@ function Hello() {
   );
 }
 
-/** La flamme de la série : jaune quand aujourd'hui compte, grise quand il faut encore sortir. */
+/** La flamme de la série : à ta couleur quand aujourd'hui compte, grise quand il faut encore sortir. */
 function StreakPill({ n, today }: { n: number; today: boolean }) {
   return (
     <View accessible accessibilityLabel={"Série de " + n + " jour" + (n > 1 ? "s" : "") + (today ? "" : ", à garder aujourd'hui")}
@@ -305,58 +260,90 @@ function Offer({ icon, label, onPress }: { icon: string; label: string; onPress:
   );
 }
 
-/** Sous « Je suis là », tant que le joueur n'a pas choisi : proposer de tout valider sans bouton. */
-function AutoOffer() {
-  const { S, auto, setAuto, say } = useGame();
+/** Sous « Je suis là », une ligne au plus : la série à garder, sinon une proposition, sinon un palier tout proche. */
+function Under() {
+  const { S, byId, streak, auto, setAuto, say, remind, setReminder } = useGame();
   const access = useAccess();
-  if (!autoAvailable || auto !== null || !S.checkins.length || noPlace(access)) return null;
-  return <Offer icon="pin" label="Tout valider sans appuyer, dès que j'arrive" onPress={() => askAuto(setAuto, say)} />;
+  const { n, today } = streak, goal = streakGoal(n), left = goal ? goal.n - n : 0;
+  const hint = (text: string) => <T size={14} color={C.ink2} style={{ lineHeight: 20, textAlign: "center" }}>{text}</T>;
+  // De retour après une absence : aucun reproche, tout est encore là
+  if (!n && S.days.length) return hint("Te revoilà ! Tout ce que tu as gagné est toujours là.");
+  if (n && !today) return hint("Une sortie aujourd'hui, et ça fait " + (n + 1) + " jours de suite.");
+  if (autoAvailable && auto === null && S.checkins.length && !noPlace(access))
+    return <Offer icon="pin" label="Tout valider sans appuyer, dès que j'arrive" onPress={() => askAuto(setAuto, say)} />;
+  if (n && remind === null && reminderAvailable) return <Offer icon="bell" label="Me proposer une sortie à 19 h" onPress={() => setReminder(true)} />;
+  return n > 1 && goal && byId[goal.id] && left <= 2 ? hint("Plus que " + left + (left > 1 ? " jours" : " jour") + " pour « " + byId[goal.id].title + " ».") : null;
 }
 
-/** Sous « Je suis là » : la série à sauver, l'offre du rappel du soir (après celle d'AutoOffer : une seule à la fois), ou le prochain palier. */
-function StreakLine() {
-  const { S, streak, auto, remind, setReminder, byId } = useGame();
-  const { n, today } = streak;
-  // De retour après une absence : aucun reproche, tout est encore là
-  if (!n)
-    return S.days.length ? <T size={14} color={C.ink2} style={{ lineHeight: 20 }}>Te revoilà ! Tout ce que tu as gagné est toujours là. Une sortie, et c&apos;est reparti.</T> : null;
-  if (!today)
-    return (
-      <View style={{ flexDirection: "row", gap: 10, alignItems: "center" }}>
-        <Icon name="flame" size={18} color={C.tint} />
-        <T size={14} color={C.ink2} style={{ flex: 1, lineHeight: 20 }}>
-          {n > 1 ? "Déjà " + n + " jours de suite !" : "Une sortie hier : bien joué !"} Une petite sortie aujourd&apos;hui, et ça fait {n + 1}.
-        </T>
-      </View>
-    );
-  if (remind === null && reminderAvailable && !(autoAvailable && auto === null))
-    return <Offer icon="bell" label="Me proposer une sortie à 19 h pour garder ma série" onPress={() => setReminder(true)} />;
-  const goal = streakGoal(n);
-  if (n < 2 || !goal || !byId[goal.id]) return null;
+/** Ton rang en une ligne, à la couleur de ton profil. Un toucher ouvre le profil, qui dit combien il manque. */
+function Rank() {
+  const { T: tot, R } = useGame();
+  const large = useLarge();
   return (
-    <T size={13} color={C.muted}>
-      {n} jours de suite. Encore {goal.n - n} pour « {byId[goal.id].title} ».
-    </T>
+    <Press onPress={() => router.navigate("/profil")} accessibilityRole="button"
+      accessibilityLabel={"Rang " + R.cur[1] + ", " + fmt(tot.pts) + " points" + (R.nxt ? ", encore " + fmt(R.nxt[0] - tot.pts) + " pour devenir " + R.nxt[1] : "")}
+      style={{ backgroundColor: C.accent, borderRadius: 18, minHeight: 48, paddingHorizontal: 16, paddingVertical: 10, ...(large ? { gap: 8 } : { flexDirection: "row", alignItems: "center", gap: 12 }) }}>
+      <T w="bold" size={16} color={C.on}>{R.cur[1]}</T>
+      <View style={large ? undefined : { flex: 1 }}>{R.nxt ? <Bar pct={R.p} height={6} track="rgba(0,0,0,0.14)" fill={C.on} /> : null}</View>
+      <T w="bold" size={15} color={C.on}>{fmt(tot.pts)}{R.nxt ? " / " + fmt(R.nxt[0]) : ""} <T size={13} color={INK2}>pts</T></T>
+    </Press>
+  );
+}
+
+/** Une ligne qui ouvre le reste : son icône, son nom, et ce qu'on y trouve en un coup d'œil. */
+function GoRow({ icon, title, label, onPress, last, children }: { icon: string; title: string; label: string; onPress: () => void; last?: boolean; children: ReactNode }) {
+  return (
+    <Press onPress={onPress} accessibilityRole="button" accessibilityLabel={label}
+      style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 11, borderBottomWidth: last ? 0 : 1, borderBottomColor: C.line }}>
+      <View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: C.s2, alignItems: "center", justifyContent: "center" }}>
+        <Icon name={icon} size={22} color={C.tint} />
+      </View>
+      <View style={{ flex: 1, gap: 3 }}>
+        <T w="semibold" size={16}>{title}</T>
+        {children}
+      </View>
+      <Icon name="chevron" size={16} color={C.faint} />
+    </Press>
+  );
+}
+
+/** Le reste, une ligne chacun : l'idée la plus facile autour de toi (toutes sont dans autour.tsx) et la saison. */
+function More() {
+  const { S, L, ctx } = useGame();
+  const access = useAccess(), large = useLarge();
+  const around = useAround(), daily = useDaily().a?.id;
+  const next = around?.find((x) => x.a.id !== daily), blind = noPlace(access);
+  const si = seasonInfo(ctx.now), season = L.filter((a) => a.season === si.key && !a.plus), got = season.filter((a) => S.unlocked[a.id]).length;
+  // Ses derniers jours seulement : le reste du temps, c'est une information de trop
+  const soon = si.end - ctx.now < 15 * 864e5 ? "encore " + daysLeft(si, ctx.now) + " · " : "";
+  const line = (t: string) => <T size={14} color={C.muted} numberOfLines={large ? undefined : 1}>{t}</T>;
+  if (!blind && !next && !season.length) return null;
+  return (
+    <Card pad={4} style={{ paddingHorizontal: 14 }}>
+      {blind ? (
+        /* Sans la position, la recherche fait le même travail : ce qu'il y a à faire dans sa ville */
+        <GoRow icon="search" title="Chercher ma ville" label="Chercher ma ville : des idées de sortie" last={!season.length}
+          onPress={() => router.navigate({ pathname: "/hauts-faits", params: { find: String(Date.now()) } })}>{line("Des idées de sortie près de chez toi")}</GoRow>
+      ) : next ? (
+        <GoRow icon="compass" title="Autour de toi" label={"Autour de toi : " + teaser(next, ctx.now)} last={!season.length} onPress={() => router.push("/autour")}>{line(teaser(next, ctx.now))}</GoRow>
+      ) : null}
+      {season.length ? (
+        <GoRow icon={SEASON_SVG[si.type] || "leaf"} title={si.label} label={si.label + ", " + got + (got > 1 ? " défis sur " : " défi sur ") + season.length + ", encore " + daysLeft(si, ctx.now)} last
+          onPress={() => router.navigate({ pathname: "/hauts-faits", params: { cat: "saison", k: String(Date.now()) } })}>
+          <View style={large ? { gap: 6 } : { flexDirection: "row", alignItems: "center", gap: 10 }}>
+            <View style={large ? undefined : { flex: 1 }}><Bar pct={(got / season.length) * 100} height={6} /></View>
+            <T w="semibold" size={13} color={C.muted}>{soon}{got} / {season.length}</T>
+          </View>
+        </GoRow>
+      ) : null}
+    </Card>
   );
 }
 
 export default function Home() {
-  const g = useGame();
-  const { S, T: tot, R, L, byId, ctx, nearSpots, honor, streak } = g;
+  const { S, streak } = useGame();
   const access = useAccess();
-  const large = useLarge();
-  const around = useMemo(() => nearSpots.map((s) => ({ a: byId["spot:" + s.qid] || spotAch(s), lat: s.lat, lng: s.lng })), [byId, nearSpots]);
-  // Des hauts faits faciles tout près, pour passer vite à l'action ; s'il n'y en a pas, les découvertes les plus proches
-  const easy = useMemo(() => easyAround(L, byId, ctx, 3, around), [L, byId, ctx, around]);
-  const near = useMemo(() => (easy && !easy.length ? nearby(S, byId, 3, around) : null), [easy, S, byId, around]);
-  const si = seasonInfo(ctx.now);
-  const season = L.filter((a) => a.season === si.key && !a.plus);
-  const seasonGot = season.filter((a) => S.unlocked[a.id]).length;
-  // L'encart du rang prend la couleur choisie dans le profil
-  const col = g.publicMe().color;
-  // Le haut fait dont la carte est ouverte
-  const [sheet, setSheet] = useState<string | null>(null);
-
+  const first = isNew(S) && access !== "denied" && access !== "off";
   return (
     <Screen>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginTop: 4 }}>
@@ -366,71 +353,9 @@ export default function Home() {
         </View>
         {streak.n ? <StreakPill n={streak.n} today={streak.today} /> : null}
       </View>
-
-      <Press onPress={() => router.navigate("/profil")} accessibilityRole="button" accessibilityLabel={"Rang " + R.cur[1] + ", " + fmt(tot.pts) + " points"}>
-        <View style={{ backgroundColor: col, borderRadius: 22, paddingHorizontal: 16, paddingVertical: 14, gap: 9 }}>
-          <View style={large ? undefined : { flexDirection: "row", alignItems: "baseline", gap: 10 }}>
-            <T w="bold" size={19} color={C.on} style={{ flex: large ? undefined : 1 }} numberOfLines={large ? undefined : 1}>{R.cur[1]}</T>
-            <T w="bold" size={19} color={C.on}>{fmt(tot.pts)} <T size={13} color={INK2}>pts</T></T>
-          </View>
-          <Bar pct={R.p} height={6} track="rgba(0,0,0,0.14)" fill={C.on} />
-          <T size={13} color={INK2} numberOfLines={large ? undefined : 1}>
-            {R.nxt ? "Encore " + fmt(R.nxt[0] - tot.pts) + " pts pour devenir " + R.nxt[1] : "Tu as atteint le rang le plus haut"}
-          </T>
-        </View>
-      </Press>
-
-      <DailyBlock />
-
-      <RecentRow onOpen={setSheet} />
-
-      {season.length ? (
-        <Press onPress={() => router.navigate({ pathname: "/hauts-faits", params: { cat: "saison", k: String(Date.now()) } })} accessibilityRole="button"
-          accessibilityLabel={si.label + ", " + seasonGot + (seasonGot > 1 ? " défis sur " : " défi sur ") + season.length + ", encore " + daysLeft(si, ctx.now)}>
-          <Card pad={14} style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
-            <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: C.s2, alignItems: "center", justifyContent: "center" }}>
-              <Icon name={SEASON_SVG[si.type] || "leaf"} size={24} color={C.tint} />
-            </View>
-            <View style={{ flex: 1, gap: 7 }}>
-              <View style={large ? undefined : { flexDirection: "row", alignItems: "baseline", gap: 8 }}>
-                <T w="bold" size={15} style={{ flex: large ? undefined : 1 }} numberOfLines={large ? undefined : 1}>{si.label}</T>
-                <T size={13} color={C.muted} numberOfLines={large ? undefined : 1}>encore {daysLeft(si, ctx.now)}</T>
-              </View>
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-                <View style={{ flex: 1 }}><Bar pct={(seasonGot / season.length) * 100} height={6} /></View>
-                <T w="semibold" size={13} color={C.muted}>{seasonGot} / {season.length}</T>
-              </View>
-            </View>
-            <Icon name="chevron" size={16} color={C.faint} />
-          </Card>
-        </Press>
-      ) : null}
-
-      <SectionHead title={near ? "Le plus proche" : easy || !noPlace(access) ? "Faciles autour de toi" : "Des idées de sortie"} action="Voir la carte" onAction={() => router.navigate("/carte")} />
-      {easy && easy.length ? (
-        <Card pad={6} style={{ paddingHorizontal: 14 }}>
-          {easy.map((x, i) => (
-            <AchRow key={x.a.id} a={x.a} last={i === easy.length - 1} where={x.d == null ? "Sur l'honneur" : onFoot(x.d)}
-              sub={x.d == null ? x.a.desc + " · appui long pour valider" : undefined}
-              onLongPress={x.d == null ? () => honor(x.a.id) : undefined} />
-          ))}
-        </Card>
-      ) : near && near.length ? (
-        <Card pad={6} style={{ paddingHorizontal: 14 }}>
-          {near.map((x, i) => <AchRow key={x.a.id} a={x.a} dist={x.d} last={i === near.length - 1} />)}
-        </Card>
-      ) : access === "denied" || access === "off" ? (
-        /* Sans la position, la recherche fait le même travail : ce qu'il y a à faire dans sa ville */
-        <Card style={{ gap: 14 }}>
-          <T size={16} color={C.ink2} style={{ lineHeight: 23 }}>Dis-nous où tu veux sortir : ta ville, une région, une envie. On te montre quoi y faire.</T>
-          <Button kind="dark" label="Chercher ma ville" icon="search" onPress={() => router.navigate({ pathname: "/hauts-faits", params: { find: String(Date.now()) } })} />
-        </Card>
-      ) : (
-        <Card><T size={16} color={C.ink2} style={{ lineHeight: 23 }}>Appuie sur « Je suis là » : on te montre les hauts faits faciles autour de toi.</T></Card>
-      )}
-
-      <InviteCard />
-      <AchSheet id={sheet} onClose={() => setSheet(null)} />
+      {first ? null : <Rank />}
+      <DailyBlock first={first} />
+      {first ? null : <><Recent /><More /></>}
     </Screen>
   );
 }

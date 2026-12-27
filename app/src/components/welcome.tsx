@@ -1,17 +1,20 @@
-// Premier lancement, en trois écrans : l'accroche (« Tu as 100 envies en tête ? »), « Qu'est-ce que tu rêves de
-// faire ? » (les rêves choisis vont dans Ma liste de rêves), puis le pseudo. Pas de compte à créer pour commencer.
+// Premier lancement, en trois écrans : l'accroche (« Tu as 100 envies en tête ? », et trois hauts faits pour montrer ce que
+// c'est), « Qu'est-ce que tu rêves de faire ? » (les rêves choisis vont dans Ma liste de rêves), puis le pseudo
+// (pseudo.tsx). Pas de compte à créer pour commencer. Ensuite, l'accueil mène au premier haut fait (first.tsx).
 // « J'ai déjà un compte » mène à la connexion (e-mail ou Google) ; le code de récupération n'est qu'un secours, en bas.
 // Et le mot de la fin, quand on vient de supprimer son compte.
-import { DREAMS, isKey, normKey, pseudoError } from "@dehors/core";
-import { useState, type ReactNode } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, TextInput, View, type ViewStyle } from "react-native";
+import { colOf, DREAMS, iconKey, isKey, normKey, type Achievement } from "@dehors/core";
+import { useEffect, useState, type ReactNode } from "react";
+import { Animated, KeyboardAvoidingView, Platform, ScrollView, TextInput, View, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useGame } from "@/lib/game";
+import { still } from "@/lib/motion";
 import { closeSession, useGoogle } from "@/lib/signin";
 import { C } from "@/lib/theme";
+import { PseudoStep } from "./pseudo";
 import { useKeyboard } from "./search";
 import { inputStyle, SignIn, useSignIn } from "./signin";
-import { Button, Icon, Press, RoundButton, T } from "./ui";
+import { Button, Card, Glyph, Icon, Press, RoundButton, T, useLarge } from "./ui";
 
 /** login : se connecter ; none : l'adresse n'a pas encore de compte ; code : le code de récupération. */
 type Step = "hook" | "dreams" | "pseudo" | "login" | "none" | "code" | "bye";
@@ -35,13 +38,29 @@ function Top({ onBack, at }: { onBack?: () => void; at?: number }) {
   );
 }
 
-function HowRow({ icon, text }: { icon: string; text: string }) {
+/** Trois hauts faits, du coin de la rue au bout du monde : les montrer dit ce que c'est, mieux qu'une explication. */
+const SHOW = ["site:eiffel", "honneur:sport:5km", "honneur:nature:aurore"];
+
+/** n : son rang ; les médailles arrivent l'une après l'autre. */
+function Example({ a, n, last }: { a: Achievement; n: number; last: boolean }) {
+  const large = useLarge(), col = colOf(a)[0];
+  const [pop] = useState(() => new Animated.Value(still() ? 1 : 0));
+  useEffect(() => {
+    if (!still()) Animated.spring(pop, { toValue: 1, delay: 250 + n * 160, friction: 5, tension: 110, useNativeDriver: true }).start();
+  }, [pop, n]);
+  const pts = <T w="bold" size={15} color={C.tint}>+{a.pts} pts</T>;
   return (
-    <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
-      <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: C.s2, alignItems: "center", justifyContent: "center" }}>
-        <Icon name={icon} size={21} color={C.tint} />
+    <View accessible accessibilityLabel={a.title + " : " + a.desc + ", " + a.pts + " points"}
+      style={{ flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 10, borderBottomWidth: last ? 0 : 1, borderBottomColor: C.line }}>
+      <Animated.View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: col, alignItems: "center", justifyContent: "center", opacity: pop, transform: [{ scale: pop.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) }] }}>
+        <Glyph name={iconKey(a)} size={25} bg={col} />
+      </Animated.View>
+      <View style={{ flex: 1, gap: 1 }}>
+        <T w="bold" size={16}>{a.title}</T>
+        <T size={14} color={C.muted} style={{ lineHeight: 19 }}>{a.desc}</T>
+        {large ? pts : null}
       </View>
-      <T size={16} color={C.ink2} style={{ flex: 1, lineHeight: 22 }}>{text}</T>
+      {large ? null : pts}
     </View>
   );
 }
@@ -59,10 +78,10 @@ function Writing({ children, style }: { children: ReactNode; style: ViewStyle })
 }
 
 export default function Welcome() {
-  const { S, choosePseudo, restore, loginEmail, linkEmail, addDreams, say, bye } = useGame();
+  const { S, byId, choosePseudo, restore, loginEmail, linkEmail, addDreams, say, bye, taken } = useGame();
   const insets = useSafeAreaInsets();
-  // Une progression sans pseudo : le sien a été pris pendant que son compte n'existait plus (reopen, dans game.tsx)
-  const kept = Object.keys(S.unlocked).length > 0;
+  // Une progression sans pseudo : le sien a été pris pendant que son compte n'existait pas en ligne (reopen, ou un début sans réseau)
+  const kept = !!taken || Object.keys(S.unlocked).length + S.list.length + S.checkins.length > 0;
   const [step, setStep] = useState<Step>(bye ? "bye" : kept ? "pseudo" : "hook");
   const [picked, setPicked] = useState<string[]>([]);
   const [own, setOwn] = useState("");
@@ -84,28 +103,27 @@ export default function Welcome() {
   const pick = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
   const nDreams = picked.length + (own.trim() ? 1 : 0);
 
+  /** Le pseudo est choisi : l'accueil prend la place. Renvoie ce qui l'empêche. */
+  const choose = async (p: string) => {
+    // Prise avant : cet écran disparaît dès que le pseudo est accepté, et refermerait la session trop tôt.
+    // Sans e-mail à relier, on commence même sans réseau : le compte se crée dès qu'il revient.
+    const session = sign.take(), r = await choosePseudo(p, !session);
+    if (!r.ok) { sign.give(session); return r.error || "net"; }
+    addDreams(picked, own);
+    if (session) linkEmail(session.token).finally(() => closeSession(session));
+    if (r.later) say("Pas de réseau pour l'instant. Commence quand même : ton compte se créera tout seul dès que ça revient.");
+    return null;
+  };
+
   const go = async (typed = v) => {
     if (busy) return;
     if (typed !== v) setV(typed);
-    if (step === "pseudo") {
-      const p = typed.trim(), e = pseudoError(p);
-      if (e) return setErr(e);
-      setBusy(true);
-      // Prise avant : cet écran disparaît dès que le pseudo est accepté, et refermerait la session trop tôt
-      const session = sign.take(), r = await choosePseudo(p);
-      setBusy(false);
-      if (!r.ok) { sign.give(session); return setErr(pseudoError(p, r.error || "net")); }
-      const n = addDreams(picked, own);
-      if (session) linkEmail(session.token).finally(() => closeSession(session));
-      say(n ? "Bienvenue, " + p + " ! " + (n > 1 ? "Tes " + n + " rêves sont" : "Ton rêve est") + " dans ta liste de rêves, dans l'onglet Hauts faits." : "Bienvenue, " + p + " ! Commence par le défi du jour.");
-    } else if (step === "code") {
-      const k = normKey(typed);
-      if (!isKey(k)) return setErr("Le code fait 16 caractères, par exemple ABCD-EFGH-JKMN-PQRS.");
-      setBusy(true);
-      const r = await restore(k);
-      setBusy(false);
-      if (!r.ok) setErr(r.error === "net" ? "Connexion impossible. Vérifie ton réseau et réessaie." : "Ce code ne correspond à aucun compte.");
-    }
+    const k = normKey(typed);
+    if (!isKey(k)) return setErr("Le code fait 16 caractères, par exemple ABCD-EFGH-JKMN-PQRS.");
+    setBusy(true);
+    const r = await restore(k);
+    setBusy(false);
+    if (!r.ok) setErr(r.error === "net" ? "Connexion impossible. Vérifie ton réseau et réessaie." : "Ce code ne correspond à aucun compte.");
   };
 
   // accessibilityViewIsModal : VoiceOver ne doit pas lire l'accueil, qui est caché derrière
@@ -139,16 +157,18 @@ export default function Welcome() {
     return (
       <View accessibilityViewIsModal style={shell}>
         <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "center", gap: 16, paddingVertical: 12 }} showsVerticalScrollIndicator={false}>
-          <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: C.lemon, alignItems: "center", justifyContent: "center" }}>
-            <Icon name="compass" size={34} color={C.on} />
+          {/* La médaille de l'icône de l'app, et son nom */}
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+            <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: C.lemon, alignItems: "center", justifyContent: "center" }}>
+              <Glyph name="star" size={24} bg={C.lemon} />
+            </View>
+            <T w="black" size={24} style={{ letterSpacing: -0.4 }}>Dehors</T>
           </View>
-          <T w="black" size={36} style={{ letterSpacing: -1, lineHeight: 40 }} accessibilityRole="header">Tu as 100 envies en tête ?</T>
-          <T size={17} color={C.ink2} style={{ lineHeight: 24 }}>Fais-en ta liste, puis avance, une envie après l&apos;autre. Chaque chose faite devient un haut fait : tu vois tout le chemin parcouru.</T>
-          <View style={{ gap: 14, marginTop: 8 }}>
-            <HowRow icon="star" text="Ta liste de rêves, à cocher une à une" />
-            <HowRow icon="target" text="Un défi par jour, simple, tout près de toi" />
-            <HowRow icon="pin" text="Les villes et les lieux où tu vas, validés par GPS" />
-          </View>
+          <T w="black" size={36} style={{ letterSpacing: -1, lineHeight: 40 }} accessibilityRole="header">Tu as 100 envies en tête ?</T>
+          <T size={17} color={C.ink2} style={{ lineHeight: 24 }}>Dehors, c&apos;est le jeu qui te fait sortir. Chaque chose faite en vrai devient un haut fait :</T>
+          <Card pad={4} style={{ paddingHorizontal: 14 }}>
+            {SHOW.map((id, i) => <Example key={id} a={byId[id]} n={i} last={i === SHOW.length - 1} />)}
+          </Card>
         </ScrollView>
         <Button label="C'est parti" big onPress={() => goTo("dreams")} />
         <Press onPress={() => goTo("login")} accessibilityRole="button" style={{ alignItems: "center", paddingVertical: 14 }}>
@@ -192,8 +212,8 @@ export default function Welcome() {
       <Writing style={form}>
         <Top at={1} onBack={() => goTo(mail ? "none" : "hook")} />
         <ScrollView contentContainerStyle={{ gap: 14, paddingVertical: 12 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-          <T w="black" size={30} style={big} accessibilityRole="header">Qu&apos;est-ce que tu rêves de faire ?</T>
-          <T size={16} color={C.muted} style={{ lineHeight: 22 }}>Choisis-en autant que tu veux, même ceux qui te semblent loin.</T>
+          <T w="black" size={30} style={big} accessibilityRole="header">Qu&apos;est-ce que tu rêves de faire ?</T>
+          <T size={16} color={C.muted} style={{ lineHeight: 22 }}>Choisis-en trois pour commencer, même s&apos;ils te semblent loin.</T>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
             {DREAMS.map((d) => {
               const on = picked.includes(d.id);
@@ -214,25 +234,30 @@ export default function Welcome() {
       </Writing>
     );
 
-  /* ---------- 3. Le pseudo, ou le code de récupération ---------- */
-  const code = step === "code";
+  /* ---------- 3. Le pseudo ---------- */
+  if (step === "pseudo")
+    return (
+      <Writing style={form}>
+        <Top at={kept ? undefined : 2} onBack={kept ? undefined : () => goTo("dreams")} />
+        <PseudoStep taken={taken} choose={choose}
+          lead={kept ? (taken ? "« " + taken + " » est déjà pris." : "Ton ancien pseudo est déjà pris.") + " Choisis-en un autre : ta progression est gardée."
+            : "Ton nom au classement. " + (mail ? "Ton compte sera relié à " + mail + "." : "Pas besoin d'e-mail ni de mot de passe.")} />
+      </Writing>
+    );
+
+  /* ---------- Le code de récupération ---------- */
   return (
     <Writing style={form}>
-      <Top at={code || kept ? undefined : 2} onBack={code ? () => goTo("login") : kept ? undefined : () => goTo("dreams")} />
+      <Top onBack={() => goTo("login")} />
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "center", gap: 14, paddingVertical: 12 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-        <T w="black" size={30} style={big} accessibilityRole="header">{code ? "Ton code de récupération" : "Comment on t'appelle ?"}</T>
-        <T size={16} color={C.muted} style={{ lineHeight: 22 }}>
-          {code ? "Il fait 16 caractères. Sur ton autre téléphone, il est dans Profil, puis Ton compte."
-            : kept ? "Ton ancien pseudo est déjà pris. Choisis-en un autre : ta progression est gardée."
-              : mail ? "Ton pseudo apparaît au classement. Ton compte sera relié à " + mail + "." : "Ton pseudo apparaît au classement. Pas besoin d'e-mail ni de mot de passe."}
-        </T>
+        <T w="black" size={30} style={big} accessibilityRole="header">Ton code de récupération</T>
+        <T size={16} color={C.muted} style={{ lineHeight: 22 }}>Il fait 16 caractères. Sur ton autre téléphone, il est dans Profil, puis Ton compte.</T>
         <TextInput value={v} onChangeText={(t) => { setV(t); setErr(""); }} onSubmitEditing={(e) => go(e.nativeEvent.text)} submitBehavior="submit" returnKeyType="go" autoFocus
-          autoCapitalize={code ? "characters" : "words"} autoCorrect={false} maxLength={code ? 24 : 20}
-          placeholder={code ? "ABCD-EFGH-JKMN-PQRS" : "Par exemple : Marco"} placeholderTextColor={C.faint}
-          accessibilityLabel={code ? "Ton code de récupération" : "Ton pseudo"} style={inputStyle} />
+          autoCapitalize="characters" autoCorrect={false} maxLength={24} placeholder="ABCD-EFGH-JKMN-PQRS" placeholderTextColor={C.faint}
+          accessibilityLabel="Ton code de récupération" style={inputStyle} />
         {err ? <T size={15} color={C.err} style={{ lineHeight: 21 }}>{err}</T> : null}
       </ScrollView>
-      <Button label={busy ? "Un instant…" : code ? "Retrouver ma progression" : "C'est parti"} big onPress={() => go()} busy={busy} />
+      <Button label={busy ? "Un instant…" : "Retrouver ma progression"} big onPress={() => go()} busy={busy} />
     </Writing>
   );
 }

@@ -7,7 +7,7 @@ import {
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { ScrollView, View } from "react-native";
-import { AchRow } from "@/components/rows";
+import { AchRow, HandHint } from "@/components/rows";
 import { Screen } from "@/components/screen";
 import { SkelCollection } from "@/components/skeleton";
 import { Bar, Card, Chip, CollectionMedal, SectionHead, T } from "@/components/ui";
@@ -93,10 +93,9 @@ export default function Collection() {
           {todo.length ? (
             <View>
               <SectionHead title="À faire" />
+              {todo.some((x) => x.a.honor) ? <View style={{ paddingTop: 6 }}><HandHint /></View> : null}
               {todo.map((x, i) => (
                 <AchRow key={x.a.id} a={x.a} dist={x.d ?? undefined} last={i === todo.length - 1}
-                  where={x.d == null && x.a.honor ? "Sur l'honneur" : undefined}
-                  sub={x.d == null && x.a.honor ? x.a.desc + " · appui long pour valider" : undefined}
                   onLongPress={x.a.honor ? () => honor(x.a.id) : undefined} />
               ))}
             </View>

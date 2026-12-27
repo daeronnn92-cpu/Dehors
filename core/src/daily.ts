@@ -4,16 +4,9 @@
 import type { Achievement, State } from "./types";
 import { localCities } from "./collections";
 import { nearby, placeOf } from "./universe";
-import { dayKey, km } from "./util";
+import { dayKey, draw, km } from "./util";
 
 const startOfDay = (now: number) => { const d = new Date(now); d.setHours(0, 0, 0, 0); return d.getTime(); };
-
-/** Un nombre tiré d'un texte (FNV-1a) : le même sur tous les téléphones. */
-function draw(s: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
-  return h >>> 0;
-}
 
 /** Les catégories où l'on trouve des défis faisables dans la journée (pas l'argent, la carrière, le luxe ni les réseaux). */
 export const DAILY_CATS = ["sport", "food", "culture", "nature", "social", "mental", "defis"];

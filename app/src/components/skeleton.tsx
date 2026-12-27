@@ -72,14 +72,13 @@ export function SkelBoard({ n = 8 }: { n?: number }) {
 export function SkelDaily() {
   return (
     <Wait>
-      <Card style={{ gap: 16 }}>
-        <View style={{ flexDirection: "row", justifyContent: "space-between" }}><Bone w={110} h={16} /><Bone w={62} h={26} r={13} /></View>
+      <Card style={{ gap: 14 }}>
+        <View style={{ flexDirection: "row", justifyContent: "space-between" }}><Bone w={110} h={18} /><Bone w={70} h={18} /></View>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
           <Bone w={60} h={60} r={18} />
-          <View style={{ flex: 1, gap: 9 }}><Bone w="78%" h={20} /><Bone w="52%" h={13} /></View>
+          <View style={{ flex: 1, gap: 9 }}><Bone w="78%" h={20} /><Bone w="92%" h={13} /><Bone w="46%" h={18} /></View>
         </View>
-        <Bone w="88%" h={13} />
-        <View style={{ flexDirection: "row", gap: 10 }}><Bone h={48} r={18} style={{ flex: 1 }} /><Bone h={48} r={18} style={{ flex: 1 }} /></View>
+        <Bone h={50} r={16} />
       </Card>
     </Wait>
   );

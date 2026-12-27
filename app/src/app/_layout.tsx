@@ -5,6 +5,7 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { Alert, AppState, Keyboard, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { FirstParty } from "@/components/first";
 import { Toasts } from "@/components/rows";
 import { WhySheet } from "@/components/why";
 import { GameProvider, useGame } from "@/lib/game";
@@ -42,6 +43,9 @@ function LostAccount() {
   return null;
 }
 
+/** Après le tout premier haut fait, on ne demande rien pendant dix minutes. */
+const FIRST_CALM = 10 * 60000;
+
 /** « Enregistre ta progression », proposé au bon moment : après le 5e haut fait, une fois les annonces passées, puis de loin
  *  en loin (secureWhy, dans @dehors/core). Seulement depuis un onglet, jamais par-dessus autre chose. */
 function SaveOffer() {
@@ -49,20 +53,22 @@ function SaveOffer() {
   // Hors ligne, le code ne pourrait pas arriver : on attend (trouble ; reachable, dès le premier échec)
   const calm = useSegments()[0] === "(tabs)" && !!S.pseudo && account.ok && !account.email && !account.lost && !account.trouble && !toasts.length && !locating;
   const got = tot.got, rank = R.i;
+  // Pas dans les premières minutes : on vient à peine de découvrir l'app
+  const since = Math.min(...Object.values(S.unlocked).map((u) => u.at));
   useEffect(() => {
-    if (!calm || got < 5) return;
+    if (!calm || got < 5 || Date.now() - since < FIRST_CALM) return;
     const t = setTimeout(async () => {
       if (AppState.currentState !== "active" || Keyboard.isVisible() || !reachable()) return;
       const why = await askToSave(got, rank);
       if (why) router.push({ pathname: "/connexion", params: { why } });
     }, 1500);
     return () => clearTimeout(t);
-  }, [calm, got, rank, reachable]);
+  }, [calm, got, rank, since, reachable]);
   return null;
 }
 
 function Root({ scheme }: { scheme: Scheme }) {
-  const { ready, S, bye } = useGame();
+  const { ready, S, bye, first } = useGame();
   if (!ready) return <View style={{ flex: 1, backgroundColor: C.bg }} />;
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
@@ -70,6 +76,7 @@ function Root({ scheme }: { scheme: Scheme }) {
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg }, statusBarStyle: scheme === "light" ? "dark" : "light" }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="fiche/[id]" />
+        <Stack.Screen name="autour" />
         <Stack.Screen name="classement" />
         <Stack.Screen name="liste" />
         <Stack.Screen name="collection" />
@@ -80,7 +87,8 @@ function Root({ scheme }: { scheme: Scheme }) {
         <Stack.Screen name="recuperation" options={{ presentation: "modal" }} />
         <Stack.Screen name="supprimer" options={{ presentation: "modal" }} />
       </Stack>
-      {!S.pseudo || bye ? <Welcome /> : null}
+      {(!S.pseudo || bye) && !first.length ? <Welcome /> : null}
+      <FirstParty />
       <LostAccount />
       <SaveOffer />
       <WhySheet />

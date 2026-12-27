@@ -117,12 +117,12 @@ export function useDailyCount(day: string, id: string | undefined): [DailyCount 
   return [c && c.k === key ? c.v : null, bump];
 }
 
-/** « 12 personnes l'ont relevé aujourd'hui », écrit pour toi selon que tu l'as relevé ou pas. */
+/** « 12 personnes l'ont déjà relevé », écrit pour toi selon que tu l'as relevé ou pas. Rien tant que personne ne l'a fait. */
 export function countLine(c: DailyCount | null, done: boolean): string {
   if (!c) return "";
   const others = done ? c.n - 1 : c.n;
-  if (done) return others <= 0 ? "Tu es la première personne à le relever aujourd'hui !" : "Relevé avec " + others + (others > 1 ? " autres personnes" : " autre personne") + " aujourd'hui.";
-  return others <= 0 ? "Personne ne l'a encore relevé aujourd'hui : lance le mouvement !" : others + (others > 1 ? " personnes l'ont déjà relevé" : " personne l'a déjà relevé") + " aujourd'hui.";
+  if (done) return others <= 0 ? "Tu es la première personne à le relever !" : "Relevé avec " + others + (others > 1 ? " autres personnes" : " autre personne");
+  return others <= 0 ? "" : others + (others > 1 ? " personnes l'ont déjà relevé" : " personne l'a déjà relevé");
 }
 
 /**

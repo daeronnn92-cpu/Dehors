@@ -67,5 +67,16 @@ export function fmtDist(d: number): string {
   return d < 1 ? Math.max(50, Math.round(d * 20) * 50) + " m" : d < 10 ? d.toFixed(1).replace(".", ",") + " km" : fmt(Math.round(d)) + " km";
 }
 
+/** Les espaces insécables du français : un « ? », un « : », un guillemet, une unité (5 km) ou une heure (16 h 25) ne se coupe jamais. */
+export const glue = (s: string): string =>
+  s.replace(/ (?=[?!:;»%€])/g, "\u00a0").replace(/« /g, "«\u00a0").replace(/(\d) (?=(?:h|min|s|m|km|ha|pts?|°C|ans?)(?![a-zà-ÿ]))/g, "$1\u00a0").replace(/(\d\u00a0h) (?=\d\d(?!\d))/g, "$1\u00a0");
+
+/** Un nombre tiré d'un texte (FNV-1a) : le même sur tous les téléphones. */
+export function draw(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+
 /** Arrondi à 2 décimales (environ 1 km) : la seule précision qui part vers le serveur. */
 export const round2 = (x: number) => Math.round(x * 100) / 100;

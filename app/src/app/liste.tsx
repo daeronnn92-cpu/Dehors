@@ -76,9 +76,7 @@ export default function Liste() {
   return (
     <View style={{ flex: 1 }}>
       <Screen back title={dreamsTitle(S)} right={items.length ? <RoundButton icon="share" label="Partager ma liste" onPress={share} /> : undefined}>
-        <T size={16} color={C.ink2} style={{ lineHeight: 23 }}>
-          Note ce dont tu rêves, même si ça te semble loin, puis avance une ligne après l&apos;autre. Les hauts faits se cochent tout seuls le jour où tu les gagnes ; tes idées à toi, tu les coches d&apos;un toucher.
-        </T>
+        {items.length ? <T size={16} color={C.ink2} style={{ lineHeight: 23 }}>Une ligne après l&apos;autre, même vers ce qui te semble loin.</T> : null}
         {naming ? (
           <View style={{ flexDirection: "row", gap: 10 }}>
             <TextInput value={name} onChangeText={setName} maxLength={60} autoFocus placeholder="100 choses à faire avant mes 30 ans" placeholderTextColor={C.faint}

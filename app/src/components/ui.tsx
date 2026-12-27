@@ -1,7 +1,7 @@
 // Les briques visuelles de Dehors : texte, icônes, médailles, cartes, boutons, barre de progression.
-import { colOf, iconKey, iconSvg, ICONS, type Achievement } from "@dehors/core";
+import { colOf, glue, iconKey, iconSvg, ICONS, type Achievement } from "@dehors/core";
 import * as Haptics from "expo-haptics";
-import { useEffect, useState, type ReactNode } from "react";
+import { Children, useEffect, useState, type ReactNode } from "react";
 import { ActivityIndicator, Animated, Easing, Pressable, StyleSheet, Text, View, useWindowDimensions, type PressableProps, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from "react-native";
 import { SvgXml } from "react-native-svg";
 import { still } from "@/lib/motion";
@@ -9,11 +9,22 @@ import { C, F, R } from "@/lib/theme";
 
 /* ---------- Texte ---------- */
 type Weight = keyof typeof F;
-export function T({ w = "regular", size = 15, color = C.ink, style, ...rest }: TextProps & { w?: Weight; size?: number; color?: string }) {
+/** Le texte avec ses espaces insécables (glue). « Encore {n} jours » arrive en morceaux : on les recolle d'abord. */
+function french(x: ReactNode): ReactNode {
+  if (typeof x === "string") return glue(x);
+  if (!Array.isArray(x)) return x;
+  const parts = x.filter((p) => p != null && typeof p !== "boolean");
+  return parts.every((p) => typeof p !== "object") ? glue(parts.join("")) : Children.map(x, (p) => (typeof p === "string" ? glue(p) : p));
+}
+export function T({ w = "regular", size = 15, color = C.ink, style, children, ...rest }: TextProps & { w?: Weight; size?: number; color?: string }) {
   // Avec les grandes lettres de l'iPhone, un titre s'arrête vers 56 points, comme ceux d'iOS, et un petit titre en gras vers 40 :
   // au-delà, ses mots se coupent en deux. Le texte, lui, grandit sans limite.
   const max = size >= 20 ? Math.max(1.2, 56 / size) : w === "regular" || w === "medium" ? undefined : 40 / size;
-  return <Text maxFontSizeMultiplier={max} {...rest} style={[{ fontFamily: F[w], fontSize: size, color }, style as StyleProp<TextStyle>]} />;
+  return (
+    <Text maxFontSizeMultiplier={max} {...rest} style={[{ fontFamily: F[w], fontSize: size, color }, style as StyleProp<TextStyle>]}>
+      {french(children)}
+    </Text>
+  );
 }
 
 /** Les plus grandes lettres de l'iPhone (Réglages, Accessibilité) : ce qui tenait sur une ligne s'empile. */
@@ -33,6 +44,8 @@ const EXTRA: Record<string, string> = {
   edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
   list: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  // Un autre défi du jour : la flèche qui recommence
+  again: '<path d="M19.5 12a7.5 7.5 0 1 1-2.3-5.4"/><path d="M19.8 3.2v4.6h-4.6"/>',
   share: '<path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/>',
   target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
   bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',

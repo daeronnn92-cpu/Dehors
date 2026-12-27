@@ -2,12 +2,12 @@
 // puis ta liste de rêves et une tuile de couleur par catégorie (les villes sont dans Explorer).
 // La recherche comprend une phrase (« courir 10 kilomètres ») ; une fois effacée, les catégories reviennent.
 // Appui long sur un haut fait « sur l'honneur » pour le valider.
-import { achSearch, almostDone, CAT_COL, CAT_ICON, CATS, daysLeft, dreamsTitle, fmt, listStats, seasonInfo, SEASON_SVG, type Achievement } from "@dehors/core";
+import { achSearch, almostDone, CAT_COL, CAT_ICON, CATS, daysLeft, dreamsTitle, fmt, listStats, seasonInfo, SEASON_SVG, ytNeed, type Achievement } from "@dehors/core";
 import { router, useLocalSearchParams } from "expo-router";
 import { useMemo, useRef, useState } from "react";
 import { ScrollView, SectionList, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { AchRow, openFiche } from "@/components/rows";
+import { AchRow, HandHint, openFiche } from "@/components/rows";
 import { SearchField, useKeyboard } from "@/components/search";
 import { Bar, Button, Card, Chip, Glyph, Icon, Medal, Press, T } from "@/components/ui";
 import { useGame } from "@/lib/game";
@@ -108,7 +108,7 @@ export default function HautsFaits() {
     });
     return {
       id: c.id, isS, label: isS ? si.label : c.label, col: isS ? CAT_COL[si.type] : CAT_COL[c.id] || CAT_COL.secrets,
-      icon: isS ? SEASON_SVG[si.type] || "leaf" : CAT_ICON[c.id] || "trophy", got: cur.filter(done).length, total: cur.length, subs,
+      icon: isS ? SEASON_SVG[si.type] || "leaf" : CAT_ICON[c.id] || "trophy", got: cur.filter(done).length, total: cur.length, subs, hand: items.some((a) => a.honor && !done(a) && !ytNeed(a.id)),
     };
   }, [cat, L, S, filt, open, ctx.seasonPlusOK]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -124,7 +124,6 @@ export default function HautsFaits() {
     <View style={{ backgroundColor: C.s1, paddingHorizontal: 14, paddingTop: first ? 4 : 0, paddingBottom: last ? 4 : 0,
       borderTopLeftRadius: first ? 24 : 0, borderTopRightRadius: first ? 24 : 0, borderBottomLeftRadius: last ? 24 : 0, borderBottomRightRadius: last ? 24 : 0 }}>
       <AchRow a={a} last={last} prog={a.prog ? a.prog(facts) : null}
-        sub={a.honor && !done(a) ? a.desc + " · appui long pour valider" : undefined}
         onLongPress={a.honor && !done(a) ? () => honor(a.id) : undefined} />
     </View>
   );
@@ -208,6 +207,7 @@ export default function HautsFaits() {
                 </Press>
               ))}
             </View>
+            {view.hand ? <HandHint /> : null}
           </View>
         }
         renderSectionHeader={({ section }) => (

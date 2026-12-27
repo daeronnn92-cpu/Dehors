@@ -9,8 +9,9 @@ import { Alert, Linking, ScrollView, useWindowDimensions, View } from "react-nat
 import MapView, { Marker } from "@/components/map";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AchRow, openCollection, openTheme } from "@/components/rows";
-import { Bar, Button, Card, CollectionMedal, Glyph, Icon, Medal, Press, RoundButton, SectionHead, T } from "@/components/ui";
-import { Bone, FadePhoto, SkelText } from "@/components/skeleton";
+import { Bar, Button, Card, CollectionMedal, Glyph, Icon, Medal, Press, RoundButton, SectionHead, T, useLarge } from "@/components/ui";
+import { Photos, UNDER } from "@/components/photos";
+import { Bone, SkelText } from "@/components/skeleton";
 import { useDaily, useRelever } from "@/lib/daily";
 import { useGame } from "@/lib/game";
 import { directions, openGmaps } from "@/lib/nav";
@@ -32,13 +33,14 @@ function CollectionCard({ level, icon, legend, label, title, name, got, total, o
   /** Le nom lu par VoiceOver (« Lieux mythiques, collection de Marseille »). */
   name: string;
 }) {
+  const lines = useLarge() ? 3 : 1;
   return (
     <Press onPress={onPress} accessibilityRole="button" accessibilityLabel={name + ", " + got + " sur " + total}>
       <Card style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
         <CollectionMedal level={level} icon={icon} legend={legend} size={48} />
         <View style={{ flex: 1, gap: 4 }}>
-          <T size={13} w="semibold" color={C.muted} numberOfLines={1}>{label}</T>
-          <T w="bold" size={16} numberOfLines={1}>{title}</T>
+          <T size={13} w="semibold" color={C.muted} numberOfLines={lines}>{label}</T>
+          <T w="bold" size={16} numberOfLines={lines}>{title}</T>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginTop: 2 }}>
             <View style={{ flex: 1 }}><Bar pct={(got / total) * 100} height={5} /></View>
             <T w="semibold" size={13} color={C.muted}>{got} / {total}</T>
@@ -64,7 +66,7 @@ export default function Fiche() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const g = useGame();
   const { S, L, byId, ctx, venues, honor, honorLeft, youtube, toggleList, setProfile, spotsCity, showSpots } = g;
-  const insets = useSafeAreaInsets();
+  const insets = useSafeAreaInsets(), large = useLarge();
   const { width } = useWindowDimensions();
   const a: Achievement | undefined = byId[id || ""];
   // Le défi du jour se relève en photo, ici comme sur l'accueil
@@ -100,7 +102,6 @@ export default function Fiche() {
   const last = S.checkins[S.checkins.length - 1];
   const dist = place && last ? km(last.lat, last.lng, place.lat, place.lng) : null;
   const cat = CATS.find((c) => c.id === a.cat);
-  const photo = info?.photos[0];
   // Photos et résumé en route : leur place est déjà prise, rien ne saute quand ils arrivent
   const coming = !!place && !place.nowiki && !info;
   const onShow = (S.profile.showcase || []).includes(a.id);
@@ -160,19 +161,12 @@ export default function Fiche() {
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + (place ? 110 : 40) }}>
-        {photo ? (
-          <View>
-            <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false}>
-              {info!.photos.map((p) => <FadePhoto key={p.src} uri={p.src} w={width} h={width * 0.86} />)}
-            </ScrollView>
-            <Press haptic={false} onPress={() => Linking.openURL(photo.page)} style={{ paddingHorizontal: 20, paddingTop: 6 }}>
-              <T size={13} color={C.faint} numberOfLines={1}>Photo : {photo.by || "Wikimedia Commons"}{photo.lic ? " · " + photo.lic : ""}{info!.photos.length > 1 ? "  ·  glisse pour en voir " + (info!.photos.length - 1) + " de plus" : ""}</T>
-            </Press>
-          </View>
-        ) : coming ? <Bone w={width} h={width * 0.86 + 20} r={0} /> : place && !place.nowiki ? (
+      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + (place ? (large ? 190 : 110) : 40) }}>
+        {info?.photos.length ? (
+          <Photos photos={info.photos} w={width} h={width * 0.86} />
+        ) : coming ? <Bone w={width} h={width * 0.86 + UNDER} r={0} /> : place && !place.nowiki ? (
           // Pas de photo libre : une bannière à la couleur de sa catégorie, à la même place
-          <View style={{ width, height: width * 0.86 + 20, backgroundColor: colOf(a)[0], alignItems: "center", justifyContent: "center", paddingTop: insets.top }}>
+          <View style={{ width, height: width * 0.86 + UNDER, backgroundColor: colOf(a)[0], alignItems: "center", justifyContent: "center", paddingTop: insets.top }}>
             <Glyph name={iconKey(a)} size={120} bg={colOf(a)[0]} />
           </View>
         ) : <View style={{ height: insets.top + 64 }} />}
@@ -182,7 +176,7 @@ export default function Fiche() {
             <Medal a={a} done={done} size={56} />
             <View style={{ flex: 1 }}>
               <T w="black" size={26} style={{ letterSpacing: -0.4 }} accessibilityRole="header">{hidden ? "Secret" : a.title}</T>
-              {!hidden ? <T size={14} color={C.muted} numberOfLines={2}>{a.desc}</T> : null}
+              {!hidden ? <T size={14} color={C.muted} numberOfLines={large ? undefined : 2}>{a.desc}</T> : null}
             </View>
           </View>
 
@@ -233,7 +227,6 @@ export default function Fiche() {
               <SectionHead title={"Les étapes · " + (steps.length - stepsLeft) + " / " + steps.length} />
               {steps.map((x, i) => (
                 <AchRow key={x.id} a={x} dist={stepDist(x)} last={i === steps.length - 1}
-                  where={x.honor ? "Sur l'honneur" : undefined}
                   onLongPress={x.honor && !S.unlocked[x.id] ? () => honor(x.id) : undefined} />
               ))}
             </View>
@@ -287,10 +280,11 @@ export default function Fiche() {
         {listable ? <RoundButton icon={listed ? "check" : "bookmark"} label={listed ? "Retirer de ma liste de rêves" : "Ajouter à ma liste de rêves"} onPress={() => toggleList(a)} /> : null}
       </View>
 
+      {/* Avec les grandes lettres, les deux boutons s'empilent : leurs mots ne se coupent pas */}
       {place ? (
-        <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingTop: 12, paddingBottom: insets.bottom + 10, backgroundColor: C.bar, flexDirection: "row", gap: 10 }}>
-          <Button kind="dark" label="Google Maps" style={{ flex: 1 }} onPress={() => openGmaps(place)} />
-          <Button label="Itinéraire" icon="navigate" style={{ flex: 1.3 }} onPress={() => directions(place)} />
+        <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingTop: 12, paddingBottom: insets.bottom + 10, backgroundColor: C.bar, flexDirection: large ? "column-reverse" : "row", gap: 10 }}>
+          <Button kind="dark" label="Google Maps" style={large ? undefined : { flex: 1 }} onPress={() => openGmaps(place)} />
+          <Button label="Itinéraire" icon="navigate" style={large ? undefined : { flex: 1.3 }} onPress={() => directions(place)} />
         </View>
       ) : null}
     </View>

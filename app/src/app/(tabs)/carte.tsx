@@ -1,7 +1,8 @@
 // La vraie carte : lieux mythiques, villes et incontournables. Les filtres sont tout en haut ;
 // la recherche est en bas, à portée de pouce (elle remonte avec le clavier, la croix le referme), avec une fiche rapide à la place quand on touche un lieu.
-import { CITIES, SITES, colOf, fmtDist, km, missOf, normTxt, placeOf, type Achievement, type Spot } from "@dehors/core";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { CITIES, SITES, colOf, fmtDist, km, missOf, nearby, normTxt, placeOf, type Achievement, type Spot } from "@dehors/core";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, FlatList, Keyboard, ScrollView, useWindowDimensions, View } from "react-native";
 import MapView, { Marker, type Region } from "@/components/map";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -35,7 +36,22 @@ export default function Carte() {
   const [found, setFound] = useState<Spot[]>([]);
   const last = S.checkins[S.checkins.length - 1];
 
-  const initial = useMemo<Region>(() => (last ? { latitude: last.lat, longitude: last.lng, latitudeDelta: 0.12, longitudeDelta: 0.12 } : FRANCE), []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Centrée sur toi. Hors des villes connues, assez large pour montrer les deux lieux à débloquer les plus proches : une carte
+  // vide ne donne envie d'aller nulle part
+  const around = (): Region => {
+    if (!last) return FRANCE;
+    const far = last.city ? 0 : nearby(S, byId, 2, nearSpots.flatMap((x) => (byId["spot:" + x.qid] ? [{ a: byId["spot:" + x.qid], lat: x.lat, lng: x.lng }] : [])))?.at(-1)?.d || 0;
+    const delta = Math.min(9, Math.max(0.12, (far * 2.7) / (111 * Math.max(0.2, Math.cos((last.lat * Math.PI) / 180)))));
+    return { latitude: last.lat, longitude: last.lng, latitudeDelta: delta, longitudeDelta: delta };
+  };
+  const [initial] = useState(around);
+  // Prête avant le premier « Je suis là », elle montre la France : elle vient sur toi quand tu l'ouvres, sauf si tu l'as déjà touchée
+  const waiting = useRef(!last);
+  useFocusEffect(useCallback(() => {
+    if (!last || !waiting.current) return;
+    waiting.current = false;
+    map.current?.animateToRegion(around(), 900);
+  }, [last])); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pins = useMemo(() => {
     const out: Pin[] = [];
@@ -70,6 +86,7 @@ export default function Carte() {
     setTyping(false);
     setQ("");
     setSel(p);
+    waiting.current = false;
     map.current?.animateToRegion({ latitude: p.lat - zoom * 0.18, longitude: p.lng, latitudeDelta: zoom, longitudeDelta: zoom }, 450);
   };
 
@@ -84,6 +101,7 @@ export default function Carte() {
       if (why) return tellMiss(why);
       const c = await aroundMe();
       if (!c) return say(missOf("none").text, true);
+      waiting.current = false;
       map.current?.animateToRegion({ latitude: c.latitude, longitude: c.longitude, latitudeDelta: 0.05, longitudeDelta: 0.05 }, 450);
     } finally {
       setFinding(false);
@@ -98,6 +116,7 @@ export default function Carte() {
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
+      <View style={{ flex: 1 }} onTouchStart={() => { waiting.current = false; }}>
       <MapView ref={map} style={{ flex: 1 }} initialRegion={initial} userInterfaceStyle="dark" showsUserLocation={access === "ok" || access === "coarse"} showsCompass={false}
         showsPointsOfInterests={false} onPress={(e) => { Keyboard.dismiss(); if (e.nativeEvent.action !== "marker-press") setSel(null); }}>
         {pins.map((p) => {
@@ -115,6 +134,7 @@ export default function Carte() {
           );
         })}
       </MapView>
+      </View>
 
       {/* Les filtres, tout en haut */}
       <View style={{ position: "absolute", top: insets.top + 8, left: 0, right: 0 }} pointerEvents="box-none">

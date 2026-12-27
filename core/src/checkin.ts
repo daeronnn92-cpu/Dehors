@@ -41,6 +41,13 @@ export function sunMoon(t: number, lat: number, lng: number): { sun: number; moo
   return { sun: alt / R, moon: (1 + Math.cos(inc)) / 2 };
 }
 
+/** Ce que montre le ciel à cette heure-là : le lever ou le coucher du soleil, une nuit de pleine lune, ou rien de spécial. */
+export function sky(t: number, lat: number, lng: number): "lever" | "coucher" | "lune" | null {
+  const { sun, moon } = sunMoon(t, lat, lng);
+  if (sun >= -1.5 && sun <= 6) return sunMoon(t + 15 * 60000, lat, lng).sun > sun ? "lever" : "coucher";
+  return moon >= 0.97 && sun < -6 ? "lune" : null;
+}
+
 /** Défis détectés par le téléphone : soleil, lune, dates, lignes du globe, altitude, vitesse, réseau. */
 export function phoneChecks(c: Coords, ctx: Ctx, L: Achievement[], events: GameEvent[], online = true): void {
   const S = ctx.state, now = ctx.now;
@@ -48,9 +55,8 @@ export function phoneChecks(c: Coords, ctx: Ctx, L: Achievement[], events: GameE
   const lat = c.latitude, lng = c.longitude, acc = Math.min(c.accuracy || 0, 100);
   if (online === false) u("zoneblanche");
   S.hrs = (S.hrs | 0) | (1 << new Date(now).getHours());
-  const sm = sunMoon(now, lat, lng), sm2 = sunMoon(now + 15 * 60000, lat, lng);
-  if (sm.sun >= -1.5 && sm.sun <= 6) u(sm2.sun > sm.sun ? "lever" : "coucher");
-  if (sm.moon >= 0.97 && sm.sun < -6) u("lune");
+  const seen = sky(now, lat, lng);
+  if (seen) u(seen);
   const d = new Date(now), m = d.getMonth(), j = d.getDate(), nord = lat >= 0;
   if (m === 5 && j >= 20 && j <= 22) u(nord ? "solstice_ete" : "solstice_hiver");
   if (m === 11 && j >= 20 && j <= 22) u(nord ? "solstice_hiver" : "solstice_ete");

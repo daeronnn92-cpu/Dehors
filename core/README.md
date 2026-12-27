@@ -13,11 +13,11 @@ C'est un portage fidèle de `dehors-site/index.html` : mêmes identifiants, mêm
 | `src/catalog.ts` | La liste de tous les hauts faits (`catalog`) |
 | `src/facts.ts` | Statistiques du joueur, points, rang (`facts`, `totals`, `rankInfo`), et les totaux montrés au joueur, saisons passées comprises (`lifetimeTotals`) |
 | `src/progress.ts` | Déblocage en chaîne (`unlock`, `cascade`, récompenses Dehors+ en attente) |
-| `src/checkin.ts` | « Je suis là » et défis du téléphone (`checkin`, `phoneChecks`, `sunMoon`) |
+| `src/checkin.ts` | « Je suis là » et défis du téléphone (`checkin`, `phoneChecks`, `sunMoon`, `sky`) |
 | `src/where.ts` | Quand on ne sait pas (bien) où est le joueur : ce qui manque et quoi faire (`missOf`, `vagueMiss`), et quand arrêter de chercher (`goodFix`) |
 | `src/arrive.ts` | Validation automatique : les lieux à surveiller, ce qu'une arrivée débloque (`watchRegions`, `arrivalAt`, `replayArrivals`), et les lieux visités sans réseau (`lateSpots`) |
 | `src/state.ts` | Progression : création, lecture, fusion entre appareils, Ma liste. Dans l'app, le dernier geste gagne sur l'autre téléphone (`listDrop`, `listPutBack`, `listTick`, `listRename`, `setLook`), testé dans `test/phones.test.ts` avec des centaines de parties à plusieurs téléphones |
-| `src/util.ts` | Petits outils : distances, dates, nombres à la française, et des textes que le serveur sait toujours lire (`cutText` coupe sans casser un emoji, `cleanAll` nettoie), testés dans `test/text.test.ts` |
+| `src/util.ts` | Petits outils : distances, dates, nombres à la française, des textes que le serveur sait toujours lire (`cutText` coupe sans casser un emoji, `cleanAll` nettoie) et les espaces insécables du français (`glue`), testés dans `test/text.test.ts` |
 | `src/universe.ts` | Univers d'une ville ou d'un pays, lieux à découvrir autour de toi, hauts faits faciles autour de toi (`easyAround`, testé dans `test/easy.test.ts`) |
 | `src/spots.ts` | Incontournables (Wikidata) venus du serveur |
 | `src/account.ts` | Dehors+, titres, couleurs et avatars |
@@ -31,10 +31,13 @@ C'est un portage fidèle de `dehors-site/index.html` : mêmes identifiants, mêm
 | `src/daily.ts` | Le défi du jour, le même pour tout le monde (`dailyPick`) |
 | `src/photo.ts` | Vérification de la photo du défi du jour : ni noire ni d'une seule couleur (`decodePng`, `photoVerdict`) |
 | `src/dreams.ts` | Les rêves proposés au premier lancement (`DREAMS`), et ce que dit la fête « Rêve réalisé » (`dreamSince`, `dreamGoal`, `ordinal`) |
+| `src/pseudo.ts` | Le pseudo du premier lancement : ce qui gêne, pendant la frappe (`pseudoIssue`, `pseudoCheck`), et trois variantes quand il est pris, sans jamais couper un mot (`pseudoIdeas`) |
+| `src/first.ts` | Le tout premier haut fait : qui est un nouveau joueur (`isNew`), et ce qu'on fête ensemble (`firstWins`) |
+| `src/outings.ts` | Loin de tout : que faire quand rien de facile n'est à portée (`outings`), et de quand à quand dure le prochain coucher de soleil (`skyNext`) |
 | `src/rarity.ts` | Ce que raconte un haut fait gagné : sa rareté (« 12 % des joueurs l'ont », Rare, Très rare, Rarissime), comment il a été validé, quand (`rarity`, `howWon`, `wonWhen`) |
 | `src/search.ts`, `src/regions.ts` | Recherche des hauts faits dans l'app (`achSearch`) : une phrase, une région, un pays ou une catégorie |
 
-Les règles propres à l'app (défi du jour, position, validation automatique, recherche, collections, série, rêves, photo, détail des points) n'existent pas dans la PWA : elles ont leurs propres tests dans `test/`.
+Les règles propres à l'app (premier lancement, défi du jour, position, validation automatique, recherche, collections, série, rêves, photo, détail des points) n'existent pas dans la PWA : elles ont leurs propres tests dans `test/`.
 
 Rien ici ne lit l'heure, le GPS ou le réseau tout seul : l'app passe l'heure (`now`), la position et les incontournables proches dans un `Ctx`. Les fonctions renvoient des **événements** (haut fait débloqué, récompense en attente) que l'app transforme en notification, son et vibration.
 

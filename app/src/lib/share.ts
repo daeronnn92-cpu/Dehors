@@ -5,6 +5,9 @@ import { holdOffer } from "./offer";
 /** L'adresse du site, à la fin des messages partagés. */
 export const SITE = "https://dehors-sandy.vercel.app";
 
+/** Inviter un ami dans le jeu. */
+export const invite = () => shareText("Je collectionne des hauts faits dans la vraie vie avec Dehors : des villes, des lieux mythiques, un défi par jour… Viens, on sort ! " + SITE);
+
 /** Ouvre la feuille de partage d'iOS. Sur le web, sans partage, rien ne se passe. */
 export async function shareText(message: string) {
   const free = holdOffer();

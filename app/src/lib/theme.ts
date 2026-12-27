@@ -35,6 +35,8 @@ const DARK = {
   /** Les points sur l'honneur (carte « D'où viennent tes points »). */
   honor: "#8FB4FF",
   tab: "#9A9A95",
+  /** Une petite barre éteinte (photos d'un lieu) : on la voit, sans la confondre avec celle qui est allumée. */
+  off: "#4A4A47",
   /** Les panneaux posés sur la carte. */
   float: "rgba(30,30,29,0.97)",
   /** La barre du bas d'une fiche, posée sur le contenu. */
@@ -65,6 +67,7 @@ const LIGHT: typeof DARK = {
   blue: "#5B7CF6",
   honor: "#8FB4FF",
   tab: "#5F5D56",
+  off: "#A6A39A",
   float: "rgba(247,246,242,0.97)",
   bar: "rgba(231,229,223,0.94)",
   chip: "rgba(244,243,239,0.96)",

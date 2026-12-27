@@ -1,4 +1,4 @@
-// Ton profil : avatar, rang, chiffres, d'où viennent tes points, vitrine, tes collections (par thème, puis tes villes), le classement, tes souvenirs, ta chaîne YouTube, le rappel, l'apparence (Auto, Clair, Sombre) et ton compte.
+// Ton profil : avatar, rang, chiffres, d'où viennent tes points, vitrine, tes collections (par thème, puis tes villes), le classement, inviter un ami, tes souvenirs, ta chaîne YouTube, le rappel, l'apparence (Auto, Clair, Sombre) et ton compte.
 // Ta liste de rêves est dans l'onglet Hauts faits, avec ce qu'il y a à faire.
 import {
   AVATARS, COLORS, allTitles, cityByName, cityCollection, fmt, legends, ofCity, themeCollections, type Achievement, type PointsBreakdown, type Spot,
@@ -15,6 +15,7 @@ import { autoAvailable } from "@/lib/auto";
 import { subsLabel, useGame } from "@/lib/game";
 import { useSouvenirs } from "@/lib/photo";
 import { reminderAvailable } from "@/lib/reminder";
+import { invite } from "@/lib/share";
 import { useAppearance, type Mode } from "@/lib/appearance";
 import { store } from "@/lib/store";
 import { C } from "@/lib/theme";
@@ -162,7 +163,9 @@ export default function Profil() {
           <T size={50}>{me.avatar}</T>
         </View>
         <T w="black" size={26}>{S.pseudo}</T>
-        <T size={15} color={C.muted}>{me.title ? me.title + " · " : ""}{R.cur[1]}</T>
+        <T size={15} color={C.muted} style={{ textAlign: "center" }}>{me.title ? me.title + " · " : ""}{R.cur[1]}</T>
+        {/* Le but proche : combien il manque pour le rang suivant */}
+        <T size={14} color={C.muted} style={{ textAlign: "center" }}>{R.nxt ? "Encore " + fmt(R.nxt[0] - tot.pts) + " pts pour devenir " + R.nxt[1] : "Tu as atteint le rang le plus haut"}</T>
       </View>
 
       {edit ? (
@@ -243,6 +246,7 @@ export default function Profil() {
 
       <Card pad={4} style={{ paddingHorizontal: 16 }}>
         <SetRow icon="trophy" label="Classement" detail={fmt(boardPts) + " pts"} onPress={() => router.push("/classement")} />
+        <SetRow icon="people" label="Inviter un ami" onPress={invite} />
         <SetRow icon="camera" label="Tes souvenirs" detail={souvenirs ? souvenirs + (souvenirs > 1 ? " photos" : " photo") : "Défis du jour"} onPress={() => router.push("/souvenirs")} />
         <SetRow icon="play" label="Ta chaîne YouTube" detail={youtube ? subsLabel(youtube.subs) : "À relier"} onPress={() => router.push("/youtube")} />
         <Appearance />

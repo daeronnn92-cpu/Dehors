@@ -10,7 +10,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useReducer,
 import { AppState } from "react-native";
 import {
   HONOR_PER_DAY, LIST_PACKS, NO_PLUS, STORAGE_KEY, boardPoints, byIdOf, cascade, catalog, dayKey, checkin as coreCheckin, cityAt, cityByName, cityCollection, earnLegend,
-  facts, fresh, hashStr, honorToday, isKey, lastCity, lateSpots, lifetimeTotals, listAdd, listAddText, listDrop, listPutBack, listRename, listTick, loadState, merge, missOf, newKey, plusFromMe, pointsBreakdown, publicProfile, rankInfo, replayArrivals, roomy,
+  facts, firstWins, fresh, hashStr, honorToday, isKey, lastCity, lateSpots, lifetimeTotals, listAdd, listAddText, listDrop, listPutBack, listRename, listTick, loadState, merge, missOf, newKey, plusFromMe, pointsBreakdown, publicProfile, rankInfo, replayArrivals, roomy,
   seasonPlusOK, serverState, setLook, spotAch, spotFrom, spotsSearchArgs, streakNow, themeMedalsWon, totals, unlock, vagueMiss, ytEarned, ytNeed, type Achievement, type Ctx,
   type Facts, type GameEvent, type GoneItem, type ListItem, type MedalLevel, type Miss, type PlusStatus, type PointsBreakdown, type RankInfo, type Spot, type State, type Streak, type Totals, type Venue,
 } from "@dehors/core";
@@ -118,6 +118,9 @@ export interface Game {
   locating: boolean;
   toasts: Toast[];
   dropToast: () => void;
+  /** Les tout premiers hauts faits, gagnés à l'instant : la fête (components/first.tsx) les montre ensemble. Vide sinon. */
+  first: Achievement[];
+  endFirst: () => void;
   say: (text: string, error?: boolean) => void;
   /** « Je suis là » : lit la position (après avoir expliqué pourquoi, la première fois) et valide tout ce qui est à portée.
    *  Renvoie ce qui a manqué et quoi faire, à dire sur place ; null si tout va bien. */
@@ -146,7 +149,10 @@ export interface Game {
   addPack: (k: string) => number;
   setListName: (name: string) => void;
   setProfile: (patch: Partial<State["profile"]>) => void;
-  choosePseudo: (pseudo: string) => Promise<{ ok: boolean; error?: string }>;
+  /** later : sans réseau, on commence quand même, et le compte se crée dès qu'il revient (resync). La réponse dit si c'est le cas. */
+  choosePseudo: (pseudo: string, later?: boolean) => Promise<{ ok: boolean; error?: string; later?: boolean }>;
+  /** Le pseudo d'ici, pris par quelqu'un d'autre avant que son compte n'existe en ligne : l'écran d'accueil en demande un autre. */
+  taken: string;
   /** Ouvre un compte avec son code de récupération (le secours). La progression d'ici s'y ajoute. */
   restore: (code: string) => Promise<{ ok: boolean; error?: string }>;
   /** Ouvre le compte relié à l'adresse de la session Auth (jeton) ; la progression d'ici s'y ajoute. join : l'ancien compte
@@ -202,6 +208,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [lost, setLost] = useState(false);
   const [trouble, setTrouble] = useState<SaveTrouble | null>(null);
   const [bye, setBye] = useState("");
+  const [first, setFirst] = useState<Achievement[]>([]);
+  const [taken, setTaken] = useState("");
   const lostRef = useRef(false);
   lostRef.current = lost;
   /** Suppression en cours : plus rien ne part au serveur, un envoi en retard ne doit pas la brouiller. */
@@ -229,7 +237,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const push = useCallback((t: Toast | Toast[]) => setToasts((q) => q.concat(t)), []);
-  const say = useCallback((text: string, error = false) => push({ kind: "info", text, error }), [push]);
+  /** Une phrase en haut de l'écran. error : la réponse à un geste qui n'a pas marché. Elle passe tout de suite devant les
+   *  annonces qui attendent (elles reprennent après), une seule fois même si on insiste. */
+  const say = useCallback((text: string, error = false) => setToasts((q) => {
+    const t: Toast = { kind: "info", text, error };
+    return error ? [t, ...q.filter((x) => x.kind !== "info" || x.text !== text)] : q.concat(t);
+  }), []);
 
   const scheduleRef = useRef<() => void>(() => {});
   const commitRef = useRef<() => void>(() => {});
@@ -346,11 +359,14 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const commit = useCallback((events: GameEvent[] = []) => {
     const ctx = makeCtx();
     cascade(ctx, events);
-    const out: Toast[] = events.map((e) => (e.type === "earned" ? { kind: "earned", a: e.a } : { kind: "unlock", a: e.a }));
     const unlocked = events.filter((e) => e.type === "unlock");
+    // Les tout premiers : une seule fête pour tous, au lieu d'une annonce chacun
+    const debut = firstWins(S.current, events);
+    if (debut.length) setFirst(debut);
+    const out: Toast[] = events.filter((e) => !debut.includes(e.a)).map((e) => (e.type === "earned" ? { kind: "earned", a: e.a } : { kind: "unlock", a: e.a }));
     if (unlocked.length) sync.current.lastUnlock = { t: unlocked[unlocked.length - 1].a.title, at: ctx.now };
     const L = catalog(ctx), rk = rankInfo(totals(L, ctx).pts);
-    if (S.current.rankSeen != null && rk.i > S.current.rankSeen && out.length) out.push({ kind: "rank", title: rk.cur[1] });
+    if (S.current.rankSeen != null && rk.i > S.current.rankSeen && events.length) out.push({ kind: "rank", title: rk.cur[1] });
     S.current.rankSeen = rk.i;
     out.push(...medalNews(Object.keys(cityMem.current), true));
     // Les collections par thème qui passent une médaille grâce à ce qui vient d'être débloqué
@@ -443,16 +459,24 @@ export function GameProvider({ children }: { children: ReactNode }) {
     if (!S.current.pseudo || lostRef.current || deleting.current) return;
     const r = await register(S.current.pseudo);
     if (r.ok) { reached(); commit(); }
-    else if (r.error === "taken") { S.current.pseudo = ""; saveLocal(); bump(); } // pris entre-temps : l'écran d'accueil en demande un autre
+    else if (r.error === "taken") { setTaken(S.current.pseudo); S.current.pseudo = ""; saveLocal(); bump(); } // pris entre-temps : l'écran d'accueil en demande un autre
     else failed(r.why || "server");
   }, [openAccount, register, commit, ytUnlock, reached, failed, saveLocal]);
   resyncRef.current = resync;
 
-  const choosePseudo = useCallback(async (pseudo: string) => {
-    const r = await register(pseudo);
-    if (r.ok) { S.current.pseudo = r.pseudo || pseudo; sync.current.boardJSON = ""; acct.current.h = ""; setLost(false); setBye(""); commit(); return { ok: true }; }
-    return { ok: false, error: r.error };
-  }, [register, commit]);
+  const choosePseudo = useCallback(async (pseudo: string, later = false) => {
+    const r = await register(pseudo), wait = !r.ok && r.error === "net" && later;
+    if (!r.ok && !wait) return { ok: false, error: r.error };
+    S.current.pseudo = r.pseudo || pseudo;
+    sync.current.boardJSON = "";
+    acct.current.h = "";
+    setLost(false);
+    setBye("");
+    setTaken("");
+    commit();
+    if (wait) failed(r.why || "net"); // resync s'en charge, dans 10 s puis de moins en moins souvent
+    return { ok: true, later: wait };
+  }, [register, commit, failed]);
 
   /** Ce téléphone ouvre le compte `me` avec la clé k. La progression d'ici s'y ajoute. old : l'ancien compte, à supprimer. */
   const enter = useCallback((k: string, me: any, old: string | null = null) => {
@@ -525,6 +549,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
     setNearReady(false);
     setSeen({});
     setToasts([]);
+    setFirst([]);
+    setTaken("");
     setLost(false);
     setBye("");
     forgetAsk();
@@ -587,6 +613,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       return { ok: false, error: "net" };
     }
     // Le pseudo a été pris entre-temps : l'écran d'accueil en demande un autre, sans rien perdre
+    setTaken(pseudo);
     acct.current = old; S.current.pseudo = ""; saveLocal(); bump();
     return { ok: false, error: "taken" };
   }, [register, commit, say, saveLocal, failed]);
@@ -715,7 +742,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       const won = res.events.some((e) => /^(site|spot):/.test(e.a.id));
       const miss = vagueMiss(S.current, c, list, res.events, coarse) || (sure || won ? null : missOf("offline"));
       commit(res.events);
-      if (res.nothingNew && r.loud && !miss) say(res.city ? "Tu es à " + res.city[0] + ", déjà dans ta collection. Va voir plus loin !" : "Position enregistrée. Aucune ville connue ici, mais l'aventure continue.");
+      if (res.nothingNew && r.loud && !miss) say(res.city ? "Tu es à " + res.city[0] + ", déjà dans ta collection. Va voir plus loin !" : "C'est noté ! Rien à débloquer juste ici : regarde « Autour de toi ».");
       return miss;
     };
     run.current = r;
@@ -874,12 +901,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
       ready, S: view, latest: () => S.current, L, byId, F, T, R: rankInfo(T.pts), boardPts: points.proven, points,
       honorLeft: Math.max(0, HONOR_PER_DAY - honorToday(L, S.current, ctx.now, yb)), ctx, venues, plus: acct.current.plus,
       account: { key: acct.current.k, ok: acct.current.ok, email: acct.current.e, admin: acct.current.admin, lost, trouble: lost ? null : trouble }, savedAt: () => acct.current.at || 0, reachable, saveNow,
-      nearSpots, nearReady, streak: streakNow(S.current, ctx.now), remind, setReminder, auto, setAuto, locating, toasts, dropToast: () => setToasts((q) => q.slice(1)), say,
+      nearSpots, nearReady, streak: streakNow(S.current, ctx.now), remind, setReminder, auto, setAuto, locating, toasts, dropToast: () => setToasts((q) => q.slice(1)), first, endFirst: () => setFirst([]), say,
       checkinNow, honor, relever, youtube: acct.current.yt, ytAction,
-      toggleList, addIdea, addDreams, toggleIdea, dropLine, putBack, addPack, setListName, setProfile, choosePseudo, restore, loginEmail, signOut, deleteAccount, reopen, bye, linkEmail, spotsCity, spotsSearch, showSpots,
+      toggleList, addIdea, addDreams, toggleIdea, dropLine, putBack, addPack, setListName, setProfile, choosePseudo, restore, loginEmail, signOut, deleteAccount, reopen, bye, taken, linkEmail, spotsCity, spotsSearch, showSpots,
       publicMe: () => publicProfile(S.current, T, byId, acct.current.plus, ctx.now),
     };
-  }, [view, version, ready, venues, nearSpots, nearReady, seen, locating, toasts, remind, auto, lost, trouble, bye]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [view, version, ready, venues, nearSpots, nearReady, seen, locating, toasts, first, taken, remind, auto, lost, trouble, bye]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>;
 }

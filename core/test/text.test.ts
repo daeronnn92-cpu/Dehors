@@ -60,3 +60,20 @@ describe("les textes que le serveur sait lire", () => {
     }
   });
 });
+
+describe("les espaces insécables", () => {
+  const show = (s: string) => core.glue(s).replace(/\u00a0/g, "~");
+  it("la ponctuation et les guillemets restent avec leur mot", () => {
+    expect(show("Comment on t'appelle ?")).toBe("Comment on t'appelle~?");
+    expect(show("« Je suis là » : vas-y !")).toBe("«~Je suis là~»~: vas-y~!");
+    expect(show("12 % des joueurs ; 5 €")).toBe("12~% des joueurs~; 5~€");
+  });
+  it("un nombre reste avec son unité, pas avec le mot d'après", () => {
+    expect(show("Valider ta position entre 22 h et 2 h")).toBe("Valider ta position entre 22~h et 2~h");
+    expect(show("À 8 min à pied, 5 km, 130 pts, 1 pt")).toBe("À 8~min à pied, 5~km, 130~pts, 1~pt");
+    expect(show("5 hauts faits, 3 minutes, 2 mois, 4 semaines, 7 kilomètres, 6 antilopes")).toBe("5 hauts faits, 3 minutes, 2 mois, 4 semaines, 7 kilomètres, 6 antilopes");
+  });
+  it("ne change rien d'autre", () => {
+    ["", "Dehors", "https://dehors-sandy.vercel.app", "4 / 5", "16:9", "ABCD-EFGH"].forEach((s) => expect(core.glue(s)).toBe(s));
+  });
+});

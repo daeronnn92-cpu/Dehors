@@ -1,7 +1,8 @@
 // Une ligne de haut fait (médaille, titre, détail, points) et les notifications de déblocage.
-import { atCity, fmtDist, legendTitle, ofCity, type Achievement } from "@dehors/core";
+import { atCity, fmtDist, legendTitle, ofCity, ytNeed, type Achievement } from "@dehors/core";
+import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Animated, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useGame, type Toast } from "@/lib/game";
@@ -20,33 +21,56 @@ export const openCollection = (city: string, k?: string) => router.push({ pathna
 /** Une collection par thème (Stades de légende, Saveurs de France…). */
 export const openTheme = (theme: string) => router.push({ pathname: "/collection", params: { theme } });
 
-/** `where` remplace la distance à droite (« 8 min à pied », « Sur l'honneur »). `onDelete` : action « Supprimer » pour VoiceOver. */
+/** `where` remplace la distance à droite (« 8 min à pied », « Ce soir »). `onLongPress` : se valide sur l'honneur, et la ligne le dit.
+ *  `onDelete` : action « Supprimer » pour VoiceOver. */
 export function AchRow({ a, dist, where, last, sub, onLongPress, prog, onDelete }: { a: Achievement; dist?: number; where?: string; last?: boolean; sub?: string; onLongPress?: () => void; prog?: [number, number] | null; onDelete?: () => void }) {
-  const { S, byId } = useGame();
+  const { S, byId, honorLeft } = useGame();
   // Dans une ligne qu'on fait glisser (liste de rêves), le glissement n'ouvre pas la fiche
   const swiped = useSwiped();
-  const done = !!S.unlocked[a.id];
+  // Un appui long valide sur l'honneur : la ligne passe à « Fait » tout de suite, mais la liste ne se range que lorsque le
+  // doigt se lève. Une ligne retirée sous le doigt faisait perdre le toucher suivant, et ouvrait parfois sa fiche
+  const held = useRef(false);
+  const [ok, setOk] = useState(false);
+  const won = !!S.unlocked[a.id], done = won || ok;
   const hidden = a.hidden && !done;
   // Un grand accomplissement dit tout de suite ses étapes : « Faire le tour de la Normandie : Rouen, Caen… »
   const steps = a.crit && !hidden ? a.crit.map((x) => byId[x]?.title).filter(Boolean).join(", ") : "";
+  // Sur l'honneur : une main à côté des points (HandHint l'explique une fois, en haut de la page). Pas les paliers YouTube,
+  // qui se prouvent avec la chaîne
+  const byHand = !!onLongPress && !done && !ytNeed(a.id);
+  const hold = () => {
+    if (won || !byHand || !honorLeft) return onLongPress?.(); // rien ne bougera : la réponse, tout de suite
+    held.current = true;
+    setOk(true);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+  };
+  const lift = () => {
+    if (!held.current) return;
+    held.current = false;
+    setOk(false);
+    onLongPress?.();
+  };
   // La distance et les points : à droite, ou sous le texte avec les plus grandes lettres
   const large = useLarge();
   const side = (
     <View style={{ alignItems: large ? "flex-start" : "flex-end", gap: 2 }}>
       {where || dist != null ? <T w="semibold" size={14}>{where || fmtDist(dist!)}</T> : null}
-      <T w="semibold" size={13} color={done ? C.muted : C.tint}>{done ? "Fait" : "+" + a.pts + " pts"}</T>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
+        {byHand ? <Icon name="hand" size={16} color={C.muted} /> : null}
+        <T w="semibold" size={13} color={done ? C.muted : C.tint}>{done ? "Fait" : "+" + a.pts + " pts"}</T>
+      </View>
     </View>
   );
   return (
-    <Press onPress={() => { if (!swiped()) openFiche(a.id); }} onLongPress={onLongPress} delayLongPress={450} accessibilityRole="button"
+    <Press onPress={() => { if (!swiped()) openFiche(a.id); }} onLongPress={onLongPress ? hold : undefined} onPressOut={lift} delayLongPress={450} accessibilityRole="button"
       accessibilityActions={onDelete ? [{ name: "delete", label: "Supprimer" }] : undefined}
       onAccessibilityAction={onDelete ? (e) => { if (e.nativeEvent.actionName === "delete") onDelete(); } : undefined}
-      accessibilityHint={onLongPress ? "Appui long pour valider sur l'honneur" : undefined}
-      accessibilityLabel={(hidden ? "Secret" : a.title) + (done ? ", débloqué" : "") + ", " + a.pts + " points" + (where ? ", " + where : dist != null ? ", à " + fmtDist(dist) : "")}
+      accessibilityHint={byHand ? "Appui long pour valider sur l'honneur" : undefined}
+      accessibilityLabel={(hidden ? "Secret" : a.title) + (done ? ", débloqué" : "") + ", " + a.pts + " points" + (byHand ? ", sur l'honneur" : "") + (where ? ", " + where : dist != null ? ", à " + fmtDist(dist) : "")}
       style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, borderBottomWidth: last ? 0 : 1, borderBottomColor: C.line }}>
       <Medal a={a} done={done} />
       <View style={{ flex: 1, gap: 2 }}>
-        <T w="semibold" size={16} numberOfLines={large ? undefined : 1}>{hidden ? "Secret" : a.title}</T>
+        <T w="semibold" size={16} numberOfLines={large ? undefined : 2}>{hidden ? "Secret" : a.title}</T>
         <T size={13} color={C.muted} numberOfLines={large ? undefined : sub ? 3 : 2}>{sub ?? (hidden ? "Continue d'explorer pour le découvrir" : steps ? a.desc + " : " + steps : a.desc)}</T>
         {prog && !done && !hidden ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 4 }}>
@@ -58,6 +82,16 @@ export function AchRow({ a, dist, where, last, sub, onLongPress, prog, onDelete 
       </View>
       {large ? null : side}
     </Press>
+  );
+}
+
+/** Ce que veut dire la main dans une liste, et le geste qui va plus vite : dit une fois, pas à chaque ligne. */
+export function HandHint() {
+  return (
+    <View accessible style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+      <Icon name="hand" size={17} color={C.muted} />
+      <T size={14} color={C.muted} style={{ flex: 1 }}>Sur l&apos;honneur : appui long pour valider</T>
+    </View>
   );
 }
 
@@ -97,7 +131,7 @@ export function Toasts() {
 
 function ToastBody({ t }: { t: Toast }) {
   const { S } = useGame();
-  const lines = useLarge() ? 3 : 1; // avec les grandes lettres, un titre passe à la ligne au lieu d'être coupé
+  const large = useLarge(), lines = large ? 4 : 1; // avec les grandes lettres, un titre passe à la ligne au lieu d'être coupé
   if (t.kind === "info")
     return (<><Icon name={t.error ? "alert" : "compass"} color={t.error ? C.err : C.tint} /><T w="medium" size={14} style={{ flex: 1 }}>{t.text}</T></>);
   if (t.kind === "rank")
@@ -125,8 +159,9 @@ function ToastBody({ t }: { t: Toast }) {
       <View style={{ flex: 1 }}>
         <T size={13} color={C.tint} w="semibold">{t.kind === "earned" ? "Récompense Dehors+ en attente" : dream ? "Rêve réalisé !" : "Haut fait débloqué"}</T>
         <T w="bold" size={16} numberOfLines={lines}>{a.title}</T>
+        {large ? <T w="bold" size={15} color={C.tint}>+{a.pts}</T> : null}
       </View>
-      <T w="bold" size={15} color={C.tint}>+{a.pts}</T>
+      {large ? null : <T w="bold" size={15} color={C.tint}>+{a.pts}</T>}
     </>
   );
 }
