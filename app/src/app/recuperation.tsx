@@ -34,7 +34,7 @@ export default function Recuperation() {
   };
 
   return (
-    <Screen back sheet title="Code de récupération" keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+    <Screen back sheet title="Code de récupération" automaticallyAdjustKeyboardInsets>
       {key ? (
         <Card style={{ gap: 12 }}>
           <T size={16} color={C.ink2} style={{ lineHeight: 23 }}>

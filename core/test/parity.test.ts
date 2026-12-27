@@ -157,6 +157,7 @@ describe("fusion entre appareils et Ma liste", () => {
       const want = plain(o.run(`merge(__remote), S`));
       const S = clone(a.state);
       core.merge(S, clone(remote));
+      S.list.forEach((x) => delete x.up); // une trace propre à l'app : la PWA ne la connaît pas (phones.test.ts)
       expect(plain(S), "fusion " + i).toEqual(want);
     }
   });

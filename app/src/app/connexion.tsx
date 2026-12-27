@@ -114,7 +114,7 @@ export default function Connexion() {
     : tot.pts ? tot.pts.toLocaleString("fr-FR") + " points à mettre à l'abri" : "Retrouve ta progression partout";
   return (
     <Screen back onBack={sign.step === "code" ? sign.changeMail : undefined} sheet title={back ? "Te reconnecter" : "Enregistre ta progression"}
-      keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+      automaticallyAdjustKeyboardInsets>
       {sign.step === "mail" ? (
         <Card style={{ gap: 8 }}>
           <T w="bold" size={19} style={{ lineHeight: 25 }} accessibilityRole="header">{title}</T>

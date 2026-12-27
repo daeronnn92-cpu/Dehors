@@ -14,7 +14,7 @@ C'est un portage fidèle de `dehors-site/index.html` : mêmes identifiants, mêm
 | `src/facts.ts` | Statistiques du joueur, points, rang (`facts`, `totals`, `rankInfo`), et les totaux montrés au joueur, saisons passées comprises (`lifetimeTotals`) |
 | `src/progress.ts` | Déblocage en chaîne (`unlock`, `cascade`, récompenses Dehors+ en attente) |
 | `src/checkin.ts` | « Je suis là » et défis du téléphone (`checkin`, `phoneChecks`, `sunMoon`) |
-| `src/state.ts` | Progression : création, lecture, fusion entre appareils, Ma liste |
+| `src/state.ts` | Progression : création, lecture, fusion entre appareils, Ma liste. Dans l'app, le dernier geste gagne sur l'autre téléphone (`listDrop`, `listPutBack`, `listTick`, `listRename`, `setLook`), testé dans `test/phones.test.ts` avec des centaines de parties à plusieurs téléphones |
 | `src/universe.ts` | Univers d'une ville ou d'un pays, lieux à découvrir autour de toi, hauts faits faciles autour de toi (`easyAround`, testé dans `test/easy.test.ts`) |
 | `src/spots.ts` | Incontournables (Wikidata) venus du serveur |
 | `src/account.ts` | Dehors+, titres, couleurs et avatars |

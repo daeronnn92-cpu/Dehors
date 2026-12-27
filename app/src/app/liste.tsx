@@ -2,7 +2,7 @@
 // et les packs d'idées. On avance une ligne après l'autre, même vers ce qui semble inaccessible. Ouverte depuis
 // l'onglet Hauts faits. Glisser une ligne vers la gauche la supprime. Cocher un rêve écrit avec tes mots lance le
 // moment « Rêve réalisé » (components/dream.tsx).
-import { CAT_COL, LIST_PACKS, dreamsTitle, listStats, type ListItem } from "@dehors/core";
+import { CAT_COL, LIST_PACKS, dreamsTitle, listStats, type GoneItem, type ListItem } from "@dehors/core";
 import { useEffect, useState } from "react";
 import { AccessibilityInfo, Share, TextInput, View } from "react-native";
 import { DreamParty } from "@/components/dream";
@@ -12,7 +12,7 @@ import { SwipeToDelete, useSwiped } from "@/components/swipe";
 import { Bar, Button, Card, Glyph, Icon, Press, RoundButton, SectionHead, T } from "@/components/ui";
 import { inputStyle } from "@/components/signin";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useGame, type GoneItem } from "@/lib/game";
+import { useGame } from "@/lib/game";
 import { C } from "@/lib/theme";
 
 // Couleur de l'icône de chaque pack, comme dans la PWA (pa.ic est un nom d'icône, pas un emoji)
@@ -34,10 +34,10 @@ function IdeaRow({ x, last, onToggle, onDelete }: { x: ListItem; last: boolean; 
 }
 
 export default function Liste() {
-  const { S, byId, addIdea, toggleIdea, removeIdea, removeFromList, putBack, setListName, addPack, say } = useGame();
+  const { S, byId, addIdea, toggleIdea, dropLine, putBack, setListName, addPack, say } = useGame();
   const [idea, setIdea] = useState("");
   const [naming, setNaming] = useState(false);
-  const [name, setName] = useState(S.listName || "");
+  const [name, setName] = useState("");
   // Le rêve qu'on vient de cocher : l'écran fait la fête
   const [party, setParty] = useState<string | null>(null);
   const st = listStats(S, byId);
@@ -59,8 +59,7 @@ export default function Liste() {
     return () => clearTimeout(t);
   }, [gone]);
   const del = (x: ListItem) => {
-    setGone({ x, i: S.list.indexOf(x), spot: x.id?.startsWith("spot:") ? S.spots?.[x.id.slice(5)] : undefined });
-    if (x.id) removeFromList(x.id); else removeIdea(x.t!);
+    setGone(dropLine(x));
     AccessibilityInfo.announceForAccessibility("Supprimé. Le bouton Annuler est en bas de l'écran.");
   };
 
@@ -87,7 +86,7 @@ export default function Liste() {
             <Button label="OK" onPress={() => { setListName(name); setNaming(false); }} />
           </View>
         ) : (
-          <Press onPress={() => setNaming(true)} hitSlop={14} accessibilityRole="button"><T w="semibold" size={14} color={C.tint}>Renommer ma liste</T></Press>
+          <Press onPress={() => { setName(S.listName); setNaming(true); }} hitSlop={14} accessibilityRole="button"><T w="semibold" size={14} color={C.tint}>Renommer ma liste</T></Press>
         )}
 
         {st.total ? (

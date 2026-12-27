@@ -119,7 +119,7 @@ export default function YouTube() {
   const link = (url: string) => () => { WebBrowser.openBrowserAsync(url).catch(() => {}); };
 
   return (
-    <Screen back title="Ta chaîne YouTube" keyboardShouldPersistTaps="handled">
+    <Screen back title="Ta chaîne YouTube">
       {loading ? <Card><SkelText /></Card> : null}
 
       {youtube ? (

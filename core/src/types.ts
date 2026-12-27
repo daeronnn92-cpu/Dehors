@@ -12,8 +12,9 @@ export interface Checkin {
   alt?: number;
 }
 
-/** Une ligne de Ma liste : un haut fait (id) ou une idée perso (t). */
-export interface ListItem { id?: string; t?: string; at: number; done?: boolean | number }
+/** Une ligne de Ma liste : un haut fait (id) ou une idée perso (t). at : l'heure où elle a été notée ; done : cochée.
+ *  Dans l'app seulement, un : décochée ; up : notée de nouveau sur un autre téléphone (at garde la première date). */
+export interface ListItem { id?: string; t?: string; at: number; done?: boolean | number; un?: number; up?: number }
 
 export interface Profile { avatar: string; color: string; title: string; bio: string; showcase: string[]; _t: number }
 
@@ -31,6 +32,11 @@ export interface State {
   days: string[];
   list: ListItem[];
   listName: string;
+  /** L'heure du dernier changement de nom de la liste (app). */
+  nameAt?: number;
+  /** Les lignes supprimées de la liste (app) : leur clé (listKey) et l'heure. Négative : remise avec « Annuler ».
+   *  Sans cette trace, un autre téléphone les remettait. */
+  gone?: Record<string, number>;
   spots: Record<string, SpotRow>;
   /** Heures de la journée où une position a été validée (un bit par heure). */
   hrs: number;

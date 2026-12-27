@@ -11,9 +11,9 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useReducer,
 import { AppState } from "react-native";
 import {
   HONOR_PER_DAY, LIST_PACKS, NO_PLUS, STORAGE_KEY, boardPoints, byIdOf, cascade, catalog, dayKey, checkin as coreCheckin, cityAt, cityByName, cityCollection, earnLegend,
-  facts, fresh, hashStr, honorToday, isKey, lastCity, lifetimeTotals, listAdd, listAddText, listRemove, loadState, merge, newKey, plusFromMe, pointsBreakdown, publicProfile, rankInfo, replayArrivals,
-  seasonPlusOK, serverState, spotAch, spotFrom, spotsSearchArgs, streakNow, themeMedalsWon, totals, unlock, ytEarned, ytNeed, type Achievement, type Ctx,
-  type Facts, type GameEvent, type MedalLevel, type PlusStatus, type PointsBreakdown, type RankInfo, type Spot, type State, type Streak, type Totals, type Venue,
+  facts, fresh, hashStr, honorToday, isKey, lastCity, lifetimeTotals, listAdd, listAddText, listDrop, listPutBack, listRename, listTick, loadState, merge, newKey, plusFromMe, pointsBreakdown, publicProfile, rankInfo, replayArrivals,
+  seasonPlusOK, serverState, setLook, spotAch, spotFrom, spotsSearchArgs, streakNow, themeMedalsWon, totals, unlock, ytEarned, ytNeed, type Achievement, type Ctx,
+  type Facts, type GameEvent, type GoneItem, type ListItem, type MedalLevel, type PlusStatus, type PointsBreakdown, type RankInfo, type Spot, type State, type Streak, type Totals, type Venue,
 } from "@dehors/core";
 import { edge, loadVenues, rpc, type NetError } from "./api";
 import { autoAvailable, clearArrivals, disableAuto, enableAuto, loadAuto, onArrival, takeArrivals, watchAround, type AutoPref } from "./auto";
@@ -63,12 +63,11 @@ export type Toast =
   | { kind: "legend"; city: string }
   | { kind: "info"; text: string; error?: boolean };
 
-/** Une ligne supprimée de la liste de rêves : elle, sa place, et le lieu gardé avec elle. */
-export interface GoneItem { x: State["list"][number]; i: number; spot?: State["spots"][string] }
-
 export interface Game {
   ready: boolean;
+  /** La progression à afficher : une copie, refaite à chaque changement. Pour la relire juste après un geste : latest(). */
   S: State;
+  latest: () => State;
   L: Achievement[];
   byId: Record<string, Achievement>;
   F: Facts;
@@ -119,10 +118,10 @@ export interface Game {
   addIdea: (text: string) => boolean;
   /** Le premier lancement : ajoute les rêves choisis (des hauts faits) et le rêve écrit à Ma liste de rêves. */
   addDreams: (ids: string[], text?: string) => number;
-  removeFromList: (id: string) => void;
   /** Coche ou décoche une idée perso de Ma liste (« Ma liste de rêves » dans l'app). */
   toggleIdea: (t: string) => void;
-  removeIdea: (t: string) => void;
+  /** Supprime une ligne de Ma liste ; renvoie de quoi la remettre. */
+  dropLine: (x: ListItem) => GoneItem | null;
   /** Remet une ligne qu'on vient de supprimer, à sa place (« Annuler »). */
   putBack: (gone: GoneItem) => void;
   /** Ajoute tout un pack (100 choses à faire…) ; renvoie le nombre de hauts faits ajoutés. */
@@ -163,6 +162,12 @@ export function useGame(): Game {
   return g;
 }
 
+/** La progression change sur place, et React Compiler ne redessine que ce dont la référence a changé : les écrans reçoivent une copie. */
+function shown(s: State): State {
+  const copy = Object.fromEntries(Object.entries(s).map(([k, v]) => [k, Array.isArray(v) ? v.slice() : v && typeof v === "object" ? { ...v } : v]));
+  return { ...(copy as unknown as State), list: s.list.map((x) => ({ ...x })) };
+}
+
 export function GameProvider({ children }: { children: ReactNode }) {
   const S = useRef<State>(fresh());
   const acct = useRef<Acct>(noAcct());
@@ -190,7 +195,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const medals = useRef<Record<string, MedalLevel>>({});
   const venuesRef = useRef<Venue[]>([]);
   venuesRef.current = venues;
-  const sync = useRef({ timer: null as ReturnType<typeof setTimeout> | null, busy: false, again: false, boardJSON: "", conflicts: 0, lastUnlock: null as null | { t: string; at: number } });
+  const sync = useRef({ timer: null as ReturnType<typeof setTimeout> | null, retry: null as ReturnType<typeof setTimeout> | null, wait: 0, busy: false, again: false, boardJSON: "", conflicts: 0, lastUnlock: null as null | { t: string; at: number } });
 
   const makeCtx = useCallback((): Ctx => {
     const now = Date.now(), p = acct.current.plus;
@@ -206,6 +211,23 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const say = useCallback((text: string, error = false) => push({ kind: "info", text, error }), [push]);
 
   const scheduleRef = useRef<() => void>(() => {});
+  const commitRef = useRef<() => void>(() => {});
+  const resyncRef = useRef<() => void>(() => {});
+
+  /** Le serveur ne répond pas : l'app réessaie toute seule, dans 10 s puis de moins en moins souvent (une fois par minute au plus).
+   *  Sinon, ce qu'on gagne hors ligne resterait sur ce téléphone jusqu'au geste suivant, et l'autre ne le verrait pas. */
+  const later = useCallback(() => {
+    const st = sync.current;
+    if (st.retry) clearTimeout(st.retry);
+    st.wait = Math.min(st.wait * 2 || 10000, 60000);
+    st.retry = setTimeout(() => { st.retry = null; if (AppState.currentState === "active") resyncRef.current(); }, st.wait);
+  }, []);
+  const reached = useCallback(() => {
+    const st = sync.current;
+    if (st.retry) clearTimeout(st.retry);
+    st.retry = null;
+    st.wait = 0;
+  }, []);
 
   /* ---------- Envoi au serveur (fonction save), avec fusion en cas de conflit ---------- */
   const doSync = useCallback(async (): Promise<void> => {
@@ -226,6 +248,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       if (!args.p_player && !args.p_state) return;
       const r = await rpc("save", args);
       if (a !== acct.current || deleting.current) return; // déconnecté, autre compte ou suppression entre-temps
+      reached();
       if (r && r.ok) {
         st.conflicts = 0;
         if (args.p_state) { a.rev = r.rev; a.h = sh; }
@@ -233,19 +256,23 @@ export function GameProvider({ children }: { children: ReactNode }) {
         saveLocal();
         // Sa progression est maintenant dans ce compte : l'ancien peut disparaître (loginEmail). Sans réseau, au prochain envoi.
         if (a.old && a.h) rpc("delete_account", { p_key: a.old }).then(() => { a.old = null; saveLocal(); }).catch(() => {});
-      } else if (r && r.error === "conflict" && st.conflicts < 4) {
-        st.conflicts++; merge(S.current, r.state); a.rev = r.rev; merged = true; st.again = true;
+      } else if (r && r.error === "conflict") {
+        // Un autre téléphone a enregistré entre-temps : on réunit les deux, et on renvoie
+        st.conflicts++; merge(S.current, r.state); a.rev = r.rev; merged = true;
       } else if (r && r.error === "key") setLost(true);
-    } catch { /* hors ligne : on réessaiera */ } finally {
+    } catch { if (a === acct.current) later(); } finally {
       st.busy = false;
-      if (st.again) { st.again = false; if (merged) { cascade(makeCtx()); saveLocal(); bump(); } scheduleRef.current(); }
+      const again = st.again;
+      st.again = false;
+      if (merged) commitRef.current(); else if (again) scheduleRef.current();
     }
-  }, [makeCtx, saveLocal]);
+  }, [makeCtx, saveLocal, later, reached]);
 
   const schedule = useCallback(() => {
     const st = sync.current;
     if (st.timer) clearTimeout(st.timer);
-    st.timer = setTimeout(() => { doSync(); }, 900);
+    // Deux téléphones qui enregistrent en même temps : on laisse passer l'autre, un peu plus longtemps à chaque fois
+    st.timer = setTimeout(() => { st.timer = null; doSync(); }, 900 * 2 ** Math.min(st.conflicts, 6));
   }, [doSync]);
   scheduleRef.current = schedule;
 
@@ -291,6 +318,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     bump();
     schedule();
   }, [makeCtx, medalNews, push, saveLocal, schedule]);
+  commitRef.current = commit;
 
   /** Garde les incontournables d'une ville pour suivre sa collection. Une ville déjà finie donne tout de suite sa Légende. */
   const rememberCity = useCallback((city: string, spots: Spot[]) => {
@@ -347,8 +375,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const openAccount = useCallback(async (): Promise<boolean> => {
     const a = acct.current;
     let me: any;
-    try { me = await rpc("me", { p_key: a.k, p_rev: a.rev }); } catch { return false; }
+    try { me = await rpc("me", { p_key: a.k, p_rev: a.rev }); } catch { if (a === acct.current) later(); return false; }
     if (a !== acct.current || deleting.current) return false; // déconnecté entre-temps : ne rien mélanger
+    reached();
     // Compte introuvable : sans doute supprimé depuis un autre appareil. Le recréer en cachette annulerait cette suppression,
     // effacer la progression serait pire : on demande (LostAccount, dans _layout.tsx). La clé reste, au cas où il revienne.
     if (!me) { setLost(true); return false; }
@@ -362,7 +391,13 @@ export function GameProvider({ children }: { children: ReactNode }) {
     // Les abonnés de la chaîne reliée sont relus une fois par jour
     if (a.yt && Date.now() - Date.parse(a.yt.checked || a.yt.at) > 864e5) ytAction("refresh").catch(() => {});
     return true;
-  }, [saveLocal, ytAction]);
+  }, [saveLocal, ytAction, later, reached]);
+
+  /** Relit le compte en ligne, le réunit avec ce téléphone et renvoie le tout : au retour dans l'app, ou quand le réseau revient. */
+  const resync = useCallback(() => {
+    if (acct.current.ok) openAccount().then((ok) => { if (ok) commit(ytUnlock()); });
+  }, [openAccount, commit, ytUnlock]);
+  resyncRef.current = resync;
 
   const choosePseudo = useCallback(async (pseudo: string) => {
     const r = await register(pseudo);
@@ -372,6 +407,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   /** Ce téléphone ouvre le compte `me` avec la clé k. La progression d'ici s'y ajoute. old : l'ancien compte, à supprimer. */
   const enter = useCallback((k: string, me: any, old: string | null = null) => {
+    // Un autre compte que celui d'ici : ce qu'on a supprimé de notre liste n'a rien à retirer de la sienne
+    if (acct.current.id !== me.id) delete S.current.gone;
     acct.current = { k, ok: true, id: me.id, rev: me.rev, h: "", e: me.email || null, admin: !!me.admin, plus: plusFromMe(me), yt: ytOf(me.yt), old };
     if (me.state) merge(S.current, me.state);
     S.current.pseudo = me.pseudo;
@@ -422,7 +459,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const empty = useCallback(() => {
     const st = sync.current;
     if (st.timer) clearTimeout(st.timer);
-    Object.assign(st, { timer: null, again: false, boardJSON: "", conflicts: 0, lastUnlock: null });
+    if (st.retry) clearTimeout(st.retry);
+    Object.assign(st, { timer: null, retry: null, wait: 0, again: false, boardJSON: "", conflicts: 0, lastUnlock: null });
     acct.current = noAcct();
     S.current = fresh();
     cityMem.current = {};
@@ -529,7 +567,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
         else if (r.error === "taken") { S.current.pseudo = ""; saveLocal(); bump(); } // pris entre-temps : l'écran d'accueil en demande un autre
       }
     })();
-    const sub = AppState.addEventListener("change", (st) => { if (st === "active" && acct.current.ok) openAccount().then((ok) => ok && commit(ytUnlock())); });
+    const sub = AppState.addEventListener("change", (st) => {
+      if (st === "active") resyncRef.current();
+      // On quitte l'app : ce qui attendait son envoi part tout de suite, pour que l'autre téléphone le trouve déjà
+      else if (st === "background" && sync.current.timer) { clearTimeout(sync.current.timer); sync.current.timer = null; doSync(); }
+    });
     loadRemindPref().then(setRemind).catch(() => {});
     return () => sub.remove();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -675,7 +717,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const toggleList = useCallback((a: Achievement) => {
     const inL = S.current.list.some((x) => x.id === a.id);
-    if (inL) listRemove(S.current, a.id); else if (!listAdd(S.current, a, Date.now())) { say("Ta liste de rêves est pleine (300 lignes).", true); return false; }
+    if (inL) listDrop(S.current, { id: a.id, at: 0 }, Date.now()); else if (!listAdd(S.current, a, Date.now())) { say("Ta liste de rêves est pleine (300 lignes).", true); return false; }
     Haptics.selectionAsync().catch(() => {});
     commit();
     return !inL;
@@ -690,23 +732,13 @@ export function GameProvider({ children }: { children: ReactNode }) {
     if (n) commit();
     return n;
   }, [makeCtx, commit]);
-  const removeFromList = useCallback((id: string) => { listRemove(S.current, id); commit(); }, [commit]);
   const toggleIdea = useCallback((t: string) => {
-    const x = S.current.list.find((i) => !i.id && i.t === t);
-    if (!x) return;
-    x.done = x.done ? 0 : Date.now();
     // La fête est dans la liste (moment « Rêve réalisé », components/dream.tsx) : ici, seulement la vibration
-    if (x.done) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    if (listTick(S.current, t, Date.now())) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     commit();
   }, [commit]);
-  const removeIdea = useCallback((t: string) => { S.current.list = S.current.list.filter((i) => i.id || i.t !== t); commit(); }, [commit]);
-  const putBack = useCallback(({ x, i, spot }: GoneItem) => {
-    const l = S.current.list;
-    if (l.some((y) => (x.id ? y.id === x.id : !y.id && y.t === x.t))) return;
-    l.splice(Math.min(i, l.length), 0, x);
-    if (x.id && spot) S.current.spots = { ...S.current.spots, [x.id.slice(5)]: spot };
-    commit();
-  }, [commit]);
+  const dropLine = useCallback((x: ListItem) => { const gone = listDrop(S.current, x, Date.now()); if (gone) commit(); return gone; }, [commit]);
+  const putBack = useCallback((gone: GoneItem) => { if (listPutBack(S.current, gone, Date.now())) commit(); }, [commit]);
   const addPack = useCallback((k: string) => {
     const ctx = makeCtx(), byId = byIdOf(catalog(ctx)), pack = LIST_PACKS.find((p) => p.k === k);
     if (!pack) return 0;
@@ -715,8 +747,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
     if (n) commit();
     return n;
   }, [makeCtx, commit]);
-  const setListName = useCallback((n: string) => { S.current.listName = n.slice(0, 60); commit(); }, [commit]);
-  const setProfile = useCallback((patch: Partial<State["profile"]>) => { S.current.profile = { ...S.current.profile, ...patch, _t: Date.now() }; commit(); }, [commit]);
+  const setListName = useCallback((n: string) => { listRename(S.current, n, Date.now()); commit(); }, [commit]);
+  const setProfile = useCallback((patch: Partial<State["profile"]>) => { setLook(S.current, patch, Date.now()); commit(); }, [commit]);
   const spotsCity = useCallback(
     (city: string) => spotsLoad("c:" + city, "spots_city", { p_city: city }).then((r) => { rememberCity(city, r); return r; }),
     [rememberCity]
@@ -739,6 +771,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     setSeen((m) => (list.every((x) => m[x.qid]) ? m : { ...m, ...Object.fromEntries(list.map((x) => [x.qid, x])) }));
   }, []);
 
+  const view = useMemo(() => shown(S.current), [version, ready]); // eslint-disable-line react-hooks/exhaustive-deps
   const value = useMemo<Game>(() => {
     const ctx = makeCtx(), L = catalog(ctx), F = facts(L, ctx), T = lifetimeTotals(L, ctx);
     // Les incontournables proches sont consultables (fiche, carte) sans entrer dans le pourcentage, comme dans la PWA
@@ -746,15 +779,15 @@ export function GameProvider({ children }: { children: ReactNode }) {
     nearSpots.concat(Object.values(seen)).forEach((sp) => { byId["spot:" + sp.qid] = byId["spot:" + sp.qid] || spotAch(sp); });
     const yb = ytBest(acct.current), points = pointsBreakdown(L, S.current, yb);
     return {
-      ready, S: S.current, L, byId, F, T, R: rankInfo(T.pts), boardPts: points.proven, points,
+      ready, S: view, latest: () => S.current, L, byId, F, T, R: rankInfo(T.pts), boardPts: points.proven, points,
       honorLeft: Math.max(0, HONOR_PER_DAY - honorToday(L, S.current, ctx.now, yb)), ctx, venues, plus: acct.current.plus,
       account: { key: acct.current.k, ok: acct.current.ok, email: acct.current.e, admin: acct.current.admin, lost },
       nearSpots, nearReady, streak: streakNow(S.current, ctx.now), remind, setReminder, auto, setAuto, locating, toasts, dropToast: () => setToasts((q) => q.slice(1)), say,
       checkinNow, honor, relever, youtube: acct.current.yt, ytAction,
-      toggleList, addIdea, addDreams, removeFromList, toggleIdea, removeIdea, putBack, addPack, setListName, setProfile, choosePseudo, restore, loginEmail, signOut, deleteAccount, reopen, bye, linkEmail, spotsCity, spotsSearch, showSpots,
+      toggleList, addIdea, addDreams, toggleIdea, dropLine, putBack, addPack, setListName, setProfile, choosePseudo, restore, loginEmail, signOut, deleteAccount, reopen, bye, linkEmail, spotsCity, spotsSearch, showSpots,
       publicMe: () => publicProfile(S.current, T, byId, acct.current.plus, ctx.now),
     };
-  }, [version, ready, venues, nearSpots, nearReady, seen, locating, toasts, remind, auto, lost, bye]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [view, version, ready, venues, nearSpots, nearReady, seen, locating, toasts, remind, auto, lost, bye]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>;
 }

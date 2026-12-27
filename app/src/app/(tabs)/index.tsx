@@ -5,7 +5,7 @@
 import { colOf, daysLeft, easyAround, fmt, fmtDist, iconKey, km, nearby, placeOf, seasonInfo, spotAch, streakGoal, SEASON_SVG } from "@dehors/core";
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
-import { ActivityIndicator, Animated, Image, ScrollView, View } from "react-native";
+import { Animated, Image, ScrollView, View } from "react-native";
 import { AchRow, openFiche } from "@/components/rows";
 import { Screen } from "@/components/screen";
 import { AchSheet } from "@/components/sheet";
@@ -48,7 +48,7 @@ function Faces({ who }: { who: { avatar: string; color: string }[] }) {
  * fait ; une fois relevé, c'est un haut fait gagné, avec ses points. Le serveur compte combien l'ont relevé.
  */
 function DailyBlock() {
-  const { S, auto, honorLeft, checkinNow, locating, venues } = useGame();
+  const { latest, auto, honorLeft, checkinNow, locating, venues } = useGame();
   const { day, a, kind, dist, looking, done, wonToday, skip, nextSkip } = useDaily();
   const isPlace = kind === "place";
   const souvenirs = useSouvenirs();
@@ -69,12 +69,12 @@ function DailyBlock() {
   // « Je suis là » : valide la ville et les lieux ; si le défi du jour est un lieu, dit aussi combien il reste
   const arrive = async () => {
     setMiss("");
-    const open = !!a && isPlace && !S.unlocked[a.id];
-    const before = S.checkins[S.checkins.length - 1]?.at;
+    const open = !!a && isPlace && !latest().unlocked[a.id];
+    const before = latest().checkins.at(-1)?.at;
     await checkinNow();
     if (!a || !open) return;
-    const last = S.checkins[S.checkins.length - 1];
-    if (S.unlocked[a.id]) party();
+    const now = latest(), last = now.checkins.at(-1);
+    if (now.unlocked[a.id]) party();
     else if (last && last.at !== before && spot) {
       const d = km(last.lat, last.lng, spot.lat, spot.lng);
       setMiss(d < 0.3 ? "Tu y es presque ! Approche-toi encore un peu, puis réessaie." : "Encore " + fmtDist(d) + " jusqu'à ton défi du jour.");
@@ -249,9 +249,9 @@ function AutoOffer() {
   );
 }
 
-/** Sous « Je suis là » : la série à sauver, l'offre du rappel du soir, ou le prochain palier. */
+/** Sous « Je suis là » : la série à sauver, l'offre du rappel du soir (après celle d'AutoOffer : une seule à la fois), ou le prochain palier. */
 function StreakLine() {
-  const { S, streak, remind, setReminder, byId } = useGame();
+  const { S, streak, auto, remind, setReminder, byId } = useGame();
   const { n, today } = streak;
   // De retour après une absence : aucun reproche, tout est encore là
   if (!n)
@@ -265,7 +265,7 @@ function StreakLine() {
         </T>
       </View>
     );
-  if (remind === null && reminderAvailable)
+  if (remind === null && reminderAvailable && !(autoAvailable && auto === null))
     return (
       <Press onPress={() => setReminder(true)} accessibilityRole="button" hitSlop={8} style={{ flexDirection: "row", gap: 10, alignItems: "center", paddingHorizontal: 4 }}>
         <Icon name="bell" size={18} color={C.tint} />
@@ -283,7 +283,7 @@ function StreakLine() {
 
 export default function Home() {
   const g = useGame();
-  const { S, T: tot, R, L, byId, ctx, nearSpots, locating, honor, streak } = g;
+  const { S, T: tot, R, L, byId, ctx, nearSpots, honor, streak } = g;
   const around = useMemo(() => nearSpots.map((s) => ({ a: byId["spot:" + s.qid] || spotAch(s), lat: s.lat, lng: s.lng })), [byId, nearSpots]);
   // Des hauts faits faciles tout près, pour passer vite à l'action ; s'il n'y en a pas, les découvertes les plus proches
   const easy = useMemo(() => easyAround(L, byId, ctx, 3, around), [L, byId, ctx, around]);
@@ -320,7 +320,8 @@ export default function Home() {
       </Press>
 
       <DailyBlock />
-      {locating ? <ActivityIndicator color={C.tint} /> : <><AutoOffer /><StreakLine /></>}
+      <AutoOffer />
+      <StreakLine />
 
       <RecentRow onOpen={setSheet} />
 
