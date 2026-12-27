@@ -2067,7 +2067,7 @@ async function placeInfo(p){
     (q.normalized||[]).forEach(n=>{nm[norm(n.from)]=norm(n.to)});
     Object.values(q.pages||{}).forEach(pg=>{if(pg&&pg.imageinfo&&pg.imageinfo[0])byT[norm(pg.title)]=pg});
     files.forEach(f=>{const pg=byT[nm[f]||f];if(!pg)return;const ii=pg.imageinfo[0],md=ii.extmetadata||{},src=ii.thumburl||ii.url||"";
-      if(!/^https:\/\/upload\.wikimedia\.org\//.test(src))return;
+      if(!/^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(src))return;
       out.photos.push({src,page:/^https:\/\//.test(ii.descriptionurl||"")?ii.descriptionurl:"",by:plainText(md.Artist&&md.Artist.value).slice(0,60),lic:plainText(md.LicenseShortName&&md.LicenseShortName.value).slice(0,30)})});
   }
   WIKI[p.key]=out;return out;
