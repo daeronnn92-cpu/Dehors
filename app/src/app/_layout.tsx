@@ -1,13 +1,14 @@
 import { Onest_400Regular, Onest_500Medium, Onest_600SemiBold, Onest_700Bold, Onest_800ExtraBold, useFonts } from "@expo-google-fonts/onest";
-import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider } from "expo-router";
+import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
-import { Alert, View } from "react-native";
+import { Alert, AppState, Keyboard, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { Toasts } from "@/components/rows";
 import { GameProvider, useGame } from "@/lib/game";
 import { AppearanceProvider } from "@/lib/appearance";
+import { askToSave } from "@/lib/offer";
 import { applyScheme, C, type Scheme } from "@/lib/theme";
 import Welcome from "@/components/welcome";
 
@@ -19,17 +20,42 @@ const navTheme = (s: Scheme) => {
   return { ...base, colors: { ...base.colors, background: C.bg, card: C.bg, primary: C.tint, text: C.ink, border: C.line } };
 };
 
-/** Le serveur ne retrouve plus ce compte, sans doute supprimé depuis un autre appareil. C'est au joueur de choisir : on ne
- *  le recrée pas en cachette, et on n'efface rien sans son accord. */
+/** Le serveur ne retrouve plus ce compte : supprimé ou déconnecté depuis un autre appareil. C'est au joueur de choisir : on
+ *  ne le recrée pas en cachette, et on n'efface rien sans son accord. */
 function LostAccount() {
   const { S, account, reopen } = useGame();
   useEffect(() => {
     if (!account.lost || !S.pseudo) return; // sans pseudo, l'écran d'accueil s'en occupe déjà
-    Alert.alert("On ne retrouve plus ton compte", "Il a peut-être été supprimé depuis un autre appareil. Ta progression est encore sur ce téléphone.\n\nSi tu la gardes, Dehors te crée un nouveau compte, avec un nouveau code.", [
-      { text: "Garder ma progression", isPreferred: true, onPress: reopen },
-      { text: "Tout effacer", style: "destructive", onPress: () => router.navigate("/supprimer") },
+    const erase = { text: "Tout effacer", style: "destructive" as const, onPress: () => router.navigate("/supprimer") };
+    if (account.email)
+      return Alert.alert("On ne retrouve plus ton compte", "Il a peut-être été déconnecté ou supprimé depuis un autre appareil. Ta progression est encore sur ce téléphone.", [
+        { text: "Me reconnecter", isPreferred: true, onPress: () => router.navigate("/connexion") },
+        { text: "Continuer avec un nouveau compte", onPress: () => { reopen(); } },
+        erase,
+      ]);
+    Alert.alert("On ne retrouve plus ton compte", "Il a peut-être été supprimé depuis un autre appareil. Ta progression est encore sur ce téléphone.\n\nSi tu la gardes, Dehors te crée un nouveau compte.", [
+      { text: "Garder ma progression", isPreferred: true, onPress: () => { reopen(); } },
+      erase,
     ]);
   }, [account.lost]); // eslint-disable-line react-hooks/exhaustive-deps
+  return null;
+}
+
+/** « Enregistre ta progression », proposé au bon moment : après le 5e haut fait, une fois les annonces passées, puis de loin
+ *  en loin (secureWhy, dans @dehors/core). Seulement depuis un onglet, jamais par-dessus autre chose. */
+function SaveOffer() {
+  const { S, account, T: tot, R, toasts, locating } = useGame();
+  const calm = useSegments()[0] === "(tabs)" && !!S.pseudo && account.ok && !account.email && !account.lost && !toasts.length && !locating;
+  const got = tot.got, rank = R.i;
+  useEffect(() => {
+    if (!calm || got < 5) return;
+    const t = setTimeout(async () => {
+      if (AppState.currentState !== "active" || Keyboard.isVisible()) return;
+      const why = await askToSave(got, rank);
+      if (why) router.push({ pathname: "/connexion", params: { why } });
+    }, 1500);
+    return () => clearTimeout(t);
+  }, [calm, got, rank]);
   return null;
 }
 
@@ -48,11 +74,13 @@ function Root({ scheme }: { scheme: Scheme }) {
         <Stack.Screen name="souvenirs" />
         <Stack.Screen name="youtube" />
         <Stack.Screen name="compte" options={{ presentation: "modal" }} />
-        <Stack.Screen name="securite" options={{ presentation: "modal" }} />
+        <Stack.Screen name="connexion" options={{ presentation: "modal" }} />
+        <Stack.Screen name="recuperation" options={{ presentation: "modal" }} />
         <Stack.Screen name="supprimer" options={{ presentation: "modal" }} />
       </Stack>
       {!S.pseudo || bye ? <Welcome /> : null}
       <LostAccount />
+      <SaveOffer />
       <Toasts />
     </View>
   );

@@ -8,7 +8,7 @@ Les hauts faits de la vraie vie : villes, lieux mythiques, sport, food, culture.
 ## Base de données (Supabase)
 
 - Le schéma est dans `supabase/schema.sql` (comptes, classement public, progression privée, lieux partenaires), complété par `supabase/02_comptes_relies.sql` (une clé par appareil, comptes reliés à Google ou à une adresse e-mail).
-- Pas d'e-mail ni de mot de passe : chaque joueur a un **code de récupération** (16 caractères) créé par son téléphone. La base n'en garde qu'une empreinte. Ce code permet de retrouver sa progression sur un autre appareil (onglet Profil → Ton compte).
+- Pas de mot de passe : dans l'app iPhone, on se connecte avec son e-mail et un code à 6 chiffres. Derrière, chaque téléphone a sa clé, le **code de récupération** (16 caractères), qui sert de secours. La base n'en garde qu'une empreinte. Ce code permet de retrouver sa progression sur un autre appareil (onglet Profil → Ton compte).
 - L'app n'écrit jamais directement dans les tables : elle passe par des fonctions qui vérifient le code du joueur. Seuls le classement et les lieux (sans leur code secret) sont lisibles publiquement.
 - Les positions envoyées en ligne sont arrondies à environ 1 km.
 - L'adresse du projet et sa clé publiable se règlent en haut du script de `dehors-site/index.html` (`SUPA_URL`, `SUPA_KEY`). Tant qu'elles sont vides, l'app garde tout sur le téléphone.

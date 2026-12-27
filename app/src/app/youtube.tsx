@@ -10,7 +10,7 @@ import { AchRow } from "@/components/rows";
 import { Screen } from "@/components/screen";
 import { SkelText } from "@/components/skeleton";
 import { Button, Card, Icon, SectionHead, T } from "@/components/ui";
-import { inputStyle } from "@/components/welcome";
+import { inputStyle } from "@/components/signin";
 import { useGame, type YtAction, type YtPending } from "@/lib/game";
 import { C } from "@/lib/theme";
 

@@ -9,7 +9,7 @@ import { useEffect, useState } from "react";
 import { ScrollView, Switch, View } from "react-native";
 import { openCollection, openFiche, openTheme } from "@/components/rows";
 import { Screen } from "@/components/screen";
-import { Bar, Card, Chip, CollectionMedal, Icon, Medal, Press, SectionHead, T } from "@/components/ui";
+import { Bar, Card, Chip, CollectionMedal, Icon, Medal, Press, SectionHead, SetIcon, SetRow, T } from "@/components/ui";
 import { askAuto } from "@/lib/ask";
 import { autoAvailable } from "@/lib/auto";
 import { subsLabel, useGame } from "@/lib/game";
@@ -93,15 +93,6 @@ function PointsCard({ b }: { b: PointsBreakdown }) {
   );
 }
 
-/** L'icône d'un réglage : une pastille à la couleur du profil, comme les réglages de l'iPhone. */
-function SetIcon({ name }: { name: string }) {
-  return (
-    <View style={{ width: 32, height: 32, borderRadius: 9, backgroundColor: C.accent, alignItems: "center", justifyContent: "center" }}>
-      <Icon name={name} size={18} color={C.on} stroke={2.2} />
-    </View>
-  );
-}
-
 /** Apparence : Auto (comme le téléphone), Clair ou Sombre. */
 function Appearance() {
   const { mode, setMode } = useAppearance();
@@ -124,18 +115,6 @@ function Appearance() {
         ))}
       </View>
     </View>
-  );
-}
-
-function Row({ icon, label, detail, onPress, last }: { icon: string; label: string; detail?: string; onPress: () => void; last?: boolean }) {
-  return (
-    <Press onPress={onPress} accessibilityRole="button" style={{ flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 15, borderBottomWidth: last ? 0 : 1, borderBottomColor: C.line }}>
-      <SetIcon name={icon} />
-      <T w="semibold" size={16} numberOfLines={1}>{label}</T>
-      {/* Le détail prend la place qui reste (et se coupe s'il le faut) : le nom ne passe plus à la ligne */}
-      <T size={14} color={C.muted} numberOfLines={1} style={{ flex: 1, textAlign: "right" }}>{detail || ""}</T>
-      <Icon name="chevron" size={18} color={C.faint} />
-    </Press>
   );
 }
 
@@ -245,9 +224,9 @@ export default function Profil() {
       ) : null}
 
       <Card pad={4} style={{ paddingHorizontal: 16 }}>
-        <Row icon="trophy" label="Classement" detail={fmt(boardPts) + " pts"} onPress={() => router.push("/classement")} />
-        <Row icon="camera" label="Tes souvenirs" detail={souvenirs ? souvenirs + (souvenirs > 1 ? " photos" : " photo") : "Défis du jour"} onPress={() => router.push("/souvenirs")} />
-        <Row icon="play" label="Ta chaîne YouTube" detail={youtube ? subsLabel(youtube.subs) : "À relier"} onPress={() => router.push("/youtube")} />
+        <SetRow icon="trophy" label="Classement" detail={fmt(boardPts) + " pts"} onPress={() => router.push("/classement")} />
+        <SetRow icon="camera" label="Tes souvenirs" detail={souvenirs ? souvenirs + (souvenirs > 1 ? " photos" : " photo") : "Défis du jour"} onPress={() => router.push("/souvenirs")} />
+        <SetRow icon="play" label="Ta chaîne YouTube" detail={youtube ? subsLabel(youtube.subs) : "À relier"} onPress={() => router.push("/youtube")} />
         <Appearance />
         {autoAvailable ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: C.line }}>
@@ -271,8 +250,7 @@ export default function Profil() {
               trackColor={{ true: C.accent, false: C.s3 }} thumbColor="#FFFFFF" ios_backgroundColor={C.s3} />
           </View>
         ) : null}
-        {account.ok && !account.email ? <Row icon="lock" label="Sécurise ta progression" detail="Relie ton e-mail, sans mot de passe" onPress={() => router.push("/securite")} /> : null}
-        <Row icon="key" label="Ton compte" detail={account.email ? "Relié à " + account.email : "Code de récupération"} onPress={() => router.push("/compte")} last />
+        <SetRow icon="user" label="Ton compte" detail={account.lost ? "À reconnecter" : account.email || "Ajoute ton e-mail"} onPress={() => router.push("/compte")} last />
       </Card>
     </Screen>
   );

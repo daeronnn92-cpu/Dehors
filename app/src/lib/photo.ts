@@ -9,6 +9,7 @@ import * as ImagePicker from "expo-image-picker";
 import { unzlibSync } from "fflate";
 import { useEffect, useState } from "react";
 import { Platform } from "react-native";
+import { holdOffer } from "./offer";
 
 export type ShotFail = "denied" | "cancel" | "dark" | "flat" | "error";
 export type Shot = { ok: true; uri: string; w: number; h: number } | { ok: false; why: ShotFail };
@@ -37,6 +38,7 @@ async function checkPhoto(uri: string): Promise<PhotoVerdict> {
 
 /** Ouvre l'appareil photo (pas la galerie) et vérifie la photo. onCheck : la photo est prise, la vérification commence. */
 export async function takePhoto(onCheck?: () => void): Promise<Shot> {
+  const free = holdOffer();
   try {
     const perm = await ImagePicker.requestCameraPermissionsAsync();
     if (!perm.granted) return { ok: false, why: "denied" };
@@ -48,6 +50,8 @@ export async function takePhoto(onCheck?: () => void): Promise<Shot> {
     return v === "ok" ? { ok: true, uri: shot.uri, w: shot.width, h: shot.height } : { ok: false, why: v };
   } catch {
     return { ok: false, why: "error" };
+  } finally {
+    free();
   }
 }
 

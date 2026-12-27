@@ -23,6 +23,7 @@ C'est un portage fidèle de `dehors-site/index.html` : mêmes identifiants, mêm
 | `src/look.ts` | Couleur de médaille, icône et profil public, comme dans la PWA |
 | `src/seasons.ts` | Les saisons (type, dates, nom) |
 | `src/streak.ts` | Série de jours dehors et rappel du soir (`streakNow`, `streakReminder`) |
+| `src/secure.ts` | Quand proposer d'enregistrer sa progression avec un e-mail (`secureWhy`), comme sur le site |
 | `src/collections.ts` | Collections d'une ville et par thème, médailles, Légendes |
 | `src/daily.ts` | Le défi du jour, le même pour tout le monde (`dailyPick`) |
 | `src/photo.ts` | Vérification de la photo du défi du jour : ni noire ni d'une seule couleur (`decodePng`, `photoVerdict`) |

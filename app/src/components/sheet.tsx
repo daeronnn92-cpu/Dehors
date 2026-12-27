@@ -8,6 +8,7 @@ import { useGame } from "@/lib/game";
 import { souvenirUri, useSouvenirs } from "@/lib/photo";
 import { useRarity } from "@/lib/rarity";
 import { still } from "@/lib/motion";
+import { holdOffer } from "@/lib/offer";
 import { C } from "@/lib/theme";
 import { openFiche } from "./rows";
 import { Button, Glyph, Icon, Press, T } from "./ui";
@@ -47,6 +48,7 @@ export function AchSheet({ id, onClose }: { id: string | null; onClose: () => vo
   const a = id ? byId[id] : undefined;
   const u = id ? S.unlocked[id] : undefined;
 
+  useEffect(() => (id ? holdOffer() : undefined), [id]);
   // La carte monte du bas, puis la médaille grossit un peu
   useEffect(() => {
     if (!id) return;

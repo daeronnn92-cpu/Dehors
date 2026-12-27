@@ -7,6 +7,8 @@ export const SUPA_KEY = "sb_publishable__IvqVXXzRKDmT3LnhfLmsw_71lABbUm";
 
 export class NetError extends Error {
   status?: number;
+  /** Combien de secondes attendre, quand Supabase Auth le dit. */
+  wait?: number;
 }
 
 async function sb<T = unknown>(path: string, body?: unknown, token?: string): Promise<T> {
@@ -38,7 +40,12 @@ export async function auth<T = any>(path: string, body: Record<string, unknown> 
     const t = await r.text();
     let j: any = null;
     try { j = t ? JSON.parse(t) : null; } catch { /* réponse vide */ }
-    if (!r.ok) { const er = new NetError(String((j && (j.error_code || j.error)) || "")); er.status = r.status; throw er; }
+    if (!r.ok) {
+      const er = new NetError(String((j && (j.error_code || j.error)) || "")), left = /after (\d+) second/.exec(String((j && (j.msg || j.message)) || ""));
+      er.status = r.status;
+      if (left) er.wait = Math.max(1, +left[1]);
+      throw er;
+    }
     return j as T;
   } finally {
     clearTimeout(tm);

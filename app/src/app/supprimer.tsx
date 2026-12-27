@@ -78,7 +78,7 @@ export default function Supprimer() {
         <Row icon="trophy" title={tot.got ? some(tot.got, "haut fait", "hauts faits") + " et " + some(tot.pts, "point", "points") : "Ta progression"}
           text="Avec ta série, ta liste de rêves et ta place au classement." />
         <Row icon="user" title="Ton pseudo et ton profil"
-          text={account.lost ? "Ton code de récupération ne marche déjà plus." : "Ton code de récupération ne marchera plus." + (ties ? " On oublie aussi " + ties + "." : "")} />
+          text={account.lost ? "Ils n'existent déjà plus en ligne." : ties ? "On oublie aussi " + ties + "." : "Plus personne ne les verra."} />
         {photos ? <Row icon="camera" title={photos > 1 ? "Tes " + photos + " photos souvenirs" : "Ta photo souvenir"}
           text={photos > 1 ? "Elles n'existent que sur ce téléphone." : "Elle n'existe que sur ce téléphone."} /> : null}
         {account.admin ? <Row icon="lock" title="Tes droits d'administration" text="Ce compte gère Dehors. Sans lui, tu ne pourras plus." /> : null}

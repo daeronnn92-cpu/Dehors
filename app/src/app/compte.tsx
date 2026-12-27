@@ -1,85 +1,81 @@
-// Ton compte : le code de récupération pour retrouver ta progression sur un autre téléphone.
-import { fmtKey, isKey, normKey } from "@dehors/core";
+// Ton compte : l'adresse qui l'ouvre, se déconnecter, et tout en bas, le supprimer. Sans adresse, un seul bouton pour en
+// ajouter une. Le code de récupération n'est plus qu'un secours, derrière un lien discret.
 import { router } from "expo-router";
 import { useState } from "react";
-import { Alert, Share, TextInput, View } from "react-native";
+import { Alert, View } from "react-native";
 import { Screen } from "@/components/screen";
-import { Button, Card, Icon, Press, T } from "@/components/ui";
-import { inputStyle } from "@/components/welcome";
+import { Button, Card, Icon, Press, SetIcon, SetRow, T } from "@/components/ui";
 import { useGame } from "@/lib/game";
+import { useGoogle } from "@/lib/signin";
 import { C } from "@/lib/theme";
 
+const PHOTOS = "\n\nTes photos souvenirs restent sur ce téléphone.";
+
 export default function Compte() {
-  const { account, restore, signOut, say } = useGame();
-  const [code, setCode] = useState("");
-  const [err, setErr] = useState("");
+  const { account, reopen, signOut, say } = useGame();
   const [busy, setBusy] = useState(false);
-  const [leaving, setLeaving] = useState(false);
-  const key = account.key && account.ok ? fmtKey(account.key) : null;
+  useGoogle(); // demandé un écran plus tôt : le bouton Google ne surgit pas après coup
 
-  const go = () => {
-    const k = normKey(code);
-    if (!isKey(k)) return setErr("Le code fait 16 caractères, par exemple ABCD-EFGH-JKMN-PQRS.");
-    Alert.alert("Retrouver cette progression ?", "Elle sera fusionnée avec celle de ce téléphone.", [
-      { text: "Annuler", style: "cancel" },
-      { text: "Oui", onPress: async () => {
-        setBusy(true);
-        const r = await restore(k);
-        setBusy(false);
-        if (r.ok) router.back();
-        else setErr(r.error === "net" ? "Connexion impossible. Vérifie ton réseau et réessaie." : "Ce code ne correspond à aucun compte.");
-      } },
-    ]);
+  const go = async () => {
+    setBusy(true);
+    const r = await signOut(() => router.dismissTo("/"));
+    setBusy(false);
+    if (!r.ok) say("Ta progression n'est pas encore enregistrée en ligne : tu restes connecté. Vérifie ton réseau et réessaie.", true);
   };
-
-  const share = () => Share.share({ message: "Mon code Dehors (à garder pour moi) : " + key }).catch(() => {});
-
   const leave = () => {
-    Alert.alert("Te déconnecter ?", "As-tu bien noté ton code de récupération ? Sans lui, tu ne pourras pas revenir sur ce compte.\n\nTa progression reste en ligne. Tes photos souvenirs restent sur ce téléphone.", [
+    if (account.email)
+      return Alert.alert("Te déconnecter ?", "Ta progression reste en ligne. Pour revenir, touche « J'ai déjà un compte » et entre ton adresse, " + account.email + "." + PHOTOS, [
+        { text: "Annuler", style: "cancel" },
+        { text: "Me déconnecter", style: "destructive", onPress: go },
+      ]);
+    // Sans adresse, on ne pourrait plus revenir : on propose d'abord d'en ajouter une
+    Alert.alert("Ajoute d'abord ton e-mail", "Sans lui, tu ne pourras pas revenir sur ce compte, sauf avec ton code de récupération." + PHOTOS, [
+      { text: "Ajouter mon e-mail", isPreferred: true, onPress: () => router.push("/connexion") },
+      { text: "Me déconnecter quand même", style: "destructive", onPress: go },
       { text: "Annuler", style: "cancel" },
-      { text: "Garder mon code", onPress: share },
-      { text: "Me déconnecter", style: "destructive", onPress: async () => {
-        setLeaving(true);
-        const r = await signOut(() => router.dismissTo("/"));
-        setLeaving(false);
-        if (!r.ok) say("Ta progression n'est pas encore enregistrée en ligne : tu restes connecté. Vérifie ton réseau et réessaie.", true);
-      } },
     ]);
   };
+  const keep = async () => { setBusy(true); await reopen(); setBusy(false); };
 
   return (
-    <Screen back sheet title="Ton compte" keyboardShouldPersistTaps="handled">
-      <Card style={{ gap: 12 }}>
-        <T w="bold" size={17}>Ton code de récupération</T>
-        <T size={14} color={C.ink2} style={{ lineHeight: 20 }}>Garde-le précieusement : il permet de retrouver ta progression sur un autre téléphone. Ne le donne à personne.</T>
-        {key ? (
-          <>
-            <View style={{ backgroundColor: C.s2, borderRadius: 16, paddingVertical: 18, alignItems: "center" }}>
-              <T w="bold" size={22} selectable style={{ letterSpacing: 1.5 }}>{key}</T>
-            </View>
-            <Button kind="dark" label="L'enregistrer ailleurs" icon="share" onPress={share} />
-          </>
-        ) : <T size={14} color={C.muted}>Ton compte se crée dès que tu es connecté à Internet.</T>}
-        {account.email ? <T size={13} color={C.muted}>Compte relié à {account.email}.</T>
-          : account.ok ? <Button kind="dark" label="Sécuriser avec mon e-mail" icon="lock" onPress={() => router.push("/securite")} /> : null}
-      </Card>
-
-      <Card style={{ gap: 12 }}>
-        <T w="bold" size={17}>Retrouver une progression</T>
-        <T size={14} color={C.ink2}>Tu as déjà joué sur un autre téléphone ? Tape son code ici.</T>
-        <TextInput value={code} onChangeText={(t) => { setCode(t); setErr(""); }} autoCapitalize="characters" autoCorrect={false} maxLength={24}
-          placeholder="ABCD-EFGH-JKMN-PQRS" placeholderTextColor={C.faint} style={inputStyle} accessibilityLabel="Code de récupération" onSubmitEditing={go} />
-        {err ? <T size={14} color={C.err}>{err}</T> : null}
-        <Button label={busy ? "Un instant…" : "Retrouver"} onPress={go} busy={busy} disabled={!code} />
-      </Card>
-
-      {key ? (
+    <Screen back sheet title="Ton compte">
+      {account.lost ? (
         <Card style={{ gap: 12 }}>
-          <T w="bold" size={17}>Changer de compte</T>
-          <T size={14} color={C.ink2} style={{ lineHeight: 20 }}>Déconnecte-toi d&apos;abord, puis entre l&apos;autre code : les deux progressions ne se mélangent pas.</T>
-          <Button kind="dark" label={leaving ? "Un instant…" : "Se déconnecter"} onPress={leave} busy={leaving} disabled={busy} />
+          <T w="bold" size={19} accessibilityRole="header">On ne retrouve plus ton compte</T>
+          <T size={16} color={C.ink2} style={{ lineHeight: 23 }}>Ta progression est toujours sur ce téléphone. Reconnecte-toi, ou continue avec un nouveau compte.</T>
+          <Button label="Me reconnecter" icon="mail" onPress={() => router.push("/connexion")} disabled={busy} />
+          <Button kind="dark" label="Continuer avec un nouveau compte" onPress={keep} busy={busy} />
+        </Card>
+      ) : account.email ? (
+        <Card style={{ gap: 14 }}>
+          <View accessible style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
+            <SetIcon name="mail" />
+            <View style={{ flex: 1, gap: 2 }}>
+              <T w="bold" size={17}>Ta progression est enregistrée</T>
+              <T size={15} color={C.muted} numberOfLines={1}>{account.email}</T>
+            </View>
+          </View>
+          <T size={16} color={C.ink2} style={{ lineHeight: 23 }}>Nouveau téléphone ? Touche « J&apos;ai déjà un compte », entre cette adresse, et tu retrouves tout.</T>
+        </Card>
+      ) : account.ok ? (
+        <Card style={{ gap: 12 }}>
+          <T w="bold" size={19} accessibilityRole="header">Enregistre ta progression</T>
+          <T size={16} color={C.ink2} style={{ lineHeight: 23 }}>Ajoute ton e-mail, sans mot de passe : tu retrouves tout, même si tu changes de téléphone.</T>
+          <Button label="Ajouter mon e-mail" icon="mail" onPress={() => router.push("/connexion")} />
+        </Card>
+      ) : (
+        <Card><T size={16} color={C.ink2} style={{ lineHeight: 23 }}>Ton compte se crée dès que tu es connecté à Internet.</T></Card>
+      )}
+
+      {account.ok && !account.lost ? (
+        <Card pad={4} style={{ paddingHorizontal: 16 }}>
+          <SetRow icon="leave" label="Se déconnecter" detail={busy ? "Un instant…" : ""} onPress={leave} last />
         </Card>
       ) : null}
+
+      <Press onPress={() => router.push("/recuperation")} accessibilityRole="button" style={{ minHeight: 44, alignItems: "center", justifyContent: "center" }}>
+        <T w="semibold" size={15} color={C.muted}>Code de récupération</T>
+      </Press>
 
       {/* Tout en bas, discret et loin des autres boutons : facile à trouver, difficile à toucher par erreur */}
       <Press onPress={() => router.push("/supprimer")} accessibilityRole="button"

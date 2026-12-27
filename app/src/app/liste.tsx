@@ -10,7 +10,7 @@ import { AchRow } from "@/components/rows";
 import { Screen } from "@/components/screen";
 import { SwipeToDelete, useSwiped } from "@/components/swipe";
 import { Bar, Button, Card, Glyph, Icon, Press, RoundButton, SectionHead, T } from "@/components/ui";
-import { inputStyle } from "@/components/welcome";
+import { inputStyle } from "@/components/signin";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useGame, type GoneItem } from "@/lib/game";
 import { C } from "@/lib/theme";

@@ -10,7 +10,8 @@ import { C, F, R } from "@/lib/theme";
 /* ---------- Texte ---------- */
 type Weight = keyof typeof F;
 export function T({ w = "regular", size = 15, color = C.ink, style, ...rest }: TextProps & { w?: Weight; size?: number; color?: string }) {
-  return <Text {...rest} style={[{ fontFamily: F[w], fontSize: size, color }, style as StyleProp<TextStyle>]} />;
+  // Avec les grandes lettres de l'iPhone, un titre s'arrête vers 56 points, comme ceux d'iOS. Le texte, lui, grandit sans limite.
+  return <Text maxFontSizeMultiplier={size >= 20 ? Math.max(1.2, 56 / size) : undefined} {...rest} style={[{ fontFamily: F[w], fontSize: size, color }, style as StyleProp<TextStyle>]} />;
 }
 
 /* ---------- Icônes ---------- */
@@ -33,6 +34,9 @@ const EXTRA: Record<string, string> = {
   play: '<rect x="3" y="5" width="18" height="14" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/>',
   // Supprimer une ligne de la liste de rêves
   trash: '<path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/>',
+  // Ton compte : l'adresse e-mail, et se déconnecter
+  mail: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7.5l8 6 8-6"/>',
+  leave: '<path d="M10 4H7a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h3"/><path d="M15 8l4 4-4 4M19 12h-9"/>',
   // Détecté par le téléphone
   phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/>',
   // Sur l'honneur : la main levée
@@ -116,6 +120,28 @@ export function Button({ label, icon, onPress, kind = "primary", style, disabled
       style={[{ minHeight: big ? 64 : 50, paddingVertical: large ? 8 : 0, borderRadius: big ? 20 : 16, backgroundColor: danger ? C.danger : color || (kind === "primary" ? C.accent : C.s2), flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, paddingHorizontal: 16, opacity: disabled ? 0.5 : 1 }, style]}>
       {busy ? <ActivityIndicator color={ink} /> : icon ? <Icon name={icon} size={big ? 22 : 20} color={ink} stroke={2.2} /> : null}
       <T w="bold" size={big ? 18 : 15} color={ink} numberOfLines={large ? 2 : 1} adjustsFontSizeToFit minimumFontScale={0.85} style={{ flexShrink: 1, textAlign: "center" }}>{label}</T>
+    </Press>
+  );
+}
+
+/** L'icône d'un réglage : une pastille à la couleur du profil, comme les réglages de l'iPhone. */
+export function SetIcon({ name }: { name: string }) {
+  return (
+    <View style={{ width: 32, height: 32, borderRadius: 9, backgroundColor: C.accent, alignItems: "center", justifyContent: "center" }}>
+      <Icon name={name} size={18} color={C.on} stroke={2.2} />
+    </View>
+  );
+}
+
+/** Une ligne de réglage : elle ouvre un écran. */
+export function SetRow({ icon, label, detail, onPress, last }: { icon: string; label: string; detail?: string; onPress: () => void; last?: boolean }) {
+  return (
+    <Press onPress={onPress} accessibilityRole="button" style={{ flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 15, borderBottomWidth: last ? 0 : 1, borderBottomColor: C.line }}>
+      <SetIcon name={icon} />
+      <T w="semibold" size={16} numberOfLines={1}>{label}</T>
+      {/* Le détail prend la place qui reste (et se coupe s'il le faut) : le nom ne passe plus à la ligne */}
+      <T size={14} color={C.muted} numberOfLines={1} style={{ flex: 1, textAlign: "right" }}>{detail || ""}</T>
+      <Icon name="chevron" size={18} color={C.faint} />
     </Press>
   );
 }
