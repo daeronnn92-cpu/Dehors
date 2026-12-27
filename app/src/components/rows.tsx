@@ -97,6 +97,7 @@ export function Toasts() {
 
 function ToastBody({ t }: { t: Toast }) {
   const { S } = useGame();
+  const lines = useLarge() ? 3 : 1; // avec les grandes lettres, un titre passe à la ligne au lieu d'être coupé
   if (t.kind === "info")
     return (<><Icon name={t.error ? "alert" : "compass"} color={t.error ? C.err : C.tint} /><T w="medium" size={14} style={{ flex: 1 }}>{t.text}</T></>);
   if (t.kind === "rank")
@@ -106,13 +107,13 @@ function ToastBody({ t }: { t: Toast }) {
     return (<><CollectionMedal level={t.level} icon={t.icon} />
       <View style={{ flex: 1 }}>
         <T size={13} color={medalInk(t.level)} w="semibold">{["", "Médaille de bronze", "Médaille d'argent", "Médaille d'or"][t.level]}</T>
-        <T w="bold" size={16} numberOfLines={1}>{t.kind === "theme" ? t.title : t.title === t.city ? "Collection " + ofCity(t.city) : t.title + " · " + t.city}</T>
+        <T w="bold" size={16} numberOfLines={lines}>{t.kind === "theme" ? t.title : t.title === t.city ? "Collection " + ofCity(t.city) : t.title + " · " + t.city}</T>
       </View></>);
   if (t.kind === "legend")
     return (<><CollectionMedal level={3} icon="crown" legend />
       <View style={{ flex: 1 }}>
         <T size={13} color={medalInk(3)} w="semibold">{"Tu as tout fait " + atCity(t.city)}</T>
-        <T w="bold" size={16} numberOfLines={1}>{legendTitle(t.city)}</T>
+        <T w="bold" size={16} numberOfLines={lines}>{legendTitle(t.city)}</T>
         <T size={13} color={C.muted}>Nouveau titre, à choisir dans ton profil</T>
       </View></>);
   const a = t.a;
@@ -123,7 +124,7 @@ function ToastBody({ t }: { t: Toast }) {
       <Medal a={a} />
       <View style={{ flex: 1 }}>
         <T size={13} color={C.tint} w="semibold">{t.kind === "earned" ? "Récompense Dehors+ en attente" : dream ? "Rêve réalisé !" : "Haut fait débloqué"}</T>
-        <T w="bold" size={16} numberOfLines={1}>{a.title}</T>
+        <T w="bold" size={16} numberOfLines={lines}>{a.title}</T>
       </View>
       <T w="bold" size={15} color={C.tint}>+{a.pts}</T>
     </>
