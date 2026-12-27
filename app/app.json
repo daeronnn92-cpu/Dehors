@@ -25,6 +25,7 @@
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
+      "./plugins/sans-push",
       "expo-router",
       [
         "expo-splash-screen",
