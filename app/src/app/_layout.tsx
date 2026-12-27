@@ -44,18 +44,19 @@ function LostAccount() {
 /** « Enregistre ta progression », proposé au bon moment : après le 5e haut fait, une fois les annonces passées, puis de loin
  *  en loin (secureWhy, dans @dehors/core). Seulement depuis un onglet, jamais par-dessus autre chose. */
 function SaveOffer() {
-  const { S, account, T: tot, R, toasts, locating } = useGame();
-  const calm = useSegments()[0] === "(tabs)" && !!S.pseudo && account.ok && !account.email && !account.lost && !toasts.length && !locating;
+  const { S, account, reachable, T: tot, R, toasts, locating } = useGame();
+  // Hors ligne, le code ne pourrait pas arriver : on attend (trouble ; reachable, dès le premier échec)
+  const calm = useSegments()[0] === "(tabs)" && !!S.pseudo && account.ok && !account.email && !account.lost && !account.trouble && !toasts.length && !locating;
   const got = tot.got, rank = R.i;
   useEffect(() => {
     if (!calm || got < 5) return;
     const t = setTimeout(async () => {
-      if (AppState.currentState !== "active" || Keyboard.isVisible()) return;
+      if (AppState.currentState !== "active" || Keyboard.isVisible() || !reachable()) return;
       const why = await askToSave(got, rank);
       if (why) router.push({ pathname: "/connexion", params: { why } });
     }, 1500);
     return () => clearTimeout(t);
-  }, [calm, got, rank]);
+  }, [calm, got, rank, reachable]);
   return null;
 }
 

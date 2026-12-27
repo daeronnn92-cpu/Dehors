@@ -1,0 +1,62 @@
+// Des textes que le serveur sait toujours lire. PostgreSQL refuse un caractère nul ou une moitié d'emoji, et avec eux toute la
+// sauvegarde (vérifié sur le vrai serveur le 27/12/2026, avec une clé inconnue).
+import { describe, expect, it } from "vitest";
+import * as core from "../src";
+import { rng } from "./gen";
+
+const HALF = "\ud83d", WHALE = "🐋";
+/** Bien formé et sans caractère nul, clés comprises : ce que le serveur accepte. */
+const ok = (v: unknown): boolean => typeof v === "string" ? !v.includes("\0") && (v as unknown as { isWellFormed(): boolean }).isWellFormed()
+  : v && typeof v === "object" ? Object.entries(v).every(([k, x]) => ok(k) && ok(x)) : true;
+
+describe("les textes que le serveur sait lire", () => {
+  it("garde les emojis entiers et retire les moitiés, au début, au milieu et à la fin", () => {
+    expect(core.cleanText("Voir une " + WHALE)).toBe("Voir une " + WHALE);
+    expect(core.cleanText("Voir " + HALF)).toBe("Voir ");
+    expect(core.cleanText("\udc0b" + "Voir")).toBe("Voir");
+    expect(core.cleanText("a" + HALF + WHALE + "\udc0b" + "b")).toBe("a" + WHALE + "b");
+    expect(core.cleanText("a\0b")).toBe("ab");
+    expect(core.cleanText("Été à Nîmes, 100 %")).toBe("Été à Nîmes, 100 %");
+  });
+
+  it("coupe un rêve trop long sans casser l'emoji du bout", () => {
+    const S = core.fresh();
+    expect(core.listAddText(S, "a".repeat(79) + WHALE, 1)).toBe(true);
+    expect(S.list[0].t).toBe("a".repeat(79));
+    core.listRename(S, "b".repeat(59) + WHALE, 2);
+    expect(S.listName).toBe("b".repeat(59));
+    expect(core.listAddText(core.fresh(), "a".repeat(78) + WHALE, 1)).toBe(true);
+    expect(ok(S)).toBe(true);
+  });
+
+  it("répare une sauvegarde déjà abîmée, y compris la trace d'une ligne supprimée", () => {
+    const S = core.loadState(JSON.stringify({ list: [{ t: "Voir " + HALF, at: 1 }], gone: { ["t|nager " + HALF]: 5 }, listName: "Mes rêves" + HALF }));
+    expect(S.list[0].t).toBe("Voir ");
+    expect(Object.keys(S.gone!)).toEqual(["t|nager "]);
+    expect(S.listName).toBe("Mes rêves");
+    expect(ok(S)).toBe(true);
+  });
+
+  it("la vérification voit bien une moitié d'emoji, un caractère nul et une clé abîmée", () => {
+    expect([{ t: "Voir " + HALF }, ["a\0"], { ["t|" + HALF]: 1 }].map(ok)).toEqual([false, false, false]);
+    expect(ok({ t: "tapé tel quel : \\ud83d" })).toBe(true);
+  });
+
+  it("ne change rien à ce qui est déjà bon", () => {
+    const v = { a: 1, b: null, c: [true, "é", { d: "Voir " + WHALE }], e: "" };
+    expect(core.cleanAll(v)).toEqual(v);
+  });
+
+  it("n'importe quel texte tapé, collé ou coupé passe", () => {
+    const g = rng(27), bits = ["a", " ", "é", WHALE, "👨‍👩‍👧", "🇫🇷", HALF, "\udc0b", "\0", "\n", "’", "\\ud83d"];
+    for (let i = 0; i < 3000; i++) {
+      const t = Array.from({ length: 1 + g.int(120) }, () => g.pick(bits)).join("");
+      const S = core.fresh();
+      core.listAddText(S, t, 1);
+      core.listRename(S, t, 2);
+      core.setLook(S, { bio: t }, 3);
+      expect(ok(core.cleanAll({ p_state: core.serverState(S), q: t }))).toBe(true);
+      if (S.list[0]) expect(S.list[0].t!.length).toBeLessThanOrEqual(80);
+    }
+  });
+});

@@ -9,7 +9,7 @@ import { still } from "@/lib/motion";
 import { C, readable, scheme } from "@/lib/theme";
 
 import { useSwiped } from "./swipe";
-import { Bar, CollectionMedal, Icon, MEDAL_COLORS, Medal, Press, T } from "./ui";
+import { Bar, CollectionMedal, Icon, MEDAL_COLORS, Medal, Press, T, useLarge } from "./ui";
 
 /** Le bronze, l'argent et l'or en texte : assombris sur fond clair pour se lire. */
 const medalInk = (l: number) => (scheme === "light" ? readable(MEDAL_COLORS[l], C.s2) : MEDAL_COLORS[l]);
@@ -29,6 +29,14 @@ export function AchRow({ a, dist, where, last, sub, onLongPress, prog, onDelete 
   const hidden = a.hidden && !done;
   // Un grand accomplissement dit tout de suite ses étapes : « Faire le tour de la Normandie : Rouen, Caen… »
   const steps = a.crit && !hidden ? a.crit.map((x) => byId[x]?.title).filter(Boolean).join(", ") : "";
+  // La distance et les points : à droite, ou sous le texte avec les plus grandes lettres
+  const large = useLarge();
+  const side = (
+    <View style={{ alignItems: large ? "flex-start" : "flex-end", gap: 2 }}>
+      {where || dist != null ? <T w="semibold" size={14}>{where || fmtDist(dist!)}</T> : null}
+      <T w="semibold" size={13} color={done ? C.muted : C.tint}>{done ? "Fait" : "+" + a.pts + " pts"}</T>
+    </View>
+  );
   return (
     <Press onPress={() => { if (!swiped()) openFiche(a.id); }} onLongPress={onLongPress} delayLongPress={450} accessibilityRole="button"
       accessibilityActions={onDelete ? [{ name: "delete", label: "Supprimer" }] : undefined}
@@ -38,19 +46,17 @@ export function AchRow({ a, dist, where, last, sub, onLongPress, prog, onDelete 
       style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, borderBottomWidth: last ? 0 : 1, borderBottomColor: C.line }}>
       <Medal a={a} done={done} />
       <View style={{ flex: 1, gap: 2 }}>
-        <T w="semibold" size={16} numberOfLines={1}>{hidden ? "Secret" : a.title}</T>
-        <T size={13} color={C.muted} numberOfLines={2}>{sub ?? (hidden ? "Continue d'explorer pour le découvrir" : steps ? a.desc + " : " + steps : a.desc)}</T>
+        <T w="semibold" size={16} numberOfLines={large ? undefined : 1}>{hidden ? "Secret" : a.title}</T>
+        <T size={13} color={C.muted} numberOfLines={large ? undefined : sub ? 3 : 2}>{sub ?? (hidden ? "Continue d'explorer pour le découvrir" : steps ? a.desc + " : " + steps : a.desc)}</T>
         {prog && !done && !hidden ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 4 }}>
             <View style={{ flex: 1 }}><Bar pct={(prog[0] / prog[1]) * 100} height={5} /></View>
             <T size={13} color={C.muted} w="semibold">{prog[0]} / {prog[1]}</T>
           </View>
         ) : null}
+        {large ? side : null}
       </View>
-      <View style={{ alignItems: "flex-end", gap: 2 }}>
-        {where || dist != null ? <T w="semibold" size={14}>{where || fmtDist(dist!)}</T> : null}
-        <T w="semibold" size={13} color={done ? C.muted : C.tint}>{done ? "Fait" : "+" + a.pts + " pts"}</T>
-      </View>
+      {large ? null : side}
     </Press>
   );
 }

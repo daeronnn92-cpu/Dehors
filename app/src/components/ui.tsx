@@ -10,9 +10,14 @@ import { C, F, R } from "@/lib/theme";
 /* ---------- Texte ---------- */
 type Weight = keyof typeof F;
 export function T({ w = "regular", size = 15, color = C.ink, style, ...rest }: TextProps & { w?: Weight; size?: number; color?: string }) {
-  // Avec les grandes lettres de l'iPhone, un titre s'arrête vers 56 points, comme ceux d'iOS. Le texte, lui, grandit sans limite.
-  return <Text maxFontSizeMultiplier={size >= 20 ? Math.max(1.2, 56 / size) : undefined} {...rest} style={[{ fontFamily: F[w], fontSize: size, color }, style as StyleProp<TextStyle>]} />;
+  // Avec les grandes lettres de l'iPhone, un titre s'arrête vers 56 points, comme ceux d'iOS, et un petit titre en gras vers 40 :
+  // au-delà, ses mots se coupent en deux. Le texte, lui, grandit sans limite.
+  const max = size >= 20 ? Math.max(1.2, 56 / size) : w === "regular" || w === "medium" ? undefined : 40 / size;
+  return <Text maxFontSizeMultiplier={max} {...rest} style={[{ fontFamily: F[w], fontSize: size, color }, style as StyleProp<TextStyle>]} />;
 }
+
+/** Les plus grandes lettres de l'iPhone (Réglages, Accessibilité) : ce qui tenait sur une ligne s'empile. */
+export const useLarge = () => useWindowDimensions().fontScale > 1.5;
 
 /* ---------- Icônes ---------- */
 // Icônes d'interface en plus de celles de la PWA (même style : trait de 2, bouts arrondis)
@@ -37,6 +42,9 @@ const EXTRA: Record<string, string> = {
   // Ton compte : l'adresse e-mail, et se déconnecter
   mail: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7.5l8 6 8-6"/>',
   leave: '<path d="M10 4H7a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h3"/><path d="M15 8l4 4-4 4M19 12h-9"/>',
+  // La sauvegarde en ligne : faite, ou en attente
+  cloud: '<path d="M7.5 18.5A5 5 0 0 1 6.6 8.6A6 6 0 0 1 17.9 9.9A4.3 4.3 0 0 1 17.5 18.5z"/><path d="M9.2 13.3l2.2 2.2 3.9-4"/>',
+  cloudoff: '<path d="M6.6 8.6A5 5 0 0 0 7.5 18.5H16.1"/><path d="M8.6 6.2A6 6 0 0 1 17.9 9.9A4.3 4.3 0 0 1 20.1 17.7"/><path d="M4.2 4.2l15.6 15.6"/>',
   // Détecté par le téléphone
   phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/>',
   // Sur l'honneur : la main levée
@@ -124,23 +132,33 @@ export function Button({ label, icon, onPress, kind = "primary", style, disabled
   );
 }
 
-/** L'icône d'un réglage : une pastille à la couleur du profil, comme les réglages de l'iPhone. */
-export function SetIcon({ name }: { name: string }) {
+/** L'icône d'un réglage : une pastille à la couleur du profil, comme les réglages de l'iPhone. off : grise, avec l'icône à cette couleur. */
+export function SetIcon({ name, off }: { name: string; off?: string }) {
   return (
-    <View style={{ width: 32, height: 32, borderRadius: 9, backgroundColor: C.accent, alignItems: "center", justifyContent: "center" }}>
-      <Icon name={name} size={18} color={C.on} stroke={2.2} />
+    <View style={{ width: 32, height: 32, borderRadius: 9, backgroundColor: off ? C.s3 : C.accent, alignItems: "center", justifyContent: "center" }}>
+      <Icon name={name} size={18} color={off || C.on} stroke={2.2} />
     </View>
   );
 }
 
 /** Une ligne de réglage : elle ouvre un écran. */
 export function SetRow({ icon, label, detail, onPress, last }: { icon: string; label: string; detail?: string; onPress: () => void; last?: boolean }) {
+  const large = useLarge();
   return (
     <Press onPress={onPress} accessibilityRole="button" style={{ flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 15, borderBottomWidth: last ? 0 : 1, borderBottomColor: C.line }}>
       <SetIcon name={icon} />
-      <T w="semibold" size={16} numberOfLines={1}>{label}</T>
-      {/* Le détail prend la place qui reste (et se coupe s'il le faut) : le nom ne passe plus à la ligne */}
-      <T size={14} color={C.muted} numberOfLines={1} style={{ flex: 1, textAlign: "right" }}>{detail || ""}</T>
+      {large ? (
+        <View style={{ flex: 1 }}>
+          <T w="semibold" size={16}>{label}</T>
+          {detail ? <T size={14} color={C.muted}>{detail}</T> : null}
+        </View>
+      ) : (
+        <>
+          <T w="semibold" size={16} numberOfLines={1}>{label}</T>
+          {/* Le détail prend la place qui reste (et se coupe s'il le faut) : le nom ne passe plus à la ligne */}
+          <T size={14} color={C.muted} numberOfLines={1} style={{ flex: 1, textAlign: "right" }}>{detail || ""}</T>
+        </>
+      )}
       <Icon name="chevron" size={18} color={C.faint} />
     </Press>
   );
@@ -165,7 +183,7 @@ export function Bar({ pct, height = 8, track = C.s3, fill = C.accent }: { pct: n
 
 export function SectionHead({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
   return (
-    <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", marginTop: 6 }}>
+    <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", justifyContent: "space-between", columnGap: 10, marginTop: 6 }}>
       <T w="bold" size={18} accessibilityRole="header">{title}</T>
       {action ? <Press onPress={onAction} hitSlop={14} accessibilityRole="button"><T w="semibold" size={14} color={C.tint}>{action}</T></Press> : null}
     </View>

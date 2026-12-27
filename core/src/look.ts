@@ -3,6 +3,7 @@
 import { CAT_COL, CAT_ICON, ICONS, RANKS, SEASON_SVG, SUB_ICON } from "./data";
 import { isPlus, safeAvatar, safeColor, titleOf, type PlusStatus } from "./account";
 import { spotIcon } from "./spots";
+import { cutText } from "./util";
 import type { Achievement, Spot, State } from "./types";
 import type { Totals } from "./facts";
 
@@ -70,7 +71,7 @@ export function publicProfile(S: State, T: Totals, byId: Record<string, Achievem
     .map((id) => ({ t: byId[id].title, icon: iconKey(byId[id]), pts: byId[id].pts, col: colOf(byId[id])[0] }));
   let rank = RANKS[0][1];
   RANKS.forEach((r) => { if (T.pts >= r[0]) rank = r[1]; });
-  return { pseudo: S.pseudo, plus, avatar: safeAvatar(pr.avatar, plus), color: safeColor(pr.color, plus), title: tt, bio: (pr.bio || "").slice(0, 90),
+  return { pseudo: S.pseudo, plus, avatar: safeAvatar(pr.avatar, plus), color: safeColor(pr.color, plus), title: tt, bio: cutText(pr.bio || "", 90),
     showcase: show, points: T.pts, count: T.got, rank, since: S.days.length ? [...S.days].sort()[0] : null };
 }
 

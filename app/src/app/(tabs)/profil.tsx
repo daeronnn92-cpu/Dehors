@@ -250,7 +250,7 @@ export default function Profil() {
               trackColor={{ true: C.accent, false: C.s3 }} thumbColor="#FFFFFF" ios_backgroundColor={C.s3} />
           </View>
         ) : null}
-        <SetRow icon="user" label="Ton compte" detail={account.lost ? "À reconnecter" : account.email || "Ajoute ton e-mail"} onPress={() => router.push("/compte")} last />
+        <SetRow icon="user" label="Ton compte" detail={account.lost ? "À reconnecter" : account.trouble ? { net: "Hors ligne", server: "En attente", refused: "Sauvegarde en panne" }[account.trouble] : account.email || "Ajoute ton e-mail"} onPress={() => router.push("/compte")} last />
       </Card>
     </Screen>
   );

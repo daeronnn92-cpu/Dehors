@@ -1,5 +1,6 @@
 // Le serveur Supabase : la même base que la PWA. Seule la clé publiable va dans l'app,
 // et l'app n'écrit jamais dans les tables : tout passe par les fonctions (rpc) qui vérifient la clé du joueur.
+import { cleanAll } from "@dehors/core";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export const SUPA_URL = "https://xyyffpfrzfeimddieoti.supabase.co";
@@ -17,7 +18,8 @@ async function sb<T = unknown>(path: string, body?: unknown, token?: string): Pr
     const h: Record<string, string> = { apikey: SUPA_KEY };
     if (body) h["Content-Type"] = "application/json";
     if (token) h.Authorization = "Bearer " + token;
-    const r = await fetch(SUPA_URL + "/rest/v1/" + path, { method: body ? "POST" : "GET", headers: h, body: body ? JSON.stringify(body) : undefined, signal: ctl.signal });
+    // Un seul emoji coupé en deux ferait refuser toute la demande
+    const r = await fetch(SUPA_URL + "/rest/v1/" + path, { method: body ? "POST" : "GET", headers: h, body: body ? JSON.stringify(cleanAll(body)) : undefined, signal: ctl.signal });
     const t = await r.text();
     let j: any = null;
     try { j = t ? JSON.parse(t) : null; } catch { /* réponse vide */ }

@@ -45,8 +45,16 @@ interface Acct {
   k: string | null; ok: boolean; rev: number | null; id: string | null; h: string; e: string | null; admin: boolean; plus: PlusStatus; yt: YtInfo | null;
   /** La clé de l'ancien compte de ce téléphone, quand on en a rejoint un autre : à supprimer une fois tout enregistré. */
   old?: string | null;
+  /** L'heure du dernier enregistrement en ligne réussi. */
+  at?: number;
 }
 const noAcct = (): Acct => ({ k: null, ok: false, rev: null, id: null, h: "", e: null, admin: false, plus: NO_PLUS, yt: null });
+/** Ce qui empêche d'enregistrer en ligne : pas de réseau, le serveur ne répond pas, ou il refuse ce qu'on lui envoie. */
+export type SaveTrouble = "net" | "server" | "refused";
+const troubleOf = (e: unknown): SaveTrouble => {
+  const s = (e as NetError).status;
+  return !s ? "net" : s >= 500 || s === 408 || s === 429 ? "server" : "refused";
+};
 /** Les abonnés vérifiés de la chaîne reliée (0 sans chaîne). */
 const ytBest = (a: Acct) => (a.yt ? a.yt.best : 0);
 
@@ -82,8 +90,15 @@ export interface Game {
   ctx: Ctx;
   venues: Venue[];
   plus: PlusStatus;
-  /** lost : le serveur ne retrouve plus ce compte (supprimé depuis un autre appareil, sans doute). */
-  account: { key: string | null; ok: boolean; email: string | null; admin: boolean; lost: boolean };
+  /** lost : le serveur ne retrouve plus ce compte (supprimé depuis un autre appareil, sans doute).
+   *  trouble : quelque chose attend d'être enregistré en ligne, et deux essais de suite ont échoué. */
+  account: { key: string | null; ok: boolean; email: string | null; admin: boolean; lost: boolean; trouble: SaveTrouble | null };
+  /** L'heure du dernier enregistrement en ligne (0 : inconnue). */
+  savedAt: () => number;
+  /** Le serveur répond : aucun échec depuis le dernier enregistrement. */
+  reachable: () => boolean;
+  /** « Réessayer » : envoie tout de suite ce qui attend. true : tout est enregistré. */
+  saveNow: () => Promise<boolean>;
   /** Incontournables autour de la dernière position validée. */
   nearSpots: Spot[];
   /** Les incontournables autour de toi sont chargés (ou le réseau ne répond pas) : on peut choisir le défi du jour. */
@@ -134,9 +149,9 @@ export interface Game {
   /** Ouvre le compte relié à l'adresse de la session Auth (jeton) ; la progression d'ici s'y ajoute. join : l'ancien compte
    *  de ce téléphone disparaît ensuite. "none" : aucun compte n'est relié à cette adresse ; "auth" : session expirée. */
   loginEmail: (token: string, join?: boolean) => Promise<{ ok: boolean; error?: string }>;
-  /** Se déconnecte de ce téléphone : enregistre la progression en ligne, puis vide l'app. Refuse ("net") si tout n'est pas
+  /** Se déconnecte de ce téléphone : enregistre la progression en ligne, puis vide l'app. Refuse (SaveTrouble) si tout n'est pas
    *  enregistré. onLeave : appelé juste avant de vider, pour fermer l'écran. Le code de récupération reste valable. */
-  signOut: (onLeave?: () => void) => Promise<{ ok: boolean; error?: string }>;
+  signOut: (onLeave?: () => void) => Promise<{ ok: boolean; error?: SaveTrouble }>;
   /** Supprime le compte pour toujours : en ligne d'abord, puis tout ce que Dehors gardait sur ce téléphone. Rien n'est effacé
    *  ici tant que le serveur n'a pas dit oui ("net" : pas de réponse ; "subscription" : abonnement Dehors+ en cours ;
    *  "lost" : il ne retrouve plus ce compte). onLeave : pour fermer l'écran. */
@@ -182,6 +197,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [remind, setRemind] = useState<RemindPref>(null);
   const [auto, setAutoPref] = useState<AutoPref>(null);
   const [lost, setLost] = useState(false);
+  const [trouble, setTrouble] = useState<SaveTrouble | null>(null);
   const [bye, setBye] = useState("");
   const lostRef = useRef(false);
   lostRef.current = lost;
@@ -195,7 +211,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const medals = useRef<Record<string, MedalLevel>>({});
   const venuesRef = useRef<Venue[]>([]);
   venuesRef.current = venues;
-  const sync = useRef({ timer: null as ReturnType<typeof setTimeout> | null, retry: null as ReturnType<typeof setTimeout> | null, wait: 0, busy: false, again: false, boardJSON: "", conflicts: 0, lastUnlock: null as null | { t: string; at: number } });
+  const sync = useRef({ timer: null as ReturnType<typeof setTimeout> | null, retry: null as ReturnType<typeof setTimeout> | null, wait: 0, busy: false, again: false, boardJSON: "", conflicts: 0, lastUnlock: null as null | { t: string; at: number },
+    /** Les échecs de suite, et la raison du dernier. */
+    fails: 0, why: null as SaveTrouble | null });
 
   const makeCtx = useCallback((): Ctx => {
     const now = Date.now(), p = acct.current.plus;
@@ -222,12 +240,30 @@ export function GameProvider({ children }: { children: ReactNode }) {
     st.wait = Math.min(st.wait * 2 || 10000, 60000);
     st.retry = setTimeout(() => { st.retry = null; if (AppState.currentState === "active") resyncRef.current(); }, st.wait);
   }, []);
+  /** Le serveur répond : plus d'essai à venir. */
   const reached = useCallback(() => {
     const st = sync.current;
     if (st.retry) clearTimeout(st.retry);
     st.retry = null;
-    st.wait = 0;
   }, []);
+  /** Tout est enregistré en ligne. */
+  const settled = useCallback(() => {
+    Object.assign(sync.current, { wait: 0, fails: 0, why: null });
+    setTrouble(null);
+  }, []);
+  /** Ce téléphone a quelque chose que le serveur n'a pas encore (ou le compte n'est pas encore créé, faute de réseau). */
+  const unsaved = useCallback(() => (acct.current.ok ? acct.current.h !== hashStr(JSON.stringify(S.current)) : !!S.current.pseudo), []);
+  const reachable = useCallback(() => !sync.current.fails, []);
+  /** Un envoi a échoué. Le premier échec ne se dit pas (un tunnel, un ascenseur) : on réessaie. Le deuxième se dit, si quelque
+   *  chose attend. Un refus ne se renvoie qu'une fois : la même chose serait encore refusée. Ensuite, ce sera au geste suivant
+   *  ou au retour dans l'app. */
+  const failed = useCallback((why: SaveTrouble) => {
+    const st = sync.current;
+    st.fails++;
+    st.why = why;
+    if (st.fails > 1 && unsaved()) setTrouble(why);
+    if (why !== "refused" || st.fails < 2) later();
+  }, [later, unsaved]);
 
   /* ---------- Envoi au serveur (fonction save), avec fusion en cas de conflit ---------- */
   const doSync = useCallback(async (): Promise<void> => {
@@ -245,28 +281,30 @@ export function GameProvider({ children }: { children: ReactNode }) {
       const pj = JSON.stringify(player), sh = hashStr(JSON.stringify(S.current)), args: Record<string, unknown> = { p_key: a.k };
       if (pj !== st.boardJSON) args.p_player = player;
       if (sh !== a.h) { args.p_state = serverState(S.current); args.p_rev = a.rev; }
-      if (!args.p_player && !args.p_state) return;
+      if (!args.p_player && !args.p_state) { setTrouble(null); return; }
       const r = await rpc("save", args);
       if (a !== acct.current || deleting.current) return; // déconnecté, autre compte ou suppression entre-temps
       reached();
       if (r && r.ok) {
         st.conflicts = 0;
-        if (args.p_state) { a.rev = r.rev; a.h = sh; }
+        if (args.p_state) { a.rev = r.rev; a.h = sh; a.at = Date.now(); }
         if (args.p_player) st.boardJSON = pj;
         saveLocal();
+        settled();
         // Sa progression est maintenant dans ce compte : l'ancien peut disparaître (loginEmail). Sans réseau, au prochain envoi.
         if (a.old && a.h) rpc("delete_account", { p_key: a.old }).then(() => { a.old = null; saveLocal(); }).catch(() => {});
       } else if (r && r.error === "conflict") {
         // Un autre téléphone a enregistré entre-temps : on réunit les deux, et on renvoie
         st.conflicts++; merge(S.current, r.state); a.rev = r.rev; merged = true;
       } else if (r && r.error === "key") setLost(true);
-    } catch { if (a === acct.current) later(); } finally {
+      else failed(r && r.error ? "refused" : "server"); // « state » : une progression trop lourde (400 Ko au plus)
+    } catch (e) { if (a === acct.current) failed(troubleOf(e)); } finally {
       st.busy = false;
       const again = st.again;
       st.again = false;
       if (merged) commitRef.current(); else if (again) scheduleRef.current();
     }
-  }, [makeCtx, saveLocal, later, reached]);
+  }, [makeCtx, saveLocal, reached, settled, failed]);
 
   const schedule = useCallback(() => {
     const st = sync.current;
@@ -358,12 +396,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, [commit, ytUnlock]);
 
   /* ---------- Compte : création, ouverture, récupération ---------- */
-  const register = useCallback(async (pseudo: string): Promise<{ ok: boolean; error?: string; pseudo?: string }> => {
+  const register = useCallback(async (pseudo: string): Promise<{ ok: boolean; error?: string; why?: SaveTrouble; pseudo?: string }> => {
     const a = acct.current;
     if (!a.k || a.ok) acct.current = { ...noAcct(), k: newKey(Crypto.getRandomValues(new Uint8Array(16))) };
     saveLocal();
     let r: any = null;
-    try { r = await rpc("register", { p_key: acct.current.k, p_pseudo: pseudo }); } catch { return { ok: false, error: "net" }; }
+    try { r = await rpc("register", { p_key: acct.current.k, p_pseudo: pseudo }); } catch (e) { return { ok: false, error: "net", why: troubleOf(e) }; }
     if (r && r.ok) { Object.assign(acct.current, { ok: true, id: r.id, rev: typeof r.rev === "number" ? r.rev : null }); saveLocal(); return { ok: true, pseudo: r.pseudo }; }
     if (r && r.error === "taken") {
       // Peut-être notre propre demande, arrivée sans que la réponse revienne
@@ -375,7 +413,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const openAccount = useCallback(async (): Promise<boolean> => {
     const a = acct.current;
     let me: any;
-    try { me = await rpc("me", { p_key: a.k, p_rev: a.rev }); } catch { if (a === acct.current) later(); return false; }
+    try { me = await rpc("me", { p_key: a.k, p_rev: a.rev }); } catch (e) { if (a === acct.current) failed(troubleOf(e)); return false; }
     if (a !== acct.current || deleting.current) return false; // déconnecté entre-temps : ne rien mélanger
     reached();
     // Compte introuvable : sans doute supprimé depuis un autre appareil. Le recréer en cachette annulerait cette suppression,
@@ -391,12 +429,18 @@ export function GameProvider({ children }: { children: ReactNode }) {
     // Les abonnés de la chaîne reliée sont relus une fois par jour
     if (a.yt && Date.now() - Date.parse(a.yt.checked || a.yt.at) > 864e5) ytAction("refresh").catch(() => {});
     return true;
-  }, [saveLocal, ytAction, later, reached]);
+  }, [saveLocal, ytAction, reached, failed]);
 
-  /** Relit le compte en ligne, le réunit avec ce téléphone et renvoie le tout : au retour dans l'app, ou quand le réseau revient. */
-  const resync = useCallback(() => {
-    if (acct.current.ok) openAccount().then((ok) => { if (ok) commit(ytUnlock()); });
-  }, [openAccount, commit, ytUnlock]);
+  /** Relit le compte en ligne, le réunit avec ce téléphone et renvoie le tout : au démarrage, au retour dans l'app, ou quand le
+   *  réseau revient. Un compte qui n'a pas pu être créé, faute de réseau, l'est aussi à ce moment-là. */
+  const resync = useCallback(async () => {
+    if (acct.current.ok) { if (await openAccount()) commit(ytUnlock()); return; }
+    if (!S.current.pseudo || lostRef.current || deleting.current) return;
+    const r = await register(S.current.pseudo);
+    if (r.ok) { reached(); commit(); }
+    else if (r.error === "taken") { S.current.pseudo = ""; saveLocal(); bump(); } // pris entre-temps : l'écran d'accueil en demande un autre
+    else failed(r.why || "server");
+  }, [openAccount, register, commit, ytUnlock, reached, failed, saveLocal]);
   resyncRef.current = resync;
 
   const choosePseudo = useCallback(async (pseudo: string) => {
@@ -413,11 +457,13 @@ export function GameProvider({ children }: { children: ReactNode }) {
     if (me.state) merge(S.current, me.state);
     S.current.pseudo = me.pseudo;
     sync.current.boardJSON = "";
+    reached();
+    settled();
     setLost(false);
     setBye("");
     commit(ytUnlock());
     say("Bon retour, " + me.pseudo + " !");
-  }, [commit, say, ytUnlock]);
+  }, [commit, say, reached, settled, ytUnlock]);
 
   const restore = useCallback(async (code: string) => {
     let me: any = null;
@@ -430,18 +476,22 @@ export function GameProvider({ children }: { children: ReactNode }) {
   /** Attend que toute la progression soit enregistrée en ligne (false : hors ligne, ou compte introuvable). */
   const flush = useCallback(async (): Promise<boolean> => {
     const a = acct.current, end = Date.now() + 20000;
-    const saved = () => a.h === hashStr(JSON.stringify(S.current));
     for (let i = 0; i < 100 && Date.now() < end; i++) {
       if (a !== acct.current || !a.ok || !a.k) return false;
       if (sync.current.busy) { await new Promise((r) => setTimeout(r, 200)); continue; }
-      if (saved()) return true;
+      if (!unsaved()) return true;
       const conflicts = sync.current.conflicts;
       await doSync();
-      // Ni enregistré, ni fusionné avec un autre appareil : le réseau ne répond pas
-      if (!saved() && sync.current.conflicts === conflicts) return false;
+      // Ni enregistré, ni fusionné avec un autre appareil : le réseau ou le serveur ne suit pas
+      if (unsaved() && sync.current.conflicts === conflicts) return false;
     }
     return false;
-  }, [doSync]);
+  }, [doSync, unsaved]);
+  const saveNow = useCallback(async () => {
+    sync.current.wait = 0;
+    if (!acct.current.ok) await resync();
+    return flush();
+  }, [flush, resync]);
 
   /** Se connecter : le compte relié à cette adresse s'ouvre ici, avec une clé propre à ce téléphone (login_device). */
   const loginEmail = useCallback(async (token: string, join = false) => {
@@ -459,8 +509,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const empty = useCallback(() => {
     const st = sync.current;
     if (st.timer) clearTimeout(st.timer);
-    if (st.retry) clearTimeout(st.retry);
-    Object.assign(st, { timer: null, retry: null, wait: 0, again: false, boardJSON: "", conflicts: 0, lastUnlock: null });
+    Object.assign(st, { timer: null, again: false, boardJSON: "", conflicts: 0, lastUnlock: null });
+    reached();
+    settled();
     acct.current = noAcct();
     S.current = fresh();
     cityMem.current = {};
@@ -474,16 +525,17 @@ export function GameProvider({ children }: { children: ReactNode }) {
     forgetAsk();
     saveLocal();
     bump();
-  }, [saveLocal]);
+  }, [saveLocal, reached, settled]);
 
   // La clé n'est pas annulée sur le serveur (pas de logout_device) : le même code peut servir sur un autre téléphone,
   // et sans e-mail relié, c'est lui qui permet de revenir.
   const signOut = useCallback(async (onLeave?: () => void) => {
-    if (!(await flush())) return { ok: false, error: "net" };
+    const no = () => ({ ok: false, error: sync.current.why || "net" as const });
+    if (!(await flush())) return no();
     await clearArrivals().catch(() => {});
     onLeave?.();
     await new Promise((r) => setTimeout(r, 500)); // le temps que l'écran se ferme
-    if (!(await flush())) return { ok: false, error: "net" };
+    if (!(await flush())) return no();
     empty();
     return { ok: true };
   }, [flush, empty]);
@@ -525,13 +577,14 @@ export function GameProvider({ children }: { children: ReactNode }) {
       return { ok: true };
     }
     if (r.error === "net") {
-      if (quiet) setLost(true); else say("Pas de réseau. Ta progression est gardée ici : Dehors réessaiera à la prochaine ouverture.", true);
+      if (quiet) setLost(true);
+      else { failed(r.why || "net"); say("Pas de réseau. Ta progression est gardée ici, et partira toute seule quand il reviendra.", true); }
       return { ok: false, error: "net" };
     }
     // Le pseudo a été pris entre-temps : l'écran d'accueil en demande un autre, sans rien perdre
     acct.current = old; S.current.pseudo = ""; saveLocal(); bump();
     return { ok: false, error: "taken" };
-  }, [register, commit, say, saveLocal]);
+  }, [register, commit, say, saveLocal, failed]);
 
   /** Relie le compte à l'adresse de la session Auth (link_account). L'écran referme la session quand il a fini. */
   const linkEmail = useCallback(async (token: string): Promise<{ ok: boolean; error?: string; email?: string; pseudo?: string }> => {
@@ -560,12 +613,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         setReady(true);
       }
       loadVenues().then(setVenues).catch(() => {});
-      if (acct.current.k && acct.current.ok) { if (await openAccount()) commit(ytUnlock()); }
-      else if (S.current.pseudo) {
-        const r = await register(S.current.pseudo);
-        if (r.ok) commit();
-        else if (r.error === "taken") { S.current.pseudo = ""; saveLocal(); bump(); } // pris entre-temps : l'écran d'accueil en demande un autre
-      }
+      resyncRef.current();
     })();
     const sub = AppState.addEventListener("change", (st) => {
       if (st === "active") resyncRef.current();
@@ -781,13 +829,13 @@ export function GameProvider({ children }: { children: ReactNode }) {
     return {
       ready, S: view, latest: () => S.current, L, byId, F, T, R: rankInfo(T.pts), boardPts: points.proven, points,
       honorLeft: Math.max(0, HONOR_PER_DAY - honorToday(L, S.current, ctx.now, yb)), ctx, venues, plus: acct.current.plus,
-      account: { key: acct.current.k, ok: acct.current.ok, email: acct.current.e, admin: acct.current.admin, lost },
+      account: { key: acct.current.k, ok: acct.current.ok, email: acct.current.e, admin: acct.current.admin, lost, trouble: lost ? null : trouble }, savedAt: () => acct.current.at || 0, reachable, saveNow,
       nearSpots, nearReady, streak: streakNow(S.current, ctx.now), remind, setReminder, auto, setAuto, locating, toasts, dropToast: () => setToasts((q) => q.slice(1)), say,
       checkinNow, honor, relever, youtube: acct.current.yt, ytAction,
       toggleList, addIdea, addDreams, toggleIdea, dropLine, putBack, addPack, setListName, setProfile, choosePseudo, restore, loginEmail, signOut, deleteAccount, reopen, bye, linkEmail, spotsCity, spotsSearch, showSpots,
       publicMe: () => publicProfile(S.current, T, byId, acct.current.plus, ctx.now),
     };
-  }, [view, version, ready, venues, nearSpots, nearReady, seen, locating, toasts, remind, auto, lost, bye]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [view, version, ready, venues, nearSpots, nearReady, seen, locating, toasts, remind, auto, lost, trouble, bye]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>;
 }

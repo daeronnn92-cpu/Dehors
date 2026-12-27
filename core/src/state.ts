@@ -1,6 +1,7 @@
 // La progression : création, lecture d'une sauvegarde, fusion entre appareils, Ma liste.
 import type { Achievement, ListItem, Profile, SpotRow, State } from "./types";
 import { rememberSpot } from "./spots";
+import { cleanAll, cutText } from "./util";
 
 export const STORAGE_KEY = "dehors_v1";
 export const LIST_MAX = 300;
@@ -15,11 +16,11 @@ export function fresh(): State {
   };
 }
 
-/** Relit une sauvegarde (texte JSON ou objet) en complétant ce qui manque, comme load() dans la PWA. */
+/** Relit une sauvegarde (texte JSON ou objet) en complétant ce qui manque, comme load() dans la PWA. Un texte abîmé est réparé. */
 export function loadState(saved: unknown): State {
   try {
     const parsed = typeof saved === "string" ? JSON.parse(saved || "{}") : saved || {};
-    const o = Object.assign(fresh(), parsed) as State;
+    const o = Object.assign(fresh(), cleanAll(parsed)) as State;
     o.profile = Object.assign(fresh().profile, o.profile || {});
     if (!Array.isArray(o.list)) o.list = [];
     if (!o.spots || typeof o.spots !== "object" || Array.isArray(o.spots)) o.spots = {};
@@ -123,7 +124,7 @@ export function merge(S: State, remote: unknown): void {
     }
     if (typeof r.listName === "string") {
       const d = num(r.nameAt) - num(S.nameAt), dated = num(r.nameAt) > 0;
-      if (d > 0 || (!d && (dated ? r.listName > S.listName : !S.listName))) { S.listName = r.listName.slice(0, 60); if (dated) S.nameAt = r.nameAt; }
+      if (d > 0 || (!d && (dated ? r.listName > S.listName : !S.listName))) { S.listName = cutText(r.listName, 60); if (dated) S.nameAt = r.nameAt; }
     }
     if (!S.home && r.home) S.home = r.home;
     if (r.profile) {
@@ -163,7 +164,7 @@ export function listRemove(S: State, id: string): void {
 
 /** Ajoute une idée perso (80 caractères au plus). */
 export function listAddText(S: State, text: string, now: number): boolean {
-  const t = String(text || "").replace(/\s+/g, " ").trim().slice(0, 80);
+  const t = cutText(String(text || "").replace(/\s+/g, " ").trim(), 80);
   if (!t) return false;
   if (!Array.isArray(S.list)) S.list = [];
   if (S.list.length >= LIST_MAX || S.list.some((x) => listKey(x) === "t|" + t.toLowerCase())) return false;
@@ -214,7 +215,7 @@ export function setLook(S: State, patch: Partial<Profile>, now: number): void {
 
 /** Donne un nom à la liste (vide : « Ma liste de rêves »). */
 export function listRename(S: State, name: string, now: number): void {
-  S.listName = name.slice(0, 60);
+  S.listName = cutText(name, 60);
   S.nameAt = Math.max(now, num(S.nameAt) + 1);
 }
 

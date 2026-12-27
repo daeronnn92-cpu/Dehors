@@ -9,7 +9,7 @@ import { Animated, Image, ScrollView, View } from "react-native";
 import { AchRow, openFiche } from "@/components/rows";
 import { Screen } from "@/components/screen";
 import { AchSheet } from "@/components/sheet";
-import { Bar, Burst, Button, Card, Glyph, Icon, Press, SectionHead, T } from "@/components/ui";
+import { Bar, Burst, Button, Card, Glyph, Icon, Press, SectionHead, T, useLarge } from "@/components/ui";
 import { countLine, REROLLS, useDaily, useDailyCount, useRelever } from "@/lib/daily";
 import { SkelDaily } from "@/components/skeleton";
 import { useGame } from "@/lib/game";
@@ -49,6 +49,7 @@ function Faces({ who }: { who: { avatar: string; color: string }[] }) {
  */
 function DailyBlock() {
   const { latest, auto, honorLeft, checkinNow, locating, venues } = useGame();
+  const large = useLarge();
   const { day, a, kind, dist, looking, done, wonToday, skip, nextSkip } = useDaily();
   const isPlace = kind === "place";
   const souvenirs = useSouvenirs();
@@ -103,23 +104,23 @@ function DailyBlock() {
     <>
     <Animated.View style={{ transform: [{ scale: pop }] }}>
       <Card style={{ gap: 14 }}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+        <View style={large ? { alignItems: "flex-start", gap: 10 } : { flexDirection: "row", alignItems: "center", gap: 10 }}>
           <Icon name={done ? "check" : "target"} size={20} color={col} stroke={done ? 2.6 : 2} />
-          <T w="bold" size={16} style={{ flex: 1 }}>{done ? "Haut fait gagné" : "Défi du jour"}</T>
+          <T w="bold" size={16} style={{ flex: large ? undefined : 1 }}>{done ? "Haut fait gagné" : "Défi du jour"}</T>
           <View style={{ minHeight: 28, paddingHorizontal: 11, borderRadius: 14, backgroundColor: col, justifyContent: "center" }}>
             <T w="bold" size={13} color={C.on}>+{a.pts} pts</T>
           </View>
         </View>
 
         <Press onPress={() => openFiche(a.id)} accessibilityRole="button" accessibilityLabel={"Défi du jour : " + a.title + ". " + a.desc}
-          style={{ flexDirection: "row", gap: 14, alignItems: "center" }}>
+          style={large ? { gap: 14 } : { flexDirection: "row", gap: 14, alignItems: "center" }}>
           <View style={{ width: 64, height: 64, borderRadius: 20, backgroundColor: col, alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
             {photo ? <Image source={{ uri: photo }} style={{ width: 64, height: 64 }} accessibilityLabel="Ta photo du défi" />
               : done ? <Icon name="check" size={34} color={C.on} stroke={3} /> : <Glyph name={iconKey(a)} size={38} color={C.on} bg={col} />}
           </View>
-          <View style={{ flex: 1, gap: 3 }}>
-            <T w="black" size={24} style={{ letterSpacing: -0.4, lineHeight: 28 }} numberOfLines={2}>{a.title}</T>
-            <T size={15} color={C.muted} style={{ lineHeight: 20 }} numberOfLines={3}>{a.desc}</T>
+          <View style={{ flex: large ? undefined : 1, gap: 3 }}>
+            <T w="black" size={24} style={{ letterSpacing: -0.4, lineHeight: 28 }} numberOfLines={large ? undefined : 2}>{a.title}</T>
+            <T size={15} color={C.muted} style={{ lineHeight: 20 }} numberOfLines={large ? undefined : 3}>{a.desc}</T>
           </View>
         </Press>
 
@@ -177,7 +178,7 @@ function RecentRow({ onOpen }: { onOpen: (id: string) => void }) {
   if (!recent.length) return null;
   return (
     <View style={{ gap: 10 }}>
-      <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 10 }}>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", justifyContent: "space-between", columnGap: 10 }}>
         <T w="bold" size={16} accessibilityRole="header">Tes derniers hauts faits</T>
         <T size={13} color={C.muted}>{tot.got} en tout</T>
       </View>
@@ -224,6 +225,22 @@ function onFoot(d: number) {
 function hello(now: number) {
   const h = new Date(now).getHours();
   return h < 5 ? "Bonne nuit" : h < 18 ? "Salut" : "Bonsoir";
+}
+
+/** « Salut » ; ou, à la même place pour que rien ne bouge, ce qui n'est pas encore enregistré en ligne. Un toucher explique. */
+function Hello() {
+  const { account, ctx } = useGame();
+  if (!account.trouble) return <T size={15} color={C.muted}>{hello(ctx.now)}</T>;
+  const bad = account.trouble === "refused", net = account.trouble === "net", col = bad ? C.err : C.ink2;
+  return (
+    <Press onPress={() => router.push("/compte")} accessibilityRole="button" accessibilityHint="Ouvre Ton compte" hitSlop={{ top: 14, bottom: 14, left: 8, right: 12 }}
+      accessibilityLabel={bad ? "Ta progression ne s'enregistre plus en ligne" : (net ? "Hors ligne" : "Sauvegarde en attente") + " : tout est gardé sur ce téléphone"}
+      style={{ flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start" }}>
+      <Icon name={bad ? "alert" : "cloudoff"} size={17} color={col} stroke={2.2} />
+      <T w="semibold" size={15} color={col} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.87} style={{ flexShrink: 1 }}>{bad ? "Sauvegarde en panne" : (net ? "Hors ligne" : "En attente") + " : tout est gardé ici"}</T>
+      <Icon name="chevron" size={14} color={C.faint} stroke={2.4} />
+    </Press>
+  );
 }
 
 /** La flamme de la série : jaune quand aujourd'hui compte, grise quand il faut encore sortir. */
@@ -284,6 +301,7 @@ function StreakLine() {
 export default function Home() {
   const g = useGame();
   const { S, T: tot, R, L, byId, ctx, nearSpots, honor, streak } = g;
+  const large = useLarge();
   const around = useMemo(() => nearSpots.map((s) => ({ a: byId["spot:" + s.qid] || spotAch(s), lat: s.lat, lng: s.lng })), [byId, nearSpots]);
   // Des hauts faits faciles tout près, pour passer vite à l'action ; s'il n'y en a pas, les découvertes les plus proches
   const easy = useMemo(() => easyAround(L, byId, ctx, 3, around), [L, byId, ctx, around]);
@@ -300,7 +318,7 @@ export default function Home() {
     <Screen>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginTop: 4 }}>
         <View style={{ flex: 1 }}>
-          <T size={15} color={C.muted}>{hello(ctx.now)}</T>
+          <Hello />
           <T w="black" size={28} style={{ letterSpacing: -0.5 }} numberOfLines={1}>{S.pseudo || "Explorateur"}</T>
         </View>
         {streak.n ? <StreakPill n={streak.n} today={streak.today} /> : null}
@@ -308,12 +326,12 @@ export default function Home() {
 
       <Press onPress={() => router.navigate("/profil")} accessibilityRole="button" accessibilityLabel={"Rang " + R.cur[1] + ", " + fmt(tot.pts) + " points"}>
         <View style={{ backgroundColor: col, borderRadius: 22, paddingHorizontal: 16, paddingVertical: 14, gap: 9 }}>
-          <View style={{ flexDirection: "row", alignItems: "baseline", gap: 10 }}>
-            <T w="bold" size={19} color={C.on} style={{ flex: 1 }} numberOfLines={1}>{R.cur[1]}</T>
+          <View style={large ? undefined : { flexDirection: "row", alignItems: "baseline", gap: 10 }}>
+            <T w="bold" size={19} color={C.on} style={{ flex: large ? undefined : 1 }} numberOfLines={large ? undefined : 1}>{R.cur[1]}</T>
             <T w="bold" size={19} color={C.on}>{fmt(tot.pts)} <T size={13} color={INK2}>pts</T></T>
           </View>
           <Bar pct={R.p} height={6} track="rgba(0,0,0,0.14)" fill={C.on} />
-          <T size={13} color={INK2} numberOfLines={1}>
+          <T size={13} color={INK2} numberOfLines={large ? undefined : 1}>
             {R.nxt ? "Encore " + fmt(R.nxt[0] - tot.pts) + " pts pour devenir " + R.nxt[1] : "Tu as atteint le rang le plus haut"}
           </T>
         </View>
@@ -327,15 +345,15 @@ export default function Home() {
 
       {season.length ? (
         <Press onPress={() => router.navigate({ pathname: "/hauts-faits", params: { cat: "saison", k: String(Date.now()) } })} accessibilityRole="button"
-          accessibilityLabel={si.label + ", " + seasonGot + " défis sur " + season.length + ", encore " + daysLeft(si, ctx.now)}>
+          accessibilityLabel={si.label + ", " + seasonGot + (seasonGot > 1 ? " défis sur " : " défi sur ") + season.length + ", encore " + daysLeft(si, ctx.now)}>
           <Card pad={14} style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
             <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: C.s2, alignItems: "center", justifyContent: "center" }}>
               <Icon name={SEASON_SVG[si.type] || "leaf"} size={24} color={C.tint} />
             </View>
             <View style={{ flex: 1, gap: 7 }}>
-              <View style={{ flexDirection: "row", alignItems: "baseline", gap: 8 }}>
-                <T w="bold" size={15} style={{ flex: 1 }} numberOfLines={1}>{si.label}</T>
-                <T size={13} color={C.muted} numberOfLines={1}>encore {daysLeft(si, ctx.now)}</T>
+              <View style={large ? undefined : { flexDirection: "row", alignItems: "baseline", gap: 8 }}>
+                <T w="bold" size={15} style={{ flex: large ? undefined : 1 }} numberOfLines={large ? undefined : 1}>{si.label}</T>
+                <T size={13} color={C.muted} numberOfLines={large ? undefined : 1}>encore {daysLeft(si, ctx.now)}</T>
               </View>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
                 <View style={{ flex: 1 }}><Bar pct={(seasonGot / season.length) * 100} height={6} /></View>

@@ -29,7 +29,7 @@ Les règles du jeu viennent de `../core` (`@dehors/core`), testées contre le co
 | `src/app/fiche/[id].tsx` | Fiche d'un lieu : photos créditées, mission (3 validations sur l'honneur par jour ; le défi du jour s'y relève aussi en photo ; combien de joueurs l'ont), barre de progression, étapes d'un grand accomplissement, résumé Wikipédia, mini-carte, itinéraire |
 | `src/app/youtube.tsx` | Ta chaîne YouTube : « Relier avec Google » (connexion dans le navigateur du téléphone, retour dans l'app par `dehors://` ou `exp://`), ou lien de la chaîne et code à mettre dans sa description ; paliers d'abonnés |
 | `src/app/classement.tsx`, `liste.tsx` | Classement (seulement les hauts faits prouvés, rang sur tous les points), Ma liste de rêves (glisser une ligne vers la gauche pour la supprimer ; cocher un rêve lance la fête « Rêve réalisé ») |
-| `src/app/compte.tsx` | Ton compte : l'adresse qui l'ouvre (ou « Ajouter mon e-mail »), te déconnecter, supprimer ton compte |
+| `src/app/compte.tsx` | Ton compte : ce qui est enregistré en ligne (ou ce qui l'empêche, avec « Réessayer »), l'adresse qui l'ouvre (ou « Ajouter mon e-mail »), te déconnecter, supprimer ton compte |
 | `src/app/connexion.tsx` | Enregistre ta progression : ton e-mail, puis un code à 6 chiffres ; rejoindre le compte que cette adresse ouvre déjà ; se reconnecter si le compte est introuvable |
 | `src/app/recuperation.tsx` | Code de récupération : un simple secours, par un lien discret de Ton compte |
 | `src/app/supprimer.tsx` | Supprimer mon compte (depuis Ton compte) : ce qui sera effacé, un bouton rouge, une confirmation |

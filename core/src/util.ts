@@ -36,6 +36,22 @@ export function capFirst(t: unknown): string {
   return s ? s[0].toUpperCase() + s.slice(1) : s;
 }
 
+/** Un texte que le serveur sait lire : sans caractère nul ni moitié d'emoji (un emoji coupé en deux). Un seul suffit à lui faire
+ *  refuser toute la sauvegarde, à chaque fois. */
+export const cleanText = (t: string): string =>
+  /[\0\ud800-\udfff]/.test(t) ? [...t].filter((c) => c !== "\0" && !(c.length === 1 && c >= "\ud800" && c <= "\udfff")).join("") : t;
+
+/** Coupe un texte à n caractères au plus, sans couper un emoji en deux. */
+export const cutText = (t: string, n: number): string => cleanText(t.slice(0, n));
+
+/** Nettoie tous les textes d'un objet, clés comprises. */
+export function cleanAll<T>(v: T): T {
+  if (typeof v === "string") return cleanText(v) as T;
+  if (Array.isArray(v)) return v.map((x) => cleanAll(x)) as T;
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [cleanText(k), cleanAll(x)])) as T;
+  return v;
+}
+
 /** « il y a 5 min », « il y a 2 j »… */
 export function ago(t: number, now: number): string {
   const m = Math.round((now - t) / 60000);
