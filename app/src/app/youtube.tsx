@@ -132,7 +132,7 @@ export default function YouTube() {
             </View>
           </View>
           <T size={14} color={C.ink2} style={{ lineHeight: 20 }}>Chaîne vérifiée : ses paliers d’abonnés comptent au classement. Ses abonnés sont relus une fois par jour.</T>
-          <Button kind="dark" label={busy ? "Un instant…" : "Relire mes abonnés"} onPress={refresh} disabled={busy} />
+          <Button kind="dark" label={busy ? "Un instant…" : "Relire mes abonnés"} onPress={refresh} busy={busy} />
         </Card>
       ) : null}
 
@@ -145,7 +145,7 @@ export default function YouTube() {
           </View>
           <Button kind="dark" label="Copier ou envoyer le code" icon="share" onPress={() => Share.share({ message: pending.code }).catch(() => {})} />
           <T size={14} color={C.ink2} style={{ lineHeight: 20 }}>Sur ton téléphone : ouvre ta chaîne dans l’app YouTube, touche le crayon, colle le code dans la description et enregistre. Sur ordinateur : YouTube Studio, puis Personnalisation.</T>
-          <Button label={busy ? "Vérification…" : "Vérifier"} icon="check" onPress={check} disabled={busy} />
+          <Button label={busy ? "Vérification…" : "Vérifier"} icon="check" onPress={check} busy={busy} />
           <T size={13} color={C.muted}>Le code reste valable 24 h. Une fois la chaîne reliée, tu pourras le retirer.</T>
         </Card>
       ) : null}
@@ -156,7 +156,7 @@ export default function YouTube() {
           <T size={14} color={C.ink2} style={{ lineHeight: 20 }}>Tes paliers d’abonnés se débloquent tout seuls et comptent au classement.</T>
           {!byCode ? (
             <>
-              <Button label={busy ? "Un instant…" : "Relier avec Google"} icon="play" onPress={viaGoogle} disabled={busy} />
+              <Button label={busy ? "Un instant…" : "Relier avec Google"} icon="play" onPress={viaGoogle} busy={busy} />
               <T size={13} color={C.muted} style={{ lineHeight: 18 }}>Connecte-toi avec le compte Google de ta chaîne. Dehors lit son nom et son nombre d’abonnés, une seule fois, puis rend l’accès.</T>
               <Button kind="dark" label="Avec un code dans ma description" onPress={() => { setByCode(true); setErr(""); }} disabled={busy} />
             </>
@@ -166,7 +166,7 @@ export default function YouTube() {
               <TextInput value={input} onChangeText={(t) => { setInput(t); setErr(""); }} autoCapitalize="none" autoCorrect={false} maxLength={200}
                 placeholder="youtube.com/@tachaine" placeholderTextColor={C.faint} style={inputStyle} accessibilityLabel="Lien ou @pseudo de ta chaîne"
                 returnKeyType="go" onSubmitEditing={start} />
-              <Button label={busy ? "Un instant…" : "Continuer"} onPress={start} disabled={busy || !input.trim()} />
+              <Button label={busy ? "Un instant…" : "Continuer"} onPress={start} busy={busy} disabled={!input.trim()} />
               {GOOGLE ? <Button kind="dark" label="Plutôt avec Google" onPress={() => { setByCode(false); setErr(""); }} disabled={busy} /> : null}
             </>
           )}

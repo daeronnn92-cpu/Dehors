@@ -65,7 +65,7 @@ export default function Securite() {
 
   if (account.email) {
     return (
-      <Screen back title="Ta progression">
+      <Screen back sheet title="Ta progression">
         <Card style={{ gap: 10 }}>
           <T w="bold" size={17}>C’est déjà fait</T>
           <T size={14} color={C.ink2}>Ton compte est relié à {account.email}.</T>
@@ -75,7 +75,7 @@ export default function Securite() {
   }
 
   return (
-    <Screen back title="Sécurise ta progression" keyboardShouldPersistTaps="handled">
+    <Screen back sheet title="Sécurise ta progression" keyboardShouldPersistTaps="handled">
       <Card style={{ gap: 12 }}>
         <T w="bold" size={19}>{tot.pts.toLocaleString("fr-FR")} points qui ne tiennent qu’à ce téléphone</T>
         <T size={14} color={C.ink2} style={{ lineHeight: 20 }}>
@@ -90,7 +90,7 @@ export default function Securite() {
             keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" textContentType="emailAddress"
             style={inputStyle} accessibilityLabel="Adresse e-mail" onSubmitEditing={send} returnKeyType="send" />
           {err ? <T size={14} color={C.err}>{err}</T> : null}
-          <Button label={busy ? "Envoi…" : "Recevoir mon code"} onPress={send} disabled={busy || !email.trim()} />
+          <Button label={busy ? "Envoi…" : "Recevoir mon code"} onPress={send} busy={busy} disabled={!email.trim()} />
         </Card>
       ) : (
         <Card style={{ gap: 12 }}>
@@ -100,7 +100,7 @@ export default function Securite() {
             keyboardType="number-pad" autoComplete="one-time-code" textContentType="oneTimeCode" maxLength={6}
             style={[inputStyle, { letterSpacing: 6, textAlign: "center" }]} accessibilityLabel="Code à 6 chiffres" onSubmitEditing={verify} />
           {err ? <T size={14} color={C.err}>{err}</T> : null}
-          <Button label={busy ? "Vérification…" : "Valider"} onPress={verify} disabled={busy || code.length < 6} />
+          <Button label={busy ? "Vérification…" : "Valider"} onPress={verify} busy={busy} disabled={code.length < 6} />
           <Button kind="dark" label="Renvoyer un code" onPress={send} disabled={busy} />
           <Button kind="dark" label="Changer d'adresse" onPress={() => { setStep("mail"); setErr(""); }} disabled={busy} />
         </Card>

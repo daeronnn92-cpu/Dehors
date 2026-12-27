@@ -32,6 +32,13 @@ Ce fichier condense tout l'historique du projet (conversation avec Claude, novem
 - **Vie privée** : une position envoyée au serveur est arrondie à environ 1 km (2 décimales). La position exacte reste sur le téléphone.
 - **Contenus Wikimedia** : toujours créditer les photos (auteur et licence). Le texte de Wikipédia s'affiche en texte brut, jamais injecté en HTML.
 - **Ton de l'app** : français, tutoiement, phrases courtes, pas de jargon.
+- **Ergonomie, toujours** (rappel de l'utilisateur, 27/12/2026 : « toujours […] les lois et les effets importants pour l'ergonomie ») : chaque écran nouveau ou modifié suit les lois de l'UX (lawsofux.com). À vérifier avant de livrer :
+  - peu de choix, un seul bouton principal par écran (Hick) ; l'app s'occupe du compliqué (Tesler) ; des gestes comme dans les autres apps d'iPhone (Jakob) ;
+  - 44 points à toucher au moins (Fitts) ; ce qui va ensemble se touche (proximité) ; 3 à 6 éléments par groupe (Miller) ;
+  - une réponse visible tout de suite : roue ou squelette (Doherty) ;
+  - ce qui efface se confirme ou s'annule, et un échec dit quoi faire (droit à l'erreur) ;
+  - montrer le but proche (« Plus que 2 ») et finir clairement, sans culpabiliser (le pic et la fin) ;
+  - contraste de 4,5, aucun texte sous 13, grandes lettres, VoiceOver, « Réduire les animations », mode clair et mode sombre.
 - **Livraison** : l'utilisateur veut que les changements soient poussés directement sur GitHub (`main`), pour que le site se mette à jour tout seul. Messages de commit en français.
 - **HTML de la PWA** : modifications chirurgicales uniquement.
 
@@ -229,9 +236,10 @@ Demande de l'utilisateur : des hauts faits trop faciles à valider depuis son li
 - **Supprimer mon compte** (demande de l'utilisateur, 27/12/2026 ; Apple l'exige, règle 5.1.1(v)) : Profil → Ton compte, ligne rouge tout en bas → écran `app/src/app/supprimer.tsx` (ce qui sera effacé avec les vrais chiffres, un seul bouton rouge, une confirmation), puis un écran de fin (« C'est fait », étape `bye` de `welcome.tsx`).
   - `deleteAccount` dans `game.tsx` : le serveur d'abord (`delete_account`, inchangée, vérifiée en production dans une transaction annulée), puis le téléphone : photos souvenirs et originaux laissés dans le cache, notifications, arrivées, et toutes les clés `dehors_*` sauf `dehors_theme` (`lib/forget.ts` ; un module qui garde des choses en mémoire s'y inscrit avec `onForget`). Sans réponse du serveur, rien n'est effacé.
   - Compte introuvable (`me` ou `save` ne connaît plus la clé) : l'app ne le recrée plus en cachette. `LostAccount` (`_layout.tsx`) demande : « Garder ma progression » (`reopen` : nouveau compte, nouveau code) ou « Tout effacer ». **Le site, lui, recrée encore tout seul un compte supprimé** s'il y est resté ouvert (`openAccount` et `sync` dans `index.html`) : à corriger avec l'accord de l'utilisateur.
-  - Testé au simulateur avec un faux serveur : suppression réussie (plus rien sur le téléphone), compte supprimé ailleurs puis « Garder ma progression ». Pas encore testés : réseau coupé, abonnement en cours, pseudo pris entre-temps.
+  - Testé au simulateur avec un faux serveur (27/12/2026) : suppression réussie (plus rien sur le téléphone, sauf `dehors_theme`), serveur muet (rien n'est effacé, le message est sous le bouton), réponse perdue puis nouvel essai, abonnement en cours, compte supprimé ailleurs (« Garder ma progression » et « Tout effacer »), pseudo pris entre-temps, compte neuf ensuite. Pas essayé sur le vrai serveur depuis l'iPhone.
+  - Un compte déjà supprimé ailleurs a son propre texte et un bouton « Garder plutôt ma progression ». Si l'on ferme l'écran pendant l'attente, l'échec s'annonce en haut (`say`).
   - Ne jamais l'essayer sur le compte `Daeronnn` (admin). Avant Dehors+ : `delete_account` refuse tant que `stripe_subscription_id` est rempli, donc aussi après une résiliation, jusqu'à la fin de la période payée ; à assouplir.
-  - Les lois de l'UX valent pour chaque nouvel écran (rappel de l'utilisateur, 27/12/2026). `C.danger` : le rouge des boutons qui suppriment (texte blanc, contraste 5).
+  - `C.danger` : le rouge des boutons qui suppriment (texte blanc, contraste 5). `Button` : `disabled` = grisé, `busy` = une roue tourne (ne pas mettre les deux pour une attente).
 - **Défi du jour prouvé par GPS** (demande de l'utilisateur, 27/12/2026 ; il trouvait le défi en photo « pas terrible ») :
   - Le défi est d'abord un lieu Facile ou Moyen pas encore débloqué, à 3 km au plus de la dernière position (`dailyPlace` dans `core/src/daily.ts`, testé dans `core/test/daily.test.ts`) : tiré d'après la date parmi les 5 plus proches, jamais une ville. « J'y suis » lance la validation GPS ordinaire ; sinon la carte dit combien il reste. Bouton « Itinéraire ». Les points comptent au classement.
   - Sans lieu à portée, ou après « Pas pour moi : un autre », c'est le défi en photo d'avant, le même pour tout le monde (`dailyPick`).
@@ -245,6 +253,12 @@ Demande de l'utilisateur : des hauts faits trop faciles à valider depuis son li
   - Le simulateur ne sait pas surveiller des lieux (`isMonitoringAvailable` y est faux, vérifié le 27/12/2026 avec iOS 27.3) : le réveil par iOS ne se teste que sur un vrai iPhone. Testé au simulateur, avec un faux serveur et des arrivées envoyées à la main : déblocage app ouverte, file app fermée, reprise à la réouverture.
   - `npx expo prebuild` avec `CI=1` efface `app/ios` : remettre ensuite l'équipe Apple et `.xcode.env.local`.
 - **Squelettes** (demande de l'utilisateur, 27/12/2026 : « la sensation que c'est rapide ») : `app/src/components/skeleton.tsx`, des blocs à la forme du contenu (défi du jour, fiche, classement, collection, YouTube). On montre d'abord ce qui est gardé sur le téléphone, puis on met à jour sans bruit : dernier classement (`dehors_classement`), 40 dernières fiches (`dehors_wiki`), lieux un peu anciens (`spots.ts`, jamais ceux d'avant `SPOTS_SINCE`). Un lieu sans photo a une bannière à la couleur de sa catégorie.
+- **Ce que dessine l'iPhone** (27/12/2026) :
+  - Le choix Clair ou Sombre vaut aussi pour la barre d'onglets, les alertes et le clavier (`Appearance.setColorScheme` dans `appearance.tsx`) et pour l'heure en haut (`statusBarStyle` du `Stack`, dans `_layout.tsx`). Ne pas figer `keyboardAppearance`.
+  - Au-dessus de la carte, toujours sombre, l'heure est blanche et l'onglet garde la couleur vive du profil (`(tabs)/_layout.tsx`).
+  - Marges : `disableAutomaticContentInsets` sur chaque onglet, sinon iOS ajoute une deuxième marge en haut. `sheet` sur `Screen` pour un écran qui s'ouvre en feuille.
+  - `KeyboardAvoidingView` efface la marge du bas de son propre style : la mettre sur un bloc à l'intérieur (`Writing` dans `welcome.tsx`).
+  - Grandes lettres : `minHeight` plutôt que `height` autour d'un texte. L'écran d'accueil (`Welcome`) a `accessibilityViewIsModal`, pour que VoiceOver ne lise pas ce qu'il cache.
 - **Ergonomie, lois de l'UX** (accord de l'utilisateur, 27/12/2026 ; les lois et leurs effets comptent, pas le reste de son prompt, écrit pour une autre app ; référence : lawsofux.com) :
   - Accueil : rang, défi du jour, puis « Je suis là » juste dessous (`DailyBlock`), seul bouton de validation (plus de « J'y suis » ; il dit aussi combien il reste jusqu'au défi). « Tes derniers hauts faits » passe après. Une seule invitation dans le défi, plus la carte du bas.
   - Lisibilité : `muted`, `faint` et `tab` ont un contraste de 4,5 au moins sur `bg`, `s1` et `s2` ; `tint` est calculé sur `s2`. Aucun texte sous 13. 44 points à toucher au moins (`Chip`, `hitSlop`).

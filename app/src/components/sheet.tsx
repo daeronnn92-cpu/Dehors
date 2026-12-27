@@ -29,7 +29,7 @@ function Info({ icon, text, sub, last }: { icon: string; text: string; sub?: str
 
 function Pill({ label, bg, color = C.ink }: { label: string; bg: string; color?: string }) {
   return (
-    <View style={{ height: 30, paddingHorizontal: 12, borderRadius: 15, backgroundColor: bg, justifyContent: "center" }}>
+    <View style={{ minHeight: 30, paddingHorizontal: 12, borderRadius: 15, backgroundColor: bg, justifyContent: "center" }}>
       <T w="bold" size={13} color={color}>{label}</T>
     </View>
   );

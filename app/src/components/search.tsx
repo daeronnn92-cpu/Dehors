@@ -57,7 +57,7 @@ export function SearchField({ value, onChangeText, placeholder, label, onFocus, 
         shadowColor: "#000", shadowOpacity: 0.45, shadowRadius: 16, shadowOffset: { width: 0, height: 6 } }, style]}>
       <Icon name="search" size={20} color={inline ? C.tint : C.muted} />
       <TextInput ref={input} value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={C.faint} accessibilityLabel={label}
-        returnKeyType="search" autoCorrect={false} keyboardAppearance="dark" onFocus={() => { setFocus(true); onFocus?.(); }} onBlur={() => { setFocus(false); onBlur?.(); }}
+        returnKeyType="search" autoCorrect={false} onFocus={() => { setFocus(true); onFocus?.(); }} onBlur={() => { setFocus(false); onBlur?.(); }}
         style={{ flex: 1, alignSelf: "stretch", color: C.ink, fontFamily: F.medium, fontSize: 16 }} />
       {focus || value ? (
         <Press onPress={close} accessibilityRole="button" accessibilityLabel="Effacer et fermer le clavier" hitSlop={10}

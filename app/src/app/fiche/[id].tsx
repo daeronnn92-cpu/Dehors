@@ -20,7 +20,7 @@ import { keptInfo, placeInfo, type PlaceInfo } from "@/lib/wiki";
 
 function Tag({ label, lemon }: { label: string; lemon?: boolean }) {
   return (
-    <View style={{ height: 30, paddingHorizontal: 12, borderRadius: 15, backgroundColor: lemon ? C.lemon : C.s2, justifyContent: "center" }}>
+    <View style={{ minHeight: 30, paddingHorizontal: 12, borderRadius: 15, backgroundColor: lemon ? C.lemon : C.s2, justifyContent: "center" }}>
       <T w="semibold" size={13} color={lemon ? C.on : C.ink}>{label}</T>
     </View>
   );
@@ -221,7 +221,7 @@ export default function Fiche() {
             {a.honor && !done && !ytN && !isDaily ? <Button label={honorLeft ? "Je l'ai fait" : "Reviens demain"} icon="check" onPress={askHonor} disabled={!honorLeft} /> : null}
             {isDaily ? (
               <Button label={shoot.step === "photo" ? "Ouverture de l'appareil photo…" : shoot.step === "check" ? "Je regarde ta photo…" : done ? "Relever le défi du jour en photo" : honorLeft ? "C'est fait ? Prends ta photo" : "Reviens demain"}
-                icon="camera" onPress={() => shoot.go(a)} disabled={(!done && !honorLeft) || !!shoot.step} />
+                icon="camera" onPress={() => shoot.go(a)} busy={!!shoot.step} disabled={!done && !honorLeft} />
             ) : null}
             {isDaily && shoot.fail ? <T size={14} color={C.err} style={{ lineHeight: 20 }}>{shoot.fail}</T> : null}
             {done ? <Button kind="dark" label={onShow ? "Retirer de la vitrine" : "Mettre en vitrine"} icon="star" onPress={toggleShow} /> : null}

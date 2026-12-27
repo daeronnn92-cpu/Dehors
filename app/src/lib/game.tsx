@@ -168,6 +168,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [auto, setAutoPref] = useState<AutoPref>(null);
   const [lost, setLost] = useState(false);
   const [bye, setBye] = useState("");
+  const lostRef = useRef(false);
+  lostRef.current = lost;
   /** Suppression en cours : plus rien ne part au serveur, un envoi en retard ne doit pas la brouiller. */
   const deleting = useRef(false);
   /** La clé dont on a demandé la suppression sans recevoir de réponse. */
@@ -424,14 +426,14 @@ export function GameProvider({ children }: { children: ReactNode }) {
     let r: { ok?: boolean; error?: string } | null = { ok: true }; // jamais inscrit en ligne : il n'y a que ce téléphone à vider
     if (a.k) { try { r = await rpc("delete_account", { p_key: a.k }); } catch { r = null; asked.current = a.k; } }
     // Clé inconnue : c'est déjà fait si on le savait, ou si notre première demande était passée sans que la réponse revienne
-    const done = !!r && (!!r.ok || (r.error === "key" && (lost || !a.ok || asked.current === a.k)));
+    const done = !!r && (!!r.ok || (r.error === "key" && (lostRef.current || !a.ok || asked.current === a.k)));
     if (!done) {
       deleting.current = false;
       if (r && r.error === "key") { setLost(true); return { ok: false, error: "lost" as const }; }
       schedule();
       return { ok: false, error: r && r.error === "subscription" ? "subscription" as const : "net" as const };
     }
-    const end = a.ok && !lost ? "Ton compte et ta progression sont effacés, en ligne et sur ce téléphone." : "Ta progression est effacée de ce téléphone.";
+    const end = a.ok && !lostRef.current ? "Ton compte et ta progression sont effacés, en ligne et sur ce téléphone." : "Ta progression est effacée de ce téléphone.";
     setBye(end); // l'écran de fin attend déjà derrière celui qui se ferme
     onLeave?.();
     await Promise.all([clearSouvenirs(), clearReminders(), new Promise((f) => setTimeout(f, 500))]).catch(() => {});
@@ -443,7 +445,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     await forgetAll().catch(() => {});
     deleting.current = false;
     return { ok: true };
-  }, [lost, empty, schedule]);
+  }, [empty, schedule]);
 
   const reopen = useCallback(async () => {
     const old = acct.current, pseudo = S.current.pseudo, r = await register(pseudo);
@@ -485,7 +487,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
       }
       loadVenues().then(setVenues).catch(() => {});
       if (acct.current.k && acct.current.ok) { if (await openAccount()) commit(ytUnlock()); }
-      else if (S.current.pseudo) { const r = await register(S.current.pseudo); if (r.ok) commit(); }
+      else if (S.current.pseudo) {
+        const r = await register(S.current.pseudo);
+        if (r.ok) commit();
+        else if (r.error === "taken") { S.current.pseudo = ""; saveLocal(); bump(); } // pris entre-temps : l'écran d'accueil en demande un autre
+      }
     })();
     const sub = AppState.addEventListener("change", (st) => { if (st === "active" && acct.current.ok) openAccount().then((ok) => ok && commit(ytUnlock())); });
     loadRemindPref().then(setRemind).catch(() => {});

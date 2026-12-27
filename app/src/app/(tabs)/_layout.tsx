@@ -1,22 +1,32 @@
+import { useNavigation, useSegments } from "expo-router";
 import { NativeTabs } from "expo-router/native-tabs";
+import { useEffect, useState } from "react";
+import { useAppearance } from "@/lib/appearance";
 import { C, F } from "@/lib/theme";
 
 export default function TabsLayout() {
+  // La carte est sombre dans les deux thèmes : au-dessus d'elle, l'heure est blanche et l'onglet garde la couleur vive du profil.
+  // Une fiche ouverte par-dessus ne change rien : on se souvient du dernier onglet.
+  const seg = useSegments() as string[], { scheme } = useAppearance(), nav = useNavigation();
+  const [onMap, setOnMap] = useState(false);
+  if (seg[0] === "(tabs)" && (seg[1] === "carte") !== onMap) setOnMap(!onMap);
+  useEffect(() => { nav.setOptions({ statusBarStyle: onMap || scheme === "dark" ? "light" : "dark" }); }, [nav, onMap, scheme]);
+  // disableAutomaticContentInsets : nos écrans posent déjà leurs marges. Sans lui, iOS en rajoute une et le haut est vide.
   return (
-    <NativeTabs tintColor={C.tint} labelStyle={{ fontFamily: F.semibold, color: C.tab }} backgroundColor={C.bg}>
-      <NativeTabs.Trigger name="index">
+    <NativeTabs tintColor={onMap ? C.accent : C.tint} labelStyle={{ fontFamily: F.semibold, color: C.tab }} backgroundColor={C.bg}>
+      <NativeTabs.Trigger name="index" disableAutomaticContentInsets>
         <NativeTabs.Trigger.Label>Accueil</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: "house", selected: "house.fill" }} md="home" />
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="carte">
+      <NativeTabs.Trigger name="carte" disableAutomaticContentInsets>
         <NativeTabs.Trigger.Label>Carte</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: "map", selected: "map.fill" }} md="map" />
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="hauts-faits">
+      <NativeTabs.Trigger name="hauts-faits" disableAutomaticContentInsets>
         <NativeTabs.Trigger.Label>Hauts faits</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: "trophy", selected: "trophy.fill" }} md="emoji_events" />
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="profil">
+      <NativeTabs.Trigger name="profil" disableAutomaticContentInsets>
         <NativeTabs.Trigger.Label>Profil</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: "person", selected: "person.fill" }} md="person" />
       </NativeTabs.Trigger>

@@ -2,11 +2,12 @@
 // faire ? » (les rêves choisis vont dans Ma liste de rêves), puis le pseudo. « J'ai déjà un compte » mène tout de
 // suite au code de récupération. Et le mot de la fin, quand on vient de supprimer son compte.
 import { DREAMS, isKey, normKey, pseudoError } from "@dehors/core";
-import { useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, TextInput, View } from "react-native";
+import { useState, type ReactNode } from "react";
+import { KeyboardAvoidingView, Platform, ScrollView, TextInput, View, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useGame } from "@/lib/game";
 import { C, F } from "@/lib/theme";
+import { useKeyboard } from "./search";
 import { Button, Icon, Press, T } from "./ui";
 
 /** Les couleurs sont relues à chaque affichage (get) : elles changent avec le thème clair ou sombre. */
@@ -35,6 +36,18 @@ function HowRow({ icon, text }: { icon: string; text: string }) {
       </View>
       <T size={16} color={C.ink2} style={{ flex: 1, lineHeight: 22 }}>{text}</T>
     </View>
+  );
+}
+
+/** Le cadre des écrans où l'on écrit : tout remonte avec le clavier. La marge du bas est sur un bloc à part, car
+ *  KeyboardAvoidingView efface celle de son propre style : le bas touchait le bord de l'écran. */
+function Writing({ children, style }: { children: ReactNode; style: ViewStyle }) {
+  const insets = useSafeAreaInsets();
+  const typing = useKeyboard().h > 0;
+  return (
+    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} accessibilityViewIsModal style={[style, { paddingBottom: 0 }]}>
+      <View style={{ flex: 1, paddingBottom: typing ? 8 : insets.bottom + 16 }}>{children}</View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -75,12 +88,13 @@ export default function Welcome() {
     }
   };
 
+  // accessibilityViewIsModal : VoiceOver ne doit pas lire l'accueil, qui est caché derrière
   const shell = { position: "absolute", inset: 0, backgroundColor: C.bg, zIndex: 40, paddingTop: insets.top + 24, paddingBottom: insets.bottom + 16, paddingHorizontal: 24 } as const;
 
   /* ---------- Le compte vient d'être supprimé : une fin claire, et un merci ---------- */
   if (step === "bye")
     return (
-      <View style={shell}>
+      <View accessibilityViewIsModal style={shell}>
         <View style={{ flex: 1, justifyContent: "center", gap: 16 }}>
           <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: C.s2, alignItems: "center", justifyContent: "center" }}>
             <Icon name="check" size={32} color={C.ink} stroke={2.6} />
@@ -96,7 +110,7 @@ export default function Welcome() {
   /* ---------- 1. L'accroche ---------- */
   if (step === "hook")
     return (
-      <View style={shell}>
+      <View accessibilityViewIsModal style={shell}>
         <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "center", gap: 16, paddingVertical: 12 }} showsVerticalScrollIndicator={false}>
           <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: C.lemon, alignItems: "center", justifyContent: "center" }}>
             <Icon name="compass" size={34} color={C.on} />
@@ -119,7 +133,7 @@ export default function Welcome() {
   /* ---------- 2. Les rêves ---------- */
   if (step === "dreams")
     return (
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={shell}>
+      <Writing style={shell}>
         <ScrollView contentContainerStyle={{ gap: 14, paddingBottom: 16 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <Dots at={1} />
           <T w="black" size={30} style={{ letterSpacing: -0.6, lineHeight: 34, marginTop: 6 }} accessibilityRole="header">Qu&apos;est-ce que tu rêves de faire ?</T>
@@ -128,8 +142,8 @@ export default function Welcome() {
             {DREAMS.map((d) => {
               const on = picked.includes(d.id);
               return (
-                <Press key={d.id} onPress={() => pick(d.id)} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={d.label}
-                  style={{ flexDirection: "row", alignItems: "center", gap: 6, height: 40, paddingHorizontal: 12, borderRadius: 20, backgroundColor: on ? C.lemon : C.s2 }}>
+                <Press key={d.id} onPress={() => pick(d.id)} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={d.label} hitSlop={{ top: 2, bottom: 2 }}
+                  style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 40, paddingHorizontal: 12, borderRadius: 20, backgroundColor: on ? C.lemon : C.s2 }}>
                   <T size={16}>{d.emoji}</T>
                   <T w="semibold" size={14} color={on ? C.on : C.ink}>{d.label}</T>
                 </Press>
@@ -141,13 +155,13 @@ export default function Welcome() {
         </ScrollView>
         <Button label={nDreams ? (nDreams > 1 ? "Garder mes " + nDreams + " rêves" : "Garder mon rêve") : "Continuer"} big onPress={() => goTo("pseudo")} />
         <T size={13} color={C.muted} style={{ textAlign: "center", paddingTop: 12 }}>Tu pourras en ajouter quand tu veux.</T>
-      </KeyboardAvoidingView>
+      </Writing>
     );
 
   /* ---------- 3. Le pseudo, ou le code de récupération ---------- */
   const code = step === "code";
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={shell}>
+    <Writing style={shell}>
       <View style={{ flex: 1, justifyContent: "center", gap: 14 }}>
         {code ? null : <Dots at={2} />}
         <T w="black" size={30} style={{ letterSpacing: -0.6, lineHeight: 34 }} accessibilityRole="header">{code ? "Bon retour !" : "Comment on t'appelle ?"}</T>
@@ -161,10 +175,10 @@ export default function Welcome() {
           accessibilityLabel={code ? "Ton code de récupération" : "Ton pseudo"} style={inputStyle} />
         {err ? <T size={14} color={C.err}>{err}</T> : null}
       </View>
-      <Button label={busy ? "Un instant…" : code ? "Retrouver ma progression" : "C'est parti"} big onPress={go} disabled={busy} />
+      <Button label={busy ? "Un instant…" : code ? "Retrouver ma progression" : "C'est parti"} big onPress={go} busy={busy} />
       <Press onPress={() => goTo(code ? "hook" : "dreams")} accessibilityRole="button" style={{ alignItems: "center", paddingVertical: 14 }}>
         <T w="semibold" size={15} color={C.ink2}>{code ? "Créer un nouveau compte" : "Retour"}</T>
       </Press>
-    </KeyboardAvoidingView>
+    </Writing>
   );
 }

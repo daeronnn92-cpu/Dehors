@@ -2,7 +2,7 @@
 import { colOf, iconKey, iconSvg, ICONS, type Achievement } from "@dehors/core";
 import * as Haptics from "expo-haptics";
 import { useEffect, useState, type ReactNode } from "react";
-import { ActivityIndicator, Animated, Easing, Pressable, StyleSheet, Text, View, type PressableProps, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from "react-native";
+import { ActivityIndicator, Animated, Easing, Pressable, StyleSheet, Text, View, useWindowDimensions, type PressableProps, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from "react-native";
 import { SvgXml } from "react-native-svg";
 import { still } from "@/lib/motion";
 import { C, F, R } from "@/lib/theme";
@@ -96,23 +96,26 @@ export function Press({ children, style, haptic = true, onPress, ...rest }: Pres
     <Pressable
       {...rest}
       onPress={(e) => { if (haptic) Haptics.selectionAsync().catch(() => {}); onPress?.(e); }}
-      style={({ pressed }) => [style, { opacity: pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] }]}
+      style={({ pressed }) => [style, { transform: [{ scale: pressed ? 0.98 : 1 }] }, pressed && { opacity: 0.85 }]}
     >
       {children}
     </Pressable>
   );
 }
 
-/** Bouton à la couleur du profil (ou sombre, ou rouge pour supprimer, ou de la couleur donnée, avec un texte noir). busy : ça travaille, une roue tourne. */
+/** Bouton à la couleur du profil (ou sombre, ou rouge pour supprimer, ou de la couleur donnée, avec un texte noir).
+ *  disabled : grisé, pas possible pour l'instant. busy : ça travaille, une roue tourne. */
 export function Button({ label, icon, onPress, kind = "primary", style, disabled, busy, big, color }: {
   label: string; icon?: string; onPress?: () => void; kind?: "primary" | "dark" | "danger"; style?: StyleProp<ViewStyle>; disabled?: boolean; busy?: boolean; big?: boolean; color?: string;
 }) {
   const danger = kind === "danger", light = kind === "primary" || !!color, ink = danger ? "#FFFFFF" : light ? C.on : C.ink;
+  // Avec de grandes lettres (réglage de l'iPhone), le texte passe sur deux lignes au lieu d'être coupé
+  const large = useWindowDimensions().fontScale > 1.3;
   return (
     <Press accessibilityRole="button" accessibilityState={{ disabled: disabled || busy, busy }} disabled={disabled || busy} onPress={onPress}
-      style={[{ height: big ? 64 : 50, borderRadius: big ? 20 : 16, backgroundColor: danger ? C.danger : color || (kind === "primary" ? C.accent : C.s2), flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, paddingHorizontal: 16, opacity: disabled ? 0.5 : 1 }, style]}>
+      style={[{ minHeight: big ? 64 : 50, paddingVertical: large ? 8 : 0, borderRadius: big ? 20 : 16, backgroundColor: danger ? C.danger : color || (kind === "primary" ? C.accent : C.s2), flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, paddingHorizontal: 16, opacity: disabled ? 0.5 : 1 }, style]}>
       {busy ? <ActivityIndicator color={ink} /> : icon ? <Icon name={icon} size={big ? 22 : 20} color={ink} stroke={2.2} /> : null}
-      <T w="bold" size={big ? 18 : 15} color={ink} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={{ flexShrink: 1 }}>{label}</T>
+      <T w="bold" size={big ? 18 : 15} color={ink} numberOfLines={large ? 2 : 1} adjustsFontSizeToFit minimumFontScale={0.85} style={{ flexShrink: 1, textAlign: "center" }}>{label}</T>
     </Press>
   );
 }
@@ -147,9 +150,9 @@ export function SectionHead({ title, action, onAction }: { title: string; action
 export function Chip({ label, on, onPress, bg }: { label: string; on?: boolean; onPress?: () => void; bg?: string }) {
   return (
     <Press accessibilityRole="button" accessibilityState={{ selected: !!on }} onPress={onPress}
-      // 44 points à toucher, 36 à voir
-      style={{ height: 44, justifyContent: "center" }}>
-      <View style={{ height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: on ? C.ink : bg || C.chip, justifyContent: "center" }}>
+      // 44 points à toucher, 36 à voir ; plus haut si le téléphone est réglé en grandes lettres (minHeight)
+      style={{ minHeight: 44, justifyContent: "center" }}>
+      <View style={{ minHeight: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: on ? C.ink : bg || C.chip, justifyContent: "center" }}>
         <T w="semibold" size={13} color={on ? C.bg : C.ink}>{label}</T>
       </View>
     </Press>

@@ -33,12 +33,13 @@ function LostAccount() {
   return null;
 }
 
-function Root() {
+function Root({ scheme }: { scheme: Scheme }) {
   const { ready, S, bye } = useGame();
   if (!ready) return <View style={{ flex: 1, backgroundColor: C.bg }} />;
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg } }}>
+      {/* statusBarStyle : sans lui, l'heure en haut suit le téléphone et disparaît quand l'app a l'autre thème */}
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg }, statusBarStyle: scheme === "light" ? "dark" : "light" }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="fiche/[id]" />
         <Stack.Screen name="classement" />
@@ -65,7 +66,7 @@ function Themed({ scheme }: { scheme: Scheme }) {
   return (
     <ThemeProvider value={navTheme(scheme)}>
       <StatusBar style={scheme === "light" ? "dark" : "light"} />
-      <Root key={scheme + color} />
+      <Root key={scheme + color} scheme={scheme} />
     </ThemeProvider>
   );
 }

@@ -124,7 +124,7 @@ export default function Liste() {
               </View>
               {inL >= n ? <Icon name="check" color={C.tint} /> : (
                 <Press onPress={() => { const k = addPack(p.k); say(k ? k + " idées ajoutées à ta liste." : "Ta liste est pleine.", !k); }} hitSlop={6} accessibilityLabel={"Ajouter le pack " + p.t}
-                  style={{ height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: C.s2, justifyContent: "center" }}>
+                  style={{ minHeight: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: C.s2, justifyContent: "center" }}>
                   <T w="semibold" size={13}>Ajouter</T>
                 </Press>
               )}
@@ -136,7 +136,7 @@ export default function Liste() {
       {gone ? (
         <View style={{ position: "absolute", left: 16, right: 16, bottom: insets.bottom + 16, flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: C.s2, borderRadius: 18, paddingLeft: 16, paddingRight: 6, borderWidth: 1, borderColor: C.line2 }}>
           <T w="medium" size={15} style={{ flex: 1 }} numberOfLines={1}>Supprimé : {gone.x.id ? byId[gone.x.id]?.title : gone.x.t}</T>
-          <Press onPress={() => { putBack(gone); setGone(null); }} accessibilityRole="button" style={{ height: 52, paddingHorizontal: 12, justifyContent: "center" }}>
+          <Press onPress={() => { putBack(gone); setGone(null); }} accessibilityRole="button" style={{ minHeight: 52, paddingHorizontal: 12, justifyContent: "center" }}>
             <T w="bold" size={15} color={C.tint}>Annuler</T>
           </Press>
         </View>

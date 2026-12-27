@@ -1,7 +1,7 @@
 // L'apparence choisie dans le profil : Auto (comme le téléphone), Clair ou Sombre. Gardée sur le téléphone.
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { useColorScheme } from "react-native";
+import { Appearance, Platform, useColorScheme } from "react-native";
 import type { Scheme } from "./theme";
 
 export type Mode = "auto" | "light" | "dark";
@@ -17,6 +17,8 @@ export function AppearanceProvider({ children }: { children: (ready: boolean, sc
   useEffect(() => {
     AsyncStorage.getItem(KEY).then((v) => setM(v === "light" || v === "dark" ? v : "auto")).catch(() => setM("auto"));
   }, []);
+  // L'heure en haut, la barre d'onglets, les alertes et le clavier sont dessinés par l'iPhone : ils suivent aussi ce choix
+  useEffect(() => { if (mode && Platform.OS !== "web") Appearance.setColorScheme(mode); }, [mode]);
   const m = mode || "auto";
   const scheme: Scheme = m === "auto" ? (sys === "light" ? "light" : "dark") : m;
   const setMode = (v: Mode) => { setM(v); AsyncStorage.setItem(KEY, v).catch(() => {}); };

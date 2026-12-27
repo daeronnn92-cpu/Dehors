@@ -48,7 +48,7 @@ export default function Compte() {
   };
 
   return (
-    <Screen back title="Ton compte" keyboardShouldPersistTaps="handled">
+    <Screen back sheet title="Ton compte" keyboardShouldPersistTaps="handled">
       <Card style={{ gap: 12 }}>
         <T w="bold" size={17}>Ton code de récupération</T>
         <T size={14} color={C.ink2} style={{ lineHeight: 20 }}>Garde-le précieusement : il permet de retrouver ta progression sur un autre téléphone. Ne le donne à personne.</T>
@@ -70,14 +70,14 @@ export default function Compte() {
         <TextInput value={code} onChangeText={(t) => { setCode(t); setErr(""); }} autoCapitalize="characters" autoCorrect={false} maxLength={24}
           placeholder="ABCD-EFGH-JKMN-PQRS" placeholderTextColor={C.faint} style={inputStyle} accessibilityLabel="Code de récupération" onSubmitEditing={go} />
         {err ? <T size={14} color={C.err}>{err}</T> : null}
-        <Button label={busy ? "Un instant…" : "Retrouver"} onPress={go} disabled={busy || !code} />
+        <Button label={busy ? "Un instant…" : "Retrouver"} onPress={go} busy={busy} disabled={!code} />
       </Card>
 
       {key ? (
         <Card style={{ gap: 12 }}>
           <T w="bold" size={17}>Changer de compte</T>
           <T size={14} color={C.ink2} style={{ lineHeight: 20 }}>Déconnecte-toi d&apos;abord, puis entre l&apos;autre code : les deux progressions ne se mélangent pas.</T>
-          <Button kind="dark" label={leaving ? "Un instant…" : "Se déconnecter"} onPress={leave} disabled={leaving || busy} />
+          <Button kind="dark" label={leaving ? "Un instant…" : "Se déconnecter"} onPress={leave} busy={leaving} disabled={busy} />
         </Card>
       ) : null}
 

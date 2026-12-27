@@ -200,7 +200,7 @@ export default function HautsFaits() {
             <View accessibilityRole="tablist" style={{ flexDirection: "row", backgroundColor: C.s1, borderRadius: 16, padding: 4 }}>
               {FILTS.map(([k, l]) => (
                 <Press key={k} onPress={() => setFilt(k)} accessibilityRole="tab" accessibilityState={{ selected: filt === k }}
-                  style={{ flex: 1, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: filt === k ? C.ink : "transparent" }}>
+                  style={{ flex: 1, minHeight: 44, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: filt === k ? C.ink : "transparent" }}>
                   <T w="semibold" size={14.5} color={filt === k ? C.bg : C.muted}>{l}</T>
                 </Press>
               ))}
@@ -216,7 +216,7 @@ export default function HautsFaits() {
         renderItem={({ item, index, section }) => row(item, index === 0, index === section.data.length - 1)}
         renderSectionFooter={({ section }) => (section.total > LIM ? (
           <Press onPress={() => setOpen((o) => ({ ...o, [section.key]: !o[section.key] }))} accessibilityRole="button"
-            style={{ marginTop: 8, height: 46, borderRadius: 16, backgroundColor: C.s1, alignItems: "center", justifyContent: "center" }}>
+            style={{ marginTop: 8, minHeight: 46, borderRadius: 16, backgroundColor: C.s1, alignItems: "center", justifyContent: "center" }}>
             <T w="semibold" size={14.5} color={C.muted}>{open[section.key] ? "Réduire" : "Voir les " + fmt(section.total - LIM) + " autres"}</T>
           </Press>
         ) : null)}

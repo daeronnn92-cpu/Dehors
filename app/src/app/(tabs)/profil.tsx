@@ -118,7 +118,7 @@ function Appearance() {
       <View accessibilityRole="radiogroup" style={{ flexDirection: "row", backgroundColor: C.s2, borderRadius: 14, padding: 4 }}>
         {opts.map(([k, l]) => (
           <Press key={k} onPress={() => { if (k !== mode) setMode(k); }} accessibilityRole="radio" accessibilityState={{ selected: mode === k }}
-            style={{ flex: 1, height: 36, borderRadius: 11, alignItems: "center", justifyContent: "center", backgroundColor: mode === k ? C.ink : "transparent" }}>
+            style={{ flex: 1, minHeight: 44, borderRadius: 11, alignItems: "center", justifyContent: "center", backgroundColor: mode === k ? C.ink : "transparent" }}>
             <T w="semibold" size={14} color={mode === k ? C.bg : C.muted}>{l}</T>
           </Press>
         ))}
@@ -159,7 +159,7 @@ export default function Profil() {
   const souvenirs = Object.keys(useSouvenirs()).length;
 
   return (
-    <Screen title="Profil" right={<Press onPress={() => setEdit(!edit)} hitSlop={10} accessibilityRole="button"><T w="semibold" size={15} color={C.tint}>{edit ? "Terminé" : "Modifier"}</T></Press>}>
+    <Screen title="Profil" right={<Press onPress={() => setEdit(!edit)} hitSlop={14} accessibilityRole="button"><T w="semibold" size={15} color={C.tint}>{edit ? "Terminé" : "Modifier"}</T></Press>}>
       <View style={{ alignItems: "center", gap: 8, paddingVertical: 6 }}>
         <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: me.color, alignItems: "center", justifyContent: "center" }}>
           <T size={50}>{me.avatar}</T>

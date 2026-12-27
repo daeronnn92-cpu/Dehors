@@ -82,7 +82,7 @@ function DailyBlock() {
   };
   const here = (
     <>
-      <Button big label={locating ? "Je cherche où tu es…" : "Je suis là"} icon={locating ? undefined : "pin"} onPress={arrive} disabled={locating} />
+      <Button big label={locating ? "Je cherche où tu es…" : "Je suis là"} icon="pin" onPress={arrive} busy={locating} />
       {miss && !done ? <T size={14} color={C.ink2} style={{ lineHeight: 20, paddingHorizontal: 4 }} accessibilityLiveRegion="polite">{miss}</T> : null}
     </>
   );
@@ -106,7 +106,7 @@ function DailyBlock() {
         <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
           <Icon name={done ? "check" : "target"} size={20} color={col} stroke={done ? 2.6 : 2} />
           <T w="bold" size={16} style={{ flex: 1 }}>{done ? "Haut fait gagné" : "Défi du jour"}</T>
-          <View style={{ height: 28, paddingHorizontal: 11, borderRadius: 14, backgroundColor: col, justifyContent: "center" }}>
+          <View style={{ minHeight: 28, paddingHorizontal: 11, borderRadius: 14, backgroundColor: col, justifyContent: "center" }}>
             <T w="bold" size={13} color={C.on}>+{a.pts} pts</T>
           </View>
         </View>
@@ -144,7 +144,7 @@ function DailyBlock() {
                 {spot ? <Button kind="dark" label="Itinéraire" icon="navigate" onPress={() => directions(spot)} /> : null}
               </>
             ) : <Button label={step === "photo" ? "Ouverture de l'appareil photo…" : step === "check" ? "Je regarde ta photo…" : canShoot ? "C'est fait ? Prends ta photo" : "Reviens demain pour le relever"}
-              icon="camera" color={col} onPress={() => go(a)} disabled={!canShoot || !!step} />}
+              icon="camera" color={col} onPress={() => go(a)} busy={!!step} disabled={!canShoot} />}
             {isPlace ? null : fail ? <T size={14} color={C.err} style={{ lineHeight: 20 }}>{fail}</T> : (
               <T size={13} color={C.muted} style={{ textAlign: "center" }}>Ta photo reste sur ton téléphone, en souvenir.</T>
             )}
@@ -230,7 +230,7 @@ function hello(now: number) {
 function StreakPill({ n, today }: { n: number; today: boolean }) {
   return (
     <View accessible accessibilityLabel={"Série de " + n + " jour" + (n > 1 ? "s" : "") + (today ? "" : ", à garder aujourd'hui")}
-      style={{ flexDirection: "row", alignItems: "center", gap: 6, height: 40, paddingHorizontal: 14, borderRadius: 20, backgroundColor: today ? C.s2 : C.bg, borderWidth: today ? 0 : 1.5, borderColor: C.s3, marginBottom: 2 }}>
+      style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 40, paddingHorizontal: 14, borderRadius: 20, backgroundColor: today ? C.s2 : C.bg, borderWidth: today ? 0 : 1.5, borderColor: C.s3, marginBottom: 2 }}>
       <Icon name="flame" size={20} color={today ? C.tint : C.muted} />
       <T w="bold" size={17} color={today ? C.ink : C.muted}>{n}</T>
     </View>
