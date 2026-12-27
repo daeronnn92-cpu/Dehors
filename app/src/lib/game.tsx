@@ -11,7 +11,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useReducer,
 import { AppState } from "react-native";
 import {
   HONOR_PER_DAY, LIST_PACKS, NO_PLUS, STORAGE_KEY, boardPoints, byIdOf, cascade, catalog, dayKey, checkin as coreCheckin, cityAt, cityByName, cityCollection, earnLegend,
-  facts, fresh, hashStr, honorToday, isKey, lastCity, listAdd, listAddText, listRemove, loadState, merge, newKey, plusFromMe, pointsBreakdown, publicProfile, rankInfo, replayArrivals,
+  facts, fresh, hashStr, honorToday, isKey, lastCity, lifetimeTotals, listAdd, listAddText, listRemove, loadState, merge, newKey, plusFromMe, pointsBreakdown, publicProfile, rankInfo, replayArrivals,
   seasonPlusOK, serverState, spotAch, spotFrom, spotsSearchArgs, streakNow, themeMedalsWon, totals, unlock, ytEarned, ytNeed, type Achievement, type Ctx,
   type Facts, type GameEvent, type MedalLevel, type PlusStatus, type PointsBreakdown, type RankInfo, type Spot, type State, type Streak, type Totals, type Venue,
 } from "@dehors/core";
@@ -215,7 +215,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     st.busy = true;
     let merged = false;
     try {
-      const ctx = makeCtx(), L = catalog(ctx), T = totals(L, ctx), pp = publicProfile(S.current, T, byIdOf(L), a.plus, ctx.now);
+      const ctx = makeCtx(), L = catalog(ctx), T = lifetimeTotals(L, ctx), pp = publicProfile(S.current, T, byIdOf(L), a.plus, ctx.now);
       // Au classement, seulement les hauts faits prouvés ; le rang, lui, compte tous les points
       const player: Record<string, unknown> = { avatar: pp.avatar, color: pp.color, title: pp.title, bio: pp.bio, showcase: pp.showcase,
         points: boardPoints(L, S.current, ytBest(a)), rank: rankInfo(T.pts).i, count: T.got, since: pp.since };
@@ -740,7 +740,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<Game>(() => {
-    const ctx = makeCtx(), L = catalog(ctx), F = facts(L, ctx), T = totals(L, ctx);
+    const ctx = makeCtx(), L = catalog(ctx), F = facts(L, ctx), T = lifetimeTotals(L, ctx);
     // Les incontournables proches sont consultables (fiche, carte) sans entrer dans le pourcentage, comme dans la PWA
     const byId = byIdOf(L);
     nearSpots.concat(Object.values(seen)).forEach((sp) => { byId["spot:" + sp.qid] = byId["spot:" + sp.qid] || spotAch(sp); });

@@ -90,6 +90,14 @@ export function totals(L: Achievement[], ctx: Ctx): Totals {
   return { pts, got, total, pct: total ? Math.floor((got / total) * 100) : 0 };
 }
 
+/** Les totaux montrés au joueur dans l'app : avec ce qu'il a gagné pendant les saisons passées. Sans eux, son nombre de
+ *  hauts faits baissait le jour où la saison changeait. Règle propre à l'app : la PWA compte encore avec totals(). */
+export function lifetimeTotals(L: Achievement[], ctx: Ctx): Totals {
+  const t = totals(L, ctx), old = L.filter((a) => a.legacy && ctx.state.unlocked[a.id]).length;
+  const got = t.got + old, total = t.total + old;
+  return { pts: t.pts, got, total, pct: total ? Math.floor((got / total) * 100) : 0 };
+}
+
 export interface RankInfo { i: number; cur: [number, string]; nxt: [number, string] | null; p: number }
 
 /** Le rang (0 Touriste … 4 Légende du monde réel) et le pourcentage vers le suivant. */

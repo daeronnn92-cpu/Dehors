@@ -11,7 +11,7 @@ C'est un portage fidèle de `dehors-site/index.html` : mêmes identifiants, mêm
 | `src/data/game.json` | Les données, **générées** depuis la PWA (ne pas modifier à la main) |
 | `src/data/index.ts` | Les mêmes données, typées, avec les spécialités locales ajoutées au catalogue sur l'honneur |
 | `src/catalog.ts` | La liste de tous les hauts faits (`catalog`) |
-| `src/facts.ts` | Statistiques du joueur, points, rang (`facts`, `totals`, `rankInfo`) |
+| `src/facts.ts` | Statistiques du joueur, points, rang (`facts`, `totals`, `rankInfo`), et les totaux montrés au joueur, saisons passées comprises (`lifetimeTotals`) |
 | `src/progress.ts` | Déblocage en chaîne (`unlock`, `cascade`, récompenses Dehors+ en attente) |
 | `src/checkin.ts` | « Je suis là » et défis du téléphone (`checkin`, `phoneChecks`, `sunMoon`) |
 | `src/state.ts` | Progression : création, lecture, fusion entre appareils, Ma liste |
