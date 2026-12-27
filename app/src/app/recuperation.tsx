@@ -4,7 +4,7 @@ import { fmtKey, isKey, normKey } from "@dehors/core";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Alert, Share, TextInput, View } from "react-native";
-import { Screen } from "@/components/screen";
+import { Screen, useOpen } from "@/components/screen";
 import { inputStyle } from "@/components/signin";
 import { Button, Card, T } from "@/components/ui";
 import { useGame } from "@/lib/game";
@@ -15,6 +15,7 @@ export default function Recuperation() {
   const [code, setCode] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
+  const open = useOpen();
   const key = account.key && account.ok && !account.lost ? fmtKey(account.key) : null;
 
   const go = (typed = code) => {
@@ -27,8 +28,7 @@ export default function Recuperation() {
         setBusy(true);
         const r = await restore(k);
         setBusy(false);
-        if (r.ok) router.dismissTo("/");
-        else setErr(r.error === "net" ? "Connexion impossible. Vérifie ton réseau et réessaie." : "Ce code ne correspond à aucun compte.");
+        if (r.ok) { if (open.current) router.dismissTo("/"); } else setErr(r.error === "net" ? "Connexion impossible. Vérifie ton réseau et réessaie." : "Ce code ne correspond à aucun compte.");
       } },
     ]);
   };

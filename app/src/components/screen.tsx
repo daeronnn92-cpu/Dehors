@@ -34,6 +34,14 @@ export function useKeptScroll(name?: string) {
   return [start, (v: number) => { if (name) places[name] = v; }] as const;
 }
 
+/** L'écran est-il encore ouvert ? On peut le refermer pendant que le serveur réfléchit : revenir en arrière à ce moment-là
+ *  fermerait celui d'avant. À lire après chaque attente, avant router.back() ou router.dismissTo(). */
+export function useOpen() {
+  const open = useRef(true);
+  useEffect(() => { open.current = true; return () => { open.current = false; }; }, []);
+  return open;
+}
+
 /** Un bouton répond au premier toucher, même quand le clavier est ouvert.
  *  sheet : l'écran s'ouvre en feuille, sous l'heure de l'iPhone. Il n'a donc pas de marge à lui laisser en haut.
  *  onBack : revenir à l'étape d'avant, au lieu de fermer l'écran.

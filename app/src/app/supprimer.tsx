@@ -1,9 +1,9 @@
 // Supprimer son compte, pour toujours (Apple l'exige dans l'app : règle 5.1.1(v)). L'écran dit d'abord ce qui sera effacé,
 // avec les vrais chiffres. Puis un seul bouton, rouge, et une seule confirmation : c'est ce qui ne se rattrape pas.
 import { router } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { AccessibilityInfo, Alert, Linking, View } from "react-native";
-import { Screen } from "@/components/screen";
+import { Screen, useOpen } from "@/components/screen";
 import { Button, Card, Icon, T } from "@/components/ui";
 import { useGame } from "@/lib/game";
 import { useSouvenirs } from "@/lib/photo";
@@ -34,8 +34,7 @@ export default function Supprimer() {
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState("");
   // On peut fermer l'écran pendant que le serveur réfléchit : dans ce cas, un échec s'annonce ailleurs
-  const open = useRef(true);
-  useEffect(() => { open.current = true; return () => { open.current = false; }; }, []);
+  const open = useOpen();
   const ties = [account.email ? "ton e-mail" : "", youtube ? "ta chaîne YouTube" : ""].filter(Boolean).join(" et ");
 
   const go = async () => {

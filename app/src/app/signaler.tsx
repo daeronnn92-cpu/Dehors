@@ -5,7 +5,7 @@ import * as Haptics from "expo-haptics";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { AccessibilityInfo, Linking, TextInput, View } from "react-native";
-import { AboveKeyboard, Screen } from "@/components/screen";
+import { AboveKeyboard, Screen, useOpen } from "@/components/screen";
 import { inputStyle } from "@/components/signin";
 import { Button, Card, Icon, Press, SetIcon, T } from "@/components/ui";
 import { useGame } from "@/lib/game";
@@ -22,6 +22,7 @@ export default function Signaler() {
   const [note, setNote] = useState(before?.note || "");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const open = useOpen();
   const access = useAccess();
   const a = byId[id], whys = reportWhys(id);
   // « Il ne se débloque pas » alors que l'iPhone cache la position : la réponse est déjà là
@@ -35,13 +36,15 @@ export default function Signaler() {
     setBusy(false);
     if (r === "limit") {
       const m = "Tu as déjà signalé beaucoup de lieux aujourd'hui. Reviens demain pour celui-ci.";
+      if (!open.current) return say(m, true);
       setErr(m);
       return AccessibilityInfo.announceForAccessibility(m);
     }
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-    router.back();
-    // Une fois la feuille refermée : les annonces passent dessous
-    setTimeout(() => say(why === "danger" ? "Merci. N'y va pas : aucun haut fait ne vaut un risque." : r === "ok" ? "Merci ! On va regarder ce lieu." : "Merci ! Ça partira tout seul dès que tu auras du réseau."), 450);
+    // Les annonces passent sous cette feuille : la refermer d'abord, si ce n'est pas déjà fait
+    const shut = open.current;
+    if (shut) router.back();
+    setTimeout(() => say(why === "danger" ? "Merci. N'y va pas : aucun haut fait ne vaut un risque." : r === "ok" ? "Merci ! On va regarder ce lieu." : "Merci ! Ça partira tout seul dès que tu auras du réseau."), shut ? 450 : 0);
   };
 
   return (

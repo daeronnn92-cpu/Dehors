@@ -4,7 +4,7 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { AccessibilityInfo } from "react-native";
-import { Screen } from "@/components/screen";
+import { Screen, useOpen } from "@/components/screen";
 import { SignIn, useSignIn } from "@/components/signin";
 import { Button, Card, Press, T } from "@/components/ui";
 import { rpc } from "@/lib/api";
@@ -27,16 +27,18 @@ export default function Connexion() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const back = !account.ok || account.lost; // se reconnecter, au lieu de relier
+  const open = useOpen();
+  const home = () => { if (open.current) router.dismissTo("/"); };
 
   const sign = useSignIn(async (s) => {
     if (back) {
       const r = await loginEmail(s.token);
-      if (r.ok) { router.dismissTo("/"); return null; }
+      if (r.ok) { home(); return null; }
       if (r.error === "none") { setGone(s.email); return null; }
       return r.error || "server";
     }
     const r = await linkEmail(s.token);
-    if (r.ok) { say("C'est enregistré : ta progression te suit partout."); router.back(); return null; }
+    if (r.ok) { say("C'est enregistré : ta progression te suit partout."); if (open.current) router.back(); return null; }
     if (r.error === "other") { setOther(r.pseudo || ""); return null; }
     if (r.error === "already") return "Ton compte est déjà relié à " + (r.email || "une autre adresse") + ".";
     return r.error || "server";
@@ -53,7 +55,7 @@ export default function Connexion() {
     setBusy(true); setErr("");
     const r = await loginEmail(s.token, true);
     setBusy(false);
-    if (r.ok) router.dismissTo("/"); else fail(r.error);
+    if (r.ok) home(); else fail(r.error);
   };
 
   const recreate = async () => {
@@ -66,7 +68,7 @@ export default function Connexion() {
     }
     setBusy(false);
     // "taken" : l'écran d'accueil attend derrière, pour choisir un autre pseudo
-    if (r.ok || r.error === "taken") router.dismissTo("/"); else fail(r.error);
+    if (r.ok || r.error === "taken") home(); else fail(r.error);
   };
 
   const problem = err ? <T size={15} color={C.err} style={{ lineHeight: 21 }}>{err}</T> : null;
