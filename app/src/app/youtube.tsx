@@ -5,9 +5,10 @@ import { YT_SUBS, fmt } from "@dehors/core";
 import * as Linking from "expo-linking";
 import * as WebBrowser from "expo-web-browser";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Alert, Platform, Share, TextInput, View } from "react-native";
+import { Alert, Platform, Share, TextInput, View } from "react-native";
 import { AchRow } from "@/components/rows";
 import { Screen } from "@/components/screen";
+import { SkelText } from "@/components/skeleton";
 import { Button, Card, Icon, SectionHead, T } from "@/components/ui";
 import { inputStyle } from "@/components/welcome";
 import { useGame, type YtAction, type YtPending } from "@/lib/game";
@@ -119,7 +120,7 @@ export default function YouTube() {
 
   return (
     <Screen back title="Ta chaîne YouTube" keyboardShouldPersistTaps="handled">
-      {loading ? <ActivityIndicator color={C.tint} style={{ marginTop: 30 }} /> : null}
+      {loading ? <Card><SkelText /></Card> : null}
 
       {youtube ? (
         <Card style={{ gap: 12 }}>

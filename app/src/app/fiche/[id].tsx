@@ -1,21 +1,22 @@
 // La fiche d'un lieu ou d'un haut fait : photos créditées, mission, résumé Wikipédia, mini-carte, et l'itinéraire en bas.
 import {
-  CATS, HONOR_PER_DAY, TIER_NAME, TITLES, atCity, cityByName, cityCollection, fmt, inList, km, fmtDist, legends, ofCity, placeOf, rarity, spotAch, themesOf, universe, universeFor, ytNeed,
+  CATS, HONOR_PER_DAY, TIER_NAME, TITLES, atCity, cityByName, cityCollection, colOf, fmt, iconKey, inList, km, fmtDist, legends, ofCity, placeOf, rarity, spotAch, themesOf, universe, universeFor, ytNeed,
   type Achievement, type MedalLevel, type Spot,
 } from "@dehors/core";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
-import { Alert, Image, Linking, ScrollView, useWindowDimensions, View } from "react-native";
+import { Alert, Linking, ScrollView, useWindowDimensions, View } from "react-native";
 import MapView, { Marker } from "@/components/map";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AchRow, openCollection, openTheme } from "@/components/rows";
-import { Bar, Button, Card, CollectionMedal, Icon, Medal, Press, RoundButton, SectionHead, T } from "@/components/ui";
+import { Bar, Button, Card, CollectionMedal, Glyph, Icon, Medal, Press, RoundButton, SectionHead, T } from "@/components/ui";
+import { Bone, FadePhoto, SkelText } from "@/components/skeleton";
 import { useDaily, useRelever } from "@/lib/daily";
 import { useGame } from "@/lib/game";
 import { directions, openGmaps } from "@/lib/nav";
 import { useRarity } from "@/lib/rarity";
 import { C } from "@/lib/theme";
-import { placeInfo, type PlaceInfo } from "@/lib/wiki";
+import { keptInfo, placeInfo, type PlaceInfo } from "@/lib/wiki";
 
 function Tag({ label, lemon }: { label: string; lemon?: boolean }) {
   return (
@@ -73,7 +74,7 @@ export default function Fiche() {
   // Combien de joueurs l'ont (« 12 % des joueurs l'ont »)
   const counts = useRarity(a ? [a.id] : []);
   const place = useMemo(() => (a ? placeOf(a, venues) : null), [a, venues]);
-  const [info, setInfo] = useState<PlaceInfo | null>(null);
+  const [info, setInfo] = useState<PlaceInfo | null>(() => keptInfo(place?.key));
   const [citySpots, setCitySpots] = useState<Spot[]>([]);
   const [cityAll, setCityAll] = useState<Spot[] | null>(null);
   const home = universeFor(a || ({ id: "" } as Achievement), venues);
@@ -100,6 +101,8 @@ export default function Fiche() {
   const dist = place && last ? km(last.lat, last.lng, place.lat, place.lng) : null;
   const cat = CATS.find((c) => c.id === a.cat);
   const photo = info?.photos[0];
+  // Photos et résumé en route : leur place est déjà prise, rien ne saute quand ils arrivent
+  const coming = !!place && !place.nowiki && !info;
   const onShow = (S.profile.showcase || []).includes(a.id);
   const showMax = g.publicMe().plus ? 6 : 3;
   // Le titre que ce haut fait rapporte, et la collection de la ville dont il fait partie
@@ -134,7 +137,7 @@ export default function Fiche() {
   const mission = done
     ? "Dans ta collection depuis le " + new Date(S.unlocked[a.id].at).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) + "."
     : a.gps || a.id.startsWith("ville:") || a.id.startsWith("pays:")
-      ? "Va sur place et appuie sur « Je suis là » : ton téléphone valide le haut fait."
+      ? g.auto === "on" ? "Va sur place : il se débloque tout seul quand tu arrives, même si Dehors est fermée." : "Va sur place et appuie sur « Je suis là » : ton téléphone valide le haut fait."
       : a.phone ? "Ton téléphone le détecte tout seul quand tu y es."
         : ytN ? "Relie ta chaîne YouTube : ce palier se débloque tout seul dès qu'elle a " + fmt(ytN) + " abonnés. Il compte alors au classement."
           : isDaily ? (honorLeft
@@ -161,11 +164,16 @@ export default function Fiche() {
         {photo ? (
           <View>
             <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false}>
-              {info!.photos.map((p) => <Image key={p.src} source={{ uri: p.src }} style={{ width, height: width * 0.86, backgroundColor: C.s1 }} accessibilityIgnoresInvertColors />)}
+              {info!.photos.map((p) => <FadePhoto key={p.src} uri={p.src} w={width} h={width * 0.86} />)}
             </ScrollView>
             <Press haptic={false} onPress={() => Linking.openURL(photo.page)} style={{ paddingHorizontal: 20, paddingTop: 6 }}>
               <T size={11} color={C.faint} numberOfLines={1}>Photo : {photo.by || "Wikimedia Commons"}{photo.lic ? " · " + photo.lic : ""}{info!.photos.length > 1 ? "  ·  glisse pour en voir " + (info!.photos.length - 1) + " de plus" : ""}</T>
             </Press>
+          </View>
+        ) : coming ? <Bone w={width} h={width * 0.86 + 20} r={0} /> : place && !place.nowiki ? (
+          // Pas de photo libre : une bannière à la couleur de sa catégorie, à la même place
+          <View style={{ width, height: width * 0.86 + 20, backgroundColor: colOf(a)[0], alignItems: "center", justifyContent: "center", paddingTop: insets.top }}>
+            <Glyph name={iconKey(a)} size={120} bg={colOf(a)[0]} />
           </View>
         ) : <View style={{ height: insets.top + 64 }} />}
 
@@ -242,6 +250,7 @@ export default function Fiche() {
               got={al.got} total={al.items.length} onPress={() => openTheme(al.k)} />
           ))}
 
+          {coming ? <View style={{ gap: 12 }}><SectionHead title="À savoir" /><SkelText /></View> : null}
           {info?.text ? (
             <View style={{ gap: 8 }}>
               <SectionHead title="À savoir" />

@@ -1,5 +1,7 @@
 // Le serveur Supabase : la même base que la PWA. Seule la clé publiable va dans l'app,
 // et l'app n'écrit jamais dans les tables : tout passe par les fonctions (rpc) qui vérifient la clé du joueur.
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
 export const SUPA_URL = "https://xyyffpfrzfeimddieoti.supabase.co";
 export const SUPA_KEY = "sb_publishable__IvqVXXzRKDmT3LnhfLmsw_71lABbUm";
 
@@ -68,13 +70,21 @@ export interface BoardRow {
   rank: number | null;
 }
 
+const BOARD_KEY = "dehors_classement";
+/** Le dernier classement vu, gardé sur le téléphone. */
+export async function keptBoard(): Promise<BoardRow[] | null> {
+  try { const r = JSON.parse((await AsyncStorage.getItem(BOARD_KEY)) || "null"); return Array.isArray(r) && r.length ? r : null; } catch { return null; }
+}
+
 export async function loadBoard(): Promise<BoardRow[]> {
   const rows = await select<any[]>("players?select=id,pseudo,avatar,color,title,bio,showcase,points,got,last_unlock,since,plus,rank&order=points.desc,points_at.asc&limit=50");
-  return (rows || []).map((r) => ({
+  const out = (rows || []).map((r): BoardRow => ({
     id: r.id, pseudo: r.pseudo, avatar: r.avatar, color: r.color, title: r.title, bio: r.bio, plus: !!r.plus,
     showcase: Array.isArray(r.showcase) ? r.showcase : [], points: r.points || 0, count: r.got || 0, since: r.since || null,
     rank: typeof r.rank === "number" ? r.rank : null,
   }));
+  AsyncStorage.setItem(BOARD_KEY, JSON.stringify(out)).catch(() => {});
+  return out;
 }
 
 export async function loadVenues() {

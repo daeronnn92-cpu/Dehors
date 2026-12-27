@@ -1,7 +1,7 @@
 {
   "name": "app",
   "version": "1.0.0",
-  "main": "expo-router/entry",
+  "main": "index.js",
   "dependencies": {
     "@dehors/core": "file:../core",
     "@expo-google-fonts/onest": "^0.4.2",
@@ -26,6 +26,7 @@
     "expo-status-bar": "~58.0.5",
     "expo-symbols": "~58.0.5",
     "expo-system-ui": "~58.0.7",
+    "expo-task-manager": "~58.0.17",
     "expo-web-browser": "~58.1.0",
     "fflate": "^0.8.3",
     "react": "19.3.0",

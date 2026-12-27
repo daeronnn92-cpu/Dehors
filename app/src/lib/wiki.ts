@@ -1,11 +1,17 @@
 // Résumé Wikipédia et photos Wikimedia Commons d'un lieu, comme la PWA.
 // Le texte reste du texte brut (jamais de HTML) et chaque photo garde son auteur et sa licence.
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { Place } from "@dehors/core";
 
 export interface Photo { src: string; page: string; by: string; lic: string }
 export interface PlaceInfo { text: string; lang: string; url: string; photos: Photo[] }
 
-const cache: Record<string, PlaceInfo> = {};
+let cache: Record<string, PlaceInfo> = {};
+/** Les 40 dernières fiches vues sont gardées sur le téléphone : elles se rouvrent d'un coup, même hors ligne. */
+const WIKI_KEY = "dehors_wiki", KEEP = 40;
+const ready = AsyncStorage.getItem(WIKI_KEY).then((v) => { cache = { ...(JSON.parse(v || "{}") || {}), ...cache }; }).catch(() => {});
+/** Ce qu'on sait déjà d'un lieu, sans attendre. */
+export const keptInfo = (key?: string): PlaceInfo | null => (key && cache[key]) || null;
 
 async function json(u: string): Promise<any> {
   const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 9000);
@@ -31,6 +37,7 @@ const safeDecode = (x: string) => { try { return decodeURIComponent(x); } catch 
 const wpUrl = (lg: string, kind: string, t: string) => "https://" + lg + ".wikipedia.org/api/rest_v1/page/" + kind + "/" + encodeURIComponent(String(t).replace(/ /g, "_"));
 
 export async function placeInfo(p: Place): Promise<PlaceInfo> {
+  await ready;
   if (cache[p.key]) return cache[p.key];
   const out: PlaceInfo = { text: "", lang: "fr", url: "", photos: [] };
   const ok = (j: any) => (j && j.type !== "disambiguation" && typeof j.extract === "string" && j.extract.length > 20 ? j : null);
@@ -64,10 +71,15 @@ export async function placeInfo(p: Place): Promise<PlaceInfo> {
       const pg = byT[nm[f] || f];
       if (!pg) return;
       const ii = pg.imageinfo[0], md = ii.extmetadata || {}, src = ii.thumburl || ii.url || "";
-      if (!/^https:\/\/upload\.wikimedia\.org\//.test(src)) return;
+      // thumb. : la nouvelle adresse des miniatures (vue le 27/12/2026)
+      if (!/^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(src)) return;
       out.photos.push({ src, page: /^https:\/\//.test(ii.descriptionurl || "") ? ii.descriptionurl : "", by: plainText(md.Artist && md.Artist.value).slice(0, 60), lic: plainText(md.LicenseShortName && md.LicenseShortName.value).slice(0, 30) });
     });
   }
+  // Rien trouvé, réseau coupé, ou photos qui ne sont pas venues : on réessaiera la prochaine fois
+  if ((!out.text && !out.photos.length) || (files.length && !out.photos.length)) return out;
   cache[p.key] = out;
+  cache = Object.fromEntries(Object.entries(cache).slice(-KEEP));
+  AsyncStorage.setItem(WIKI_KEY, JSON.stringify(cache)).catch(() => {});
   return out;
 }

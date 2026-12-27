@@ -10,6 +10,8 @@ import { ScrollView, Switch, View } from "react-native";
 import { openCollection, openFiche, openTheme } from "@/components/rows";
 import { Screen } from "@/components/screen";
 import { Bar, Card, Chip, CollectionMedal, Icon, Medal, Press, SectionHead, T } from "@/components/ui";
+import { askAuto } from "@/lib/ask";
+import { autoAvailable } from "@/lib/auto";
 import { subsLabel, useGame } from "@/lib/game";
 import { useSouvenirs } from "@/lib/photo";
 import { reminderAvailable } from "@/lib/reminder";
@@ -138,7 +140,7 @@ function Row({ icon, label, detail, onPress, last }: { icon: string; label: stri
 }
 
 export default function Profil() {
-  const { S, T: tot, R, F, byId, plus, ctx, publicMe, setProfile, remind, setReminder, boardPts, points, youtube, account } = useGame();
+  const { S, T: tot, R, F, byId, plus, ctx, publicMe, setProfile, remind, setReminder, auto, setAuto, boardPts, points, youtube, account } = useGame();
   const [edit, setEdit] = useState(false);
   const [allCities, setAllCities] = useState(false);
   const me = publicMe();
@@ -247,6 +249,17 @@ export default function Profil() {
         <Row icon="camera" label="Tes souvenirs" detail={souvenirs ? souvenirs + (souvenirs > 1 ? " photos" : " photo") : "Défis du jour"} onPress={() => router.push("/souvenirs")} />
         <Row icon="play" label="Ta chaîne YouTube" detail={youtube ? subsLabel(youtube.subs) : "À relier"} onPress={() => router.push("/youtube")} />
         <Appearance />
+        {autoAvailable ? (
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: C.line }}>
+            <SetIcon name="pin" />
+            <View style={{ flex: 1 }}>
+              <T w="semibold" size={16}>Validation automatique</T>
+              <T size={13} color={C.muted}>Tes hauts faits se débloquent quand tu arrives, même app fermée</T>
+            </View>
+            <Switch value={auto === "on"} onValueChange={(v) => { if (v) askAuto(setAuto); else setAuto(false); }} accessibilityLabel="Validation automatique"
+              trackColor={{ true: C.accent, false: C.s3 }} thumbColor="#FFFFFF" ios_backgroundColor={C.s3} />
+          </View>
+        ) : null}
         {reminderAvailable ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: C.line }}>
             <SetIcon name="bell" />

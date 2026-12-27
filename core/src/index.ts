@@ -23,3 +23,4 @@ export * from "./points";
 export * from "./photo";
 export * from "./dreams";
 export * from "./rarity";
+export * from "./arrive";

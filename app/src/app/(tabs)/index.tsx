@@ -11,7 +11,10 @@ import { Screen } from "@/components/screen";
 import { AchSheet } from "@/components/sheet";
 import { Bar, Burst, Button, Card, Glyph, Icon, Press, SectionHead, T } from "@/components/ui";
 import { countLine, REROLLS, useDaily, useDailyCount, useRelever } from "@/lib/daily";
+import { SkelDaily } from "@/components/skeleton";
 import { useGame } from "@/lib/game";
+import { askAuto } from "@/lib/ask";
+import { autoAvailable } from "@/lib/auto";
 import { directions } from "@/lib/nav";
 import { souvenirUri, useSouvenirs } from "@/lib/photo";
 import { useRarity } from "@/lib/rarity";
@@ -44,7 +47,7 @@ function Faces({ who }: { who: { avatar: string; color: string }[] }) {
  * fait ; une fois relevé, c'est un haut fait gagné, avec ses points. Le serveur compte combien l'ont relevé.
  */
 function DailyCard() {
-  const { S, honorLeft, checkinNow, locating, venues } = useGame();
+  const { S, auto, honorLeft, checkinNow, locating, venues } = useGame();
   const { day, a, kind, dist, looking, done, wonToday, skip, nextSkip } = useDaily();
   const isPlace = kind === "place";
   const souvenirs = useSouvenirs();
@@ -60,13 +63,7 @@ function DailyCard() {
     ]).start();
   };
   const { go, step, fail } = useRelever(day, (n) => { if (typeof n === "number") bump(n); party(); });
-  if (looking)
-    return (
-      <Card style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-        <ActivityIndicator color={C.tint} />
-        <T size={15} color={C.ink2} style={{ flex: 1 }}>Je cherche ton défi du jour près de toi…</T>
-      </Card>
-    );
+  if (looking) return <SkelDaily />;
   if (!a) return null;
   const spot = isPlace ? placeOf(a, venues) : null;
   // « J'y suis » : le GPS valide le lieu, ou dit combien il reste
@@ -136,7 +133,7 @@ function DailyCard() {
             {wonToday ? <T size={15} color={C.ink2} style={{ lineHeight: 21 }}>Tu l&apos;as déjà validé. Prends ta photo pour relever le défi avec les autres.</T> : null}
             {isPlace ? (
               <>
-                <T size={14} color={C.ink2} style={{ lineHeight: 19 }}>{dist == null ? "" : dist < 0.1 ? "Juste à côté de toi. " : "À " + onFoot(dist) + ". "}Prouvé par GPS : ces points comptent au classement.</T>
+                <T size={14} color={C.ink2} style={{ lineHeight: 19 }}>{dist == null ? "" : dist < 0.1 ? "Juste à côté de toi. " : "À " + onFoot(dist) + ". "}{auto === "on" ? "Vas-y : il se débloque tout seul quand tu arrives." : "Prouvé par GPS : ces points comptent au classement."}</T>
                 <View style={{ flexDirection: "row", gap: 10 }}>
                   {spot ? <Button kind="dark" label="Itinéraire" icon="navigate" style={{ flex: 1 }} onPress={() => directions(spot)} /> : null}
                   <Button label={locating ? "Je regarde…" : "J'y suis"} icon="pin" color={col} style={{ flex: 1 }} onPress={arrive} disabled={locating} />
@@ -235,6 +232,18 @@ function StreakPill({ n, today }: { n: number; today: boolean }) {
   );
 }
 
+/** Sous « Je suis là », tant que le joueur n'a pas choisi : proposer de tout valider sans bouton. */
+function AutoOffer() {
+  const { S, auto, setAuto } = useGame();
+  if (!autoAvailable || auto !== null || !S.checkins.length) return null;
+  return (
+    <Press onPress={() => askAuto(setAuto)} accessibilityRole="button" hitSlop={8} style={{ flexDirection: "row", gap: 10, alignItems: "center", paddingHorizontal: 4 }}>
+      <Icon name="pin" size={18} color={C.tint} />
+      <T w="semibold" size={14} color={C.tint} style={{ flex: 1 }}>Tout valider sans appuyer, dès que j&apos;arrive</T>
+    </Press>
+  );
+}
+
 /** Sous « Je suis là » : la série à sauver, l'offre du rappel du soir, ou le prochain palier. */
 function StreakLine() {
   const { streak, remind, setReminder, byId } = useGame();
@@ -308,7 +317,7 @@ export default function Home() {
       <DailyCard />
 
       <Button big label={locating ? "Je cherche où tu es…" : "Je suis là"} icon={locating ? undefined : "pin"} onPress={checkinNow} disabled={locating} />
-      {locating ? <ActivityIndicator color={C.tint} /> : <StreakLine />}
+      {locating ? <ActivityIndicator color={C.tint} /> : <><AutoOffer /><StreakLine /></>}
 
       {season.length ? (
         <Press onPress={() => router.navigate({ pathname: "/hauts-faits", params: { cat: "saison", k: String(Date.now()) } })} accessibilityRole="button"

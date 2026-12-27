@@ -6,9 +6,10 @@ import {
 } from "@dehors/core";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, ScrollView, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { AchRow } from "@/components/rows";
 import { Screen } from "@/components/screen";
+import { SkelCollection } from "@/components/skeleton";
 import { Bar, Card, Chip, CollectionMedal, SectionHead, T } from "@/components/ui";
 import { useGame } from "@/lib/game";
 import { C } from "@/lib/theme";
@@ -64,7 +65,7 @@ export default function Collection() {
 
   return (
     <Screen back title={th ? th.title : c![0]}>
-      {!album || (!th && !col) ? <ActivityIndicator color={C.tint} style={{ marginTop: 40 }} /> : (
+      {!album || (!th && !col) ? <SkelCollection /> : (
         <>
           <Card style={{ gap: 12 }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>

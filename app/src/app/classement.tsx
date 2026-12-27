@@ -3,10 +3,11 @@
 // L'en-tête le dit, avec tes points prouvés sur tous tes points (le détail est dans le profil).
 import { RANKS, fmt } from "@dehors/core";
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, FlatList, RefreshControl, View } from "react-native";
+import { FlatList, RefreshControl, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { SkelBoard } from "@/components/skeleton";
 import { Card, RoundButton, T } from "@/components/ui";
-import { loadBoard, rpc, type BoardRow } from "@/lib/api";
+import { keptBoard, loadBoard, rpc, type BoardRow } from "@/lib/api";
 import { useGame } from "@/lib/game";
 import { C } from "@/lib/theme";
 import { router } from "expo-router";
@@ -26,7 +27,8 @@ export default function Classement() {
     if (!r.some((x) => x.pseudo === S.pseudo)) rpc("board_position", { p_points: boardPts }).then(setMine).catch(() => {});
   }).catch(() => setErr(true)), [S.pseudo, boardPts]);
   const load = () => { setBusy(true); fetchBoard().finally(() => setBusy(false)); };
-  useEffect(() => { fetchBoard(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Le dernier classement vu s'affiche tout de suite, puis se met à jour sans bruit
+  useEffect(() => { keptBoard().then((r) => { if (r) setRows((now) => now || r); }); fetchBoard(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
@@ -52,8 +54,8 @@ export default function Classement() {
                 <T w="bold" size={15} color={C.tint}>{mine.pos}e sur {fmt(mine.total)}</T>
               </Card>
             ) : null}
-            {!rows && !err ? <ActivityIndicator color={C.tint} style={{ marginTop: 30 }} /> : null}
-            {err ? <T size={15} color={C.muted}>Classement indisponible. Vérifie ta connexion et tire vers le bas pour réessayer.</T> : null}
+            {!rows && !err ? <SkelBoard /> : null}
+            {err ? <T size={15} color={C.muted}>{rows ? "Pas de réseau : voici le dernier classement vu." : "Classement indisponible."} Vérifie ta connexion et tire vers le bas pour réessayer.</T> : null}
           </View>
         }
         renderItem={({ item: r, index }) => {

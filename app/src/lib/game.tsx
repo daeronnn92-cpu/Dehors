@@ -11,15 +11,16 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useReducer,
 import { AppState } from "react-native";
 import {
   HONOR_PER_DAY, LIST_PACKS, NO_PLUS, STORAGE_KEY, boardPoints, byIdOf, cascade, catalog, dayKey, checkin as coreCheckin, cityAt, cityByName, cityCollection, earnLegend,
-  facts, fresh, hashStr, honorToday, isKey, lastCity, listAdd, listAddText, listRemove, loadState, merge, nearKey, newKey, plusFromMe, pointsBreakdown, publicProfile, rankInfo,
-  seasonPlusOK, serverState, spotAch, spotFrom, spotsNearArgs, spotsSearchArgs, streakNow, themeMedalsWon, totals, unlock, ytEarned, ytNeed, type Achievement, type Ctx,
+  facts, fresh, hashStr, honorToday, isKey, lastCity, listAdd, listAddText, listRemove, loadState, merge, newKey, plusFromMe, pointsBreakdown, publicProfile, rankInfo, replayArrivals,
+  seasonPlusOK, serverState, spotAch, spotFrom, spotsSearchArgs, streakNow, themeMedalsWon, totals, unlock, ytEarned, ytNeed, type Achievement, type Ctx,
   type Facts, type GameEvent, type MedalLevel, type PlusStatus, type PointsBreakdown, type RankInfo, type Spot, type State, type Streak, type Totals, type Venue,
 } from "@dehors/core";
 import { auth, edge, loadVenues, rpc } from "./api";
+import { autoAvailable, clearArrivals, disableAuto, enableAuto, loadAuto, onArrival, takeArrivals, watchAround, type AutoPref } from "./auto";
 import { enableReminder, disableReminder, loadRemindPref, syncReminder, type RemindPref } from "./reminder";
+import { spotsAround, spotsLoad } from "./spots";
 
 const ACCT_KEY = "dehors_acct";
-const SPOTS_KEY = "dehors_spots";
 
 /** La chaîne YouTube reliée au compte, vérifiée par le serveur. best : le record d'abonnés vérifié (un palier atteint reste acquis). */
 export interface YtInfo { title: string; subs: number; best: number; at: string; checked: string | null }
@@ -83,6 +84,10 @@ export interface Game {
   remind: RemindPref;
   /** Active (avec l'autorisation de l'iPhone) ou coupe le rappel du soir. */
   setReminder: (on: boolean) => Promise<boolean>;
+  /** La validation automatique (localisation « Toujours ») : "on", "off", ou null tant qu'elle n'a pas été proposée. */
+  auto: AutoPref;
+  /** Active (avec l'autorisation de l'iPhone) ou coupe la validation automatique. false : refusée par l'iPhone. */
+  setAuto: (on: boolean) => Promise<boolean>;
   locating: boolean;
   toasts: Toast[];
   dropToast: () => void;
@@ -132,29 +137,6 @@ export function useGame(): Game {
   return g;
 }
 
-/* ---------- Incontournables (cache sur le téléphone, 7 jours ; une liste vide, 6 heures) ---------- */
-type SpotCache = Record<string, { at: number; rows: unknown[] }>;
-let spotCache: SpotCache = {};
-const spotMem: Record<string, Spot[]> = {};
-/** Ce qui a été gardé avant cette date est redemandé : le serveur a changé (lieux de mémoire retirés le 5/12/2026 à 10 h 16 UTC, après les 138 villes d'Europe construites dans la nuit). */
-const SPOTS_SINCE = Date.UTC(2026, 11, 5, 10, 30);
-async function spotsLoad(k: string, fn: string, args: Record<string, unknown>): Promise<Spot[]> {
-  const c = spotCache[k], ttl = c && c.rows.length ? 7 * 864e5 : 6 * 36e5, fresh1 = c && c.at > SPOTS_SINCE && Date.now() - c.at < ttl;
-  if (c && !spotMem[k]) spotMem[k] = c.rows.map(spotFrom).filter(Boolean) as Spot[];
-  if (spotMem[k] && fresh1) return spotMem[k];
-  try {
-    const rows = await rpc<unknown[]>(fn, args);
-    if (Array.isArray(rows)) {
-      spotCache[k] = { at: Date.now(), rows };
-      const keep = Object.keys(spotCache).sort((a, b) => spotCache[b].at - spotCache[a].at).slice(0, 30);
-      spotCache = Object.fromEntries(keep.map((x) => [x, spotCache[x]]));
-      AsyncStorage.setItem(SPOTS_KEY, JSON.stringify(spotCache)).catch(() => {});
-      spotMem[k] = rows.map(spotFrom).filter(Boolean) as Spot[];
-    }
-  } catch { /* hors ligne : on garde ce qu'on a */ }
-  return spotMem[k] || [];
-}
-
 export function GameProvider({ children }: { children: ReactNode }) {
   const S = useRef<State>(fresh());
   const acct = useRef<Acct>(noAcct());
@@ -167,6 +149,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [seen, setSeen] = useState<Record<string, Spot>>({});
   const [remind, setRemind] = useState<RemindPref>(null);
+  const [auto, setAutoPref] = useState<AutoPref>(null);
   /** Les incontournables des villes déjà ouvertes (spots_city), pour suivre leurs collections. */
   const cityMem = useRef<Record<string, Spot[]>>({});
   /** La dernière médaille vue de chaque album (« Marseille|parcs »), pour annoncer les nouvelles. */
@@ -181,8 +164,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const saveLocal = useCallback(() => {
-    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(S.current)).catch(() => {});
     AsyncStorage.setItem(ACCT_KEY, JSON.stringify(acct.current)).catch(() => {});
+    return AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(S.current)).catch(() => {});
   }, []);
 
   const push = useCallback((t: Toast | Toast[]) => setToasts((q) => q.concat(t)), []);
@@ -383,6 +366,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   // et c'est lui qui permet de revenir.
   const signOut = useCallback(async (onLeave?: () => void) => {
     if (!(await flush())) return { ok: false, error: "net" };
+    await clearArrivals().catch(() => {});
     onLeave?.();
     await new Promise((r) => setTimeout(r, 500)); // le temps que l'écran se ferme
     if (!(await flush())) return { ok: false, error: "net" };
@@ -422,10 +406,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     (async () => {
       try {
-        const [s, a, sp] = await Promise.all([AsyncStorage.getItem(STORAGE_KEY), AsyncStorage.getItem(ACCT_KEY), AsyncStorage.getItem(SPOTS_KEY)]);
+        const [s, a] = await Promise.all([AsyncStorage.getItem(STORAGE_KEY), AsyncStorage.getItem(ACCT_KEY)]);
         S.current = loadState(s);
         try { const o = JSON.parse(a || "null"); if (o && isKey(o.k)) acct.current = { ...noAcct(), ...o, plus: { ...NO_PLUS, ...(o.plus || {}) } }; } catch { /* compte illisible */ }
-        try { spotCache = JSON.parse(sp || "{}") || {}; } catch { spotCache = {}; }
       } finally {
         setReady(true);
       }
@@ -443,7 +426,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const last = S.current.checkins[S.current.checkins.length - 1];
     if (!ready || !last) return;
-    spotsLoad(nearKey(last.lat, last.lng), "spots_near", spotsNearArgs(last.lat, last.lng)).then((r) => { setNearSpots(r); setNearReady(true); });
+    spotsAround(last.lat, last.lng).then((r) => { setNearSpots(r); setNearReady(true); });
     const slow = setTimeout(() => setNearReady(true), 4000);
     const lc = lastCity(S.current);
     if (lc && !cityMem.current[lc]) spotsLoad("c:" + lc, "spots_city", { p_city: lc }).then((r) => rememberCity(lc, r));
@@ -454,6 +437,27 @@ export function GameProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (ready) syncReminder(S.current, Date.now(), remind);
   }, [ready, version, remind]);
+
+  /* ---------- Validation automatique (localisation « Toujours ») ---------- */
+  // Les arrivées notées pendant que l'app était fermée entrent dans la progression, à l'heure où elles ont eu lieu
+  const playArrivals = useCallback(() => takeArrivals(async (list) => {
+    if (!S.current.pseudo) return;
+    const ctx = makeCtx();
+    commit(replayArrivals(ctx, list));
+    await saveLocal();
+  }).catch(() => {}), [makeCtx, commit, saveLocal]);
+  useEffect(() => {
+    if (!ready || !autoAvailable) return;
+    const look = () => { playArrivals(); loadAuto().then(setAutoPref).catch(() => {}); };
+    look();
+    const off = onArrival(playArrivals);
+    const sub = AppState.addEventListener("change", (st) => { if (st === "active") look(); });
+    return () => { off(); sub.remove(); };
+  }, [ready, playArrivals]);
+  // L'iPhone surveille les lieux les plus proches encore à débloquer : revus à chaque changement
+  useEffect(() => {
+    if (ready && auto === "on") watchAround(S.current);
+  }, [ready, version, auto, nearSpots]);
 
   /* ---------- Actions ---------- */
   // auto : la vérification toute seule (au démarrage, au retour dans l'app, toutes les 10 minutes) :
@@ -483,7 +487,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       let near: Spot[] = [], online = true;
       try {
         const [n, cs] = await Promise.all([
-          spotsLoad(nearKey(c.latitude, c.longitude), "spots_near", spotsNearArgs(c.latitude, c.longitude)),
+          spotsAround(c.latitude, c.longitude),
           here ? spotsLoad("c:" + here[0], "spots_city", { p_city: here[0] }) : Promise.resolve(null),
         ]);
         near = n;
@@ -514,6 +518,14 @@ export function GameProvider({ children }: { children: ReactNode }) {
     const sub = AppState.addEventListener("change", (st) => { if (st === "active") go(); });
     return () => { clearTimeout(t0); clearInterval(iv); sub.remove(); };
   }, [ready]);
+
+  const setAuto = useCallback(async (on: boolean) => {
+    if (!on) { await disableAuto(); setAutoPref("off"); return false; }
+    const ok = await enableAuto();
+    setAutoPref(ok ? "on" : "off");
+    if (ok) { say("C'est parti : tes hauts faits se débloquent tout seuls quand tu arrives."); autoRef.current(true).catch(() => {}); }
+    return ok;
+  }, [say]);
 
   const honor = useCallback((id: string) => {
     const ctx = makeCtx(), L = catalog(ctx), a = L.find((x) => x.id === id);
@@ -617,12 +629,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
       ready, S: S.current, L, byId, F, T, R: rankInfo(T.pts), boardPts: points.proven, points,
       honorLeft: Math.max(0, HONOR_PER_DAY - honorToday(L, S.current, ctx.now, yb)), ctx, venues, plus: acct.current.plus,
       account: { key: acct.current.k, ok: acct.current.ok, email: acct.current.e },
-      nearSpots, nearReady, streak: streakNow(S.current, ctx.now), remind, setReminder, locating, toasts, dropToast: () => setToasts((q) => q.slice(1)), say,
+      nearSpots, nearReady, streak: streakNow(S.current, ctx.now), remind, setReminder, auto, setAuto, locating, toasts, dropToast: () => setToasts((q) => q.slice(1)), say,
       checkinNow, honor, relever, youtube: acct.current.yt, ytAction,
       toggleList, addIdea, addDreams, removeFromList, toggleIdea, removeIdea, addPack, setListName, setProfile, choosePseudo, restore, signOut, linkEmail, spotsCity, spotsSearch, showSpots,
       publicMe: () => publicProfile(S.current, T, byId, acct.current.plus, ctx.now),
     };
-  }, [version, ready, venues, nearSpots, nearReady, seen, locating, toasts, remind]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [version, ready, venues, nearSpots, nearReady, seen, locating, toasts, remind, auto]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>;
 }

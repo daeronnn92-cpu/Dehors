@@ -26,6 +26,7 @@
     },
     "plugins": [
       "./plugins/sans-push",
+      "./plugins/reveil",
       "expo-router",
       [
         "expo-splash-screen",
@@ -38,7 +39,11 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Dehors utilise ta position quand tu appuies sur « Je suis là », pour valider les villes et les lieux où tu te trouves."
+          "locationWhenInUsePermission": "Dehors utilise ta position pour valider les villes et les lieux où tu te trouves. Ta position exacte reste sur ton téléphone.",
+          "locationAlwaysAndWhenInUsePermission": "Avec « Toujours », tes hauts faits se débloquent tout seuls quand tu arrives dans un lieu, même si Dehors est fermée. Ta position exacte reste sur ton téléphone.",
+          "locationAlwaysPermission": "Avec « Toujours », tes hauts faits se débloquent tout seuls quand tu arrives dans un lieu, même si Dehors est fermée. Ta position exacte reste sur ton téléphone.",
+          "locationFullAccuracyPermission": false,
+          "motionUsagePermission": false
         }
       ],
       [
