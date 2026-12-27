@@ -18,6 +18,13 @@ export interface Coords {
   speed?: number | null;
 }
 
+/** Au-delà, une position est trop vague pour un lieu : l'imprécision du GPS n'est rattrapée que jusque-là, en mètres. */
+export const VAGUE_M = 150;
+
+/** Dans une rue, un GPS se trompe facilement de 30 m, même quand il s'annonce précis. L'app compte donc au moins 50 m, pour
+ *  « Je suis là » comme pour l'arrivée automatique (le site, lui, s'en tient à ce que dit le téléphone). */
+export const roomy = (c: Coords): Coords => ({ ...c, accuracy: Math.max(c.accuracy || 0, 50) });
+
 /** Hauteur du soleil (degrés) et part éclairée de la lune (0 à 1), d'après les formules de SunCalc. */
 export function sunMoon(t: number, lat: number, lng: number): { sun: number; moon: number } {
   const R = Math.PI / 180, d = t / 864e5 - 10957.5, e = R * 23.4397, M = R * (357.5291 + 0.98560028 * d),
@@ -76,6 +83,19 @@ export function cityAt(lat: number, lng: number): City | null {
   return best;
 }
 
+/** Débloque les incontournables à portée : leur rayon, plus l'imprécision du GPS. */
+export function unlockSpots(ctx: Ctx, c: Coords, spots: Spot[], L: Achievement[], events: GameEvent[]): void {
+  const S = ctx.state, slack = Math.min(c.accuracy || 0, VAGUE_M);
+  spots.forEach((sp) => {
+    const id = "spot:" + sp.qid;
+    if (!S.unlocked[id] && km(c.latitude, c.longitude, sp.lat, sp.lng) * 1000 <= sp.r + slack) {
+      rememberSpot(S, sp);
+      if (!L.some((x) => x.id === id)) L.push(spotAch(sp));
+      unlock(id, L, ctx, events);
+    }
+  });
+}
+
 export interface CheckinResult {
   /** La ville où l'on se trouve, ou null hors des villes connues. */
   city: City | null;
@@ -101,16 +121,9 @@ export function checkin(ctx: Ctx, c: Coords, opts: { nearSpots?: Spot[] | null; 
   const h = new Date(now).getHours();
   if (best) { unlock("ville:" + best[0], L, ctx, events); unlock("pays:" + best[1], L, ctx, events); }
   else unlock("offmap", L, ctx, events);
-  const slack = Math.min(c.accuracy || 0, 150);
+  const slack = Math.min(c.accuracy || 0, VAGUE_M);
   SITES.forEach((x) => { if (km(c.latitude, c.longitude, x[3], x[4]) * 1000 <= x[5] + slack) unlock("site:" + x[0], L, ctx, events); });
-  (opts.nearSpots || []).forEach((sp) => {
-    const id = "spot:" + sp.qid;
-    if (!S.unlocked[id] && km(c.latitude, c.longitude, sp.lat, sp.lng) * 1000 <= sp.r + slack) {
-      rememberSpot(S, sp);
-      if (!L.some((x) => x.id === id)) L.push(spotAch(sp));
-      unlock(id, L, ctx, events);
-    }
-  });
+  unlockSpots(ctx, c, opts.nearSpots || [], L, events);
   phoneChecks(c, ctx, L, events, opts.online !== false);
   if (h >= 5 && h < 8) unlock("levetot", L, ctx, events);
   if (h >= 22 || h < 2) unlock("noctambule", L, ctx, events);

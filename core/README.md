@@ -14,6 +14,8 @@ C'est un portage fidèle de `dehors-site/index.html` : mêmes identifiants, mêm
 | `src/facts.ts` | Statistiques du joueur, points, rang (`facts`, `totals`, `rankInfo`), et les totaux montrés au joueur, saisons passées comprises (`lifetimeTotals`) |
 | `src/progress.ts` | Déblocage en chaîne (`unlock`, `cascade`, récompenses Dehors+ en attente) |
 | `src/checkin.ts` | « Je suis là » et défis du téléphone (`checkin`, `phoneChecks`, `sunMoon`) |
+| `src/where.ts` | Quand on ne sait pas (bien) où est le joueur : ce qui manque et quoi faire (`missOf`, `vagueMiss`), et quand arrêter de chercher (`goodFix`) |
+| `src/arrive.ts` | Validation automatique : les lieux à surveiller, ce qu'une arrivée débloque (`watchRegions`, `arrivalAt`, `replayArrivals`), et les lieux visités sans réseau (`lateSpots`) |
 | `src/state.ts` | Progression : création, lecture, fusion entre appareils, Ma liste. Dans l'app, le dernier geste gagne sur l'autre téléphone (`listDrop`, `listPutBack`, `listTick`, `listRename`, `setLook`), testé dans `test/phones.test.ts` avec des centaines de parties à plusieurs téléphones |
 | `src/util.ts` | Petits outils : distances, dates, nombres à la française, et des textes que le serveur sait toujours lire (`cutText` coupe sans casser un emoji, `cleanAll` nettoie), testés dans `test/text.test.ts` |
 | `src/universe.ts` | Univers d'une ville ou d'un pays, lieux à découvrir autour de toi, hauts faits faciles autour de toi (`easyAround`, testé dans `test/easy.test.ts`) |
@@ -32,7 +34,7 @@ C'est un portage fidèle de `dehors-site/index.html` : mêmes identifiants, mêm
 | `src/rarity.ts` | Ce que raconte un haut fait gagné : sa rareté (« 12 % des joueurs l'ont », Rare, Très rare, Rarissime), comment il a été validé, quand (`rarity`, `howWon`, `wonWhen`) |
 | `src/search.ts`, `src/regions.ts` | Recherche des hauts faits dans l'app (`achSearch`) : une phrase, une région, un pays ou une catégorie |
 
-Les règles propres à l'app (défi du jour, recherche, collections, série, rêves, photo, détail des points) n'existent pas dans la PWA : elles ont leurs propres tests dans `test/`.
+Les règles propres à l'app (défi du jour, position, validation automatique, recherche, collections, série, rêves, photo, détail des points) n'existent pas dans la PWA : elles ont leurs propres tests dans `test/`.
 
 Rien ici ne lit l'heure, le GPS ou le réseau tout seul : l'app passe l'heure (`now`), la position et les incontournables proches dans un `Ctx`. Les fonctions renvoient des **événements** (haut fait débloqué, récompense en attente) que l'app transforme en notification, son et vibration.
 

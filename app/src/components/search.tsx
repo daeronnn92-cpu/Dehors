@@ -41,15 +41,25 @@ export function Dock({ children, style }: { children: ReactNode; style?: StylePr
   );
 }
 
+/** Le dernier « Chercher » déjà servi : quand l'app se redessine en entier (thème, couleur), le clavier ne doit pas revenir. */
+let woken = "";
+
 /** Le champ de recherche : la loupe, le texte, et la croix (visible pendant la frappe) qui efface et ferme le clavier. */
-export function SearchField({ value, onChangeText, placeholder, label, onFocus, onBlur, style, inline }: {
+export function SearchField({ value, onChangeText, placeholder, label, onFocus, onBlur, style, inline, wake }: {
   value: string; onChangeText: (t: string) => void; placeholder: string; label: string; onFocus?: () => void; onBlur?: () => void; style?: StyleProp<ViewStyle>;
   /** Posé dans la page (en haut d'une liste) plutôt que flottant : fond plus clair, bord jaune pendant la frappe. */
   inline?: boolean;
+  /** Quand il change, le curseur vient dans le champ : on arrive d'un bouton « Chercher ». */
+  wake?: string;
 }) {
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   const [focus, setFocus] = useState(false);
   const close = () => { onChangeText(""); input.current?.blur(); Keyboard.dismiss(); };
+  useEffect(() => {
+    if (!wake || wake === woken) return;
+    const t = setTimeout(() => { woken = wake; input.current?.focus(); }, 250); // le temps que l'onglet s'affiche
+    return () => clearTimeout(t);
+  }, [wake]);
   return (
     <View style={[{ flexDirection: "row", alignItems: "center", gap: 10, paddingRight: 8 }, inline
       ? { height: 50, borderRadius: 16, backgroundColor: C.s2, paddingLeft: 14, borderWidth: 1.5, borderColor: focus ? C.accent : C.line2 }

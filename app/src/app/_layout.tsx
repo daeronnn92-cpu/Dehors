@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import { Alert, AppState, Keyboard, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { Toasts } from "@/components/rows";
+import { WhySheet } from "@/components/why";
 import { GameProvider, useGame } from "@/lib/game";
 import { AppearanceProvider } from "@/lib/appearance";
 import { askToSave } from "@/lib/offer";
@@ -82,6 +83,7 @@ function Root({ scheme }: { scheme: Scheme }) {
       {!S.pseudo || bye ? <Welcome /> : null}
       <LostAccount />
       <SaveOffer />
+      <WhySheet />
       <Toasts />
     </View>
   );

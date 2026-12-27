@@ -9,6 +9,7 @@ import { rpc } from "./api";
 import { onForget } from "./forget";
 import { useGame } from "./game";
 import { dropSouvenir, keepSouvenir, SHOT_FAIL, takePhoto } from "./photo";
+import { noPlace, useAccess } from "./where";
 
 /** Combien de fois on peut demander un autre défi du jour. */
 export const REROLLS = 2;
@@ -72,7 +73,9 @@ export function useDaily(): Daily {
   const k = useKept(day);
   const rec = S.daily && S.daily[day];
   const around = useMemo(() => nearSpots.map((s) => ({ a: byId["spot:" + s.qid] || spotAch(s), lat: s.lat, lng: s.lng })), [byId, nearSpots]);
-  const wantPlace = !rec && !!k && k.n === 0;
+  // Sans la position, on ne pourrait pas prouver qu'on y est : le défi se relève alors en photo (sauf s'il est déjà gagné)
+  const access = useAccess(), won = k?.p ? S.unlocked[k.p] : undefined;
+  const wantPlace = !rec && !!k && k.n === 0 && (!noPlace(access) || (!!won && dayKey(won.at) === day));
   // Un lieu gardé s'affiche tout de suite ; pour en choisir un, on attend les lieux autour de toi
   const known = !!k && !!k.p && !!byId[k.p];
   const place = useMemo(() => (wantPlace && (known || nearReady) ? dailyPlace(S, byId, ctx.now, around, k?.p) : null),
@@ -88,7 +91,7 @@ export function useDaily(): Daily {
   const nextSkip = useCallback(() => { if (k) keep({ ...k, n: Math.min(REROLLS, k.n + 1) }); }, [k]);
   const skip = k ? k.n : 0;
   if (place) return { day, a: place.a, kind: "place", dist: place.d, looking: false, done: !!S.unlocked[place.a.id], wonToday: false, skip, nextSkip };
-  const looking = !rec && (!k || (wantPlace && !nearReady && S.checkins.length > 0));
+  const looking = !rec && (!k || !access || (wantPlace && !nearReady && S.checkins.length > 0));
   // Après un lieu refusé, le premier défi en photo est celui de tout le monde
   const a = rec ? byId[rec.id] || null : dailyPick(L, S, ctx.now, k && k.p ? Math.max(0, skip - 1) : skip);
   const u = a && S.unlocked[a.id];

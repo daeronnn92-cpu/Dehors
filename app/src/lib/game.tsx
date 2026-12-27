@@ -6,22 +6,24 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Crypto from "expo-crypto";
 import * as Haptics from "expo-haptics";
-import * as Location from "expo-location";
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
 import { AppState } from "react-native";
 import {
   HONOR_PER_DAY, LIST_PACKS, NO_PLUS, STORAGE_KEY, boardPoints, byIdOf, cascade, catalog, dayKey, checkin as coreCheckin, cityAt, cityByName, cityCollection, earnLegend,
-  facts, fresh, hashStr, honorToday, isKey, lastCity, lifetimeTotals, listAdd, listAddText, listDrop, listPutBack, listRename, listTick, loadState, merge, newKey, plusFromMe, pointsBreakdown, publicProfile, rankInfo, replayArrivals,
-  seasonPlusOK, serverState, setLook, spotAch, spotFrom, spotsSearchArgs, streakNow, themeMedalsWon, totals, unlock, ytEarned, ytNeed, type Achievement, type Ctx,
-  type Facts, type GameEvent, type GoneItem, type ListItem, type MedalLevel, type PlusStatus, type PointsBreakdown, type RankInfo, type Spot, type State, type Streak, type Totals, type Venue,
+  facts, fresh, hashStr, honorToday, isKey, lastCity, lateSpots, lifetimeTotals, listAdd, listAddText, listDrop, listPutBack, listRename, listTick, loadState, merge, missOf, newKey, plusFromMe, pointsBreakdown, publicProfile, rankInfo, replayArrivals, roomy,
+  seasonPlusOK, serverState, setLook, spotAch, spotFrom, spotsSearchArgs, streakNow, themeMedalsWon, totals, unlock, vagueMiss, ytEarned, ytNeed, type Achievement, type Ctx,
+  type Facts, type GameEvent, type GoneItem, type ListItem, type MedalLevel, type Miss, type PlusStatus, type PointsBreakdown, type RankInfo, type Spot, type State, type Streak, type Totals, type Venue,
 } from "@dehors/core";
-import { edge, loadVenues, rpc, type NetError } from "./api";
+import { edge, loadVenues, noNetwork, rpc, type NetError } from "./api";
+import { inTime } from "./async";
 import { autoAvailable, clearArrivals, disableAuto, enableAuto, loadAuto, onArrival, takeArrivals, watchAround, type AutoPref } from "./auto";
 import { forgetAll } from "./forget";
 import { forgetAsk } from "./offer";
 import { clearSouvenirs } from "./photo";
 import { clearReminders, enableReminder, disableReminder, loadRemindPref, syncReminder, type RemindPref } from "./reminder";
-import { spotsAround, spotsLoad } from "./spots";
+import { spotsAround, spotsHere, spotsLoad } from "./spots";
+import { clearWaiting, keepWaiting, takeWaiting } from "./waiting";
+import { allow, findMe, noPlace, readAccess, useAccess } from "./where";
 
 const ACCT_KEY = "dehors_acct";
 
@@ -117,8 +119,9 @@ export interface Game {
   toasts: Toast[];
   dropToast: () => void;
   say: (text: string, error?: boolean) => void;
-  /** « Je suis là » : lit le GPS et valide tout ce qui est à portée. */
-  checkinNow: () => Promise<void>;
+  /** « Je suis là » : lit la position (après avoir expliqué pourquoi, la première fois) et valide tout ce qui est à portée.
+   *  Renvoie ce qui a manqué et quoi faire, à dire sur place ; null si tout va bien. */
+  checkinNow: () => Promise<Miss | null>;
   /** Valide un haut fait sur l'honneur (appui long), 3 par jour au plus. */
   honor: (id: string) => void;
   /** Relève le défi du jour (photo prise et vérifiée) : valide le haut fait s'il ne l'est pas, note le jour dans S.daily,
@@ -231,6 +234,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const scheduleRef = useRef<() => void>(() => {});
   const commitRef = useRef<() => void>(() => {});
   const resyncRef = useRef<() => void>(() => {});
+  const waitingRef = useRef<() => void>(() => {});
 
   /** Le serveur ne répond pas : l'app réessaie toute seule, dans 10 s puis de moins en moins souvent (une fois par minute au plus).
    *  Sinon, ce qu'on gagne hors ligne resterait sur ce téléphone jusqu'au geste suivant, et l'autre ne le verrait pas. */
@@ -246,10 +250,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
     if (st.retry) clearTimeout(st.retry);
     st.retry = null;
   }, []);
-  /** Tout est enregistré en ligne. */
+  /** Tout est enregistré en ligne. Le réseau est là : les lieux visités sans lui peuvent se débloquer. */
   const settled = useCallback(() => {
     Object.assign(sync.current, { wait: 0, fails: 0, why: null });
     setTrouble(null);
+    waitingRef.current();
   }, []);
   /** Ce téléphone a quelque chose que le serveur n'a pas encore (ou le compte n'est pas encore créé, faute de réseau). */
   const unsaved = useCallback(() => (acct.current.ok ? acct.current.h !== hashStr(JSON.stringify(S.current)) : !!S.current.pseudo), []);
@@ -532,7 +537,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async (onLeave?: () => void) => {
     const no = () => ({ ok: false, error: sync.current.why || "net" as const });
     if (!(await flush())) return no();
-    await clearArrivals().catch(() => {});
+    await Promise.all([clearArrivals(), clearWaiting()]).catch(() => {});
     onLeave?.();
     await new Promise((r) => setTimeout(r, 500)); // le temps que l'écran se ferme
     if (!(await flush())) return no();
@@ -561,7 +566,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     setBye(end);
     setRemind(null);
     setAutoPref(null);
-    await clearArrivals().catch(() => {});
+    await Promise.all([clearArrivals(), clearWaiting()]).catch(() => {});
     await forgetAll().catch(() => {});
     deleting.current = false;
     return { ok: true };
@@ -629,17 +634,33 @@ export function GameProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const last = S.current.checkins[S.current.checkins.length - 1];
     if (!ready || !last) return;
-    spotsAround(last.lat, last.lng).then((r) => { setNearSpots(r); setNearReady(true); });
-    const slow = setTimeout(() => setNearReady(true), 4000);
+    let live = true;
+    const show = (r: Spot[]) => { if (live) { setNearSpots(r); setNearReady(true); } };
+    // Le serveur traîne ou le réseau manque : ce que le téléphone connaît déjà, puis la vraie liste si elle arrive
+    spotsHere(last.lat, last.lng, 4000).then(({ list, sure }) => { show(list); if (!sure) spotsAround(last.lat, last.lng).then((r) => { if (r.length) show(r); }); });
     const lc = lastCity(S.current);
     if (lc && !cityMem.current[lc]) spotsLoad("c:" + lc, "spots_city", { p_city: lc }).then((r) => rememberCity(lc, r));
-    return () => clearTimeout(slow);
+    return () => { live = false; };
   }, [ready, version]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Le rappel du soir suit la série : reprogrammé à chaque changement
   useEffect(() => {
     if (ready) syncReminder(S.current, Date.now(), remind);
   }, [ready, version, remind]);
+
+  /* ---------- Validé sans réseau : les lieux se débloquent quand il revient ---------- */
+  const playWaiting = useCallback(() => takeWaiting(async (w, spots) => {
+    if (!S.current.pseudo) return;
+    commit(lateSpots(makeCtx(), w, spots));
+    await saveLocal();
+  }), [makeCtx, commit, saveLocal]);
+  waitingRef.current = playWaiting;
+  useEffect(() => {
+    if (!ready) return;
+    playWaiting();
+    const sub = AppState.addEventListener("change", (st) => { if (st === "active") playWaiting(); });
+    return () => sub.remove();
+  }, [ready, playWaiting]);
 
   /* ---------- Validation automatique (localisation « Toujours ») ---------- */
   // Les arrivées notées pendant que l'app était fermée entrent dans la progression, à l'heure où elles ont eu lieu
@@ -649,65 +670,57 @@ export function GameProvider({ children }: { children: ReactNode }) {
     commit(replayArrivals(ctx, list));
     await saveLocal();
   }).catch(() => {}), [makeCtx, commit, saveLocal]);
-  useEffect(() => {
-    if (!ready || !autoAvailable) return;
-    const look = () => { playArrivals(); loadAuto().then(setAutoPref).catch(() => {}); };
-    look();
-    const off = onArrival(playArrivals);
-    const sub = AppState.addEventListener("change", (st) => { if (st === "active") look(); });
-    return () => { off(); sub.remove(); };
-  }, [ready, playArrivals]);
   // L'iPhone surveille les lieux les plus proches encore à débloquer : revus à chaque changement
   useEffect(() => {
     if (ready && auto === "on") watchAround(S.current);
   }, [ready, version, auto, nearSpots]);
 
   /* ---------- Actions ---------- */
-  // auto : la vérification toute seule (au démarrage, au retour dans l'app, toutes les 10 minutes) :
-  // jamais de demande d'autorisation, ni de message si rien n'est nouveau ou si la position ne vient pas.
-  const busyLoc = useRef(false), lastAuto = useRef(0);
-  const doCheckin = useCallback(async (auto: boolean) => {
-    if (busyLoc.current) return;
-    if (auto) {
-      if (!S.current.pseudo || Date.now() - lastAuto.current < 5 * 60000) return;
-      const p = await Location.getForegroundPermissionsAsync().catch(() => null);
-      if (!p || p.status !== "granted") return;
-      lastAuto.current = Date.now();
+  // La vérification en cours. loud : quelqu'un a appuyé sur « Je suis là » et attend une réponse. Sinon, elle est toute seule (au
+  // démarrage, au retour dans l'app, toutes les 10 minutes) : jamais de demande, ni de message si rien n'est nouveau.
+  const run = useRef<{ loud: boolean; p: Promise<Miss | null> } | null>(null), lastAuto = useRef(0);
+  const doCheckin = useCallback((auto: boolean): Promise<Miss | null> => {
+    const cur = run.current;
+    if (cur) {
+      // Une vérification silencieuse tourne déjà : l'appui la rejoint, au lieu de tomber dans le vide
+      if (!auto && !cur.loud) { cur.loud = true; setLocating(true); }
+      return cur.p;
     }
-    busyLoc.current = true;
-    const who = S.current;
-    if (!auto) setLocating(true);
-    try {
-      if (!auto) {
-        const perm = await Location.requestForegroundPermissionsAsync();
-        if (perm.status !== "granted") { say("Autorise la localisation dans les réglages pour valider tes découvertes.", true); return; }
-      }
-      const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
-      const c = pos.coords;
-      if (!auto) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    if (auto && (!S.current.pseudo || Date.now() - lastAuto.current < 5 * 60000)) return Promise.resolve(null);
+    const r = { loud: !auto, p: Promise.resolve<Miss | null>(null) }, who = S.current;
+    const go = async (): Promise<Miss | null> => {
+      if (!r.loud && ["ask", "denied", "off"].includes(await readAccess()) && !r.loud) return null;
+      const why = await allow();
+      if (why) return missOf(why);
+      if (auto) lastAuto.current = Date.now();
+      if (r.loud) setLocating(true);
+      const c = await findMe();
+      if (!c) return missOf("none");
+      if (r.loud) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
       // La ville où tu es : sa collection est notée avant la validation, pour annoncer les médailles gagnées
       const here = cityAt(c.latitude, c.longitude);
-      let near: Spot[] = [], online = true;
-      try {
-        const [n, cs] = await Promise.all([
-          spotsAround(c.latitude, c.longitude),
-          here ? spotsLoad("c:" + here[0], "spots_city", { p_city: here[0] }) : Promise.resolve(null),
-        ]);
-        near = n;
-        if (here && cs) rememberCity(here[0], cs);
-      } catch { online = false; }
-      if (S.current !== who) return; // déconnecté pendant la recherche de position
-      const ctx = makeCtx();
-      const res = coreCheckin(ctx, c, { nearSpots: near, online });
-      setNearSpots(near);
+      const [{ list, sure }, cs, blank, access] = await Promise.all([
+        spotsHere(c.latitude, c.longitude),
+        here ? inTime(spotsLoad("c:" + here[0], "spots_city", { p_city: here[0] }), 5000) : null,
+        S.current.unlocked["tel:zoneblanche"] ? false : noNetwork(),
+        readAccess(),
+      ]);
+      if (S.current !== who) return null; // déconnecté pendant la recherche de position
+      if (here && cs) rememberCity(here[0], cs);
+      const ctx = makeCtx(), wide = roomy(c), coarse = noPlace(access);
+      const res = coreCheckin(ctx, wide, { nearSpots: list, online: !blank });
+      setNearSpots(list);
+      setNearReady(true);
+      if (!sure && !coarse) await keepWaiting(ctx.now, wide);
+      const won = res.events.some((e) => /^(site|spot):/.test(e.a.id));
+      const miss = vagueMiss(S.current, c, list, res.events, coarse) || (sure || won ? null : missOf("offline"));
       commit(res.events);
-      if (res.nothingNew && !auto) say(res.city ? "Tu es à " + res.city[0] + ", déjà dans ta collection. Va voir plus loin !" : "Position enregistrée. Aucune ville connue ici, mais l'aventure continue.");
-    } catch {
-      if (!auto) say("Position introuvable. Réessaie dehors, loin des murs épais.", true);
-    } finally {
-      busyLoc.current = false;
-      if (!auto) setLocating(false);
-    }
+      if (res.nothingNew && r.loud && !miss) say(res.city ? "Tu es à " + res.city[0] + ", déjà dans ta collection. Va voir plus loin !" : "Position enregistrée. Aucune ville connue ici, mais l'aventure continue.");
+      return miss;
+    };
+    run.current = r;
+    r.p = go().catch(() => missOf("none")).finally(() => { run.current = null; setLocating(false); });
+    return r.p;
   }, [makeCtx, commit, rememberCity, say]);
   const checkinNow = useCallback(() => doCheckin(false), [doCheckin]);
 
@@ -721,14 +734,45 @@ export function GameProvider({ children }: { children: ReactNode }) {
     const sub = AppState.addEventListener("change", (st) => { if (st === "active") go(); });
     return () => { clearTimeout(t0); clearInterval(iv); sub.remove(); };
   }, [ready]);
+  // La position vient d'être autorisée, depuis la carte ou dans les Réglages : on valide où l'on est, sans attendre
+  const access = useAccess(), had = useRef(access);
+  useEffect(() => {
+    const was = had.current;
+    had.current = access;
+    if (!ready || !was || was === access || (access !== "ok" && (access !== "coarse" || was === "ok"))) return;
+    lastAuto.current = 0;
+    autoRef.current(true).catch(() => {});
+  }, [ready, access]);
 
+  // turning : la fenêtre « Toujours » est peut-être ouverte. seen : ce que l'iPhone permettait la dernière fois qu'on a regardé
+  const autoIs = useRef<{ turning: boolean; seen?: AutoPref }>({ turning: false });
   const setAuto = useCallback(async (on: boolean) => {
     if (!on) { await disableAuto(); setAutoPref("off"); return false; }
-    const ok = await enableAuto();
+    autoIs.current.turning = true;
+    const ok = await enableAuto().finally(() => { autoIs.current.turning = false; });
+    autoIs.current.seen = ok ? "on" : "off";
     setAutoPref(ok ? "on" : "off");
     if (ok) { say("C'est parti : tes hauts faits se débloquent tout seuls quand tu arrives."); autoRef.current(true).catch(() => {}); }
     return ok;
   }, [say]);
+  // Au démarrage et au retour dans l'app : les arrivées de l'app fermée, et ce que les Réglages permettent maintenant
+  useEffect(() => {
+    if (!ready || !autoAvailable) return;
+    const look = async () => {
+      playArrivals();
+      const a = await loadAuto(), is = autoIs.current, was = is.seen;
+      if (is.turning) return; // setAuto s'en occupe
+      is.seen = a;
+      // « Toujours » vient d'être choisi dans les Réglages : on confirme, et on demande pour les notifications, comme avec l'interrupteur
+      if (a === "on" && was !== undefined && was !== "on") await setAuto(true);
+      else setAutoPref(a);
+    };
+    const go = () => { look().catch(() => {}); };
+    go();
+    const off = onArrival(playArrivals);
+    const sub = AppState.addEventListener("change", (st) => { if (st === "active") go(); });
+    return () => { off(); sub.remove(); };
+  }, [ready, playArrivals, setAuto]);
 
   const honor = useCallback((id: string) => {
     const ctx = makeCtx(), L = catalog(ctx), a = L.find((x) => x.id === id);

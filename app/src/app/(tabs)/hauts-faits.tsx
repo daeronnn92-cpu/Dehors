@@ -37,7 +37,7 @@ export default function HautsFaits() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const kb = useKeyboard();
-  const params = useLocalSearchParams<{ cat?: string; k?: string }>();
+  const params = useLocalSearchParams<{ cat?: string; k?: string; find?: string }>();
   const [cat, setCat] = useState<string | null>(params.cat || null);
   const [q, setQ] = useState("");
   const [filt, setFilt] = useState<Filt>("tous");
@@ -47,6 +47,9 @@ export default function HautsFaits() {
   const pkey = (params.cat || "") + "|" + (params.k || "");
   const [lastKey, setLastKey] = useState(pkey);
   if (pkey !== lastKey) { setLastKey(pkey); if (params.cat) { setCat(params.cat); setQ(""); setFilt("tous"); } }
+  // Ouvert depuis « Chercher ma ville » : la grille et sa recherche, prête à taper (find : un horodatage)
+  const [lastFind, setLastFind] = useState("");
+  if (params.find && params.find !== lastFind) { setLastFind(params.find); setCat(null); setQ(""); }
 
   const si = seasonInfo(ctx.now);
   // Ce qu'on montre : la saison en cours (et ce qu'on a gagné des autres), pas les archives
@@ -136,7 +139,7 @@ export default function HautsFaits() {
             : fmt(tot.got) + " sur " + fmt(tot.total) + " débloqués"}
         </T>
       </View>
-      <SearchField inline value={q} onChangeText={onQ} placeholder="Courir, musée, Lyon…" label="Chercher un haut fait" />
+      <SearchField inline value={q} onChangeText={onQ} placeholder="Courir, musée, Lyon…" label="Chercher un haut fait" wake={lastFind} />
     </View>
   );
 

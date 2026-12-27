@@ -30,6 +30,12 @@ async function sb<T = unknown>(path: string, body?: unknown, token?: string): Pr
   }
 }
 
+/** Vraiment aucun réseau (le défi « Zone blanche ») ? Dès que le serveur répond, même mal ou trop lentement, il y en a. */
+export async function noNetwork(): Promise<boolean> {
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 4000);
+  try { await fetch(SUPA_URL + "/auth/v1/health", { headers: { apikey: SUPA_KEY }, signal: ctl.signal }); return false; } catch { return !ctl.signal.aborted; } finally { clearTimeout(tm); }
+}
+
 export const rpc = <T = any>(fn: string, args: Record<string, unknown> = {}, token?: string) => sb<T>("rpc/" + fn, args, token);
 
 /** Supabase Auth (e-mail avec un code à 6 chiffres) : sert seulement à relier le compte, puis la session est refermée. */

@@ -1,8 +1,9 @@
 // Les incontournables venus du serveur, gardés sur le téléphone (7 jours ; une liste vide, 6 heures).
 // À part de game.tsx : la validation automatique s'en sert aussi quand l'app est fermée, sans écran.
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { nearKey, spotFrom, spotsNearArgs, type Spot } from "@dehors/core";
+import { km, nearKey, spotFrom, spotsNearArgs, type Spot } from "@dehors/core";
 import { rpc } from "./api";
+import { inTime } from "./async";
 import { onForget } from "./forget";
 
 const SPOTS_KEY = "dehors_spots";
@@ -23,7 +24,7 @@ function cacheReady(): Promise<void> {
 export async function spotsLoad(k: string, fn: string, args: Record<string, unknown>): Promise<Spot[]> {
   await cacheReady();
   const c = spotCache[k], ttl = c && c.rows.length ? 7 * 864e5 : 6 * 36e5, fresh1 = c && c.at > SPOTS_SINCE && Date.now() - c.at < ttl;
-  if (c && !spotMem[k]) spotMem[k] = c.rows.map(spotFrom).filter(Boolean) as Spot[];
+  if (c) kept(k);
   if (spotMem[k] && fresh1) return spotMem[k];
   const update = fetchSpots(k, fn, args);
   // Une liste un peu ancienne s'affiche tout de suite, et se met à jour pour la prochaine fois. Pas celles d'avant
@@ -32,6 +33,9 @@ export async function spotsLoad(k: string, fn: string, args: Record<string, unkn
   await update;
   return spotMem[k] || [];
 }
+
+/** Une liste gardée sur le téléphone, lue une seule fois. */
+const kept = (k: string): Spot[] => (spotMem[k] = spotMem[k] || (spotCache[k].rows.map(spotFrom).filter(Boolean) as Spot[]));
 
 const asking: Record<string, Promise<void> | undefined> = {};
 /** Demande une liste au serveur (une seule fois si plusieurs écrans la veulent en même temps). */
@@ -53,3 +57,17 @@ async function askSpots(k: string, fn: string, args: Record<string, unknown>): P
 
 /** Les incontournables autour d'une position (arrondie à 1 km environ avant l'envoi). */
 export const spotsAround = (lat: number, lng: number) => spotsLoad(nearKey(lat, lng), "spots_near", spotsNearArgs(lat, lng));
+
+/**
+ * Les incontournables d'ici, sans faire attendre : si le serveur ne répond pas à temps, ceux que le téléphone connaît déjà
+ * tout près, toutes listes confondues (à l'hôtel ce matin, avec du Wi-Fi). sure : c'est bien la liste de ce coin.
+ */
+export async function spotsHere(lat: number, lng: number, ms = 5000): Promise<{ list: Spot[]; sure: boolean }> {
+  const r = await inTime(spotsAround(lat, lng), ms), c = spotCache[nearKey(lat, lng)];
+  if (r && c && c.at > SPOTS_SINCE) return { list: r, sure: true };
+  const near: Record<string, Spot> = {};
+  Object.keys(spotCache).forEach((k) => {
+    if (spotCache[k].at > SPOTS_SINCE) kept(k).forEach((s) => { if (km(lat, lng, s.lat, s.lng) <= 7) near[s.qid] = s; });
+  });
+  return { list: Object.values(near), sure: false };
+}

@@ -5,10 +5,10 @@ import {
   type ThemeAlbum,
 } from "@dehors/core";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ScrollView, Switch, View } from "react-native";
 import { openCollection, openFiche, openTheme } from "@/components/rows";
-import { Screen } from "@/components/screen";
+import { Screen, useKeptScroll } from "@/components/screen";
 import { Bar, Card, Chip, CollectionMedal, Icon, Medal, Press, SectionHead, SetIcon, SetRow, T } from "@/components/ui";
 import { askAuto } from "@/lib/ask";
 import { autoAvailable } from "@/lib/auto";
@@ -16,7 +16,9 @@ import { subsLabel, useGame } from "@/lib/game";
 import { useSouvenirs } from "@/lib/photo";
 import { reminderAvailable } from "@/lib/reminder";
 import { useAppearance, type Mode } from "@/lib/appearance";
+import { store } from "@/lib/store";
 import { C } from "@/lib/theme";
+import { useAccess } from "@/lib/where";
 
 /** Une ville visitée : sa médaille (ou la couronne de sa Légende) et où en est sa collection. */
 function CityLine({ city, last }: { city: string; last?: boolean }) {
@@ -118,9 +120,25 @@ function Appearance() {
   );
 }
 
+/** « Modifier » est ouvert. Gardé hors de l'écran : choisir une couleur redessine toute l'app, et le panneau doit rester ouvert
+ *  pour en essayer une autre. */
+const editing = store(false);
+
+/** Une rangée de choix (avatars, couleurs), qui garde sa place elle aussi. */
+function Choices({ name, children }: { name: string; children: ReactNode }) {
+  const [start, moved] = useKeptScroll(name);
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentOffset={{ x: start, y: 0 }} onScroll={(e) => moved(e.nativeEvent.contentOffset.x)}
+      scrollEventThrottle={32} contentContainerStyle={{ gap: 8 }}>
+      {children}
+    </ScrollView>
+  );
+}
+
 export default function Profil() {
-  const { S, T: tot, R, F, byId, plus, ctx, publicMe, setProfile, remind, setReminder, auto, setAuto, boardPts, points, youtube, account } = useGame();
-  const [edit, setEdit] = useState(false);
+  const { S, T: tot, R, F, byId, plus, ctx, publicMe, setProfile, remind, setReminder, auto, setAuto, say, boardPts, points, youtube, account } = useGame();
+  const access = useAccess();
+  const edit = editing.useValue();
   const [allCities, setAllCities] = useState(false);
   const me = publicMe();
   // La vitrine choisie, sinon les derniers hauts faits débloqués
@@ -138,7 +156,7 @@ export default function Profil() {
   const souvenirs = Object.keys(useSouvenirs()).length;
 
   return (
-    <Screen title="Profil" right={<Press onPress={() => setEdit(!edit)} hitSlop={14} accessibilityRole="button"><T w="semibold" size={15} color={C.tint}>{edit ? "Terminé" : "Modifier"}</T></Press>}>
+    <Screen title="Profil" keep="profil" right={<Press onPress={() => editing.set(!edit)} hitSlop={14} accessibilityRole="button"><T w="semibold" size={15} color={C.tint}>{edit ? "Terminé" : "Modifier"}</T></Press>}>
       <View style={{ alignItems: "center", gap: 8, paddingVertical: 6 }}>
         <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: me.color, alignItems: "center", justifyContent: "center" }}>
           <T size={50}>{me.avatar}</T>
@@ -150,21 +168,21 @@ export default function Profil() {
       {edit ? (
         <Card style={{ gap: 14 }}>
           <T w="semibold" size={14} color={C.muted}>Avatar</T>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+          <Choices name="avatars">
             {AVATARS.map((a) => (
-              <Press key={a} onPress={() => setProfile({ avatar: a })} accessibilityLabel={"Avatar " + a}
+              <Press key={a} onPress={() => setProfile({ avatar: a })} accessibilityRole="button" accessibilityLabel={"Avatar " + a} accessibilityState={{ selected: me.avatar === a }}
                 style={{ width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: me.avatar === a ? C.ink : C.s2 }}>
                 <T size={26}>{a}</T>
               </Press>
             ))}
-          </ScrollView>
+          </Choices>
           <T w="semibold" size={14} color={C.muted}>Couleur</T>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
+          <Choices name="couleurs">
             {COLORS.map(([n, c]) => (
-              <Press key={c} onPress={() => setProfile({ color: c })} accessibilityLabel={"Couleur " + n}
-                style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: c, borderWidth: 3, borderColor: me.color === c ? C.ink : "transparent" }} />
+              <Press key={c} onPress={() => setProfile({ color: c })} accessibilityRole="button" accessibilityLabel={"Couleur " + n} accessibilityState={{ selected: me.color === c }}
+                style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: c, borderWidth: 3, borderColor: me.color === c ? C.ink : "transparent" }} />
             ))}
-          </ScrollView>
+          </Choices>
           {titles.length ? (
             <>
               <T w="semibold" size={14} color={C.muted}>Titre</T>
@@ -233,9 +251,9 @@ export default function Profil() {
             <SetIcon name="pin" />
             <View style={{ flex: 1 }}>
               <T w="semibold" size={16}>Validation automatique</T>
-              <T size={13} color={C.muted}>Tes hauts faits se débloquent quand tu arrives, même app fermée</T>
+              <T size={13} color={C.muted}>{auto === "on" && access === "coarse" ? "Il manque « Position exacte » : active-la dans les Réglages" : "Tes hauts faits se débloquent quand tu arrives, même app fermée"}</T>
             </View>
-            <Switch value={auto === "on"} onValueChange={(v) => { if (v) askAuto(setAuto); else setAuto(false); }} accessibilityLabel="Validation automatique"
+            <Switch value={auto === "on"} onValueChange={(v) => { if (v) askAuto(setAuto, say); else setAuto(false); }} accessibilityLabel="Validation automatique"
               trackColor={{ true: C.accent, false: C.s3 }} thumbColor="#FFFFFF" ios_backgroundColor={C.s3} />
           </View>
         ) : null}

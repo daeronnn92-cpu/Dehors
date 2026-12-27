@@ -7,13 +7,15 @@
 //
 // Ce fichier est chargé par index.js, avant tout écran : la tâche doit exister dès que l'iPhone réveille l'app.
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { arrivalAt, arrivalNote, loadState, replayArrivals, STORAGE_KEY, WATCH_ZONE, watchRegions, type Arrival, type Coords, type State } from "@dehors/core";
+import { arrivalAt, arrivalNote, loadState, replayArrivals, roomy, STORAGE_KEY, WATCH_ZONE, watchRegions, type Arrival, type Coords, type State } from "@dehors/core";
 import Constants, { ExecutionEnvironment } from "expo-constants";
 import * as Location from "expo-location";
 import * as Notifications from "expo-notifications";
 import * as TaskManager from "expo-task-manager";
 import { AppState, Platform } from "react-native";
-import { spotsAround } from "./spots";
+import { inTime, turns } from "./async";
+import { spotsAround, spotsHere } from "./spots";
+import { keepWaiting } from "./waiting";
 
 const TASK = "dehors-arrivee";
 const PREF_KEY = "dehors_auto";
@@ -26,21 +28,45 @@ export type AutoPref = "on" | "off" | null;
 export const autoAvailable = Platform.OS === "ios" && Constants.executionEnvironment !== ExecutionEnvironment.StoreClient;
 
 const always = async () => (await Location.getBackgroundPermissionsAsync().catch(() => null))?.status === "granted";
+/** Rien n'est décidé : jamais demandé, ou « Autoriser une fois » d'une autre fois. L'iPhone reposera toutes ses questions. */
+const undecided = async () => (await Location.getForegroundPermissionsAsync().catch(() => null))?.status === "undetermined";
+const pref = () => AsyncStorage.getItem(PREF_KEY).catch(() => null);
 
 /** Le choix du joueur, et l'autorisation du moment : elle peut changer à tout instant dans les Réglages. */
 export async function loadAuto(): Promise<AutoPref> {
   if (!autoAvailable) return null;
-  const v = await AsyncStorage.getItem(PREF_KEY).catch(() => null);
+  const v = await pref();
   if (v === "off") return "off";
-  return (await always()) ? "on" : v === "on" ? "off" : null;
+  if (await always()) return "on";
+  return v === "on" && !(await undecided()) ? "off" : null;
 }
+
+/** L'iPhone a déjà posé la question, ou a déjà dit oui : sa fenêtre « Toujours » ne revient pas. */
+export const autoAsked = async (): Promise<boolean> => (await always()) || ((await pref()) != null && !(await undecided()));
+
+/** Résolu quand la fenêtre « Toujours » se referme. L'iPhone n'annonce pas toujours qu'elle s'ouvre (vu avec iOS 27), et
+ *  expo-location répond alors « non » au bout de 1,5 s, pendant que le joueur lit encore : seul le retour à l'état « active »
+ *  dit qu'il a choisi. */
+let closed: Promise<boolean> = Promise.resolve(true);
+const nextActive = () => new Promise<boolean>((r) => {
+  const sub = AppState.addEventListener("change", (s) => { if (s === "active") { sub.remove(); r(true); } });
+});
+/** Après enableAuto : attend que le joueur ait choisi, une minute au plus. Faux si aucune fenêtre ne s'est refermée (après
+ *  « Autoriser une fois », l'iPhone n'ouvre pas la seconde). */
+export const autoChosen = async (): Promise<boolean> => !!(await inTime(closed, 60000));
 
 /** Demande « Toujours » à l'iPhone. Renvoie false si c'est refusé ; accordé plus tard dans les Réglages, ça s'active seul. */
 export async function enableAuto(): Promise<boolean> {
   await AsyncStorage.setItem(PREF_KEY, "on").catch(() => {});
+  closed = Promise.resolve(true);
+  const two = await undecided();
   const p = await Location.requestForegroundPermissionsAsync();
   if (p.status !== "granted") return false;
-  if (!(await always())) await Location.requestBackgroundPermissionsAsync().catch(() => null);
+  if (!(await always())) {
+    if (two) await new Promise((r) => setTimeout(r, 600)); // la première fenêtre finit de se refermer
+    closed = nextActive();
+    await Location.requestBackgroundPermissionsAsync().catch(() => null);
+  }
   if (!(await always())) return false;
   const n = await Notifications.getPermissionsAsync().catch(() => null);
   if (n && n.status !== "granted" && n.canAskAgain) await Notifications.requestPermissionsAsync().catch(() => null);
@@ -58,12 +84,7 @@ export async function disableAuto(): Promise<void> {
 }
 
 /* ---------- Une chose à la fois : arrivées, file et surveillance se suivent ---------- */
-let last: Promise<unknown> = Promise.resolve();
-function inTurn<T>(f: () => Promise<T>): Promise<T> {
-  const p = last.then(f, f);
-  last = p.catch(() => {});
-  return p;
-}
+const inTurn = turns();
 
 /* ---------- La file des arrivées ---------- */
 async function readQueue(): Promise<Arrival[]> {
@@ -135,7 +156,10 @@ async function onRegion({ eventType, region }: Event): Promise<void> {
   const c = (await whereAmI()) || (enter && !region.identifier?.startsWith("ville:") ? { latitude: region.latitude, longitude: region.longitude, accuracy: 100 } : null);
   if (!c) return;
   await AsyncStorage.setItem(POS_KEY, JSON.stringify({ lat: c.latitude, lng: c.longitude, at: now })).catch(() => {});
-  const r = arrivalAt(S, pending, c, await spotsAround(c.latitude, c.longitude), now);
+  // L'iPhone ne laisse qu'une dizaine de secondes : sans réponse du serveur, les lieux surveillés sont déjà sur le téléphone
+  const { list, sure } = await spotsHere(c.latitude, c.longitude, 3000);
+  if (!sure) await keepWaiting(now, roomy(c));
+  const r = arrivalAt(S, pending, c, list, now);
   if (r) {
     await AsyncStorage.setItem(QUEUE_KEY, JSON.stringify(pending.concat(r.arrival).slice(-50)));
     if (AppState.currentState !== "active")

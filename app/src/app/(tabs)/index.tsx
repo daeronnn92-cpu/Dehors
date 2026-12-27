@@ -2,18 +2,19 @@
 // par GPS ; sinon un défi en photo, le même pour tout le monde et compté à plusieurs) avec « Je suis là » juste dessous,
 // tes derniers hauts faits (un toucher dit quand, comment et combien de joueurs l'ont) et la saison. Plus bas : les hauts faits faciles autour de toi, et de quoi
 // inviter un ami.
-import { colOf, daysLeft, easyAround, fmt, fmtDist, iconKey, km, nearby, placeOf, seasonInfo, spotAch, streakGoal, SEASON_SVG } from "@dehors/core";
+import { colOf, daysLeft, easyAround, fmt, fmtDist, iconKey, km, nearby, placeOf, seasonInfo, spotAch, streakGoal, SEASON_SVG, type Miss } from "@dehors/core";
 import { router } from "expo-router";
-import { useMemo, useState } from "react";
-import { Animated, Image, ScrollView, View } from "react-native";
+import * as Haptics from "expo-haptics";
+import { useEffect, useMemo, useRef, useState, type ComponentRef } from "react";
+import { AccessibilityInfo, Animated, Image, ScrollView, View } from "react-native";
 import { AchRow, openFiche } from "@/components/rows";
-import { Screen } from "@/components/screen";
+import { Screen, useReveal } from "@/components/screen";
 import { AchSheet } from "@/components/sheet";
 import { Bar, Burst, Button, Card, Glyph, Icon, Press, SectionHead, T, useLarge } from "@/components/ui";
 import { countLine, REROLLS, useDaily, useDailyCount, useRelever } from "@/lib/daily";
 import { SkelDaily } from "@/components/skeleton";
 import { useGame } from "@/lib/game";
-import { askAuto } from "@/lib/ask";
+import { askAuto, openSettings } from "@/lib/ask";
 import { autoAvailable } from "@/lib/auto";
 import { directions } from "@/lib/nav";
 import { souvenirUri, useSouvenirs } from "@/lib/photo";
@@ -22,6 +23,8 @@ import { reminderAvailable } from "@/lib/reminder";
 import { SITE as LINK, shareText } from "@/lib/share";
 import { still } from "@/lib/motion";
 import { C } from "@/lib/theme";
+import { useWaiting } from "@/lib/waiting";
+import { noPlace, useAccess } from "@/lib/where";
 
 /** Le texte secondaire posé sur une couleur. */
 const INK2 = "rgba(10,10,10,0.8)";
@@ -41,6 +44,41 @@ function Faces({ who }: { who: { avatar: string; color: string }[] }) {
   );
 }
 
+/** « Je suis là », le seul bouton pour valider où l'on est. Dessous : sa réponse (ce qui a manqué et quoi faire, ou combien il
+ *  reste jusqu'au défi du jour, why : "far"), sinon la série et une proposition au plus. */
+type Reply = Omit<Miss, "why"> & { why: Miss["why"] | "far" };
+function Here({ onPress, reply }: { onPress: () => void; reply: Reply | null }) {
+  const { locating } = useGame();
+  const access = useAccess(), waiting = useWaiting(), reveal = useReveal(), box = useRef<ComponentRef<typeof View>>(null);
+  // Dehors, sans réseau, un GPS met parfois une demi-minute : on dit que ça avance
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!locating) return;
+    const t = setTimeout(() => setSlow(true), 6000);
+    return () => { clearTimeout(t); setSlow(false); };
+  }, [locating]);
+  // Réglé entre-temps (dans les Réglages, ou parce que le réseau est revenu) : le message n'a plus lieu d'être
+  const why = reply?.why;
+  const fixed = (why === "refused" && access !== "denied") || (why === "offline" && !waiting) || ((why === "denied" || why === "off" || why === "coarse") && access !== why);
+  const shown = locating || fixed ? null : reply;
+  useEffect(() => { if (shown) reveal(box.current); }, [shown, reveal]);
+  return (
+    <View style={{ gap: 10 }}>
+      <Button big label={!locating ? "Je suis là" : slow ? "Ça capte mal, encore un peu…" : "Je cherche où tu es…"} icon="pin" onPress={onPress} busy={locating} />
+      {shown ? (
+        <View ref={box}>
+          <T size={15} color={C.ink2} style={{ lineHeight: 22 }}>{shown.text}</T>
+          {shown.settings ? (
+            <Press onPress={openSettings} accessibilityRole="button" style={{ minHeight: 44, justifyContent: "center", alignSelf: "flex-start" }}>
+              <T w="semibold" size={15} color={C.tint}>Ouvrir les Réglages</T>
+            </Press>
+          ) : null}
+        </View>
+      ) : <><AutoOffer /><StreakLine /></>}
+    </View>
+  );
+}
+
 /**
  * Le défi du jour et, juste dessous, « Je suis là » : le seul bouton pour valider où l'on est. Un lieu facile tout près de toi : tu y vas, le GPS le prouve. S'il n'y en a pas (ou
  * après « un autre »), un haut fait simple, faisable aujourd'hui, le même pour tout le monde. On le relève en photo
@@ -48,13 +86,13 @@ function Faces({ who }: { who: { avatar: string; color: string }[] }) {
  * fait ; une fois relevé, c'est un haut fait gagné, avec ses points. Le serveur compte combien l'ont relevé.
  */
 function DailyBlock() {
-  const { latest, auto, honorLeft, checkinNow, locating, venues } = useGame();
+  const { latest, auto, honorLeft, checkinNow, venues } = useGame();
   const large = useLarge();
   const { day, a, kind, dist, looking, done, wonToday, skip, nextSkip } = useDaily();
   const isPlace = kind === "place";
   const souvenirs = useSouvenirs();
   const [count, bump] = useDailyCount(day, isPlace || looking ? undefined : a?.id);
-  const [miss, setMiss] = useState("");
+  const [reply, setReply] = useState<Reply | null>(null);
   const [burst, setBurst] = useState(0);
   const [pop] = useState(() => new Animated.Value(1));
   const party = () => {
@@ -67,26 +105,28 @@ function DailyBlock() {
   };
   const { go, step, fail } = useRelever(day, (n) => { if (typeof n === "number") bump(n); party(); });
   const spot = a && isPlace ? placeOf(a, venues) : null;
+  const answer = (r: Reply) => { setReply(r); AccessibilityInfo.announceForAccessibility(r.text); };
   // « Je suis là » : valide la ville et les lieux ; si le défi du jour est un lieu, dit aussi combien il reste
   const arrive = async () => {
-    setMiss("");
+    setReply(null);
     const open = !!a && isPlace && !latest().unlocked[a.id];
     const before = latest().checkins.at(-1)?.at;
-    await checkinNow();
+    const miss = await checkinNow();
+    if (miss) {
+      answer(miss);
+      if (miss.why !== "refused" && miss.why !== "offline") Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
+    }
     if (!a || !open) return;
     const now = latest(), last = now.checkins.at(-1);
     if (now.unlocked[a.id]) party();
     else if (last && last.at !== before && spot) {
       const d = km(last.lat, last.lng, spot.lat, spot.lng);
-      setMiss(d < 0.3 ? "Tu y es presque ! Approche-toi encore un peu, puis réessaie." : "Encore " + fmtDist(d) + " jusqu'à ton défi du jour.");
+      // Avec une position trop vague, la distance ne voudrait rien dire ; sans réseau, on n'en parle que tout près
+      if (!miss || (miss.why === "offline" && d < 0.3))
+        answer({ why: "far", settings: false, text: d < 0.3 ? "Tu y es presque ! Approche-toi encore un peu, puis réessaie." : "Encore " + fmtDist(d) + " jusqu'à ton défi du jour." });
     }
   };
-  const here = (
-    <>
-      <Button big label={locating ? "Je cherche où tu es…" : "Je suis là"} icon="pin" onPress={arrive} busy={locating} />
-      {miss && !done ? <T size={14} color={C.ink2} style={{ lineHeight: 20, paddingHorizontal: 4 }} accessibilityLiveRegion="polite">{miss}</T> : null}
-    </>
-  );
+  const here = <Here onPress={arrive} reply={reply && !(reply.why === "far" && done) ? reply : null} />;
   if (looking) return <><SkelDaily />{here}</>;
   if (!a) return here;
   const col = colOf(a)[0];
@@ -149,7 +189,8 @@ function DailyBlock() {
             {isPlace ? null : fail ? <T size={14} color={C.err} style={{ lineHeight: 20 }}>{fail}</T> : (
               <T size={13} color={C.muted} style={{ textAlign: "center" }}>Ta photo reste sur ton téléphone, en souvenir.</T>
             )}
-            <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+            {/* Trop larges pour une ligne (grandes lettres) : ils passent l'un sous l'autre */}
+            <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", columnGap: 16, rowGap: 20 }}>
               {wonToday ? <View /> : skip < REROLLS ? (
                 <Press onPress={nextSkip} hitSlop={14} accessibilityRole="button" accessibilityHint={"Encore " + (REROLLS - skip) + " fois aujourd'hui"}>
                   <T w="semibold" size={14} color={C.muted}>Pas pour moi : un autre</T>
@@ -254,16 +295,22 @@ function StreakPill({ n, today }: { n: number; today: boolean }) {
   );
 }
 
-/** Sous « Je suis là », tant que le joueur n'a pas choisi : proposer de tout valider sans bouton. */
-function AutoOffer() {
-  const { S, auto, setAuto } = useGame();
-  if (!autoAvailable || auto !== null || !S.checkins.length) return null;
+/** Une proposition sous « Je suis là » : une ligne, haute de 44 points pour le doigt. */
+function Offer({ icon, label, onPress }: { icon: string; label: string; onPress: () => void }) {
   return (
-    <Press onPress={() => askAuto(setAuto)} accessibilityRole="button" hitSlop={8} style={{ flexDirection: "row", gap: 10, alignItems: "center", paddingHorizontal: 4 }}>
-      <Icon name="pin" size={18} color={C.tint} />
-      <T w="semibold" size={14} color={C.tint} style={{ flex: 1 }}>Tout valider sans appuyer, dès que j&apos;arrive</T>
+    <Press onPress={onPress} accessibilityRole="button" style={{ minHeight: 44, marginVertical: -8, flexDirection: "row", gap: 10, alignItems: "center" }}>
+      <Icon name={icon} size={18} color={C.tint} />
+      <T w="semibold" size={14} color={C.tint} style={{ flex: 1 }}>{label}</T>
     </Press>
   );
+}
+
+/** Sous « Je suis là », tant que le joueur n'a pas choisi : proposer de tout valider sans bouton. */
+function AutoOffer() {
+  const { S, auto, setAuto, say } = useGame();
+  const access = useAccess();
+  if (!autoAvailable || auto !== null || !S.checkins.length || noPlace(access)) return null;
+  return <Offer icon="pin" label="Tout valider sans appuyer, dès que j'arrive" onPress={() => askAuto(setAuto, say)} />;
 }
 
 /** Sous « Je suis là » : la série à sauver, l'offre du rappel du soir (après celle d'AutoOffer : une seule à la fois), ou le prochain palier. */
@@ -272,10 +319,10 @@ function StreakLine() {
   const { n, today } = streak;
   // De retour après une absence : aucun reproche, tout est encore là
   if (!n)
-    return S.days.length ? <T size={14} color={C.ink2} style={{ lineHeight: 20, paddingHorizontal: 4 }}>Te revoilà ! Tout ce que tu as gagné est toujours là. Une sortie, et c&apos;est reparti.</T> : null;
+    return S.days.length ? <T size={14} color={C.ink2} style={{ lineHeight: 20 }}>Te revoilà ! Tout ce que tu as gagné est toujours là. Une sortie, et c&apos;est reparti.</T> : null;
   if (!today)
     return (
-      <View style={{ flexDirection: "row", gap: 10, alignItems: "center", paddingHorizontal: 4 }}>
+      <View style={{ flexDirection: "row", gap: 10, alignItems: "center" }}>
         <Icon name="flame" size={18} color={C.tint} />
         <T size={14} color={C.ink2} style={{ flex: 1, lineHeight: 20 }}>
           {n > 1 ? "Déjà " + n + " jours de suite !" : "Une sortie hier : bien joué !"} Une petite sortie aujourd&apos;hui, et ça fait {n + 1}.
@@ -283,16 +330,11 @@ function StreakLine() {
       </View>
     );
   if (remind === null && reminderAvailable && !(autoAvailable && auto === null))
-    return (
-      <Press onPress={() => setReminder(true)} accessibilityRole="button" hitSlop={8} style={{ flexDirection: "row", gap: 10, alignItems: "center", paddingHorizontal: 4 }}>
-        <Icon name="bell" size={18} color={C.tint} />
-        <T w="semibold" size={14} color={C.tint} style={{ flex: 1 }}>Me proposer une sortie à 19 h pour garder ma série</T>
-      </Press>
-    );
+    return <Offer icon="bell" label="Me proposer une sortie à 19 h pour garder ma série" onPress={() => setReminder(true)} />;
   const goal = streakGoal(n);
   if (n < 2 || !goal || !byId[goal.id]) return null;
   return (
-    <T size={13} color={C.muted} style={{ paddingHorizontal: 4 }}>
+    <T size={13} color={C.muted}>
       {n} jours de suite. Encore {goal.n - n} pour « {byId[goal.id].title} ».
     </T>
   );
@@ -301,6 +343,7 @@ function StreakLine() {
 export default function Home() {
   const g = useGame();
   const { S, T: tot, R, L, byId, ctx, nearSpots, honor, streak } = g;
+  const access = useAccess();
   const large = useLarge();
   const around = useMemo(() => nearSpots.map((s) => ({ a: byId["spot:" + s.qid] || spotAch(s), lat: s.lat, lng: s.lng })), [byId, nearSpots]);
   // Des hauts faits faciles tout près, pour passer vite à l'action ; s'il n'y en a pas, les découvertes les plus proches
@@ -338,8 +381,6 @@ export default function Home() {
       </Press>
 
       <DailyBlock />
-      <AutoOffer />
-      <StreakLine />
 
       <RecentRow onOpen={setSheet} />
 
@@ -365,7 +406,7 @@ export default function Home() {
         </Press>
       ) : null}
 
-      <SectionHead title={near ? "Le plus proche" : "Faciles autour de toi"} action="Voir la carte" onAction={() => router.navigate("/carte")} />
+      <SectionHead title={near ? "Le plus proche" : easy || !noPlace(access) ? "Faciles autour de toi" : "Des idées de sortie"} action="Voir la carte" onAction={() => router.navigate("/carte")} />
       {easy && easy.length ? (
         <Card pad={6} style={{ paddingHorizontal: 14 }}>
           {easy.map((x, i) => (
@@ -377,6 +418,12 @@ export default function Home() {
       ) : near && near.length ? (
         <Card pad={6} style={{ paddingHorizontal: 14 }}>
           {near.map((x, i) => <AchRow key={x.a.id} a={x.a} dist={x.d} last={i === near.length - 1} />)}
+        </Card>
+      ) : access === "denied" || access === "off" ? (
+        /* Sans la position, la recherche fait le même travail : ce qu'il y a à faire dans sa ville */
+        <Card style={{ gap: 14 }}>
+          <T size={16} color={C.ink2} style={{ lineHeight: 23 }}>Dis-nous où tu veux sortir : ta ville, une région, une envie. On te montre quoi y faire.</T>
+          <Button kind="dark" label="Chercher ma ville" icon="search" onPress={() => router.navigate({ pathname: "/hauts-faits", params: { find: String(Date.now()) } })} />
         </Card>
       ) : (
         <Card><T size={16} color={C.ink2} style={{ lineHeight: 23 }}>Appuie sur « Je suis là » : on te montre les hauts faits faciles autour de toi.</T></Card>

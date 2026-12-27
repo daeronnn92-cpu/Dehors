@@ -1,16 +1,18 @@
 // La vraie carte : lieux mythiques, villes et incontournables. Les filtres sont tout en haut ;
 // la recherche est en bas, à portée de pouce (elle remonte avec le clavier, la croix le referme), avec une fiche rapide à la place quand on touche un lieu.
-import { CITIES, SITES, colOf, fmtDist, km, normTxt, placeOf, type Achievement, type Spot } from "@dehors/core";
+import { CITIES, SITES, colOf, fmtDist, km, missOf, normTxt, placeOf, type Achievement, type Spot } from "@dehors/core";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { FlatList, Keyboard, ScrollView, useWindowDimensions, View } from "react-native";
+import { ActivityIndicator, FlatList, Keyboard, ScrollView, useWindowDimensions, View } from "react-native";
 import MapView, { Marker, type Region } from "@/components/map";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { openFiche } from "@/components/rows";
 import { BAR_H, DOCK, Dock, SearchField, useKeyboard } from "@/components/search";
 import { Button, Card, Chip, Icon, Medal, Press, RoundButton, T } from "@/components/ui";
+import { tellMiss } from "@/lib/ask";
 import { useGame } from "@/lib/game";
 import { directions } from "@/lib/nav";
 import { C } from "@/lib/theme";
+import { allow, aroundMe, useAccess } from "@/lib/where";
 
 type Filter = "tout" | "lieux" | "villes" | "afaire";
 const FILTERS: [Filter, string][] = [["tout", "Tout"], ["lieux", "Lieux célèbres"], ["villes", "Villes"], ["afaire", "Pas encore faits"]];
@@ -20,7 +22,8 @@ interface Pin { a: Achievement; lat: number; lng: number }
 const FRANCE: Region = { latitude: 46.6, longitude: 2.4, latitudeDelta: 9, longitudeDelta: 9 };
 
 export default function Carte() {
-  const { S, byId, nearSpots, venues, spotsSearch, showSpots } = useGame();
+  const { S, byId, nearSpots, venues, spotsSearch, showSpots, say } = useGame();
+  const access = useAccess();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const kb = useKeyboard();
@@ -70,8 +73,21 @@ export default function Carte() {
     map.current?.animateToRegion({ latitude: p.lat - zoom * 0.18, longitude: p.lng, latitudeDelta: zoom, longitudeDelta: zoom }, 450);
   };
 
-  const recenter = () => {
-    if (last) map.current?.animateToRegion({ latitude: last.lat, longitude: last.lng, latitudeDelta: 0.08, longitudeDelta: 0.08 }, 450);
+  // La flèche, comme dans Plans : où tu es maintenant. La première fois, on explique avant que l'iPhone demande.
+  const [finding, setFinding] = useState(false);
+  const locate = async () => {
+    if (finding) return;
+    setFinding(true);
+    try {
+      const why = await allow();
+      if (why === "refused") return say("Pas de souci : cherche une ville ou un lieu, la carte marche sans ta position.");
+      if (why) return tellMiss(why);
+      const c = await aroundMe();
+      if (!c) return say(missOf("none").text, true);
+      map.current?.animateToRegion({ latitude: c.latitude, longitude: c.longitude, latitudeDelta: 0.05, longitudeDelta: 0.05 }, 450);
+    } finally {
+      setFinding(false);
+    }
   };
 
   // Hauteur des résultats : la place entre les filtres et la barre de recherche (au-dessus du clavier s'il est ouvert)
@@ -82,7 +98,7 @@ export default function Carte() {
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <MapView ref={map} style={{ flex: 1 }} initialRegion={initial} userInterfaceStyle="dark" showsUserLocation showsCompass={false}
+      <MapView ref={map} style={{ flex: 1 }} initialRegion={initial} userInterfaceStyle="dark" showsUserLocation={access === "ok" || access === "coarse"} showsCompass={false}
         showsPointsOfInterests={false} onPress={(e) => { Keyboard.dismiss(); if (e.nativeEvent.action !== "marker-press") setSel(null); }}>
         {pins.map((p) => {
           const got = !!S.unlocked[p.a.id], city = p.a.id.startsWith("ville:");
@@ -151,11 +167,11 @@ export default function Carte() {
             <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
               <SearchField value={q} onChangeText={setQ} placeholder="Une ville, un lieu célèbre…" label="Rechercher sur la carte"
                 onFocus={() => setTyping(true)} onBlur={() => setTyping(false)} style={{ flex: 1 }} />
-              {last && !typing && !q ? (
-                <Press onPress={recenter} accessibilityRole="button" accessibilityLabel="Revenir à ma position" hitSlop={4}
+              {!typing && !q ? (
+                <Press onPress={locate} accessibilityRole="button" accessibilityLabel="Me situer sur la carte" accessibilityState={{ busy: finding }} hitSlop={4}
                   style={{ width: BAR_H, height: BAR_H, borderRadius: BAR_H / 2, backgroundColor: C.float, alignItems: "center", justifyContent: "center",
                     borderWidth: 1, borderColor: C.line2, shadowColor: "#000", shadowOpacity: 0.45, shadowRadius: 16, shadowOffset: { width: 0, height: 6 } }}>
-                  <Icon name="navigate" size={20} color={C.ink} />
+                  {finding ? <ActivityIndicator color={C.ink} /> : <Icon name="navigate" size={20} color={C.ink} />}
                 </Press>
               ) : null}
             </View>

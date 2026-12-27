@@ -1,6 +1,7 @@
 // La validation automatique : quels lieux l'iPhone doit surveiller autour de toi, et ce qu'une arrivée débloque.
 // Règle propre à l'app. Les mêmes règles que « Je suis là » (checkin) : seul le bouton disparaît.
-import { checkin, type Coords } from "./checkin";
+import { catalog } from "./catalog";
+import { checkin, roomy, unlockSpots, VAGUE_M, type Coords } from "./checkin";
 import { CITIES, SITES } from "./data";
 import { spotFrom, spotRow } from "./spots";
 import type { Achievement, Ctx, GameEvent, Spot, SpotRow, State } from "./types";
@@ -52,15 +53,25 @@ export function replayArrivals(ctx: Ctx, list: Arrival[]): GameEvent[] {
  * arrivées déjà notées.) Renvoie l'arrivée à noter et les lieux gagnés, ou null s'il n'y a rien de nouveau.
  */
 export function arrivalAt(S: State, pending: Arrival[], c: Coords, spots: Spot[], now: number): { arrival: Arrival; won: Achievement[] } | null {
-  // Le GPS d'un téléphone qui se réveille est moins précis, et les petits lieux sont surveillés à 100 m
-  const c2: Coords = { ...c, accuracy: Math.max(c.accuracy || 0, 50) };
-  const close = spots.filter((s) => km(c.latitude, c.longitude, s.lat, s.lng) * 1000 <= Math.max(WATCH_MIN_R, s.r) + 150)
+  // Les petits lieux sont surveillés à 100 m
+  const c2 = roomy(c);
+  const close = spots.filter((s) => km(c.latitude, c.longitude, s.lat, s.lng) * 1000 <= Math.max(WATCH_MIN_R, s.r) + VAGUE_M)
     .map((s) => ({ ...s, r: Math.max(WATCH_MIN_R, s.r) }));
   const arrival: Arrival = { at: now, c: c2, spots: close.map(spotRow) };
   const ctx: Ctx = { state: JSON.parse(JSON.stringify(S)), now, venues: [], plusOn: true, authOn: true, seasonPlusOK: false, secured: false };
   replayArrivals(ctx, pending);
   const won = replayArrivals(ctx, [arrival]).filter((e) => e.type === "unlock" && /^(site|spot|ville):/.test(e.a.id)).map((e) => e.a);
   return won.length ? { arrival, won } : null;
+}
+
+/** Une position validée sans réseau, dans un coin que le téléphone ne connaît pas : elle attend la liste des lieux d'ici. */
+export interface Waiting { at: number; c: Coords }
+
+/** La liste est arrivée : débloque les lieux où l'on était, à l'heure où l'on y était. */
+export function lateSpots(ctx: Ctx, w: Waiting, spots: Spot[]): GameEvent[] {
+  const events: GameEvent[] = [], then: Ctx = { ...ctx, now: w.at };
+  unlockSpots(then, w.c, spots, catalog(then), events);
+  return events;
 }
 
 /** La notification d'une arrivée : le lieu le plus précis d'abord (un monument avant sa ville). */

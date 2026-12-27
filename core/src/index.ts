@@ -24,4 +24,5 @@ export * from "./photo";
 export * from "./dreams";
 export * from "./rarity";
 export * from "./arrive";
+export * from "./where";
 export * from "./secure";
