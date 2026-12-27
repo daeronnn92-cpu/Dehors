@@ -17,7 +17,9 @@ import {
 } from "@dehors/core";
 import { auth, edge, loadVenues, rpc } from "./api";
 import { autoAvailable, clearArrivals, disableAuto, enableAuto, loadAuto, onArrival, takeArrivals, watchAround, type AutoPref } from "./auto";
-import { enableReminder, disableReminder, loadRemindPref, syncReminder, type RemindPref } from "./reminder";
+import { forgetAll } from "./forget";
+import { clearSouvenirs } from "./photo";
+import { clearReminders, enableReminder, disableReminder, loadRemindPref, syncReminder, type RemindPref } from "./reminder";
 import { spotsAround, spotsLoad } from "./spots";
 
 const ACCT_KEY = "dehors_acct";
@@ -76,7 +78,8 @@ export interface Game {
   ctx: Ctx;
   venues: Venue[];
   plus: PlusStatus;
-  account: { key: string | null; ok: boolean; email: string | null };
+  /** lost : le serveur ne retrouve plus ce compte (supprimé depuis un autre appareil, sans doute). */
+  account: { key: string | null; ok: boolean; email: string | null; admin: boolean; lost: boolean };
   /** Incontournables autour de la dernière position validée. */
   nearSpots: Spot[];
   /** Les incontournables autour de toi sont chargés (ou le réseau ne répond pas) : on peut choisir le défi du jour. */
@@ -126,6 +129,14 @@ export interface Game {
   /** Se déconnecte de ce téléphone : enregistre la progression en ligne, puis vide l'app. Refuse ("net") si tout n'est pas
    *  enregistré. onLeave : appelé juste avant de vider, pour fermer l'écran. Le code de récupération reste valable. */
   signOut: (onLeave?: () => void) => Promise<{ ok: boolean; error?: string }>;
+  /** Supprime le compte pour toujours : en ligne d'abord, puis tout ce que Dehors gardait sur ce téléphone. Rien n'est effacé
+   *  ici tant que le serveur n'a pas dit oui ("net" : pas de réponse ; "subscription" : abonnement Dehors+ en cours ;
+   *  "lost" : il ne retrouve plus ce compte). onLeave : pour fermer l'écran. */
+  deleteAccount: (onLeave?: () => void) => Promise<{ ok: boolean; error?: "net" | "subscription" | "lost" }>;
+  /** Le compte n'existe plus en ligne, mais le joueur garde sa progression : un nouveau compte, avec un nouveau code. */
+  reopen: () => Promise<void>;
+  /** Le compte vient d'être supprimé : ce que l'écran de fin en dit (components/welcome.tsx). */
+  bye: string;
   /** Relie le compte à l'adresse e-mail de la session Auth (jeton), puis la referme. */
   linkEmail: (token: string) => Promise<{ ok: boolean; error?: string; email?: string; pseudo?: string }>;
   spotsCity: (city: string) => Promise<Spot[]>;
@@ -155,6 +166,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [seen, setSeen] = useState<Record<string, Spot>>({});
   const [remind, setRemind] = useState<RemindPref>(null);
   const [auto, setAutoPref] = useState<AutoPref>(null);
+  const [lost, setLost] = useState(false);
+  const [bye, setBye] = useState("");
+  /** Suppression en cours : plus rien ne part au serveur, un envoi en retard ne doit pas la brouiller. */
+  const deleting = useRef(false);
+  /** La clé dont on a demandé la suppression sans recevoir de réponse. */
+  const asked = useRef("");
   /** Les incontournables des villes déjà ouvertes (spots_city), pour suivre leurs collections. */
   const cityMem = useRef<Record<string, Spot[]>>({});
   /** La dernière médaille vue de chaque album (« Marseille|parcs »), pour annoncer les nouvelles. */
@@ -181,7 +198,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   /* ---------- Envoi au serveur (fonction save), avec fusion en cas de conflit ---------- */
   const doSync = useCallback(async (): Promise<void> => {
     const a = acct.current, st = sync.current;
-    if (!a.ok || !a.k) return;
+    if (!a.ok || !a.k || deleting.current) return;
     if (st.busy) { st.again = true; return; }
     st.busy = true;
     let merged = false;
@@ -196,7 +213,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       if (sh !== a.h) { args.p_state = serverState(S.current); args.p_rev = a.rev; }
       if (!args.p_player && !args.p_state) return;
       const r = await rpc("save", args);
-      if (a !== acct.current) return; // déconnecté ou autre compte entre-temps
+      if (a !== acct.current || deleting.current) return; // déconnecté, autre compte ou suppression entre-temps
       if (r && r.ok) {
         st.conflicts = 0;
         if (args.p_state) { a.rev = r.rev; a.h = sh; }
@@ -204,9 +221,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         saveLocal();
       } else if (r && r.error === "conflict" && st.conflicts < 4) {
         st.conflicts++; merge(S.current, r.state); a.rev = r.rev; merged = true; st.again = true;
-      } else if (r && r.error === "key") {
-        acct.current = noAcct(); saveLocal(); st.again = true;
-      }
+      } else if (r && r.error === "key") setLost(true);
     } catch { /* hors ligne : on réessaiera */ } finally {
       st.busy = false;
       if (st.again) { st.again = false; if (merged) { cascade(makeCtx()); saveLocal(); bump(); } scheduleRef.current(); }
@@ -319,8 +334,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
     const a = acct.current;
     let me: any;
     try { me = await rpc("me", { p_key: a.k, p_rev: a.rev }); } catch { return false; }
-    if (a !== acct.current) return false; // déconnecté entre-temps : ne rien mélanger
-    if (!me) { acct.current = noAcct(); saveLocal(); if (S.current.pseudo) { const r = await register(S.current.pseudo); if (r.ok && r.pseudo) S.current.pseudo = r.pseudo; } return false; }
+    if (a !== acct.current || deleting.current) return false; // déconnecté entre-temps : ne rien mélanger
+    // Compte introuvable : sans doute supprimé depuis un autre appareil. Le recréer en cachette annulerait cette suppression,
+    // effacer la progression serait pire : on demande (LostAccount, dans _layout.tsx). La clé reste, au cas où il revienne.
+    if (!me) { setLost(true); return false; }
+    setLost(false);
     Object.assign(a, { id: me.id, admin: !!me.admin, e: me.email || null, plus: plusFromMe(me) });
     if ("yt" in me) a.yt = ytOf(me.yt);
     if (me.state) { merge(S.current, me.state); a.h = ""; }
@@ -330,11 +348,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
     // Les abonnés de la chaîne reliée sont relus une fois par jour
     if (a.yt && Date.now() - Date.parse(a.yt.checked || a.yt.at) > 864e5) ytAction("refresh").catch(() => {});
     return true;
-  }, [register, saveLocal, ytAction]);
+  }, [saveLocal, ytAction]);
 
   const choosePseudo = useCallback(async (pseudo: string) => {
     const r = await register(pseudo);
-    if (r.ok) { S.current.pseudo = r.pseudo || pseudo; sync.current.boardJSON = ""; acct.current.h = ""; commit(); return { ok: true }; }
+    if (r.ok) { S.current.pseudo = r.pseudo || pseudo; sync.current.boardJSON = ""; acct.current.h = ""; setLost(false); setBye(""); commit(); return { ok: true }; }
     return { ok: false, error: r.error };
   }, [register, commit]);
 
@@ -346,6 +364,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
     if (me.state) merge(S.current, me.state);
     S.current.pseudo = me.pseudo;
     sync.current.boardJSON = "";
+    setLost(false);
+    setBye("");
     commit(ytUnlock());
     say("Bon retour, " + me.pseudo + " !");
     return { ok: true };
@@ -367,14 +387,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
     return false;
   }, [doSync]);
 
-  // La clé n'est pas annulée sur le serveur (pas de logout_device) : le même code peut servir sur un autre téléphone,
-  // et c'est lui qui permet de revenir.
-  const signOut = useCallback(async (onLeave?: () => void) => {
-    if (!(await flush())) return { ok: false, error: "net" };
-    await clearArrivals().catch(() => {});
-    onLeave?.();
-    await new Promise((r) => setTimeout(r, 500)); // le temps que l'écran se ferme
-    if (!(await flush())) return { ok: false, error: "net" };
+  /** L'app comme à la première ouverture, en mémoire et sur le téléphone. */
+  const empty = useCallback(() => {
     const st = sync.current;
     if (st.timer) clearTimeout(st.timer);
     Object.assign(st, { timer: null, again: false, boardJSON: "", conflicts: 0, lastUnlock: null });
@@ -386,10 +400,62 @@ export function GameProvider({ children }: { children: ReactNode }) {
     setNearReady(false);
     setSeen({});
     setToasts([]);
+    setLost(false);
+    setBye("");
     saveLocal();
     bump();
+  }, [saveLocal]);
+
+  // La clé n'est pas annulée sur le serveur (pas de logout_device) : le même code peut servir sur un autre téléphone,
+  // et c'est lui qui permet de revenir.
+  const signOut = useCallback(async (onLeave?: () => void) => {
+    if (!(await flush())) return { ok: false, error: "net" };
+    await clearArrivals().catch(() => {});
+    onLeave?.();
+    await new Promise((r) => setTimeout(r, 500)); // le temps que l'écran se ferme
+    if (!(await flush())) return { ok: false, error: "net" };
+    empty();
     return { ok: true };
-  }, [flush, saveLocal]);
+  }, [flush, empty]);
+
+  const deleteAccount = useCallback(async (onLeave?: () => void) => {
+    const a = acct.current;
+    deleting.current = true;
+    let r: { ok?: boolean; error?: string } | null = { ok: true }; // jamais inscrit en ligne : il n'y a que ce téléphone à vider
+    if (a.k) { try { r = await rpc("delete_account", { p_key: a.k }); } catch { r = null; asked.current = a.k; } }
+    // Clé inconnue : c'est déjà fait si on le savait, ou si notre première demande était passée sans que la réponse revienne
+    const done = !!r && (!!r.ok || (r.error === "key" && (lost || !a.ok || asked.current === a.k)));
+    if (!done) {
+      deleting.current = false;
+      if (r && r.error === "key") { setLost(true); return { ok: false, error: "lost" as const }; }
+      schedule();
+      return { ok: false, error: r && r.error === "subscription" ? "subscription" as const : "net" as const };
+    }
+    const end = a.ok && !lost ? "Ton compte et ta progression sont effacés, en ligne et sur ce téléphone." : "Ta progression est effacée de ce téléphone.";
+    setBye(end); // l'écran de fin attend déjà derrière celui qui se ferme
+    onLeave?.();
+    await Promise.all([clearSouvenirs(), clearReminders(), new Promise((f) => setTimeout(f, 500))]).catch(() => {});
+    empty();
+    setBye(end);
+    setRemind(null);
+    setAutoPref(null);
+    await clearArrivals().catch(() => {});
+    await forgetAll().catch(() => {});
+    deleting.current = false;
+    return { ok: true };
+  }, [lost, empty, schedule]);
+
+  const reopen = useCallback(async () => {
+    const old = acct.current, pseudo = S.current.pseudo, r = await register(pseudo);
+    setLost(false);
+    if (r.ok) {
+      S.current.pseudo = r.pseudo || pseudo; sync.current.boardJSON = ""; acct.current.h = "";
+      commit();
+      say("Ta progression est gardée. Ton nouveau code est dans Profil, puis Ton compte.");
+    } else if (r.error === "net") say("Pas de réseau. Ta progression est gardée ici : Dehors réessaiera à la prochaine ouverture.", true);
+    // Le pseudo a été pris entre-temps : l'écran d'accueil en demande un autre, sans rien perdre
+    else { acct.current = old; S.current.pseudo = ""; saveLocal(); bump(); }
+  }, [register, commit, say, saveLocal]);
 
   /** Relie le compte à l'adresse de la session Auth (link_account), puis referme la session. */
   const linkEmail = useCallback(async (token: string): Promise<{ ok: boolean; error?: string; email?: string; pseudo?: string }> => {
@@ -640,13 +706,13 @@ export function GameProvider({ children }: { children: ReactNode }) {
     return {
       ready, S: S.current, L, byId, F, T, R: rankInfo(T.pts), boardPts: points.proven, points,
       honorLeft: Math.max(0, HONOR_PER_DAY - honorToday(L, S.current, ctx.now, yb)), ctx, venues, plus: acct.current.plus,
-      account: { key: acct.current.k, ok: acct.current.ok, email: acct.current.e },
+      account: { key: acct.current.k, ok: acct.current.ok, email: acct.current.e, admin: acct.current.admin, lost },
       nearSpots, nearReady, streak: streakNow(S.current, ctx.now), remind, setReminder, auto, setAuto, locating, toasts, dropToast: () => setToasts((q) => q.slice(1)), say,
       checkinNow, honor, relever, youtube: acct.current.yt, ytAction,
-      toggleList, addIdea, addDreams, removeFromList, toggleIdea, removeIdea, putBack, addPack, setListName, setProfile, choosePseudo, restore, signOut, linkEmail, spotsCity, spotsSearch, showSpots,
+      toggleList, addIdea, addDreams, removeFromList, toggleIdea, removeIdea, putBack, addPack, setListName, setProfile, choosePseudo, restore, signOut, deleteAccount, reopen, bye, linkEmail, spotsCity, spotsSearch, showSpots,
       publicMe: () => publicProfile(S.current, T, byId, acct.current.plus, ctx.now),
     };
-  }, [version, ready, venues, nearSpots, nearReady, seen, locating, toasts, remind, auto]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [version, ready, venues, nearSpots, nearReady, seen, locating, toasts, remind, auto, lost, bye]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>;
 }

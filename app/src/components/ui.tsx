@@ -2,7 +2,7 @@
 import { colOf, iconKey, iconSvg, ICONS, type Achievement } from "@dehors/core";
 import * as Haptics from "expo-haptics";
 import { useEffect, useState, type ReactNode } from "react";
-import { Animated, Easing, Pressable, StyleSheet, Text, View, type PressableProps, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from "react-native";
+import { ActivityIndicator, Animated, Easing, Pressable, StyleSheet, Text, View, type PressableProps, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from "react-native";
 import { SvgXml } from "react-native-svg";
 import { still } from "@/lib/motion";
 import { C, F, R } from "@/lib/theme";
@@ -103,15 +103,15 @@ export function Press({ children, style, haptic = true, onPress, ...rest }: Pres
   );
 }
 
-/** Bouton jaune (ou sombre, ou de la couleur donnée, avec un texte noir). */
-export function Button({ label, icon, onPress, kind = "primary", style, disabled, big, color }: {
-  label: string; icon?: string; onPress?: () => void; kind?: "primary" | "dark"; style?: StyleProp<ViewStyle>; disabled?: boolean; big?: boolean; color?: string;
+/** Bouton à la couleur du profil (ou sombre, ou rouge pour supprimer, ou de la couleur donnée, avec un texte noir). busy : ça travaille, une roue tourne. */
+export function Button({ label, icon, onPress, kind = "primary", style, disabled, busy, big, color }: {
+  label: string; icon?: string; onPress?: () => void; kind?: "primary" | "dark" | "danger"; style?: StyleProp<ViewStyle>; disabled?: boolean; busy?: boolean; big?: boolean; color?: string;
 }) {
-  const light = kind === "primary" || !!color, ink = light ? C.on : C.ink;
+  const danger = kind === "danger", light = kind === "primary" || !!color, ink = danger ? "#FFFFFF" : light ? C.on : C.ink;
   return (
-    <Press accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
-      style={[{ height: big ? 64 : 50, borderRadius: big ? 20 : 16, backgroundColor: color || (kind === "primary" ? C.accent : C.s2), flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, paddingHorizontal: 16, opacity: disabled ? 0.5 : 1 }, style]}>
-      {icon ? <Icon name={icon} size={big ? 22 : 20} color={ink} stroke={2.2} /> : null}
+    <Press accessibilityRole="button" accessibilityState={{ disabled: disabled || busy, busy }} disabled={disabled || busy} onPress={onPress}
+      style={[{ height: big ? 64 : 50, borderRadius: big ? 20 : 16, backgroundColor: danger ? C.danger : color || (kind === "primary" ? C.accent : C.s2), flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, paddingHorizontal: 16, opacity: disabled ? 0.5 : 1 }, style]}>
+      {busy ? <ActivityIndicator color={ink} /> : icon ? <Icon name={icon} size={big ? 22 : 20} color={ink} stroke={2.2} /> : null}
       <T w="bold" size={big ? 18 : 15} color={ink} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={{ flexShrink: 1 }}>{label}</T>
     </Press>
   );

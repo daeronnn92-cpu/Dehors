@@ -4,7 +4,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Alert, Share, TextInput, View } from "react-native";
 import { Screen } from "@/components/screen";
-import { Button, Card, T } from "@/components/ui";
+import { Button, Card, Icon, Press, T } from "@/components/ui";
 import { inputStyle } from "@/components/welcome";
 import { useGame } from "@/lib/game";
 import { C } from "@/lib/theme";
@@ -80,6 +80,13 @@ export default function Compte() {
           <Button kind="dark" label={leaving ? "Un instant…" : "Se déconnecter"} onPress={leave} disabled={leaving || busy} />
         </Card>
       ) : null}
+
+      {/* Tout en bas, discret et loin des autres boutons : facile à trouver, difficile à toucher par erreur */}
+      <Press onPress={() => router.push("/supprimer")} accessibilityRole="button"
+        style={{ minHeight: 48, marginTop: 20, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 }}>
+        <Icon name="trash" size={19} color={C.err} />
+        <T w="semibold" size={16} color={C.err}>Supprimer mon compte</T>
+      </Press>
     </Screen>
   );
 }

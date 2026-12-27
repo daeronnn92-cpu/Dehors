@@ -53,3 +53,10 @@ export async function syncReminder(S: State, now: number, pref: RemindPref): Pro
     planned = "";
   }
 }
+
+/** Compte supprimé : plus de rappel à venir, et les notifications de Dehors encore affichées s'en vont. */
+export async function clearReminders(): Promise<void> {
+  planned = "";
+  await Notifications.cancelAllScheduledNotificationsAsync().catch(() => {});
+  await Notifications.dismissAllNotificationsAsync().catch(() => {});
+}

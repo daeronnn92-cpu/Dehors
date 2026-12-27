@@ -29,6 +29,8 @@ const DARK = {
   party: "#FFFFFF",
   partyYellow: "#F3EF5C",
   err: "#FF8A7A",
+  /** Le rouge des boutons qui suppriment (texte blanc posé dessus, contraste 5). */
+  danger: "#D32F2F",
   blue: "#5B7CF6",
   /** Les points sur l'honneur (carte « D'où viennent tes points »). */
   honor: "#8FB4FF",
@@ -59,6 +61,7 @@ const LIGHT: typeof DARK = {
   party: "#F27A3D",
   partyYellow: "#F2B705",
   err: "#B3261E",
+  danger: "#D32F2F",
   blue: "#5B7CF6",
   honor: "#8FB4FF",
   tab: "#5F5D56",

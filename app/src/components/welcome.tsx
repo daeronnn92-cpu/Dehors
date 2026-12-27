@@ -1,6 +1,6 @@
 // Premier lancement, en trois écrans : l'accroche (« Tu as 100 envies en tête ? »), « Qu'est-ce que tu rêves de
 // faire ? » (les rêves choisis vont dans Ma liste de rêves), puis le pseudo. « J'ai déjà un compte » mène tout de
-// suite au code de récupération.
+// suite au code de récupération. Et le mot de la fin, quand on vient de supprimer son compte.
 import { DREAMS, isKey, normKey, pseudoError } from "@dehors/core";
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, TextInput, View } from "react-native";
@@ -16,7 +16,7 @@ export const inputStyle = {
   get color() { return C.ink; },
 };
 
-type Step = "hook" | "dreams" | "pseudo" | "code";
+type Step = "hook" | "dreams" | "pseudo" | "code" | "bye";
 
 /** Les trois points du haut : où on en est. */
 function Dots({ at }: { at: number }) {
@@ -39,9 +39,11 @@ function HowRow({ icon, text }: { icon: string; text: string }) {
 }
 
 export default function Welcome() {
-  const { choosePseudo, restore, addDreams, say } = useGame();
+  const { S, choosePseudo, restore, addDreams, say, bye } = useGame();
   const insets = useSafeAreaInsets();
-  const [step, setStep] = useState<Step>("hook");
+  // Une progression sans pseudo : le sien a été pris pendant que son compte n'existait plus (reopen, dans game.tsx)
+  const kept = Object.keys(S.unlocked).length > 0;
+  const [step, setStep] = useState<Step>(bye ? "bye" : kept ? "pseudo" : "hook");
   const [picked, setPicked] = useState<string[]>([]);
   const [own, setOwn] = useState("");
   const [v, setV] = useState("");
@@ -74,6 +76,22 @@ export default function Welcome() {
   };
 
   const shell = { position: "absolute", inset: 0, backgroundColor: C.bg, zIndex: 40, paddingTop: insets.top + 24, paddingBottom: insets.bottom + 16, paddingHorizontal: 24 } as const;
+
+  /* ---------- Le compte vient d'être supprimé : une fin claire, et un merci ---------- */
+  if (step === "bye")
+    return (
+      <View style={shell}>
+        <View style={{ flex: 1, justifyContent: "center", gap: 16 }}>
+          <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: C.s2, alignItems: "center", justifyContent: "center" }}>
+            <Icon name="check" size={32} color={C.ink} stroke={2.6} />
+          </View>
+          <T w="black" size={36} style={{ letterSpacing: -1, lineHeight: 40 }} accessibilityRole="header">C&apos;est fait</T>
+          <T size={17} color={C.ink2} style={{ lineHeight: 24 }}>{bye}</T>
+          <T size={17} color={C.ink2} style={{ lineHeight: 24 }}>Merci pour ce bout de chemin. Ce que tu as vécu dehors reste à toi.</T>
+        </View>
+        <Button kind="dark" label="Revenir au début" big onPress={() => goTo("hook")} />
+      </View>
+    );
 
   /* ---------- 1. L'accroche ---------- */
   if (step === "hook")
@@ -134,7 +152,8 @@ export default function Welcome() {
         {code ? null : <Dots at={2} />}
         <T w="black" size={30} style={{ letterSpacing: -0.6, lineHeight: 34 }} accessibilityRole="header">{code ? "Bon retour !" : "Comment on t'appelle ?"}</T>
         <T size={16} color={C.muted} style={{ lineHeight: 22 }}>
-          {code ? "Entre ton code de récupération. Tu le trouves dans Profil, puis Ton compte, sur ton autre téléphone." : "Ton pseudo apparaît au classement. Pas besoin d'e-mail ni de mot de passe."}
+          {code ? "Entre ton code de récupération. Tu le trouves dans Profil, puis Ton compte, sur ton autre téléphone."
+            : kept ? "Ton ancien pseudo est déjà pris. Choisis-en un autre : ta progression est gardée." : "Ton pseudo apparaît au classement. Pas besoin d'e-mail ni de mot de passe."}
         </T>
         <TextInput value={v} onChangeText={(t) => { setV(t); setErr(""); }} onSubmitEditing={go} returnKeyType="go" autoFocus
           autoCapitalize={code ? "characters" : "words"} autoCorrect={false} maxLength={code ? 24 : 20}

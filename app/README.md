@@ -29,6 +29,7 @@ Les règles du jeu viennent de `../core` (`@dehors/core`), testées contre le co
 | `src/app/fiche/[id].tsx` | Fiche d'un lieu : photos créditées, mission (3 validations sur l'honneur par jour ; le défi du jour s'y relève aussi en photo ; combien de joueurs l'ont), barre de progression, étapes d'un grand accomplissement, résumé Wikipédia, mini-carte, itinéraire |
 | `src/app/youtube.tsx` | Ta chaîne YouTube : « Relier avec Google » (connexion dans le navigateur du téléphone, retour dans l'app par `dehors://` ou `exp://`), ou lien de la chaîne et code à mettre dans sa description ; paliers d'abonnés |
 | `src/app/classement.tsx`, `liste.tsx`, `compte.tsx` | Classement (seulement les hauts faits prouvés, rang sur tous les points), Ma liste de rêves (glisser une ligne vers la gauche pour la supprimer ; cocher un rêve lance la fête « Rêve réalisé »), code de récupération |
+| `src/app/supprimer.tsx` | Supprimer mon compte (depuis Ton compte) : ce qui sera effacé, un bouton rouge, une confirmation |
 | `src/components/welcome.tsx` | Premier lancement : l'accroche, tes rêves (ils vont dans ta liste de rêves), ton pseudo ; ou le code de récupération |
 | `src/components/sheet.tsx` | La carte d'un haut fait gagné, qui monte du bas : quand, comment il a été validé, combien de joueurs l'ont (rareté), s'il compte au classement |
 | `src/components/dream.tsx` | « Rêve réalisé » : la fête plein écran quand tu coches un rêve écrit avec tes mots (médaille, confettis, depuis quand il attendait, le combien-tième, le prochain haut fait de la liste, partager) |

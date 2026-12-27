@@ -3,11 +3,13 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { nearKey, spotFrom, spotsNearArgs, type Spot } from "@dehors/core";
 import { rpc } from "./api";
+import { onForget } from "./forget";
 
 const SPOTS_KEY = "dehors_spots";
 type SpotCache = Record<string, { at: number; rows: unknown[] }>;
 let spotCache: SpotCache = {};
-const spotMem: Record<string, Spot[]> = {};
+let spotMem: Record<string, Spot[]> = {};
+onForget(() => { spotCache = {}; spotMem = {}; });
 /** Ce qui a été gardé avant cette date est redemandé : le serveur a changé (lieux de mémoire retirés le 5/12/2026 à 10 h 16 UTC, après les 138 villes d'Europe construites dans la nuit). */
 const SPOTS_SINCE = Date.UTC(2026, 11, 5, 10, 30);
 

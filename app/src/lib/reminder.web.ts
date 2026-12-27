@@ -12,3 +12,4 @@ export async function enableReminder(): Promise<boolean> {
 }
 export async function disableReminder(): Promise<void> {}
 export async function syncReminder(_S: State, _now: number, _pref: RemindPref): Promise<void> {}
+export async function clearReminders(): Promise<void> {}

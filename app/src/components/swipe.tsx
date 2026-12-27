@@ -7,9 +7,6 @@ import Swipeable from "react-native-gesture-handler/ReanimatedSwipeable";
 import { C } from "@/lib/theme";
 import { Icon, T } from "./ui";
 
-/** Le rouge des actions qui suppriment. */
-export const DANGER = "#E5484D";
-
 const Swiped = createContext<() => boolean>(() => false);
 /** Vrai pendant un glissement et juste après : le toucher qui le termine ne doit ni ouvrir ni cocher la ligne. */
 export const useSwiped = () => useContext(Swiped);
@@ -30,7 +27,7 @@ export function SwipeToDelete({ children, onDelete, bg = C.s1 }: { children: Rea
         <Pressable onPress={() => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {}); onDelete(); }}
           // Caché pour VoiceOver : la ligne elle-même a l'action « Supprimer » (accessibilityActions)
           accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
-          style={{ width: 104, backgroundColor: DANGER, alignItems: "center", justifyContent: "center", gap: 4 }}>
+          style={{ width: 104, backgroundColor: C.danger, alignItems: "center", justifyContent: "center", gap: 4 }}>
           <Icon name="trash" size={22} color="#FFFFFF" stroke={2.2} />
           <T w="semibold" size={13} color="#FFFFFF">Supprimer</T>
         </Pressable>

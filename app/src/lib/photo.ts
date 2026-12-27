@@ -127,3 +127,13 @@ export async function dropSouvenir(day: string): Promise<void> {
   delete all[day];
   await write(all);
 }
+
+/** Compte supprimé : plus aucune photo, ni les souvenirs, ni les originaux que l'appareil photo laisse dans le cache. */
+export async function clearSouvenirs(): Promise<void> {
+  if (Platform.OS !== "web") {
+    for (const d of [dir(), new Directory(Paths.cache, "ImagePicker"), new Directory(Paths.cache, "ImageManipulator")]) {
+      try { if (d.exists) d.delete(); } catch { /* déjà parti */ }
+    }
+  }
+  await write({});
+}

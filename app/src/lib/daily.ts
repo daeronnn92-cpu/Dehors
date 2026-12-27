@@ -6,6 +6,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Haptics from "expo-haptics";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { rpc } from "./api";
+import { onForget } from "./forget";
 import { useGame } from "./game";
 import { dropSouvenir, keepSouvenir, SHOT_FAIL, takePhoto } from "./photo";
 
@@ -18,6 +19,7 @@ interface Kept { d: string; n: number; p?: string; s?: Spot }
 let kept: Kept | null = null;
 let loading: Promise<void> | null = null;
 const subs = new Set<() => void>();
+onForget(() => { kept = { d: "", n: 0 }; subs.forEach((f) => f()); });
 function keep(k: Kept) {
   kept = k;
   AsyncStorage.setItem(DEFI_KEY, JSON.stringify(k)).catch(() => {});

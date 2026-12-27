@@ -2,6 +2,7 @@
 // Le texte reste du texte brut (jamais de HTML) et chaque photo garde son auteur et sa licence.
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { Place } from "@dehors/core";
+import { onForget } from "./forget";
 
 export interface Photo { src: string; page: string; by: string; lic: string }
 export interface PlaceInfo { text: string; lang: string; url: string; photos: Photo[] }
@@ -9,6 +10,7 @@ export interface PlaceInfo { text: string; lang: string; url: string; photos: Ph
 let cache: Record<string, PlaceInfo> = {};
 /** Les 40 dernières fiches vues sont gardées sur le téléphone : elles se rouvrent d'un coup, même hors ligne. */
 const WIKI_KEY = "dehors_wiki", KEEP = 40;
+onForget(() => { cache = {}; });
 const ready = AsyncStorage.getItem(WIKI_KEY).then((v) => { cache = { ...(JSON.parse(v || "{}") || {}), ...cache }; }).catch(() => {});
 /** Ce qu'on sait déjà d'un lieu, sans attendre. */
 export const keptInfo = (key?: string): PlaceInfo | null => (key && cache[key]) || null;

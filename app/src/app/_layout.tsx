@@ -1,9 +1,9 @@
 import { Onest_400Regular, Onest_500Medium, Onest_600SemiBold, Onest_700Bold, Onest_800ExtraBold, useFonts } from "@expo-google-fonts/onest";
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
+import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
-import { View } from "react-native";
+import { Alert, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { Toasts } from "@/components/rows";
 import { GameProvider, useGame } from "@/lib/game";
@@ -19,8 +19,22 @@ const navTheme = (s: Scheme) => {
   return { ...base, colors: { ...base.colors, background: C.bg, card: C.bg, primary: C.tint, text: C.ink, border: C.line } };
 };
 
+/** Le serveur ne retrouve plus ce compte, sans doute supprimé depuis un autre appareil. C'est au joueur de choisir : on ne
+ *  le recrée pas en cachette, et on n'efface rien sans son accord. */
+function LostAccount() {
+  const { S, account, reopen } = useGame();
+  useEffect(() => {
+    if (!account.lost || !S.pseudo) return; // sans pseudo, l'écran d'accueil s'en occupe déjà
+    Alert.alert("On ne retrouve plus ton compte", "Il a peut-être été supprimé depuis un autre appareil. Ta progression est encore sur ce téléphone.\n\nSi tu la gardes, Dehors te crée un nouveau compte, avec un nouveau code.", [
+      { text: "Garder ma progression", isPreferred: true, onPress: reopen },
+      { text: "Tout effacer", style: "destructive", onPress: () => router.navigate("/supprimer") },
+    ]);
+  }, [account.lost]); // eslint-disable-line react-hooks/exhaustive-deps
+  return null;
+}
+
 function Root() {
-  const { ready, S } = useGame();
+  const { ready, S, bye } = useGame();
   if (!ready) return <View style={{ flex: 1, backgroundColor: C.bg }} />;
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
@@ -34,8 +48,10 @@ function Root() {
         <Stack.Screen name="youtube" />
         <Stack.Screen name="compte" options={{ presentation: "modal" }} />
         <Stack.Screen name="securite" options={{ presentation: "modal" }} />
+        <Stack.Screen name="supprimer" options={{ presentation: "modal" }} />
       </Stack>
-      {!S.pseudo ? <Welcome /> : null}
+      {!S.pseudo || bye ? <Welcome /> : null}
+      <LostAccount />
       <Toasts />
     </View>
   );
