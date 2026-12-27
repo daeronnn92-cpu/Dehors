@@ -100,7 +100,7 @@ export function useSignIn(onSession: (s: Session) => Promise<string | null>, kno
   return {
     step, email, code, busy, err, sent, wait: Math.max(0, Math.ceil(WAIT - (now - sent.at) / 1000)), send, verify, google,
     setEmail: (t: string) => { setMail(t); setErr(""); },
-    /** Validé tout seul au 6e chiffre. */
+    /** Validé tout seul au 6e chiffre : dans Supabase, « Email OTP length » doit rester à 6. */
     setCode: (t: string) => { const c = t.replace(/\D/g, "").slice(0, 6); setDigits(c); setErr(""); if (c.length === 6 && c !== code) verify(c); },
     /** Revenir à l'adresse. La session ouverte ne sert plus. */
     changeMail: () => { drop(); setErr(""); setDigits(""); setStep("mail"); },
