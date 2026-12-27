@@ -34,7 +34,7 @@ export default function Souvenirs() {
               <RoundButton icon="back" label="Retour" onPress={() => router.back()} />
               <T w="black" size={24} accessibilityRole="header">Tes souvenirs</T>
             </View>
-            <T size={15} color={C.muted} style={{ lineHeight: 21 }}>
+            <T size={16} color={C.muted} style={{ lineHeight: 23 }}>
               {list.length
                 ? list.length + (list.length > 1 ? " défis relevés" : " défi relevé") + ", en photo. Regarde tout ce que tu as déjà fait."
                 : "Relève le défi du jour depuis l'accueil : ta photo viendra se ranger ici."}
@@ -50,7 +50,7 @@ export default function Souvenirs() {
                 {uri ? <Image source={{ uri }} style={{ width: "100%", height: "100%" }} resizeMode="cover" /> : <Glyph name={iconKey(a)} size={48} color={C.on} bg={col} />}
               </View>
               <T w="semibold" size={14} numberOfLines={1}>{a.title}</T>
-              <T size={12} color={C.muted} numberOfLines={1}>{dateOf(s.day)}</T>
+              <T size={13} color={C.muted} numberOfLines={1}>{dateOf(s.day)}</T>
             </Press>
           );
         }}

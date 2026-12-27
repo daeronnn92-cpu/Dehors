@@ -55,5 +55,5 @@ export function streakReminder(S: State, now: number, hour = REMIND_HOUR): Remin
   if (at <= now) return null;
   return n === 1
     ? { at, n, title: "Lance ta série 🔥", body: "Valide ta position aujourd'hui : deux jours de suite, et ta série commence." }
-    : { at, n, title: "Ta série de " + n + " jours 🔥", body: "Valide ta position avant minuit pour la garder." };
+    : { at, n, title: "Ta série de " + n + " jours 🔥", body: "Une petite sortie ce soir, et ça fait " + (n + 1) + "." };
 }

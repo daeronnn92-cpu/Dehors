@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useGame } from "@/lib/game";
 import { souvenirUri, useSouvenirs } from "@/lib/photo";
 import { useRarity } from "@/lib/rarity";
+import { still } from "@/lib/motion";
 import { C } from "@/lib/theme";
 import { openFiche } from "./rows";
 import { Button, Glyph, Icon, Press, T } from "./ui";
@@ -49,6 +50,7 @@ export function AchSheet({ id, onClose }: { id: string | null; onClose: () => vo
   // La carte monte du bas, puis la médaille grossit un peu
   useEffect(() => {
     if (!id) return;
+    if (still()) { y.setValue(0); pop.setValue(1); return; }
     y.setValue(700);
     pop.setValue(0.6);
     Animated.parallel([
@@ -84,7 +86,7 @@ export function AchSheet({ id, onClose }: { id: string | null; onClose: () => vo
               </View>
             </Animated.View>
             <T w="black" size={26} style={{ textAlign: "center", letterSpacing: -0.4, lineHeight: 30 }} accessibilityRole="header">{a.title}</T>
-            <T size={15} color={C.muted} style={{ textAlign: "center", lineHeight: 21 }}>{a.desc}</T>
+            <T size={16} color={C.muted} style={{ textAlign: "center", lineHeight: 23 }}>{a.desc}</T>
             <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 8, marginTop: 2 }}>
               <Pill label={"+" + a.pts + " pts"} bg={col} color={C.on} />
               {a.tier ? <Pill label={TIER_NAME[a.tier]} bg={C.s2} /> : null}

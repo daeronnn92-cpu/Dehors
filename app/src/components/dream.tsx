@@ -10,6 +10,7 @@ import { AccessibilityInfo, Animated, Easing, StyleSheet, View } from "react-nat
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useGame } from "@/lib/game";
 import { shareText, SITE } from "@/lib/share";
+import { still } from "@/lib/motion";
 import { C } from "@/lib/theme";
 import { Burst, Button, Glyph, Icon, T } from "./ui";
 
@@ -27,6 +28,13 @@ export function DreamParty({ t, onClose }: { t: string | null; onClose: () => vo
 
   useEffect(() => {
     if (!t) return;
+    if (still()) {
+      // « Réduire les animations » : la même fête, sans mouvement
+      [fade, drop, rise, ring].forEach((v) => v.setValue(1));
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch(() => {});
+      AccessibilityInfo.announceForAccessibility("Rêve réalisé : " + t);
+      return;
+    }
     fade.setValue(0);
     drop.setValue(0);
     rise.setValue(0);

@@ -15,8 +15,8 @@ const DARK = {
   line2: "rgba(255,255,255,0.12)",
   ink: "#F5F5F2",
   ink2: "#E6E6E2",
-  muted: "#9C9C97",
-  faint: "#64645F",
+  muted: "#A9A9A4",
+  faint: "#8F8F8A",
   /** Le texte posé sur une couleur (jaune, catégories) : toujours foncé. */
   on: "#0A0A0A",
   /** Le jaune citron des fonds (boutons, médailles, barres). */
@@ -32,7 +32,7 @@ const DARK = {
   blue: "#5B7CF6",
   /** Les points sur l'honneur (carte « D'où viennent tes points »). */
   honor: "#8FB4FF",
-  tab: "#8C8C87",
+  tab: "#9A9A95",
   /** Les panneaux posés sur la carte. */
   float: "rgba(30,30,29,0.97)",
   /** La barre du bas d'une fiche, posée sur le contenu. */
@@ -50,8 +50,8 @@ const LIGHT: typeof DARK = {
   line2: "rgba(0,0,0,0.13)",
   ink: "#161614",
   ink2: "#2A2A27",
-  muted: "#6E6C66",
-  faint: "#9C9A93",
+  muted: "#57554F",
+  faint: "#62605A",
   on: "#0A0A0A",
   lemon: "#F3EF5C",
   accent: "#C8B8F6",
@@ -61,7 +61,7 @@ const LIGHT: typeof DARK = {
   err: "#B3261E",
   blue: "#5B7CF6",
   honor: "#8FB4FF",
-  tab: "#8A877F",
+  tab: "#5F5D56",
   float: "rgba(247,246,242,0.97)",
   bar: "rgba(231,229,223,0.94)",
   chip: "rgba(244,243,239,0.96)",
@@ -91,7 +91,7 @@ export function applyScheme(s: Scheme, color = "#C8B8F6") {
   scheme = s;
   Object.assign(C, s === "light" ? LIGHT : DARK);
   C.accent = color;
-  C.tint = s === "light" ? readable(color, C.bg) : color;
+  C.tint = s === "light" ? readable(color, C.s2) : color;
 }
 
 export const F = {

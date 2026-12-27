@@ -193,11 +193,11 @@ export default function YouTube() {
         </View>
       ) : null}
 
-      <T size={12} color={C.faint} style={{ lineHeight: 17 }}>
+      <T size={13} color={C.faint} style={{ lineHeight: 17 }}>
         Dehors lit seulement le nom et le nombre d’abonnés publics de ta chaîne (et sa description, pour le code). Rien n’est publié sur YouTube. En reliant ta chaîne, tu acceptes les{" "}
-        <T size={12} color={C.muted} style={{ textDecorationLine: "underline" }} accessibilityRole="link" onPress={link("https://www.youtube.com/t/terms")}>conditions d’utilisation de YouTube</T>
+        <T size={13} color={C.muted} style={{ textDecorationLine: "underline" }} accessibilityRole="link" onPress={link("https://www.youtube.com/t/terms")}>conditions d’utilisation de YouTube</T>
         . Voir aussi les{" "}
-        <T size={12} color={C.muted} style={{ textDecorationLine: "underline" }} accessibilityRole="link" onPress={link("https://policies.google.com/privacy")}>règles de confidentialité de Google</T>
+        <T size={13} color={C.muted} style={{ textDecorationLine: "underline" }} accessibilityRole="link" onPress={link("https://policies.google.com/privacy")}>règles de confidentialité de Google</T>
         .
       </T>
     </Screen>

@@ -82,7 +82,7 @@ function PointsCard({ b }: { b: PointsBreakdown }) {
             </View>
             <T w="black" size={23} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{fmt(p.v)}</T>
             <T w="semibold" size={14} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>{p.label}</T>
-            <T size={12} color={C.muted} numberOfLines={2} style={{ textAlign: "center", lineHeight: 16 }}>{p.sub}</T>
+            <T size={13} color={C.muted} numberOfLines={2} style={{ textAlign: "center", lineHeight: 16 }}>{p.sub}</T>
           </View>
         ))}
       </View>
@@ -204,7 +204,7 @@ export default function Profil() {
         {[[fmt(tot.pts), "points"], [String(tot.got), "hauts faits"], [String(F.cities), F.cities > 1 ? "villes" : "ville"], [String(F.countries), "pays"]].map(([v, l]) => (
           <Card key={l} pad={0} style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: 2, paddingVertical: 12, paddingHorizontal: 4 }}>
             <T w="bold" size={20} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ alignSelf: "stretch", textAlign: "center" }}>{v}</T>
-            <T size={12} color={C.muted} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ alignSelf: "stretch", textAlign: "center" }}>{l}</T>
+            <T size={13} color={C.muted} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ alignSelf: "stretch", textAlign: "center" }}>{l}</T>
           </Card>
         ))}
       </View>
@@ -265,7 +265,7 @@ export default function Profil() {
             <SetIcon name="bell" />
             <View style={{ flex: 1 }}>
               <T w="semibold" size={16}>Rappel du soir</T>
-              <T size={13} color={C.muted}>À 19 h, si ta série est en danger</T>
+              <T size={13} color={C.muted}>À 19 h, une sortie pour garder ta série</T>
             </View>
             <Switch value={remind === "on"} onValueChange={(v) => { setReminder(v); }} accessibilityLabel="Rappel du soir"
               trackColor={{ true: C.accent, false: C.s3 }} thumbColor="#FFFFFF" ios_backgroundColor={C.s3} />

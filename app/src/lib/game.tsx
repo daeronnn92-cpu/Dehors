@@ -56,6 +56,9 @@ export type Toast =
   | { kind: "legend"; city: string }
   | { kind: "info"; text: string; error?: boolean };
 
+/** Une ligne supprimée de la liste de rêves : elle, sa place, et le lieu gardé avec elle. */
+export interface GoneItem { x: State["list"][number]; i: number; spot?: State["spots"][string] }
+
 export interface Game {
   ready: boolean;
   S: State;
@@ -112,6 +115,8 @@ export interface Game {
   /** Coche ou décoche une idée perso de Ma liste (« Ma liste de rêves » dans l'app). */
   toggleIdea: (t: string) => void;
   removeIdea: (t: string) => void;
+  /** Remet une ligne qu'on vient de supprimer, à sa place (« Annuler »). */
+  putBack: (gone: GoneItem) => void;
   /** Ajoute tout un pack (100 choses à faire…) ; renvoie le nombre de hauts faits ajoutés. */
   addPack: (k: string) => number;
   setListName: (name: string) => void;
@@ -587,6 +592,13 @@ export function GameProvider({ children }: { children: ReactNode }) {
     commit();
   }, [commit]);
   const removeIdea = useCallback((t: string) => { S.current.list = S.current.list.filter((i) => i.id || i.t !== t); commit(); }, [commit]);
+  const putBack = useCallback(({ x, i, spot }: GoneItem) => {
+    const l = S.current.list;
+    if (l.some((y) => (x.id ? y.id === x.id : !y.id && y.t === x.t))) return;
+    l.splice(Math.min(i, l.length), 0, x);
+    if (x.id && spot) S.current.spots = { ...S.current.spots, [x.id.slice(5)]: spot };
+    commit();
+  }, [commit]);
   const addPack = useCallback((k: string) => {
     const ctx = makeCtx(), byId = byIdOf(catalog(ctx)), pack = LIST_PACKS.find((p) => p.k === k);
     if (!pack) return 0;
@@ -605,7 +617,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     if (!on) { await disableReminder(); setRemind("off"); return false; }
     const ok = await enableReminder();
     setRemind(ok ? "on" : "off");
-    say(ok ? "C'est noté : à 19 h, je te préviens si ta série est en danger." : "Autorise les notifications dans les Réglages de ton iPhone pour recevoir le rappel.", !ok);
+    say(ok ? "C'est noté : à 19 h, je te proposerai une sortie pour garder ta série." : "Autorise les notifications dans les Réglages de ton iPhone pour recevoir le rappel.", !ok);
     return ok;
   }, [say]);
   const spotsSearch = useCallback(async (q: string) => {
@@ -631,7 +643,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       account: { key: acct.current.k, ok: acct.current.ok, email: acct.current.e },
       nearSpots, nearReady, streak: streakNow(S.current, ctx.now), remind, setReminder, auto, setAuto, locating, toasts, dropToast: () => setToasts((q) => q.slice(1)), say,
       checkinNow, honor, relever, youtube: acct.current.yt, ytAction,
-      toggleList, addIdea, addDreams, removeFromList, toggleIdea, removeIdea, addPack, setListName, setProfile, choosePseudo, restore, signOut, linkEmail, spotsCity, spotsSearch, showSpots,
+      toggleList, addIdea, addDreams, removeFromList, toggleIdea, removeIdea, putBack, addPack, setListName, setProfile, choosePseudo, restore, signOut, linkEmail, spotsCity, spotsSearch, showSpots,
       publicMe: () => publicProfile(S.current, T, byId, acct.current.plus, ctx.now),
     };
   }, [version, ready, venues, nearSpots, nearReady, seen, locating, toasts, remind, auto]); // eslint-disable-line react-hooks/exhaustive-deps

@@ -5,9 +5,14 @@ import { useEffect, useState } from "react";
 import { Animated, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useGame, type Toast } from "@/lib/game";
-import { C } from "@/lib/theme";
+import { still } from "@/lib/motion";
+import { C, readable, scheme } from "@/lib/theme";
+
 import { useSwiped } from "./swipe";
 import { Bar, CollectionMedal, Icon, MEDAL_COLORS, Medal, Press, T } from "./ui";
+
+/** Le bronze, l'argent et l'or en texte : assombris sur fond clair pour se lire. */
+const medalInk = (l: number) => (scheme === "light" ? readable(MEDAL_COLORS[l], C.s2) : MEDAL_COLORS[l]);
 
 export const openFiche = (id: string) => router.push({ pathname: "/fiche/[id]", params: { id } });
 /** La collection d'une ville, ouverte sur un album (k) ou sur tout. */
@@ -38,13 +43,13 @@ export function AchRow({ a, dist, where, last, sub, onLongPress, prog, onDelete 
         {prog && !done && !hidden ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 4 }}>
             <View style={{ flex: 1 }}><Bar pct={(prog[0] / prog[1]) * 100} height={5} /></View>
-            <T size={11} color={C.muted} w="semibold">{prog[0]} / {prog[1]}</T>
+            <T size={13} color={C.muted} w="semibold">{prog[0]} / {prog[1]}</T>
           </View>
         ) : null}
       </View>
       <View style={{ alignItems: "flex-end", gap: 2 }}>
         {where || dist != null ? <T w="semibold" size={14}>{where || fmtDist(dist!)}</T> : null}
-        <T w="semibold" size={12} color={done ? C.muted : C.tint}>{done ? "Fait" : "+" + a.pts + " pts"}</T>
+        <T w="semibold" size={13} color={done ? C.muted : C.tint}>{done ? "Fait" : "+" + a.pts + " pts"}</T>
       </View>
     </Press>
   );
@@ -58,11 +63,12 @@ export function Toasts() {
   const t = toasts[0];
   useEffect(() => {
     if (!t) return;
-    y.setValue(-160);
+    const calm = still();
+    y.setValue(calm ? 0 : -160);
     const anim = Animated.sequence([
       Animated.spring(y, { toValue: 0, useNativeDriver: true, speed: 14, bounciness: 8 }),
       Animated.delay(t.kind === "legend" ? 3800 : t.kind === "info" || t.kind === "medal" || t.kind === "theme" ? 2600 : 2200),
-      Animated.timing(y, { toValue: -160, duration: 220, useNativeDriver: true }),
+      Animated.timing(y, { toValue: -160, duration: calm ? 0 : 220, useNativeDriver: true }),
     ]);
     anim.start(({ finished }) => { if (finished) dropToast(); });
     return () => anim.stop();
@@ -89,19 +95,19 @@ function ToastBody({ t }: { t: Toast }) {
     return (<><Icon name={t.error ? "alert" : "compass"} color={t.error ? C.err : C.tint} /><T w="medium" size={14} style={{ flex: 1 }}>{t.text}</T></>);
   if (t.kind === "rank")
     return (<><View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: C.lemon, alignItems: "center", justifyContent: "center" }}><Icon name="crown" color={C.on} /></View>
-      <View style={{ flex: 1 }}><T size={12} color={C.tint} w="semibold">Nouveau rang</T><T w="bold" size={17}>{t.title}</T></View></>);
+      <View style={{ flex: 1 }}><T size={13} color={C.tint} w="semibold">Nouveau rang</T><T w="bold" size={17}>{t.title}</T></View></>);
   if (t.kind === "medal" || t.kind === "theme")
     return (<><CollectionMedal level={t.level} icon={t.icon} />
       <View style={{ flex: 1 }}>
-        <T size={12} color={MEDAL_COLORS[t.level]} w="semibold">{["", "Médaille de bronze", "Médaille d'argent", "Médaille d'or"][t.level]}</T>
+        <T size={13} color={medalInk(t.level)} w="semibold">{["", "Médaille de bronze", "Médaille d'argent", "Médaille d'or"][t.level]}</T>
         <T w="bold" size={16} numberOfLines={1}>{t.kind === "theme" ? t.title : t.title === t.city ? "Collection " + ofCity(t.city) : t.title + " · " + t.city}</T>
       </View></>);
   if (t.kind === "legend")
     return (<><CollectionMedal level={3} icon="crown" legend />
       <View style={{ flex: 1 }}>
-        <T size={12} color={MEDAL_COLORS[3]} w="semibold">{"Tu as tout fait " + atCity(t.city)}</T>
+        <T size={13} color={medalInk(3)} w="semibold">{"Tu as tout fait " + atCity(t.city)}</T>
         <T w="bold" size={16} numberOfLines={1}>{legendTitle(t.city)}</T>
-        <T size={12} color={C.muted}>Nouveau titre, à choisir dans ton profil</T>
+        <T size={13} color={C.muted}>Nouveau titre, à choisir dans ton profil</T>
       </View></>);
   const a = t.a;
   // Un haut fait qui était dans ta liste de rêves : c'est un rêve réalisé
@@ -110,7 +116,7 @@ function ToastBody({ t }: { t: Toast }) {
     <>
       <Medal a={a} />
       <View style={{ flex: 1 }}>
-        <T size={12} color={C.tint} w="semibold">{t.kind === "earned" ? "Récompense Dehors+ en attente" : dream ? "Rêve réalisé !" : "Haut fait débloqué"}</T>
+        <T size={13} color={C.tint} w="semibold">{t.kind === "earned" ? "Récompense Dehors+ en attente" : dream ? "Rêve réalisé !" : "Haut fait débloqué"}</T>
         <T w="bold" size={16} numberOfLines={1}>{a.title}</T>
       </View>
       <T w="bold" size={15} color={C.tint}>+{a.pts}</T>

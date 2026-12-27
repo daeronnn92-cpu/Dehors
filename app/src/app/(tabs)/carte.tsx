@@ -142,7 +142,7 @@ export default function Carte() {
                       <Medal a={item.a} size={34} done={!!S.unlocked[item.a.id]} />
                       <View style={{ flex: 1 }}>
                         <T w="semibold" size={15} numberOfLines={1}>{item.a.title}</T>
-                        <T size={12} color={C.muted} numberOfLines={1}>{item.a.desc}</T>
+                        <T size={13} color={C.muted} numberOfLines={1}>{item.a.desc}</T>
                       </View>
                     </Press>
                   )} />

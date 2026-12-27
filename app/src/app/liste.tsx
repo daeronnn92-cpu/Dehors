@@ -3,15 +3,16 @@
 // l'onglet Hauts faits. Glisser une ligne vers la gauche la supprime. Cocher un rêve écrit avec tes mots lance le
 // moment « Rêve réalisé » (components/dream.tsx).
 import { CAT_COL, LIST_PACKS, dreamsTitle, listStats, type ListItem } from "@dehors/core";
-import { useState } from "react";
-import { Share, TextInput, View } from "react-native";
+import { useEffect, useState } from "react";
+import { AccessibilityInfo, Share, TextInput, View } from "react-native";
 import { DreamParty } from "@/components/dream";
 import { AchRow } from "@/components/rows";
 import { Screen } from "@/components/screen";
 import { SwipeToDelete, useSwiped } from "@/components/swipe";
 import { Bar, Button, Card, Glyph, Icon, Press, RoundButton, SectionHead, T } from "@/components/ui";
 import { inputStyle } from "@/components/welcome";
-import { useGame } from "@/lib/game";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useGame, type GoneItem } from "@/lib/game";
 import { C } from "@/lib/theme";
 
 // Couleur de l'icône de chaque pack, comme dans la PWA (pa.ic est un nom d'icône, pas un emoji)
@@ -33,7 +34,7 @@ function IdeaRow({ x, last, onToggle, onDelete }: { x: ListItem; last: boolean; 
 }
 
 export default function Liste() {
-  const { S, byId, addIdea, toggleIdea, removeIdea, removeFromList, setListName, addPack, say } = useGame();
+  const { S, byId, addIdea, toggleIdea, removeIdea, removeFromList, putBack, setListName, addPack, say } = useGame();
   const [idea, setIdea] = useState("");
   const [naming, setNaming] = useState(false);
   const [name, setName] = useState(S.listName || "");
@@ -49,7 +50,19 @@ export default function Liste() {
     const lines = items.map((x) => ((x.id ? S.unlocked[x.id] : x.done) ? "✅ " : "⬜ ") + (x.id ? byId[x.id].title : x.t));
     Share.share({ message: dreamsTitle(S) + "\n\n" + lines.join("\n") + "\n\nAvec Dehors" }).catch(() => {});
   };
-  const del = (x: ListItem) => (x.id ? removeFromList(x.id) : removeIdea(x.t!));
+  // Une ligne supprimée peut revenir pendant quelques secondes
+  const insets = useSafeAreaInsets();
+  const [gone, setGone] = useState<GoneItem | null>(null);
+  useEffect(() => {
+    if (!gone) return;
+    const t = setTimeout(() => setGone(null), 8000);
+    return () => clearTimeout(t);
+  }, [gone]);
+  const del = (x: ListItem) => {
+    setGone({ x, i: S.list.indexOf(x), spot: x.id?.startsWith("spot:") ? S.spots?.[x.id.slice(5)] : undefined });
+    if (x.id) removeFromList(x.id); else removeIdea(x.t!);
+    AccessibilityInfo.announceForAccessibility("Supprimé. Le bouton Annuler est en bas de l'écran.");
+  };
 
   // Chaque ligne glisse vers la gauche pour faire apparaître « Supprimer »
   const row = (x: ListItem, i: number, arr: ListItem[]) => (
@@ -64,7 +77,7 @@ export default function Liste() {
   return (
     <View style={{ flex: 1 }}>
       <Screen back title={dreamsTitle(S)} right={items.length ? <RoundButton icon="share" label="Partager ma liste" onPress={share} /> : undefined}>
-        <T size={15} color={C.ink2} style={{ lineHeight: 21 }}>
+        <T size={16} color={C.ink2} style={{ lineHeight: 23 }}>
           Note ce dont tu rêves, même si ça te semble loin, puis avance une ligne après l&apos;autre. Les hauts faits se cochent tout seuls le jour où tu les gagnes ; tes idées à toi, tu les coches d&apos;un toucher.
         </T>
         {naming ? (
@@ -74,7 +87,7 @@ export default function Liste() {
             <Button label="OK" onPress={() => { setListName(name); setNaming(false); }} />
           </View>
         ) : (
-          <Press onPress={() => setNaming(true)} hitSlop={8}><T w="semibold" size={14} color={C.tint}>Renommer ma liste</T></Press>
+          <Press onPress={() => setNaming(true)} hitSlop={14} accessibilityRole="button"><T w="semibold" size={14} color={C.tint}>Renommer ma liste</T></Press>
         )}
 
         {st.total ? (
@@ -93,7 +106,7 @@ export default function Liste() {
         </View>
 
         {todo.length ? <Card pad={0} style={{ overflow: "hidden" }}>{todo.map(row)}</Card> : null}
-        {!items.length ? <T size={15} color={C.muted} style={{ lineHeight: 21 }}>Qu&apos;est-ce que tu rêves de faire ? Écris-le, même si ça te semble loin. Tu peux aussi garder un lieu depuis sa fiche, ou piocher dans un pack. Tu cocheras chaque ligne le jour où tu l&apos;auras fait.</T> : null}
+        {!items.length ? <T size={16} color={C.muted} style={{ lineHeight: 23 }}>Qu&apos;est-ce que tu rêves de faire ? Écris-le, même si ça te semble loin. Tu peux aussi garder un lieu depuis sa fiche, ou piocher dans un pack. Tu cocheras chaque ligne le jour où tu l&apos;auras fait.</T> : null}
         {done.length ? (<><SectionHead title="Déjà fait" /><Card pad={0} style={{ overflow: "hidden" }}>{done.map(row)}</Card></>) : null}
 
         <SectionHead title="Packs d'idées" />
@@ -110,7 +123,7 @@ export default function Liste() {
                 <T size={13} color={C.muted} numberOfLines={2}>{p.d}</T>
               </View>
               {inL >= n ? <Icon name="check" color={C.tint} /> : (
-                <Press onPress={() => { const k = addPack(p.k); say(k ? k + " idées ajoutées à ta liste." : "Ta liste est pleine.", !k); }} accessibilityLabel={"Ajouter le pack " + p.t}
+                <Press onPress={() => { const k = addPack(p.k); say(k ? k + " idées ajoutées à ta liste." : "Ta liste est pleine.", !k); }} hitSlop={6} accessibilityLabel={"Ajouter le pack " + p.t}
                   style={{ height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: C.s2, justifyContent: "center" }}>
                   <T w="semibold" size={13}>Ajouter</T>
                 </Press>
@@ -118,8 +131,16 @@ export default function Liste() {
             </Card>
           );
         })}
-        {items.length ? <T size={12} color={C.faint}>Fais glisser une ligne vers la gauche pour la supprimer.</T> : null}
+        {items.length ? <T size={13} color={C.faint}>Fais glisser une ligne vers la gauche pour la supprimer.</T> : null}
       </Screen>
+      {gone ? (
+        <View style={{ position: "absolute", left: 16, right: 16, bottom: insets.bottom + 16, flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: C.s2, borderRadius: 18, paddingLeft: 16, paddingRight: 6, borderWidth: 1, borderColor: C.line2 }}>
+          <T w="medium" size={15} style={{ flex: 1 }} numberOfLines={1}>Supprimé : {gone.x.id ? byId[gone.x.id]?.title : gone.x.t}</T>
+          <Press onPress={() => { putBack(gone); setGone(null); }} accessibilityRole="button" style={{ height: 52, paddingHorizontal: 12, justifyContent: "center" }}>
+            <T w="bold" size={15} color={C.tint}>Annuler</T>
+          </Press>
+        </View>
+      ) : null}
       <DreamParty t={party} onClose={() => setParty(null)} />
     </View>
   );

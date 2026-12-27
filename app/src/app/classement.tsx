@@ -69,9 +69,9 @@ export default function Classement() {
               </View>
               <View style={{ flex: 1 }}>
                 <T w="semibold" size={16} numberOfLines={1}>{r.pseudo}{r.plus ? <T w="bold" size={13} color={C.tint}>  +</T> : null}</T>
-                <T size={12} color={C.muted} numberOfLines={1}>{r.title || (r.rank != null && RANKS[r.rank] ? RANKS[r.rank][1] : rankOf(r.points))} · {r.count} hauts faits</T>
+                <T size={13} color={C.muted} numberOfLines={1}>{r.title || (r.rank != null && RANKS[r.rank] ? RANKS[r.rank][1] : rankOf(r.points))} · {r.count} hauts faits</T>
               </View>
-              <T w="bold" size={15}>{fmt(r.points)}<T size={12} color={C.muted}> pts</T></T>
+              <T w="bold" size={15}>{fmt(r.points)}<T size={13} color={C.muted}> pts</T></T>
             </View>
           );
         }}

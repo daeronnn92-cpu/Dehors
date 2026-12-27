@@ -4,6 +4,7 @@ import * as Haptics from "expo-haptics";
 import { useEffect, useState, type ReactNode } from "react";
 import { Animated, Easing, Pressable, StyleSheet, Text, View, type PressableProps, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from "react-native";
 import { SvgXml } from "react-native-svg";
+import { still } from "@/lib/motion";
 import { C, F, R } from "@/lib/theme";
 
 /* ---------- Texte ---------- */
@@ -137,7 +138,7 @@ export function SectionHead({ title, action, onAction }: { title: string; action
   return (
     <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", marginTop: 6 }}>
       <T w="bold" size={18} accessibilityRole="header">{title}</T>
-      {action ? <Press onPress={onAction} hitSlop={10}><T w="semibold" size={14} color={C.tint}>{action}</T></Press> : null}
+      {action ? <Press onPress={onAction} hitSlop={14} accessibilityRole="button"><T w="semibold" size={14} color={C.tint}>{action}</T></Press> : null}
     </View>
   );
 }
@@ -146,8 +147,11 @@ export function SectionHead({ title, action, onAction }: { title: string; action
 export function Chip({ label, on, onPress, bg }: { label: string; on?: boolean; onPress?: () => void; bg?: string }) {
   return (
     <Press accessibilityRole="button" accessibilityState={{ selected: !!on }} onPress={onPress}
-      style={{ height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: on ? C.ink : bg || C.chip, justifyContent: "center" }}>
-      <T w="semibold" size={13} color={on ? C.bg : C.ink}>{label}</T>
+      // 44 points à toucher, 36 à voir
+      style={{ height: 44, justifyContent: "center" }}>
+      <View style={{ height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: on ? C.ink : bg || C.chip, justifyContent: "center" }}>
+        <T w="semibold" size={13} color={on ? C.bg : C.ink}>{label}</T>
+      </View>
     </Press>
   );
 }
@@ -156,11 +160,11 @@ export function Chip({ label, on, onPress, bg }: { label: string; on?: boolean; 
 export function Burst({ play, colors = [C.partyYellow, C.party, "#F2645A", "#5B7CF6", "#80CB9E"], spread = 150 }: { play: number; colors?: string[]; spread?: number }) {
   const [t] = useState(() => new Animated.Value(0));
   useEffect(() => {
-    if (!play) return;
+    if (!play || still()) return;
     t.setValue(0);
     Animated.timing(t, { toValue: 1, duration: 900, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
   }, [play, t]);
-  if (!play) return null;
+  if (!play || still()) return null;
   const N = 18;
   return (
     <View pointerEvents="none" style={{ position: "absolute", left: "50%", top: "50%", width: 0, height: 0 }}>

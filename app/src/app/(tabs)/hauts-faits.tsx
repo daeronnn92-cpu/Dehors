@@ -163,7 +163,7 @@ export default function HautsFaits() {
         ListEmptyComponent={
           <Card style={{ marginTop: 10, gap: 14 }}>
             <T w="bold" size={17}>« {q.trim()} » n&apos;est pas encore dans Dehors</T>
-            <T size={15} color={C.ink2} style={{ lineHeight: 21 }}>Tu en rêves ? Note-le dans ta liste de rêves : tu le cocheras le jour où tu l&apos;auras fait.</T>
+            <T size={16} color={C.ink2} style={{ lineHeight: 23 }}>Tu en rêves ? Note-le dans ta liste de rêves : tu le cocheras le jour où tu l&apos;auras fait.</T>
             <Button label="Ajouter à ma liste de rêves" icon="plus"
               onPress={() => { if (addIdea(q.trim())) say("Ajouté à ta liste de rêves : « " + q.trim() + " »"); else say("C'est déjà dans ta liste de rêves.", true); }} />
             <T size={13} w="semibold" color={C.muted}>Ou essaie</T>
@@ -243,7 +243,7 @@ export default function HautsFaits() {
                   <Medal a={a} />
                   <T w="semibold" size={14.5} numberOfLines={2} style={{ minHeight: 38 }}>{a.title}</T>
                   <Bar pct={(c / m) * 100} height={5} />
-                  <T w="bold" size={13} color={C.tint}>{fmt(c)} / {fmt(m)}</T>
+                  <T w="bold" size={13} color={C.tint}>{m - c <= 3 ? "Plus que " + fmt(m - c) : fmt(c) + " / " + fmt(m)}</T>
                 </Press>
               ))}
             </ScrollView>

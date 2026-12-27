@@ -37,7 +37,7 @@ function CollectionCard({ level, icon, legend, label, title, name, got, total, o
       <Card style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
         <CollectionMedal level={level} icon={icon} legend={legend} size={48} />
         <View style={{ flex: 1, gap: 4 }}>
-          <T size={12} w="semibold" color={C.muted} numberOfLines={1}>{label}</T>
+          <T size={13} w="semibold" color={C.muted} numberOfLines={1}>{label}</T>
           <T w="bold" size={16} numberOfLines={1}>{title}</T>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginTop: 2 }}>
             <View style={{ flex: 1 }}><Bar pct={(got / total) * 100} height={5} /></View>
@@ -167,7 +167,7 @@ export default function Fiche() {
               {info!.photos.map((p) => <FadePhoto key={p.src} uri={p.src} w={width} h={width * 0.86} />)}
             </ScrollView>
             <Press haptic={false} onPress={() => Linking.openURL(photo.page)} style={{ paddingHorizontal: 20, paddingTop: 6 }}>
-              <T size={11} color={C.faint} numberOfLines={1}>Photo : {photo.by || "Wikimedia Commons"}{photo.lic ? " · " + photo.lic : ""}{info!.photos.length > 1 ? "  ·  glisse pour en voir " + (info!.photos.length - 1) + " de plus" : ""}</T>
+              <T size={13} color={C.faint} numberOfLines={1}>Photo : {photo.by || "Wikimedia Commons"}{photo.lic ? " · " + photo.lic : ""}{info!.photos.length > 1 ? "  ·  glisse pour en voir " + (info!.photos.length - 1) + " de plus" : ""}</T>
             </Press>
           </View>
         ) : coming ? <Bone w={width} h={width * 0.86 + 20} r={0} /> : place && !place.nowiki ? (
@@ -200,7 +200,7 @@ export default function Fiche() {
               <Icon name={done ? "check" : "target"} color={C.tint} size={20} />
               <T w="bold" size={16}>{done ? "Réussi" : "Ta mission"}</T>
             </View>
-            <T size={15} color={C.ink2} style={{ lineHeight: 21 }}>{mission}</T>
+            <T size={16} color={C.ink2} style={{ lineHeight: 23 }}>{mission}</T>
             {pr && pr[1] > 1 ? (
               <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }} accessible accessibilityLabel={"Progression : " + pr[0] + " sur " + pr[1]}>
                 <View style={{ flex: 1 }}><Bar pct={(pr[0] / pr[1]) * 100} /></View>
