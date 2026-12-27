@@ -153,7 +153,7 @@ export function Chip({ label, on, onPress, bg }: { label: string; on?: boolean; 
 }
 
 /** Des confettis qui jaillissent du centre, pour fêter un défi réussi. Augmente `play` pour les relancer. */
-export function Burst({ play, colors = [C.lemon, "#FFFFFF", "#F2645A", "#5B7CF6", "#80CB9E"], spread = 150 }: { play: number; colors?: string[]; spread?: number }) {
+export function Burst({ play, colors = [C.partyYellow, C.party, "#F2645A", "#5B7CF6", "#80CB9E"], spread = 150 }: { play: number; colors?: string[]; spread?: number }) {
   const [t] = useState(() => new Animated.Value(0));
   useEffect(() => {
     if (!play) return;

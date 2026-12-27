@@ -68,7 +68,7 @@ export default function Fiche() {
   const a: Achievement | undefined = byId[id || ""];
   // Le défi du jour se relève en photo, ici comme sur l'accueil
   const daily = useDaily();
-  const isDaily = !!a && !!daily.a && daily.a.id === a.id && !daily.done;
+  const isDaily = !!a && !!daily.a && daily.a.id === a.id && daily.kind === "photo" && !daily.looking && !daily.done;
   const shoot = useRelever(daily.day, () => g.say("Défi du jour relevé ! Ta photo est dans tes souvenirs."));
   // Combien de joueurs l'ont (« 12 % des joueurs l'ont »)
   const counts = useRarity(a ? [a.id] : []);

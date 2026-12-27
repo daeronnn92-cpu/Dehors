@@ -87,7 +87,7 @@ export default function Welcome() {
           <T size={17} color={C.ink2} style={{ lineHeight: 24 }}>Fais-en ta liste, puis avance, une envie après l&apos;autre. Chaque chose faite devient un haut fait : tu vois tout le chemin parcouru.</T>
           <View style={{ gap: 14, marginTop: 8 }}>
             <HowRow icon="star" text="Ta liste de rêves, à cocher une à une" />
-            <HowRow icon="target" text="Un défi par jour, simple, à relever en photo" />
+            <HowRow icon="target" text="Un défi par jour, simple, tout près de toi" />
             <HowRow icon="pin" text="Les villes et les lieux où tu vas, validés par GPS" />
           </View>
         </ScrollView>

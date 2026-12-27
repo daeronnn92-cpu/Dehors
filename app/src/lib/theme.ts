@@ -25,6 +25,9 @@ const DARK = {
   accent: "#C8B8F6",
   /** La même couleur pour les textes et les icônes : telle quelle sur fond sombre, assombrie sur fond clair (lisible). */
   tint: "#C8B8F6",
+  /** Deux couleurs de confettis, qui se voient sur le fond : blanc et citron en sombre, orange et jaune d'or en clair. */
+  party: "#FFFFFF",
+  partyYellow: "#F3EF5C",
   err: "#FF8A7A",
   blue: "#5B7CF6",
   /** Les points sur l'honneur (carte « D'où viennent tes points »). */
@@ -53,6 +56,8 @@ const LIGHT: typeof DARK = {
   lemon: "#F3EF5C",
   accent: "#C8B8F6",
   tint: "#C8B8F6",
+  party: "#F27A3D",
+  partyYellow: "#F2B705",
   err: "#B3261E",
   blue: "#5B7CF6",
   honor: "#8FB4FF",

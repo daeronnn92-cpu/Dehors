@@ -71,8 +71,8 @@ export function DreamParty({ t, onClose }: { t: string | null; onClose: () => vo
                 <Glyph name="star" size={56} bg={C.lemon} />
               </View>
             </Animated.View>
-            <Burst play={shots.a} spread={150} colors={[C.lemon, "#FFFFFF", C.honor, "#C8B8F6", "#80CB9E"]} />
-            <Burst play={shots.b} spread={230} colors={["#FFFFFF", C.lemon, "#F2645A", "#5B7CF6"]} />
+            <Burst play={shots.a} spread={150} colors={[C.partyYellow, C.party, C.honor, "#C8B8F6", "#80CB9E"]} />
+            <Burst play={shots.b} spread={230} colors={[C.party, C.partyYellow, "#F2645A", "#5B7CF6"]} />
           </View>
 
           <Animated.View style={{ alignItems: "center", gap: 12, opacity: rise, transform: [{ translateY: rise.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }] }}>

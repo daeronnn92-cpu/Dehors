@@ -1,8 +1,8 @@
 // L'accueil, pour passer à l'action en un coup d'œil : ta série, ton rang, tes derniers hauts faits (un toucher dit
-// quand, comment et combien de joueurs l'ont), le défi du jour (le même pour tout le monde, relevé en photo, compté à
-// plusieurs, à partager), « Je suis là » et la saison. Plus bas : les hauts faits faciles autour de toi, et de quoi
+// quand, comment et combien de joueurs l'ont), le défi du jour (un lieu tout près, prouvé par GPS ; sinon un défi en
+// photo, le même pour tout le monde et compté à plusieurs), « Je suis là » et la saison. Plus bas : les hauts faits faciles autour de toi, et de quoi
 // inviter un ami.
-import { colOf, daysLeft, easyAround, fmt, fmtDist, iconKey, nearby, seasonInfo, spotAch, streakGoal, SEASON_SVG } from "@dehors/core";
+import { colOf, daysLeft, easyAround, fmt, fmtDist, iconKey, km, nearby, placeOf, seasonInfo, spotAch, streakGoal, SEASON_SVG } from "@dehors/core";
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import { ActivityIndicator, Animated, Image, ScrollView, View } from "react-native";
@@ -12,6 +12,7 @@ import { AchSheet } from "@/components/sheet";
 import { Bar, Burst, Button, Card, Glyph, Icon, Press, SectionHead, T } from "@/components/ui";
 import { countLine, REROLLS, useDaily, useDailyCount, useRelever } from "@/lib/daily";
 import { useGame } from "@/lib/game";
+import { directions } from "@/lib/nav";
 import { souvenirUri, useSouvenirs } from "@/lib/photo";
 import { useRarity } from "@/lib/rarity";
 import { reminderAvailable } from "@/lib/reminder";
@@ -37,32 +38,57 @@ function Faces({ who }: { who: { avatar: string; color: string }[] }) {
 }
 
 /**
- * Le défi du jour : un haut fait simple, faisable aujourd'hui, le même pour tout le monde. On le relève en photo
+ * Le défi du jour. Un lieu facile tout près de toi : tu y vas, « J'y suis » le prouve par GPS. S'il n'y en a pas (ou
+ * après « un autre »), un haut fait simple, faisable aujourd'hui, le même pour tout le monde. On le relève en photo
  * (l'appareil photo, jamais la galerie), vérifiée sur le téléphone puis gardée en souvenir. Le défi, c'est ce qu'on
  * fait ; une fois relevé, c'est un haut fait gagné, avec ses points. Le serveur compte combien l'ont relevé.
  */
 function DailyCard() {
-  const { honorLeft } = useGame();
-  const { day, a, done, wonToday, skip, nextSkip } = useDaily();
+  const { S, honorLeft, checkinNow, locating, venues } = useGame();
+  const { day, a, kind, dist, looking, done, wonToday, skip, nextSkip } = useDaily();
+  const isPlace = kind === "place";
   const souvenirs = useSouvenirs();
-  const [count, bump] = useDailyCount(day, a?.id);
+  const [count, bump] = useDailyCount(day, isPlace || looking ? undefined : a?.id);
+  const [miss, setMiss] = useState("");
   const [burst, setBurst] = useState(0);
   const [pop] = useState(() => new Animated.Value(1));
-  const { go, step, fail } = useRelever(day, (n) => {
-    if (typeof n === "number") bump(n);
+  const party = () => {
     setBurst((k) => k + 1);
     Animated.sequence([
       Animated.timing(pop, { toValue: 1.035, duration: 110, useNativeDriver: true }),
       Animated.spring(pop, { toValue: 1, friction: 4, tension: 160, useNativeDriver: true }),
     ]).start();
-  });
+  };
+  const { go, step, fail } = useRelever(day, (n) => { if (typeof n === "number") bump(n); party(); });
+  if (looking)
+    return (
+      <Card style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+        <ActivityIndicator color={C.tint} />
+        <T size={15} color={C.ink2} style={{ flex: 1 }}>Je cherche ton défi du jour près de toi…</T>
+      </Card>
+    );
   if (!a) return null;
+  const spot = isPlace ? placeOf(a, venues) : null;
+  // « J'y suis » : le GPS valide le lieu, ou dit combien il reste
+  const arrive = async () => {
+    setMiss("");
+    const before = S.checkins[S.checkins.length - 1]?.at;
+    await checkinNow();
+    const last = S.checkins[S.checkins.length - 1];
+    if (S.unlocked[a.id]) party();
+    else if (last && last.at !== before && spot) {
+      const d = km(last.lat, last.lng, spot.lat, spot.lng);
+      setMiss(d < 0.3 ? "Tu y es presque ! Approche-toi encore un peu, puis réessaie." : "Tu n'y es pas encore : il reste " + fmtDist(d) + ".");
+    }
+  };
   const col = colOf(a)[0];
   const photo = done ? souvenirUri(souvenirs[day]) : null;
   const canShoot = wonToday || honorLeft > 0;
   const line = countLine(count, done);
 
-  const share = () => shareText(done
+  const share = () => shareText(isPlace
+    ? (done ? "J'ai relevé mon défi du jour sur Dehors : aller voir « " + a.title + " ». À ton tour de sortir ! " : "Mon défi du jour sur Dehors : aller voir « " + a.title + " ». Tu viens avec moi ? ") + LINK
+    : done
     ? "J'ai relevé le défi du jour sur Dehors : « " + a.title + " » (" + lowerFirst(a.desc) + "). À ton tour ! " + LINK
     : "Défi du jour sur Dehors : « " + a.title + " » (" + lowerFirst(a.desc) + "). Je te défie de le faire aujourd'hui ! " + LINK);
 
@@ -102,15 +128,24 @@ function DailyCard() {
 
         {done ? (
           <>
-            <T size={15} color={C.ink2} style={{ lineHeight: 21 }}>Bien joué !{photo ? " Ta photo est dans tes souvenirs." : ""} Le prochain défi arrive demain : d&apos;ici là, défie un ami.</T>
+            <T size={15} color={C.ink2} style={{ lineHeight: 21 }}>Bien joué !{isPlace ? " Prouvé par GPS : ces points comptent au classement." : ""}{photo ? " Ta photo est dans tes souvenirs." : ""} Le prochain défi arrive demain : d&apos;ici là, défie un ami.</T>
             <Button kind="dark" label="Défier un ami" icon="share" onPress={share} />
           </>
         ) : (
           <>
             {wonToday ? <T size={15} color={C.ink2} style={{ lineHeight: 21 }}>Tu l&apos;as déjà validé. Prends ta photo pour relever le défi avec les autres.</T> : null}
-            <Button label={step === "photo" ? "Ouverture de l'appareil photo…" : step === "check" ? "Je regarde ta photo…" : canShoot ? "C'est fait ? Prends ta photo" : "Reviens demain pour le relever"}
-              icon="camera" color={col} onPress={() => go(a)} disabled={!canShoot || !!step} />
-            {fail ? <T size={14} color={C.err} style={{ lineHeight: 20 }}>{fail}</T> : (
+            {isPlace ? (
+              <>
+                <T size={14} color={C.ink2} style={{ lineHeight: 19 }}>{dist == null ? "" : dist < 0.1 ? "Juste à côté de toi. " : "À " + onFoot(dist) + ". "}Prouvé par GPS : ces points comptent au classement.</T>
+                <View style={{ flexDirection: "row", gap: 10 }}>
+                  {spot ? <Button kind="dark" label="Itinéraire" icon="navigate" style={{ flex: 1 }} onPress={() => directions(spot)} /> : null}
+                  <Button label={locating ? "Je regarde…" : "J'y suis"} icon="pin" color={col} style={{ flex: 1 }} onPress={arrive} disabled={locating} />
+                </View>
+                {miss ? <T size={14} color={C.ink2} style={{ lineHeight: 20 }}>{miss}</T> : null}
+              </>
+            ) : <Button label={step === "photo" ? "Ouverture de l'appareil photo…" : step === "check" ? "Je regarde ta photo…" : canShoot ? "C'est fait ? Prends ta photo" : "Reviens demain pour le relever"}
+              icon="camera" color={col} onPress={() => go(a)} disabled={!canShoot || !!step} />}
+            {isPlace ? null : fail ? <T size={14} color={C.err} style={{ lineHeight: 20 }}>{fail}</T> : (
               <T size={12} color={C.muted} style={{ textAlign: "center" }}>Ta photo reste sur ton téléphone, en souvenir.</T>
             )}
             <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
@@ -126,7 +161,7 @@ function DailyCard() {
           </>
         )}
       </Card>
-      <Burst play={burst} colors={[col, C.lemon, "#FFFFFF"]} />
+      <Burst play={burst} colors={[col, C.partyYellow, C.party]} />
     </Animated.View>
   );
 }

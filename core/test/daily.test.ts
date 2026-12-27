@@ -55,3 +55,47 @@ describe("dailyPick", () => {
     expect(ids).toContain("honneur:sport:bowling");
   });
 });
+
+describe("dailyPlace (défi prouvé par GPS)", () => {
+  const PORT = { lat: 43.2951, lng: 5.374 };
+  const at = (lat: number, lng: number, unlocked: [string, number][] = [], now = DAY) => {
+    const g = setup(unlocked, now);
+    g.S.checkins.push({ city: null, lat, lng, at: now - 60e3 });
+    return { S: g.S, byId: core.byIdOf(g.L) };
+  };
+  const spot = (qid: string, dLat: number, tier: number): core.Spot => ({
+    qid, name: "Lieu " + qid, lat: PORT.lat + dLat, lng: PORT.lng, cat: "culture", tier, r: 150, kind: "musée", city: "Marseille", fr: "", en: "", img: "", descr: "", com: "" });
+  const around = (l: core.Spot[]) => l.map((s) => ({ a: core.spotAch(s), lat: s.lat, lng: s.lng }));
+
+  it("rien sans position, ni loin de tout", () => {
+    const g = setup();
+    expect(core.dailyPlace(g.S, core.byIdOf(g.L), DAY)).toBeNull();
+    const far = at(40, -40);
+    expect(core.dailyPlace(far.S, far.byId, DAY)).toBeNull();
+  });
+  it("un lieu Facile ou Moyen à moins de 3 km, jamais une ville ni un lieu difficile", () => {
+    const { S, byId } = at(PORT.lat, PORT.lng), l = around([spot("Q1", 0.002, 3), spot("Q2", 0.004, 1), spot("Q3", 0.05, 1)]);
+    for (let i = 0; i < 20; i++) {
+      const r = core.dailyPlace(S, byId, DAY + i * 24 * H, l)!;
+      expect(r.a.id).toMatch(/^(site|spot):/);
+      expect(r.a.tier).toBeLessThanOrEqual(2);
+      expect(r.d!).toBeLessThanOrEqual(core.DAILY_KM);
+      expect(["spot:Q1", "spot:Q3"]).not.toContain(r.a.id);
+      expect(core.proven(r.a, byId)).toBe(true);
+    }
+  });
+  it("change selon les jours", () => {
+    const { S, byId } = at(PORT.lat, PORT.lng), l = around([1, 2, 3, 4, 5].map((n) => spot("Q" + n, 0.001 * n, 1)));
+    expect(new Set(Array.from({ length: 12 }, (_, i) => core.dailyPlace(S, byId, DAY + i * 24 * H, l)!.a.id)).size).toBeGreaterThan(2);
+  });
+  it("le lieu choisi reste le même quand on marche, une fois gagné, mais pas après un voyage ni le lendemain", () => {
+    const s = spot("Q9", 0.02, 2), key = "spot:Q9";
+    const near = at(PORT.lat - 0.02, PORT.lng), ids = { ...near.byId, [key]: core.spotAch(s) };
+    expect(core.dailyPlace(near.S, ids, DAY, [], key)!.a.id).toBe(key);
+    const paris = at(48.8566, 2.3522);
+    expect(core.dailyPlace(paris.S, { ...paris.byId, [key]: core.spotAch(s) }, DAY, [], key)?.a.id).not.toBe(key);
+    const won = at(PORT.lat, PORT.lng, [[key, DAY]]);
+    expect(core.dailyPlace(won.S, { ...won.byId, [key]: core.spotAch(s) }, DAY + H, [], key)!.a.id).toBe(key);
+    expect(core.dailyPlace(won.S, { ...won.byId, [key]: core.spotAch(s) }, DAY + 24 * H, [], key)?.a.id).not.toBe(key);
+  });
+});

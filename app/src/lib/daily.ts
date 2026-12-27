@@ -1,9 +1,10 @@
-// Le défi du jour : le même pour tout le monde (dailyPick dans @dehors/core), deux « un autre » par jour, relevé en
-// photo (voir photo.ts), et compté à plusieurs : le serveur dit combien de joueurs l'ont relevé aujourd'hui.
-import { dailyPick, dayKey, HONOR_PER_DAY, type Achievement } from "@dehors/core";
+// Le défi du jour. D'abord un lieu tout près de toi, prouvé par GPS (dailyPlace dans @dehors/core) : ses points comptent
+// au classement, et rien n'en est dit au serveur (ce serait dire où tu es). Sinon, un défi en photo (voir photo.ts), le
+// même pour tout le monde (dailyPick), compté à plusieurs. Deux « un autre » par jour.
+import { dailyPick, dailyPlace, dayKey, HONOR_PER_DAY, spotAch, type Achievement, type Spot } from "@dehors/core";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Haptics from "expo-haptics";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { rpc } from "./api";
 import { useGame } from "./game";
 import { dropSouvenir, keepSouvenir, SHOT_FAIL, takePhoto } from "./photo";
@@ -12,31 +13,46 @@ import { dropSouvenir, keepSouvenir, SHOT_FAIL, takePhoto } from "./photo";
 export const REROLLS = 2;
 const DEFI_KEY = "dehors_defi";
 
-/** « Un autre défi » : combien de fois aujourd'hui, gardé sur le téléphone jusqu'au lendemain. */
-function useDailySkip(day: string): [number, () => void] {
-  const [skip, setSkip] = useState(0);
+/** Le défi du jour gardé sur le téléphone jusqu'au lendemain : n, combien d'« un autre » ; p et s, le lieu choisi. */
+interface Kept { d: string; n: number; p?: string; s?: Spot }
+let kept: Kept | null = null;
+let loading: Promise<void> | null = null;
+const subs = new Set<() => void>();
+function keep(k: Kept) {
+  kept = k;
+  AsyncStorage.setItem(DEFI_KEY, JSON.stringify(k)).catch(() => {});
+  subs.forEach((f) => f());
+}
+function load(): Promise<void> {
+  loading = loading || AsyncStorage.getItem(DEFI_KEY).then((v) => {
+    const o = JSON.parse(v || "null");
+    if (!kept && o && typeof o.d === "string") kept = { d: o.d, n: Math.max(0, Math.min(REROLLS, o.n | 0)), p: typeof o.p === "string" ? o.p : undefined, s: o.s && o.s.qid ? o.s : undefined };
+  }).catch(() => { /* valeur abîmée */ }).then(() => { kept = kept || { d: "", n: 0 }; });
+  return loading;
+}
+/** Le même pour l'accueil et les fiches ; null tant qu'il n'est pas relu. */
+function useKept(day: string): Kept | null {
+  const [k, setK] = useState<Kept | null>(() => kept);
   useEffect(() => {
-    let live = true;
-    AsyncStorage.getItem(DEFI_KEY).then((v) => {
-      let n = 0;
-      try { const o = JSON.parse(v || "null"); if (o && o.d === day) n = Math.max(0, Math.min(REROLLS, o.n | 0)); } catch { /* valeur abîmée */ }
-      if (live) setSkip(n);
-    }).catch(() => {});
-    return () => { live = false; };
-  }, [day]);
-  const next = useCallback(() => setSkip((n) => {
-    const v = Math.min(REROLLS, n + 1);
-    AsyncStorage.setItem(DEFI_KEY, JSON.stringify({ d: day, n: v })).catch(() => {});
-    return v;
-  }), [day]);
-  return [skip, next];
+    const f = () => setK(kept);
+    subs.add(f);
+    load().then(f);
+    return () => { subs.delete(f); };
+  }, []);
+  return useMemo(() => (k ? (k.d === day ? k : { d: day, n: 0 }) : null), [k, day]);
 }
 
 export interface Daily {
   day: string;
   /** Le défi du jour, ou celui qui a été relevé aujourd'hui. */
   a: Achievement | null;
-  /** Relevé aujourd'hui (en photo) ? */
+  /** « place » : aller dans un lieu tout près, prouvé par GPS. « photo » : un défi sur l'honneur, relevé en photo. */
+  kind: "place" | "photo";
+  /** La distance du lieu depuis ta dernière position, en km. */
+  dist: number | null;
+  /** On attend de savoir ce qu'il y a autour de toi. */
+  looking: boolean;
+  /** Relevé aujourd'hui (au lieu dit, ou en photo) ? */
   done: boolean;
   /** Gagné tout à l'heure sur sa fiche, sans la photo : il reste à le relever. */
   wonToday: boolean;
@@ -44,14 +60,37 @@ export interface Daily {
   nextSkip: () => void;
 }
 
+/**
+ * Le défi du jour : d'abord un lieu tout près, prouvé par GPS (dailyPlace). Sans lieu à portée, ou après « un autre »,
+ * le défi en photo, le même pour tout le monde (dailyPick). Le lieu choisi est gardé pour la journée.
+ */
 export function useDaily(): Daily {
-  const { L, S, ctx, byId } = useGame();
+  const { L, S, ctx, byId, nearSpots, nearReady, showSpots } = useGame();
   const day = dayKey(ctx.now);
-  const [skip, nextSkip] = useDailySkip(day);
+  const k = useKept(day);
   const rec = S.daily && S.daily[day];
-  const a = rec ? byId[rec.id] || null : dailyPick(L, S, ctx.now, skip);
+  const around = useMemo(() => nearSpots.map((s) => ({ a: byId["spot:" + s.qid] || spotAch(s), lat: s.lat, lng: s.lng })), [byId, nearSpots]);
+  const wantPlace = !rec && !!k && k.n === 0;
+  // Un lieu gardé s'affiche tout de suite ; pour en choisir un, on attend les lieux autour de toi
+  const known = !!k && !!k.p && !!byId[k.p];
+  const place = useMemo(() => (wantPlace && (known || nearReady) ? dailyPlace(S, byId, ctx.now, around, k?.p) : null),
+    [wantPlace, known, nearReady, S, byId, ctx.now, around, k?.p]);
+
+  const saved = k?.s, pid = place?.a.id, spot = place?.a.spot;
+  // Le lieu gardé a pu sortir des lieux proches (on a marché, ou relancé l'app) : on le rend consultable
+  useEffect(() => { if (saved && !byId["spot:" + saved.qid]) showSpots([saved]); }, [saved, byId, showSpots]);
+  useEffect(() => {
+    if (pid && k && k.p !== pid && (nearReady || S.unlocked[pid])) keep({ d: day, n: k.n, p: pid, s: spot });
+  }, [pid, spot, k, day, nearReady, S]);
+
+  const nextSkip = useCallback(() => { if (k) keep({ ...k, n: Math.min(REROLLS, k.n + 1) }); }, [k]);
+  const skip = k ? k.n : 0;
+  if (place) return { day, a: place.a, kind: "place", dist: place.d, looking: false, done: !!S.unlocked[place.a.id], wonToday: false, skip, nextSkip };
+  const looking = !rec && (!k || (wantPlace && !nearReady && S.checkins.length > 0));
+  // Après un lieu refusé, le premier défi en photo est celui de tout le monde
+  const a = rec ? byId[rec.id] || null : dailyPick(L, S, ctx.now, k && k.p ? Math.max(0, skip - 1) : skip);
   const u = a && S.unlocked[a.id];
-  return { day, a, done: !!rec, wonToday: !rec && !!u && dayKey(u.at) === day, skip, nextSkip };
+  return { day, a, kind: "photo", dist: null, looking, done: !!rec, wonToday: !rec && !!u && dayKey(u.at) === day, skip, nextSkip };
 }
 
 /** Qui a relevé le défi aujourd'hui : le nombre et quelques avatars (jamais les pseudos). */

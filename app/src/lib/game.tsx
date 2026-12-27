@@ -75,6 +75,8 @@ export interface Game {
   account: { key: string | null; ok: boolean; email: string | null };
   /** Incontournables autour de la dernière position validée. */
   nearSpots: Spot[];
+  /** Les incontournables autour de toi sont chargés (ou le réseau ne répond pas) : on peut choisir le défi du jour. */
+  nearReady: boolean;
   /** La série en cours : jours de suite avec une position validée. */
   streak: Streak;
   /** Le rappel du soir : "on", "off", ou null tant que le joueur n'a pas choisi. */
@@ -160,6 +162,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [venues, setVenues] = useState<Venue[]>([]);
   const [nearSpots, setNearSpots] = useState<Spot[]>([]);
+  const [nearReady, setNearReady] = useState(false);
   const [locating, setLocating] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [seen, setSeen] = useState<Record<string, Spot>>({});
@@ -391,6 +394,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     cityMem.current = {};
     medals.current = {};
     setNearSpots([]);
+    setNearReady(false);
     setSeen({});
     setToasts([]);
     saveLocal();
@@ -439,9 +443,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const last = S.current.checkins[S.current.checkins.length - 1];
     if (!ready || !last) return;
-    spotsLoad(nearKey(last.lat, last.lng), "spots_near", spotsNearArgs(last.lat, last.lng)).then(setNearSpots);
+    spotsLoad(nearKey(last.lat, last.lng), "spots_near", spotsNearArgs(last.lat, last.lng)).then((r) => { setNearSpots(r); setNearReady(true); });
+    const slow = setTimeout(() => setNearReady(true), 4000);
     const lc = lastCity(S.current);
     if (lc && !cityMem.current[lc]) spotsLoad("c:" + lc, "spots_city", { p_city: lc }).then((r) => rememberCity(lc, r));
+    return () => clearTimeout(slow);
   }, [ready, version]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Le rappel du soir suit la série : reprogrammé à chaque changement
@@ -611,12 +617,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
       ready, S: S.current, L, byId, F, T, R: rankInfo(T.pts), boardPts: points.proven, points,
       honorLeft: Math.max(0, HONOR_PER_DAY - honorToday(L, S.current, ctx.now, yb)), ctx, venues, plus: acct.current.plus,
       account: { key: acct.current.k, ok: acct.current.ok, email: acct.current.e },
-      nearSpots, streak: streakNow(S.current, ctx.now), remind, setReminder, locating, toasts, dropToast: () => setToasts((q) => q.slice(1)), say,
+      nearSpots, nearReady, streak: streakNow(S.current, ctx.now), remind, setReminder, locating, toasts, dropToast: () => setToasts((q) => q.slice(1)), say,
       checkinNow, honor, relever, youtube: acct.current.yt, ytAction,
       toggleList, addIdea, addDreams, removeFromList, toggleIdea, removeIdea, addPack, setListName, setProfile, choosePseudo, restore, signOut, linkEmail, spotsCity, spotsSearch, showSpots,
       publicMe: () => publicProfile(S.current, T, byId, acct.current.plus, ctx.now),
     };
-  }, [version, ready, venues, nearSpots, seen, locating, toasts, remind]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [version, ready, venues, nearSpots, nearReady, seen, locating, toasts, remind]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>;
 }

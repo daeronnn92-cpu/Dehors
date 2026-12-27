@@ -3,7 +3,8 @@
 // Règle propre à l'app.
 import type { Achievement, State } from "./types";
 import { localCities } from "./collections";
-import { dayKey } from "./util";
+import { nearby, placeOf } from "./universe";
+import { dayKey, km } from "./util";
 
 const startOfDay = (now: number) => { const d = new Date(now); d.setHours(0, 0, 0, 0); return d.getTime(); };
 
@@ -53,4 +54,32 @@ export function dailyPick(L: Achievement[], S: State, now: number, skip = 0): Ac
   const day = dayKey(now);
   const pool = dailyPool(L, S, now).map((a) => ({ a, h: draw(day + "|" + a.id) })).sort((x, y) => x.h - y.h || (x.a.id < y.a.id ? -1 : 1));
   return pool.length ? pool[Math.min(Math.max(0, skip), pool.length - 1)].a : null;
+}
+
+/** Jusqu'où aller chercher le lieu du défi du jour, en km (environ 45 minutes de marche). */
+export const DAILY_KM = 3;
+/** Un lieu déjà choisi ce matin reste le défi tant qu'on n'en est pas parti plus loin que ça (voyage), en km. */
+const KEEP_KM = 15;
+
+/**
+ * Le défi du jour prouvé par GPS : un lieu Facile ou Moyen tout près de la dernière position, pas encore débloqué.
+ * Tiré d'après la date parmi les 5 plus proches (un Moyen compte double) : pas le même tous les jours.
+ * `kept` : le lieu choisi plus tôt aujourd'hui, gardé même si l'on bouge, et une fois débloqué aujourd'hui.
+ * Renvoie null sans position ou sans lieu à portée : c'est alors le défi en photo (dailyPick).
+ */
+export function dailyPlace(S: State, byId: Record<string, Achievement>, now: number,
+  spotsAround: { a: Achievement; lat: number; lng: number }[] = [], kept?: string): { a: Achievement; d: number | null } | null {
+  const last = S.checkins[S.checkins.length - 1], day = dayKey(now);
+  if (kept && byId[kept]) {
+    const a = byId[kept], u = S.unlocked[kept], p = placeOf(a, []);
+    const d = p && last ? km(last.lat, last.lng, p.lat, p.lng) : null;
+    if (u) { if (dayKey(u.at) === day) return { a, d }; }
+    else if (d != null && d <= KEEP_KM) return { a, d };
+  }
+  const far = (x: { a: Achievement; d: number }) => x.d * (x.a.tier === 1 ? 1 : 2);
+  const pool = (nearby(S, byId, 1000, spotsAround) || [])
+    .filter((x) => /^(site|spot):/.test(x.a.id) && x.d <= DAILY_KM && !(S.earned && S.earned[x.a.id]) && !x.a.hidden && !x.a.plus && (x.a.tier || 9) <= 2)
+    .sort((p, q) => far(p) - far(q)).slice(0, 5)
+    .map((x) => ({ ...x, h: draw(day + "|" + x.a.id) })).sort((x, y) => x.h - y.h);
+  return pool.length ? { a: pool[0].a, d: pool[0].d } : null;
 }
