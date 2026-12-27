@@ -10,10 +10,11 @@ import { useGame } from "@/lib/game";
 import { C } from "@/lib/theme";
 
 export default function Compte() {
-  const { account, restore } = useGame();
+  const { account, restore, signOut, say } = useGame();
   const [code, setCode] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const key = account.key && account.ok ? fmtKey(account.key) : null;
 
   const go = () => {
@@ -31,6 +32,21 @@ export default function Compte() {
     ]);
   };
 
+  const share = () => Share.share({ message: "Mon code Dehors (à garder pour moi) : " + key }).catch(() => {});
+
+  const leave = () => {
+    Alert.alert("Te déconnecter ?", "As-tu bien noté ton code de récupération ? Sans lui, tu ne pourras pas revenir sur ce compte.\n\nTa progression reste en ligne. Tes photos souvenirs restent sur ce téléphone.", [
+      { text: "Annuler", style: "cancel" },
+      { text: "Garder mon code", onPress: share },
+      { text: "Me déconnecter", style: "destructive", onPress: async () => {
+        setLeaving(true);
+        const r = await signOut(() => router.dismissTo("/"));
+        setLeaving(false);
+        if (!r.ok) say("Ta progression n'est pas encore enregistrée en ligne : tu restes connecté. Vérifie ton réseau et réessaie.", true);
+      } },
+    ]);
+  };
+
   return (
     <Screen back title="Ton compte" keyboardShouldPersistTaps="handled">
       <Card style={{ gap: 12 }}>
@@ -41,7 +57,7 @@ export default function Compte() {
             <View style={{ backgroundColor: C.s2, borderRadius: 16, paddingVertical: 18, alignItems: "center" }}>
               <T w="bold" size={22} selectable style={{ letterSpacing: 1.5 }}>{key}</T>
             </View>
-            <Button kind="dark" label="L'enregistrer ailleurs" icon="share" onPress={() => Share.share({ message: "Mon code Dehors (à garder pour moi) : " + key }).catch(() => {})} />
+            <Button kind="dark" label="L'enregistrer ailleurs" icon="share" onPress={share} />
           </>
         ) : <T size={14} color={C.muted}>Ton compte se crée dès que tu es connecté à Internet.</T>}
         {account.email ? <T size={13} color={C.muted}>Compte relié à {account.email}.</T>
@@ -56,6 +72,14 @@ export default function Compte() {
         {err ? <T size={14} color={C.err}>{err}</T> : null}
         <Button label={busy ? "Un instant…" : "Retrouver"} onPress={go} disabled={busy || !code} />
       </Card>
+
+      {key ? (
+        <Card style={{ gap: 12 }}>
+          <T w="bold" size={17}>Changer de compte</T>
+          <T size={14} color={C.ink2} style={{ lineHeight: 20 }}>Déconnecte-toi d&apos;abord, puis entre l&apos;autre code : les deux progressions ne se mélangent pas.</T>
+          <Button kind="dark" label={leaving ? "Un instant…" : "Se déconnecter"} onPress={leave} disabled={leaving || busy} />
+        </Card>
+      ) : null}
     </Screen>
   );
 }

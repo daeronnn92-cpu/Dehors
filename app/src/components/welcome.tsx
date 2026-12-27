@@ -9,7 +9,12 @@ import { useGame } from "@/lib/game";
 import { C, F } from "@/lib/theme";
 import { Button, Icon, Press, T } from "./ui";
 
-export const inputStyle = { height: 54, borderRadius: 16, backgroundColor: C.s2, color: C.ink, fontFamily: F.semibold, fontSize: 17, paddingHorizontal: 16 } as const;
+/** Les couleurs sont relues à chaque affichage (get) : elles changent avec le thème clair ou sombre. */
+export const inputStyle = {
+  height: 54, borderRadius: 16, fontFamily: F.semibold, fontSize: 17, paddingHorizontal: 16,
+  get backgroundColor() { return C.s2; },
+  get color() { return C.ink; },
+};
 
 type Step = "hook" | "dreams" | "pseudo" | "code";
 
