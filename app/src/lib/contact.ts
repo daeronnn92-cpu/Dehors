@@ -6,8 +6,9 @@ import { holdOffer } from "./offer";
 import { shareText } from "./share";
 import { VERSION } from "./version";
 
-/** L'adresse montrée aux joueurs. Vide : « Nous écrire » ne s'affiche nulle part. */
-export const CONTACT: string = "";
+/** L'adresse montrée aux joueurs, choisie le 28/12/2026 : celle qui envoie déjà les codes de connexion. Vide, « Nous écrire »
+ *  ne s'afficherait nulle part. */
+export const CONTACT: string = "dehors.app@gmail.com";
 
 const phone = () => [Device.modelName, [Device.osName, Device.osVersion].filter(Boolean).join(" ")].filter(Boolean).join(", ");
 

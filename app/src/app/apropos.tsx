@@ -20,7 +20,8 @@ const THANKS = [
   { icon: "edit", name: "Onest", text: "Le dessin des lettres", url: "https://github.com/googlefonts/onest" },
 ];
 
-/** Un nom et, dessous, une ligne plus petite, jamais coupée : une adresse e-mail doit se lire en entier. */
+/** Un nom et, dessous, une ligne plus petite. Une adresse e-mail se lit d'un coup : avec de très grandes lettres, elle rapetisse
+ *  pour rester en un seul morceau. */
 function Line({ icon, name, text, onPress, link, last }: { icon: string; name: string; text: string; onPress: () => void; link?: boolean; last?: boolean }) {
   return (
     <Press onPress={onPress} accessibilityRole={link ? "link" : "button"} accessibilityLabel={name + ", " + text}
@@ -28,7 +29,7 @@ function Line({ icon, name, text, onPress, link, last }: { icon: string; name: s
       <SetIcon name={icon} />
       <View style={{ flex: 1 }}>
         <T w="semibold" size={16}>{name}</T>
-        <T size={13} color={C.muted}>{text}</T>
+        <T size={13} color={C.muted} numberOfLines={text.includes(" ") ? undefined : 1} adjustsFontSizeToFit={!text.includes(" ")} minimumFontScale={0.4}>{text}</T>
       </View>
       <Icon name="chevron" size={18} color={C.faint} />
     </Press>
