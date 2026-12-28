@@ -114,6 +114,7 @@ export function achSearch(L: Achievement[], visible: (a: Achievement) => boolean
   CATS.forEach((c) => { catLabel[c.id] = c.label; });
   const docs: Doc[] = L.filter(visible).map((a) => {
     const f = [field(a.title, 3), field(a.desc, 2), field(a.sub, 1), field(catLabel[a.cat], 1)];
+    if (a.alt) f.push(field(a.alt, 1.5));
     return { a, f, t: f[0].raws.join(" ") };
   });
   const shown = new Map(docs.map((d) => [d.a.id, d.a]));

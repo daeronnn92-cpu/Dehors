@@ -1,4 +1,5 @@
 // La liste de tous les hauts faits, dans le même ordre et avec les mêmes identifiants que la PWA.
+// pwaCatalog a exactement les textes de la PWA (comparés dans core/test/parity.test.ts) ; catalog, ceux de l'app (words.ts).
 import {
   CATS, CITIES, COUNTRIES, EU, FLAGS, HONOR, LONG, METAS, PHONE, SEASON_AUTO, SEASON_HONOR, SEASON_PLUS,
   SEASON_PLUS_HONOR, SITES, TIER_PTS, VENUE_MILESTONES,
@@ -7,6 +8,7 @@ import { seasonAdj, seasonFromKey, seasonInfo } from "./seasons";
 import { knownSpot, spotAch } from "./spots";
 import type { Achievement, Ctx } from "./types";
 import { fmt } from "./util";
+import { reword } from "./words";
 
 const EXTRA_SECRETS: [string, string, string, string, number][] = [
   ["minuit", "Minuit pile", "Valider ta position entre minuit et minuit cinq", "🕛", 2],
@@ -19,7 +21,9 @@ const EXTRA_SECRETS: [string, string, string, string, number][] = [
   ["dixmille", "Dix mille points", "Atteindre 10 000 points de haut fait", "🏵️", 5],
 ];
 
-export function catalog(ctx: Ctx): Achievement[] {
+export const catalog = (ctx: Ctx): Achievement[] => reword(pwaCatalog(ctx));
+
+export function pwaCatalog(ctx: Ctx): Achievement[] {
   const S = ctx.state, L: Achievement[] = [];
   // Voyage
   CITIES.forEach((c) => {

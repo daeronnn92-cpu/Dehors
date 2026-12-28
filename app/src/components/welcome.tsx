@@ -7,6 +7,7 @@ import { colOf, DREAMS, iconKey, isKey, normKey, type Achievement } from "@dehor
 import { useEffect, useState, type ReactNode } from "react";
 import { Animated, KeyboardAvoidingView, Platform, ScrollView, TextInput, View, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useEdges } from "@/lib/edges";
 import { useGame } from "@/lib/game";
 import { still } from "@/lib/motion";
 import { closeSession, useGoogle } from "@/lib/signin";
@@ -15,7 +16,7 @@ import { asPicked } from "@/lib/voice";
 import { PseudoStep } from "./pseudo";
 import { useKeyboard } from "./search";
 import { inputStyle, SignIn, useSignIn, WithMail } from "./signin";
-import { Button, Card, Glyph, Icon, Press, RoundButton, T, useLarge } from "./ui";
+import { Button, Card, FADE, Foot, Glyph, Icon, Press, RoundButton, T, useLarge } from "./ui";
 
 /** login : se connecter ; none : l'adresse n'a pas encore de compte ; code : le code de récupération. */
 type Step = "hook" | "dreams" | "pseudo" | "login" | "none" | "code" | "bye";
@@ -67,7 +68,8 @@ function Example({ a, n, last }: { a: Achievement; n: number; last: boolean }) {
 }
 
 /** Le cadre des écrans où l'on écrit : tout remonte avec le clavier. La marge du bas est sur un bloc à part, car
- *  KeyboardAvoidingView efface celle de son propre style : le bas touchait le bord de l'écran. */
+ *  KeyboardAvoidingView efface celle de son propre style : le bas touchait le bord de l'écran. Dedans, la place du fondu
+ *  est un `contentInset` : l'iPhone en tient compte quand il amène le champ au-dessus du clavier. */
 function Writing({ children, style }: { children: ReactNode; style: ViewStyle }) {
   const insets = useSafeAreaInsets();
   const typing = useKeyboard().h > 0;
@@ -80,7 +82,7 @@ function Writing({ children, style }: { children: ReactNode; style: ViewStyle })
 
 export default function Welcome() {
   const { S, byId, choosePseudo, restore, loginEmail, linkEmail, addDreams, say, bye, taken } = useGame();
-  const insets = useSafeAreaInsets();
+  const { insets, sides } = useEdges(24);
   // Une progression sans pseudo : le sien a été pris pendant que son compte n'existait pas en ligne (reopen, ou un début sans réseau)
   const kept = !!taken || Object.keys(S.unlocked).length + S.list.length + S.checkins.length > 0;
   const [step, setStep] = useState<Step>(bye ? "bye" : kept ? "pseudo" : "hook");
@@ -91,6 +93,7 @@ export default function Welcome() {
   const [busy, setBusy] = useState(false);
   // L'adresse prouvée qui n'avait pas de compte : celui qu'on crée lui sera relié
   const [mail, setMail] = useState("");
+  const large = useLarge();
   const google = useGoogle(); // demandé dès l'accroche : le bouton Google ne surgit pas après coup
 
   const goTo = (s: Step) => { setStep(s); setV(""); setErr(""); };
@@ -128,7 +131,7 @@ export default function Welcome() {
   };
 
   // accessibilityViewIsModal : VoiceOver ne doit pas lire l'accueil, qui est caché derrière
-  const shell = { position: "absolute", inset: 0, backgroundColor: C.bg, zIndex: 40, paddingTop: insets.top + 24, paddingBottom: insets.bottom + 16, paddingHorizontal: 24 } as const;
+  const shell = { position: "absolute", inset: 0, backgroundColor: C.bg, zIndex: 40, paddingTop: insets.top + 24, paddingBottom: insets.bottom + 16, ...sides } as const;
   const form = { ...shell, paddingTop: insets.top + 8 };
   const big = { letterSpacing: -0.6, lineHeight: 34 };
   const byCode = (
@@ -141,7 +144,7 @@ export default function Welcome() {
   if (step === "bye")
     return (
       <View accessibilityViewIsModal style={shell}>
-        <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "center", gap: 16, paddingVertical: 12 }} showsVerticalScrollIndicator={false}>
+        <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "center", gap: 16, paddingTop: 12, paddingBottom: FADE }} showsVerticalScrollIndicator={false}>
           <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: C.s2, alignItems: "center", justifyContent: "center" }}>
             <Icon name="check" size={32} color={C.ink} stroke={2.6} />
           </View>
@@ -149,7 +152,7 @@ export default function Welcome() {
           <T size={17} color={C.ink2} style={{ lineHeight: 24 }}>{bye}</T>
           <T size={17} color={C.ink2} style={{ lineHeight: 24 }}>Merci pour ce bout de chemin. Ce que tu as vécu dehors reste à toi.</T>
         </ScrollView>
-        <Button kind="dark" label="Revenir au début" big onPress={() => goTo("hook")} />
+        <Foot><Button kind="dark" label="Revenir au début" big onPress={() => goTo("hook")} /></Foot>
       </View>
     );
 
@@ -157,7 +160,7 @@ export default function Welcome() {
   if (step === "hook")
     return (
       <View accessibilityViewIsModal style={shell}>
-        <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "center", gap: 16, paddingVertical: 12 }} showsVerticalScrollIndicator={false}>
+        <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "center", gap: 16, paddingTop: 12, paddingBottom: FADE }} showsVerticalScrollIndicator={false}>
           {/* La médaille de l'icône de l'app, et son nom */}
           <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
             <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: C.lemon, alignItems: "center", justifyContent: "center" }}>
@@ -171,10 +174,12 @@ export default function Welcome() {
             {SHOW.map((id, i) => <Example key={id} a={byId[id]} n={i} last={i === SHOW.length - 1} />)}
           </Card>
         </ScrollView>
-        <Button label="C'est parti" big onPress={() => goTo("dreams")} />
-        <Press onPress={() => goTo("login")} accessibilityRole="button" style={{ alignItems: "center", paddingVertical: 14 }}>
-          <T w="semibold" size={15} color={C.ink2} style={{ textAlign: "center" }}>J&apos;ai déjà un compte</T>
-        </Press>
+        <Foot>
+          <Button label="C'est parti" big onPress={() => goTo("dreams")} />
+          <Press onPress={() => goTo("login")} accessibilityRole="button" style={{ alignItems: "center", paddingVertical: 14 }}>
+            <T w="semibold" size={15} color={C.ink2} style={{ textAlign: "center" }}>J&apos;ai déjà un compte</T>
+          </Press>
+        </Foot>
       </View>
     );
 
@@ -183,12 +188,12 @@ export default function Welcome() {
     return (
       <Writing style={form}>
         <Top onBack={sign.step === "code" ? sign.changeMail : () => goTo("hook")} />
-        <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "center", gap: 14, paddingVertical: 12 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "center", gap: 14, paddingTop: 12 }} contentInset={{ bottom: FADE }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <T w="black" size={30} style={big} accessibilityRole="header">{sign.step === "code" ? "Regarde tes e-mails" : "Bon retour !"}</T>
           {sign.step === "mail" ? <T size={16} color={C.muted} style={{ lineHeight: 22 }}>{google ? "Connecte-toi" : "Entre l'adresse de ton compte"} : ta progression revient aussitôt.</T> : null}
           <SignIn s={sign} big autoFocus />
         </ScrollView>
-        {sign.step === "mail" ? byCode : null}
+        {sign.step === "mail" ? <Foot>{byCode}</Foot> : null}
       </Writing>
     );
 
@@ -197,41 +202,48 @@ export default function Welcome() {
     return (
       <View accessibilityViewIsModal style={form}>
         <Top onBack={otherMail} />
-        <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "center", gap: 14, paddingVertical: 12 }} showsVerticalScrollIndicator={false}>
+        <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "center", gap: 14, paddingTop: 12, paddingBottom: FADE }} showsVerticalScrollIndicator={false}>
           <T w="black" size={30} style={big} accessibilityRole="header">Pas encore de compte ici</T>
           <WithMail size={17} before="Aucun compte Dehors n'est relié à" mail={mail} after="Crée le tien : il ne manque qu'un pseudo." />
         </ScrollView>
-        <Button label="Créer mon compte" big onPress={() => goTo("dreams")} />
-        <Button kind="dark" label="Essayer une autre adresse" big style={{ marginTop: 10 }} onPress={otherMail} />
-        {byCode}
+        <Foot>
+          <Button label="Créer mon compte" big onPress={() => goTo("dreams")} />
+          <Button kind="dark" label="Essayer une autre adresse" big style={{ marginTop: 10 }} onPress={otherMail} />
+          {byCode}
+        </Foot>
       </View>
     );
 
   /* ---------- 2. Les rêves ---------- */
+  const later = <T size={13} color={C.muted} style={{ textAlign: "center", paddingTop: 12 }}>Tu pourras en ajouter quand tu veux.</T>;
   if (step === "dreams")
     return (
       <Writing style={form}>
         <Top at={1} onBack={() => goTo(mail ? "none" : "hook")} />
-        <ScrollView contentContainerStyle={{ gap: 14, paddingVertical: 12 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        {/* Tout tient sur un petit iPhone, le champ compris : à vérifier si l'on ajoute une ligne */}
+        <ScrollView contentContainerStyle={{ gap: 10, paddingTop: 8 }} contentInset={{ bottom: FADE }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <T w="black" size={30} style={big} accessibilityRole="header">Qu&apos;est-ce que tu rêves de faire ?</T>
-          <T size={16} color={C.muted} style={{ lineHeight: 22 }}>Choisis-en trois pour commencer, même s&apos;ils te semblent loin.</T>
+          <T size={16} color={C.muted} style={{ lineHeight: 22 }}>Choisis-en trois, même les plus fous.</T>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
             {DREAMS.map((d) => {
               const on = picked.includes(d.id);
               return (
                 <Press key={d.id} onPress={() => pick(d.id)} {...asPicked(on)} accessibilityLabel={d.label} hitSlop={{ top: 2, bottom: 2 }}
-                  style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 40, paddingHorizontal: 12, borderRadius: 20, backgroundColor: on ? C.lemon : C.s2 }}>
+                  style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 40, maxWidth: "100%", paddingHorizontal: 12, borderRadius: 20, backgroundColor: on ? C.lemon : C.s2 }}>
                   <T size={16}>{d.emoji}</T>
-                  <T w="semibold" size={14} color={on ? C.on : C.ink}>{d.label}</T>
+                  <T w="semibold" size={14} side={132} style={{ flexShrink: 1 }} color={on ? C.on : C.ink}>{d.label}</T>
                 </Press>
               );
             })}
           </View>
           <TextInput value={own} onChangeText={setOwn} maxLength={80} returnKeyType="done" placeholder="Un autre rêve ? Écris-le ici" placeholderTextColor={C.faint}
-            accessibilityLabel="Un autre rêve" style={[inputStyle, { fontSize: 16, marginTop: 4 }]} />
+            accessibilityLabel="Un autre rêve" style={[inputStyle, { fontSize: 16 }]} />
+          {large ? later : null}
         </ScrollView>
-        <Button label={nDreams ? (nDreams > 1 ? "Garder mes " + nDreams + " rêves" : "Garder mon rêve") : "Continuer"} big onPress={() => goTo("pseudo")} />
-        <T size={13} color={C.muted} style={{ textAlign: "center", paddingTop: 12 }}>Tu pourras en ajouter quand tu veux.</T>
+        <Foot>
+          <Button label={nDreams ? (nDreams > 1 ? "Garder mes " + nDreams + " rêves" : "Garder mon rêve") : "Continuer"} big onPress={() => goTo("pseudo")} />
+          {large ? null : later}
+        </Foot>
       </Writing>
     );
 
@@ -250,7 +262,7 @@ export default function Welcome() {
   return (
     <Writing style={form}>
       <Top onBack={() => goTo("login")} />
-      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "center", gap: 14, paddingVertical: 12 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "center", gap: 14, paddingTop: 12 }} contentInset={{ bottom: FADE }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <T w="black" size={30} style={big} accessibilityRole="header">Ton code de récupération</T>
         <T size={16} color={C.muted} style={{ lineHeight: 22 }}>Il fait 16 caractères. Sur ton autre téléphone, il est dans Profil, puis Ton compte.</T>
         <TextInput value={v} onChangeText={(t) => { setV(t); setErr(""); }} onSubmitEditing={(e) => go(e.nativeEvent.text)} submitBehavior="submit" returnKeyType="go" autoFocus
@@ -258,7 +270,7 @@ export default function Welcome() {
           accessibilityLabel="Ton code de récupération" style={inputStyle} />
         {err ? <T size={15} color={C.err} style={{ lineHeight: 21 }}>{err}</T> : null}
       </ScrollView>
-      <Button label={busy ? "Un instant…" : "Retrouver ma progression"} big onPress={() => go()} busy={busy} />
+      <Foot><Button label={busy ? "Un instant…" : "Retrouver ma progression"} big onPress={() => go()} busy={busy} /></Foot>
     </Writing>
   );
 }

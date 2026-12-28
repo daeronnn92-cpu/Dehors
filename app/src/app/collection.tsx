@@ -6,10 +6,10 @@ import {
 } from "@dehors/core";
 import { router, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
-import { ScrollView, View } from "react-native";
+import { View } from "react-native";
 import { Empty, Failed } from "@/components/empty";
 import { AchRow, HandHint } from "@/components/rows";
-import { Screen } from "@/components/screen";
+import { Screen, Strip } from "@/components/screen";
 import { SkelCollection } from "@/components/skeleton";
 import { Bar, Card, Chip, CollectionMedal, SectionHead, T } from "@/components/ui";
 import { useGame } from "@/lib/game";
@@ -79,9 +79,9 @@ export default function Collection() {
             <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
               <CollectionMedal level={album.medal} icon={whole ? "city" : album.icon} legend={whole && legend} size={60} />
               <View style={{ flex: 1, gap: 2 }}>
-                <T size={13} w="semibold" color={C.muted}>{th ? "Collection par thème" : whole ? "Toute la collection" : "Album"}</T>
-                <T w="bold" size={20} numberOfLines={2}>{whole ? c![0] : album.title}</T>
-                <T size={14} color={C.muted}>{album.got} / {album.items.length} faits{album.medal ? " · médaille " + MEDAL_OF[album.medal] : ""}</T>
+                <T size={13} w="semibold" color={C.muted} side={150}>{th ? "Collection par thème" : whole ? "Toute la collection" : "Album"}</T>
+                <T w="bold" size={20} side={150}>{whole ? c![0] : album.title}</T>
+                <T size={14} color={C.muted} side={150}>{album.got} / {album.items.length} faits{album.medal ? " · médaille " + MEDAL_OF[album.medal] : ""}</T>
               </View>
             </View>
             {th ? <T size={14} color={C.muted} style={{ lineHeight: 20 }}>{th.desc}</T> : null}
@@ -91,12 +91,11 @@ export default function Collection() {
           )}
 
           {col && col.albums.length && !part ? (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0, marginHorizontal: -20 }}
-              contentContainerStyle={{ gap: 8, paddingHorizontal: 20 }}>
+            <Strip gap={8}>
               {[col.all, ...col.albums].map((al) => (
                 <Chip key={al.k} label={(al.k === "tout" ? "Tout" : al.title) + " · " + al.got + "/" + al.items.length} on={album.k === al.k} onPress={() => setSel(al.k)} />
               ))}
-            </ScrollView>
+            </Strip>
           ) : null}
 
           {todo.length ? (

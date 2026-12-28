@@ -6,6 +6,7 @@ export * from "./util";
 export * from "./seasons";
 export * from "./spots";
 export * from "./catalog";
+export * from "./words";
 export * from "./facts";
 export * from "./progress";
 export * from "./checkin";

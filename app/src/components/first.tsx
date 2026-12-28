@@ -54,8 +54,7 @@ function Won({ a, last }: { a: Achievement; last: boolean }) {
   const pts = <T w="bold" size={15} color={C.tint}>+{a.pts} pts</T>;
   return (
     <View accessible accessibilityLabel={a.title + ", " + a.pts + " points"} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10, borderBottomWidth: last ? 0 : 1, borderBottomColor: C.line }}>
-      {/* Un secret gagné n'en est plus un : son icône, pas le cadenas */}
-      <Medal a={{ ...a, hidden: false }} size={40} />
+      <Medal a={a} on size={40} />
       <View style={{ flex: 1, gap: 1 }}>
         <T w="semibold" size={16} numberOfLines={large ? undefined : 2}>{a.title}</T>
         <T size={13} color={C.muted} numberOfLines={large ? undefined : 2}>{a.desc}</T>

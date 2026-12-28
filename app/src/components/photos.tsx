@@ -2,6 +2,7 @@
 // photo affichée s'allume en suivant le doigt. Sous les barres, l'auteur et la licence de cette photo-là.
 import { useState } from "react";
 import { Animated, View } from "react-native";
+import { useEdges } from "@/lib/edges";
 import { openLink } from "@/lib/nav";
 import { C } from "@/lib/theme";
 import type { PlaceInfo } from "@/lib/wiki";
@@ -14,7 +15,7 @@ export const UNDER = 36;
 export function Photos({ photos, w, h }: { photos: PlaceInfo["photos"]; w: number; h: number }) {
   const [x] = useState(() => new Animated.Value(0));
   const [at, setAt] = useState(0);
-  const large = useLarge();
+  const large = useLarge(), { sides } = useEdges();
   const n = photos.length, p = photos[Math.max(0, Math.min(at, n - 1))];
   return (
     <View>
@@ -33,7 +34,7 @@ export function Photos({ photos, w, h }: { photos: PlaceInfo["photos"]; w: numbe
           ))}
         </View>
       ) : null}
-      <Press haptic={false} onPress={() => openLink(p.page)} accessibilityRole="link" hitSlop={{ bottom: 10 }} style={{ paddingHorizontal: 20, paddingTop: n > 1 ? 6 : 10 }}>
+      <Press haptic={false} onPress={() => openLink(p.page)} accessibilityRole="link" hitSlop={{ bottom: 10 }} style={{ ...sides, paddingTop: n > 1 ? 6 : 10 }}>
         {/* Un nom trop long se coupe au milieu : la licence se lit toujours */}
         <T size={13} color={C.faint} numberOfLines={large ? 3 : 1} ellipsizeMode="middle" maxFontSizeMultiplier={2}>Photo : {p.by || "Wikimedia Commons"}{p.lic ? " · " + p.lic : ""}</T>
       </Press>

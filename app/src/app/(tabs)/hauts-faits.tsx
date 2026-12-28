@@ -5,13 +5,13 @@
 import { achSearch, almostDone, CAT_COL, CAT_ICON, CATS, daysLeft, dreamsTitle, fmt, listStats, seasonInfo, SEASON_SVG, ytNeed, type Achievement } from "@dehors/core";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ScrollView, SectionList, useWindowDimensions, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ScrollView, SectionList, View } from "react-native";
 import { Empty } from "@/components/empty";
 import { AchRow, HandHint, openFiche } from "@/components/rows";
-import { Later } from "@/components/screen";
+import { Later, Strip } from "@/components/screen";
 import { SearchField, useKeyboard } from "@/components/search";
 import { Bar, Button, Card, Chip, Glyph, Icon, Medal, Press, T, useLarge } from "@/components/ui";
+import { useEdges } from "@/lib/edges";
 import { useGame } from "@/lib/game";
 import { C } from "@/lib/theme";
 import { asPicked, speakNext, voiceOver } from "@/lib/voice";
@@ -24,10 +24,8 @@ const ORDER = ["Lieux mythiques · validés par GPS", "Incontournables", "Lieux 
 const rankOf = (sub: string) => { const i = ORDER.indexOf(sub); return i < 0 ? 50 : i; };
 /** Hauts faits montrés par sous-catégorie avant « Voir les autres ». */
 const LIM = 6;
-/** Le texte secondaire posé sur une couleur. */
-const INK2 = "rgba(10,10,10,0.62)";
 const GOLD: [string, string] = ["#F3EF5C", "#D9D53F"];
-const seasonOf = (t: string) => (t === "ete" ? "d’été" : t === "automne" ? "d’automne" : t === "hiver" ? "d’hiver" : "de printemps");
+const seasonOf = (t: string) => (t === "ete" ? "d'été" : t === "automne" ? "d'automne" : t === "hiver" ? "d'hiver" : "de printemps");
 
 interface Group { key: string; title: string; col: [string, string]; icon: string; data: Achievement[] }
 interface Sub { key: string; title: string; got: number; total: number; data: Achievement[] }
@@ -84,8 +82,7 @@ export default function HautsFaits() {
 
 function HautsFaitsPage() {
   const { L, F: facts, S, T: tot, ctx, byId, honor, addIdea, say } = useGame();
-  const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { insets, room, sides } = useEdges();
   const kb = useKeyboard(), large = useLarge();
   const params = useLocalSearchParams<{ cat?: string; k?: string; find?: string }>();
   const [cat, setCat] = useState<string | null>(params.cat || null);
@@ -102,8 +99,9 @@ function HautsFaitsPage() {
   if (params.find && params.find !== lastFind) { setLastFind(params.find); setCat(null); setQ(""); }
 
   const si = seasonInfo(ctx.now);
-  // Ce qu'on montre : la saison en cours (et ce qu'on a gagné des autres), pas les archives
-  const vis = (a: Achievement) => !!S.unlocked[a.id] || (a.cat === "saison" ? a.season === si.key && !a.legacy : !a.legacy);
+  // Ce qu'on montre : la saison en cours (et ce qu'on a gagné des autres), pas les archives. Ni les défis de Dehors+ : on ne peut
+  // pas encore s'abonner dans l'app, ils n'y donneraient rien
+  const vis = (a: Achievement) => !!S.unlocked[a.id] || (!a.legacy && (!a.plus || ctx.seasonPlusOK) && (a.cat !== "saison" || a.season === si.key));
   const done = (a: Achievement) => !!S.unlocked[a.id];
 
   /* ---------- La grille ---------- */
@@ -112,15 +110,15 @@ function HautsFaitsPage() {
     return { id: c.id, label: c.label, n: all.length, got: all.filter(done).length };
   }), [L, S]); // eslint-disable-line react-hooks/exhaustive-deps
   const season = useMemo(() => {
-    const all = L.filter((a) => a.cat === "saison" && !a.legacy && (!a.plus || ctx.seasonPlusOK || S.unlocked[a.id]));
+    const all = L.filter((a) => a.cat === "saison" && !a.legacy && vis(a));
     return { n: all.length, got: all.filter(done).length };
   }, [L, S, ctx.seasonPlusOK]); // eslint-disable-line react-hooks/exhaustive-deps
   // Les hauts faits commencés les plus avancés, comme sur l'accueil du site
-  const almost = useMemo(() => almostDone(L, S, facts), [L, S, facts]);
+  const almost = useMemo(() => almostDone(L.filter(vis), S, facts), [L, S, facts, ctx.seasonPlusOK]); // eslint-disable-line react-hooks/exhaustive-deps
   const dreams = listStats(S, byId);
 
   /* ---------- La recherche : tous les hauts faits visibles, sans dévoiler les secrets ---------- */
-  const search = useMemo(() => achSearch(L, (a) => vis(a) && !(a.hidden && !S.unlocked[a.id])), [L, S]); // eslint-disable-line react-hooks/exhaustive-deps
+  const search = useMemo(() => achSearch(L, (a) => vis(a) && !(a.hidden && !S.unlocked[a.id])), [L, S, ctx.seasonPlusOK]); // eslint-disable-line react-hooks/exhaustive-deps
   const found = useMemo(() => (q.trim() ? search(q) : null), [search, q]);
   const groups = useMemo(() => {
     const out: Group[] = [], by: Record<string, Group> = {};
@@ -143,7 +141,7 @@ function HautsFaitsPage() {
     if (!cat) return null;
     const c = CATS.find((x) => x.id === cat) || CATS[1], isS = c.id === "saison";
     const all = L.filter((a) => a.cat === c.id && vis(a));
-    const cur = all.filter((a) => !a.legacy && (!a.plus || ctx.seasonPlusOK || S.unlocked[a.id]));
+    const cur = all.filter((a) => !a.legacy);
     const items = all.filter((a) => (filt === "afaire" ? !done(a) && !a.legacy : filt === "obtenus" ? done(a) : true));
     const subs: Sub[] = [...new Set(items.map((a) => a.sub))].sort((x, y) => rankOf(x) - rankOf(y)).map((sb) => {
       // Comme sur le site : les derniers débloqués d'abord, puis les plus faciles
@@ -191,7 +189,7 @@ function HautsFaitsPage() {
 
   // Le haut de la page, qui ne bouge pas : le titre et la recherche (le champ reste le même quand les résultats remplacent les tuiles)
   const header = (
-    <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 20, paddingBottom: 10, gap: 12, backgroundColor: C.bg }}>
+    <View style={{ paddingTop: insets.top + 8, ...sides, paddingBottom: 10, gap: 12, backgroundColor: C.bg }}>
       <View style={{ gap: 4 }}>
         <T w="black" size={32} style={{ letterSpacing: -0.5 }} accessibilityRole="header">Hauts faits</T>
         <T size={14} color={C.muted} numberOfLines={1} accessibilityLabel={count}>{large ? short : count}</T>
@@ -200,7 +198,8 @@ function HautsFaitsPage() {
     </View>
   );
 
-  const tileW = (width - 40 - 10) / 2;
+  // Deux tuiles de front, trois sur un écran large. Au demi-point près : la rangée ne déborde pas
+  const per = room > 560 ? 3 : 2, tileW = Math.floor(((room - 10 * (per - 1)) / per) * 2) / 2;
   const sc = CAT_COL[si.type] || CAT_COL.defis;
 
   let body;
@@ -209,7 +208,7 @@ function HautsFaitsPage() {
     body = (
       <SectionList ref={results} sections={groups} keyExtractor={(a) => a.id} stickySectionHeadersEnabled={false}
         keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" initialNumToRender={14}
-        contentContainerStyle={{ paddingTop: 2, paddingHorizontal: 20, paddingBottom: pb }}
+        contentContainerStyle={{ paddingTop: 2, ...sides, paddingBottom: pb }}
         renderSectionHeader={({ section }) => <SubHead title={section.title} count={fmt(section.data.length)} voice={fmt(section.data.length)} top={18} icon={section.icon} col={section.col[0]} />}
         renderItem={({ item, index, section }) => row(item, index === 0, index === section.data.length - 1)}
         ListEmptyComponent={
@@ -230,7 +229,7 @@ function HautsFaitsPage() {
     body = (
       <SectionList key={view.id} sections={view.subs} keyExtractor={(a) => a.id} stickySectionHeadersEnabled={false}
         keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" initialNumToRender={14}
-        contentContainerStyle={{ paddingTop: insets.top + 4, paddingHorizontal: 20, paddingBottom: pb }}
+        contentContainerStyle={{ paddingTop: insets.top + 4, ...sides, paddingBottom: pb }}
         ListHeaderComponent={
           <View style={{ gap: 14 }}>
             <Press onPress={() => setCat(null)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Retour aux catégories"
@@ -243,7 +242,7 @@ function HautsFaitsPage() {
               <View style={large ? { marginBottom: 8 } : { position: "absolute", right: 20, top: 20 }}><Glyph name={view.icon} size={56} bg={view.col[0]} /></View>
               <T w="black" size={30} color={C.on} style={{ paddingRight: large ? 0 : 70, letterSpacing: -0.4 }} accessibilityRole="header"
                 numberOfLines={large && !view.label.includes(" ") ? 1 : undefined} adjustsFontSizeToFit={large && !view.label.includes(" ")} minimumFontScale={0.6}>{view.label}</T>
-              <T size={15} color={INK2} style={{ paddingRight: large ? 0 : 70 }}>
+              <T size={15} color={C.on2} style={{ paddingRight: large ? 0 : 70 }}>
                 {view.isS ? "Encore " + daysLeft(si, ctx.now) + " · " + view.got + " sur " + view.total : fmt(view.got) + " sur " + fmt(view.total) + " débloqués"}
               </T>
               <View style={{ marginTop: 14 }}>
@@ -279,21 +278,21 @@ function HautsFaitsPage() {
     /* ---------- La grille : les presque débloqués, la saison, puis une tuile par catégorie ---------- */
     body = (
       <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
-        contentContainerStyle={{ paddingTop: 6, paddingHorizontal: 20, paddingBottom: pb, gap: 10 }}>
+        contentContainerStyle={{ paddingTop: 6, ...sides, paddingBottom: pb, gap: 10 }}>
         {almost.length ? (
-          <View style={{ marginHorizontal: -20, paddingTop: 4, paddingBottom: 8 }}>
-            <T w="bold" size={17} accessibilityRole="header" style={{ paddingHorizontal: 20, paddingBottom: 10 }}>Presque débloqués</T>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 20 }}>
+          <View style={{ paddingTop: 4, paddingBottom: 8 }}>
+            <T w="bold" size={17} accessibilityRole="header" style={{ paddingBottom: 10 }}>Presque débloqués</T>
+            <Strip>
               {almost.map(({ a, c, m }) => (
                 <Press key={a.id} onPress={() => openFiche(a.id)} accessibilityRole="button" accessibilityLabel={a.title + ", " + fmt(c) + " sur " + fmt(m)}
                   style={{ width: large ? 272 : 150, backgroundColor: C.s1, borderRadius: 22, padding: 14, gap: 9 }}>
                   <Medal a={a} />
-                  <T w="semibold" size={14.5} numberOfLines={large ? 3 : 2} maxFontSizeMultiplier={2} style={{ minHeight: 38 }}>{a.title}</T>
+                  <T w="semibold" size={14.5} room={large ? 244 : 122} numberOfLines={3} maxFontSizeMultiplier={2} style={{ minHeight: 38, flexGrow: 1 }}>{a.title}</T>
                   <Bar pct={(c / m) * 100} height={5} />
                   <T w="bold" size={13} color={C.tint}>{m - c <= 3 ? "Plus que " + fmt(m - c) : fmt(c) + " / " + fmt(m)}</T>
                 </Press>
               ))}
-            </ScrollView>
+            </Strip>
           </View>
         ) : null}
         {season.n ? (
@@ -302,18 +301,18 @@ function HautsFaitsPage() {
             <Glyph name={SEASON_SVG[si.type] || "leaf"} size={38} bg={sc[0]} />
             <View style={{ flex: 1, gap: 1 }}>
               <T w="black" size={18} color={C.on}>Défis {seasonOf(si.type)}</T>
-              <T size={14} color={INK2}>Encore {daysLeft(si, ctx.now)} · {season.got} sur {season.n}</T>
+              <T size={14} color={C.on2}>Encore {daysLeft(si, ctx.now)} · {season.got} sur {season.n}</T>
             </View>
             {large ? null : <Icon name="chevron" size={22} color={C.on} stroke={2.4} />}
           </Press>
         ) : null}
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
           {/* Ta liste de rêves, en premier : ce que toi, tu as envie de faire */}
-          <Tile label={dreamsTitle(S)} count={dreams.total ? dreams.done + "/" + dreams.total : "Écris-en un"} icon="star" mark={C.tint} bg={C.s1} ink={C.ink} soft={C.muted} line={C.accent} w={tileW}
+          <Tile label={dreamsTitle(S)} count={dreams.total ? dreams.done + "/" + dreams.total : "Écris-en un"} icon="star" mark={C.tint} bg={C.s1} ink={C.ink} soft={C.muted} line={C.mark} w={tileW}
             voice={dreamsTitle(S) + (dreams.total ? ", " + dreams.done + " sur " + dreams.total : ", vide pour l'instant")} onPress={() => router.push("/liste")} />
           {tiles.map((c) => {
             const col = CAT_COL[c.id] || CAT_COL.secrets;
-            return <Tile key={c.id} label={c.label} count={fmt(c.got) + "/" + fmt(c.n)} icon={CAT_ICON[c.id] || "trophy"} bg={col[0]} ink={C.on} soft={INK2} w={tileW}
+            return <Tile key={c.id} label={c.label} count={fmt(c.got) + "/" + fmt(c.n)} icon={CAT_ICON[c.id] || "trophy"} bg={col[0]} ink={C.on} soft={C.on2} w={tileW}
               voice={c.label + ", " + c.got + " sur " + c.n} onPress={() => openCat(c.id)} />;
           })}
         </View>

@@ -1,9 +1,10 @@
 // Les briques visuelles de Dehors : texte, icônes, médailles, cartes, boutons, barre de progression.
-import { colOf, glue, iconKey, iconSvg, ICONS, spoken, type Achievement } from "@dehors/core";
+import { colOf, glue, iconKey, iconSvg, ICONS, spoken, widest, type Achievement } from "@dehors/core";
 import * as Haptics from "expo-haptics";
-import { Children, isValidElement, useEffect, useState, type ReactNode } from "react";
+import { Children, createContext, isValidElement, use, useEffect, useState, type ReactNode } from "react";
 import { ActivityIndicator, Animated, Easing, Pressable, StyleSheet, Switch, Text, View, useWindowDimensions, type PressableProps, type StyleProp, type TextProps, type TextStyle, type ViewProps, type ViewStyle } from "react-native";
 import { SvgXml } from "react-native-svg";
+import { useEdges } from "@/lib/edges";
 import { still } from "@/lib/motion";
 import { C, F, R } from "@/lib/theme";
 import { working } from "@/lib/voice";
@@ -23,12 +24,22 @@ function plain(x: ReactNode): string {
   if (Array.isArray(x)) return x.map(plain).join("");
   return isValidElement<{ children?: ReactNode }>(x) ? plain(x.props.children) : "";
 }
-export function T({ w = "regular", size = 15, color = C.ink, style, children, ...rest }: TextProps & { w?: Weight; size?: number; color?: string }) {
-  // Avec les grandes lettres de l'iPhone, un titre s'arrête vers 56 points, un petit titre en gras vers 40 et le texte vers 50,
-  // comme ceux d'iOS : au-delà, les mots se coupent en deux.
-  const max = size >= 20 ? Math.max(1.2, 56 / size) : (w === "regular" || w === "medium" ? 50 : 40) / size;
+/** La largeur d'une page (marges comprises) quand l'iPhone a de grandes lettres, sinon null. Dit une fois, à la racine : chaque texte n'a pas à
+ *  surveiller l'écran. */
+const BigLetters = createContext<number | null>(null);
+export function Letters({ children }: { children: ReactNode }) {
+  const { fontScale } = useWindowDimensions(), { room } = useEdges();
+  return <BigLetters value={fontScale > 1.3 ? room + 40 : null}>{children}</BigLetters>;
+}
+/** side : ce qui entoure le texte à gauche et à droite (marges, médaille), en points ; room : ou bien la largeur qu'il a.
+ *  Ils ne servent qu'avec les grandes lettres : un mot trop long rapetisse au lieu de se couper au milieu. */
+export function T({ w = "regular", size = 15, color = C.ink, side = 72, room, maxFontSizeMultiplier, style, children, ...rest }: TextProps & { w?: Weight; size?: number; color?: string; side?: number; room?: number }) {
+  const screen = use(BigLetters), text = plain(children);
+  // Un titre s'arrête vers 56 points, un petit titre en gras vers 40 et le texte vers 50, comme ceux d'iOS
+  let max = maxFontSizeMultiplier ?? (size >= 20 ? Math.max(1.2, 56 / size) : (w === "regular" || w === "medium" ? 50 : 40) / size);
+  if (screen) max = Math.max(1, Math.min(max, (room ?? screen - side) / (widest(text) * size)));
   // VoiceOver lit nos raccourcis en toutes lettres (« 3 sur 7 », « 25 points »)
-  const text = plain(children), aloud = spoken(text);
+  const aloud = spoken(text);
   return (
     <Text maxFontSizeMultiplier={max} accessibilityLabel={aloud !== text || glue(text).includes("\u2060") ? aloud : undefined} {...rest} style={[{ fontFamily: F[w], fontSize: size, color }, style as StyleProp<TextStyle>]}>
       {french(children)}
@@ -36,8 +47,8 @@ export function T({ w = "regular", size = 15, color = C.ink, style, children, ..
   );
 }
 
-/** Les plus grandes lettres de l'iPhone (Réglages, Accessibilité) : ce qui tenait sur une ligne s'empile. */
-export const useLarge = () => useWindowDimensions().fontScale > 1.5;
+/** Les plus grandes lettres de l'iPhone (Réglages, Accessibilité) : ce qui tenait sur une ligne s'empile. `from` : à partir de quelle taille. */
+export const useLarge = (from = 1.5) => useWindowDimensions().fontScale > from;
 
 /* ---------- Icônes ---------- */
 // Icônes d'interface en plus de celles de la PWA (même style : trait de 2, bouts arrondis)
@@ -102,7 +113,7 @@ export function Glyph({ name, size = 48, color = C.on, bg }: { name: string; siz
 
 /* ---------- Médaille d'un haut fait ---------- */
 export function Medal({ a, size = 44, on, done }: { a: Achievement; size?: number; on?: boolean; done?: boolean }) {
-  const hidden = a.hidden && !done;
+  const hidden = a.hidden && !done && !on; // un secret gagné n'en est plus un : son icône, pas le cadenas
   const bg = done ? C.lemon : on === false ? C.s3 : colOf(a)[0];
   return (
     <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: bg, alignItems: "center", justifyContent: "center" }}>
@@ -123,6 +134,17 @@ export function CollectionMedal({ level, icon, size = 44, legend }: { level: num
 }
 
 /* ---------- Cartes, boutons ---------- */
+/** Le fondu au-dessus d'une barre du bas : ce qui défile s'efface avant elle, au lieu d'être coupé net. À poser dans la barre,
+ *  avec sa couleur. Prévoir FADE points de marge à la fin de ce qui défile, pour ne pas voiler sa dernière ligne. */
+export const FADE = 22;
+export function Fade({ color }: { color: string }) {
+  return <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: -FADE, height: FADE, backgroundImage: `linear-gradient(to bottom, ${color}00, ${color})` }} />;
+}
+/** Le bas fixe d'un écran qui défile : ses boutons restent visibles, et ce qui passe dessous s'efface avant eux. */
+export function Foot({ children, color = C.bg, ...rest }: ViewProps & { color?: string }) {
+  return <View {...rest}><Fade color={color} />{children}</View>;
+}
+
 export function Card({ children, style, pad = 16, ...rest }: ViewProps & { pad?: number }) {
   return <View {...rest} style={[{ backgroundColor: C.s1, borderRadius: R.card, padding: pad }, style]}>{children}</View>;
 }
@@ -169,14 +191,15 @@ export function SetIcon({ name, off }: { name: string; off?: string }) {
 
 /** Une ligne de réglage : elle ouvre un écran. */
 export function SetRow({ icon, label, detail, onPress, last }: { icon: string; label: string; detail?: string; onPress: () => void; last?: boolean }) {
-  const large = useLarge();
+  // Un nom et son détail ne tiennent plus côte à côte bien avant les plus grandes lettres
+  const large = useLarge(detail ? 1.2 : 1.5);
   return (
     <Press onPress={onPress} accessibilityRole="button" style={{ flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 15, borderBottomWidth: last ? 0 : 1, borderBottomColor: C.line }}>
       <SetIcon name={icon} />
       {large ? (
         <View style={{ flex: 1 }}>
-          {/* Un mot seul (« Signalements », une adresse e-mail) rapetisse au lieu de se couper */}
-          <T w="semibold" size={16} numberOfLines={label.includes(" ") ? undefined : 1} adjustsFontSizeToFit={!label.includes(" ")} minimumFontScale={0.6}>{label}</T>
+          {/* Une adresse e-mail reste sur sa ligne : elle rapetisse encore plus */}
+          <T w="semibold" size={16} side={150}>{label}</T>
           {detail ? <T size={14} color={C.muted} numberOfLines={detail.includes(" ") ? undefined : 1} adjustsFontSizeToFit={!detail.includes(" ")} minimumFontScale={0.4}>{detail}</T> : null}
         </View>
       ) : (
@@ -196,15 +219,15 @@ export function SwitchRow({ icon, label, detail, value, onChange }: { icon: stri
   const large = useLarge();
   const toggle = (
     <Switch value={value} onValueChange={onChange} accessibilityLabel={label} accessibilityHint={detail}
-      trackColor={{ true: C.accent, false: C.s3 }} thumbColor="#FFFFFF" ios_backgroundColor={C.s3} style={{ alignSelf: large ? "flex-start" : "center" }} />
+      trackColor={{ true: C.mark, false: C.s3 }} thumbColor="#FFFFFF" ios_backgroundColor={C.s3} style={{ alignSelf: large ? "flex-start" : "center" }} />
   );
   return (
     <View style={{ flexDirection: "row", alignItems: large ? "flex-start" : "center", gap: 14, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: C.line }}>
       <SetIcon name={icon} />
       <View style={{ flex: 1, gap: large ? 12 : 0 }}>
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <T w="semibold" size={16}>{label}</T>
-          <T size={13} color={C.muted}>{detail}</T>
+          <T w="semibold" size={16} side={118}>{label}</T>
+          <T size={13} color={C.muted} side={118}>{detail}</T>
         </View>
         {large ? toggle : null}
       </View>
@@ -222,7 +245,7 @@ export function RoundButton({ icon, label, onPress, style }: { icon: string; lab
   );
 }
 
-export function Bar({ pct, height = 8, track = C.s3, fill = C.accent }: { pct: number; height?: number; track?: string; fill?: string }) {
+export function Bar({ pct, height = 8, track = C.s3, fill = C.mark }: { pct: number; height?: number; track?: string; fill?: string }) {
   return (
     <View style={{ height, borderRadius: height / 2, backgroundColor: track, overflow: "hidden" }}>
       <View style={{ width: `${Math.max(2, Math.min(100, pct))}%`, height, borderRadius: height / 2, backgroundColor: fill }} />

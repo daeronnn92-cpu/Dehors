@@ -4,7 +4,7 @@
 // (recent.tsx), puis ce qu'il y a autour de toi (autour.tsx) et la saison. Avant d'y ajouter quoi que ce soit : est-ce qu'une
 // icône suffit, et est-ce que ça tient encore ?
 // Un nouveau joueur, lui, n'y trouve qu'une chose à faire : gagner son premier haut fait (first.tsx).
-import { colOf, daysLeft, fmt, fmtDist, iconKey, isNew, km, placeOf, seasonInfo, streakGoal, SEASON_SVG, type Miss } from "@dehors/core";
+import { HONOR_PER_DAY, colOf, daysLeft, fmt, fmtDist, iconKey, isNew, km, placeOf, seasonInfo, streakGoal, SEASON_SVG, type Miss } from "@dehors/core";
 import { router } from "expo-router";
 import * as Haptics from "expo-haptics";
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from "react";
@@ -30,8 +30,6 @@ import { C, readable, scheme } from "@/lib/theme";
 import { useWaiting } from "@/lib/waiting";
 import { noPlace, useAccess } from "@/lib/where";
 
-/** Le texte secondaire posé sur une couleur. */
-const INK2 = "rgba(10,10,10,0.8)";
 const lowerFirst = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
 
 /** Les avatars de ceux qui ont relevé le défi aujourd'hui, un peu les uns sur les autres. */
@@ -197,8 +195,10 @@ function DailyBlock({ first }: { first: boolean }) {
             {wonToday ? <T size={15} color={C.ink2} style={{ lineHeight: 21 }}>Déjà validé : il ne manque que ta photo.</T> : null}
             <View style={{ flexDirection: "row", gap: 10 }}>
               {isPlace ? (spot ? <Button kind="dark" label="Itinéraire" icon="navigate" onPress={() => directions(spot)} style={{ flex: 1 }} /> : null)
-                : <Button kind="dark" label={step === "photo" ? "Un instant…" : step === "check" ? "Je regarde ta photo…" : wonToday ? "Prends ta photo" : canShoot ? "C'est fait ? Prends ta photo" : "Reviens demain pour le relever"}
-                  icon="camera" onPress={() => go(a)} busy={!!step} disabled={!canShoot} style={{ flex: 1 }} />}
+                : canShoot ? <Button kind="dark" label={step === "photo" ? "Un instant…" : step === "check" ? "Je regarde ta photo…" : wonToday ? "Prends ta photo" : "C'est fait ? Prends ta photo"}
+                  icon="camera" onPress={() => go(a)} busy={!!step} style={{ flex: 1 }} />
+                  // Demain, le défi aura changé : on ne promet pas de relever celui-ci
+                  : <T size={15} color={C.ink2} style={{ flex: 1, alignSelf: "center", lineHeight: 21 }}>{"Déjà " + HONOR_PER_DAY + " hauts faits sur l'honneur aujourd'hui. Un autre défi arrive demain."}</T>}
               <Press onPress={share} accessibilityRole="button" accessibilityLabel="Défier un ami"
                 style={{ width: 50, minHeight: 50, borderRadius: 16, backgroundColor: C.s2, alignItems: "center", justifyContent: "center" }}>
                 <Icon name="share" size={20} stroke={2.2} />
@@ -282,7 +282,7 @@ function Rank() {
       style={{ backgroundColor: C.accent, borderRadius: 18, minHeight: 48, paddingHorizontal: 16, paddingVertical: 10, ...(large ? { gap: 8 } : { flexDirection: "row", alignItems: "center", gap: 12 }) }}>
       <T w="bold" size={16} color={C.on}>{R.cur[1]}</T>
       <View style={large ? undefined : { flex: 1 }}>{R.nxt ? <Bar pct={R.p} height={6} track="rgba(0,0,0,0.14)" fill={C.on} /> : null}</View>
-      <T w="bold" size={15} color={C.on}>{fmt(tot.pts)}{R.nxt ? " / " + fmt(R.nxt[0]) : ""} <T size={13} color={INK2}>pts</T></T>
+      <T w="bold" size={15} color={C.on}>{fmt(tot.pts)}{R.nxt ? " / " + fmt(R.nxt[0]) : ""} <T size={13} color={C.on2}>pts</T></T>
     </Press>
   );
 }

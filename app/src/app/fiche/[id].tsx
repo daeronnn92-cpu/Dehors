@@ -5,15 +5,15 @@ import {
 } from "@dehors/core";
 import { router, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
-import { Alert, ScrollView, useWindowDimensions, View } from "react-native";
+import { Alert, ScrollView, View } from "react-native";
 import MapView, { Marker } from "@/components/map";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Empty, MissPill, Partly, SettingsLink } from "@/components/empty";
 import { AchRow, openCollection, openTheme } from "@/components/rows";
-import { Bar, Button, Card, CollectionMedal, Glyph, Icon, Medal, Press, RoundButton, SectionHead, T, useLarge } from "@/components/ui";
+import { Bar, Button, Card, CollectionMedal, Fade, Glyph, Icon, Medal, Press, RoundButton, SectionHead, T, useLarge } from "@/components/ui";
 import { Photos, UNDER } from "@/components/photos";
 import { Bone, SkelText } from "@/components/skeleton";
 import { useDaily, useRelever } from "@/lib/daily";
+import { useEdges } from "@/lib/edges";
 import { useGame } from "@/lib/game";
 import { useLoad } from "@/lib/load";
 import { directions, openGmaps, openLink } from "@/lib/nav";
@@ -43,8 +43,8 @@ function CollectionCard({ level, icon, legend, label, title, name, got, total, o
       <Card style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
         <CollectionMedal level={level} icon={icon} legend={legend} size={48} />
         <View style={{ flex: 1, gap: 4 }}>
-          <T size={13} w="semibold" color={C.muted} numberOfLines={lines}>{label}</T>
-          <T w="bold" size={16} numberOfLines={lines}>{title}</T>
+          <T size={13} w="semibold" color={C.muted} side={166} numberOfLines={lines}>{label}</T>
+          <T w="bold" size={16} side={166} numberOfLines={lines}>{title}</T>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginTop: 2 }}>
             <View style={{ flex: 1 }}><Bar pct={(got / total) * 100} height={5} /></View>
             <T w="semibold" size={13} color={C.muted}>{got} / {total}</T>
@@ -83,8 +83,8 @@ export default function Fiche() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const g = useGame();
   const { S, L, byId, ctx, venues, honor, honorLeft, youtube, toggleList, setProfile, spotsCity, showSpots } = g;
-  const insets = useSafeAreaInsets(), large = useLarge(), aloud = voiceOver.useValue();
-  const { width } = useWindowDimensions();
+  const { insets, width, height, sides } = useEdges(), foot = useEdges(16).sides, large = useLarge(), aloud = voiceOver.useValue();
+  const photoH = Math.min(width * 0.86, height * 0.5); // sur un écran large, la photo ne prend pas toute la hauteur
   const a: Achievement | undefined = byId[id || ""];
   // Le défi du jour se relève en photo, ici comme sur l'accueil
   const daily = useDaily();
@@ -119,7 +119,7 @@ export default function Fiche() {
 
   if (!a) {
     return (
-      <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: insets.top + 8, paddingHorizontal: 20, gap: 20 }}>
+      <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: insets.top + 8, ...sides, gap: 20 }}>
         <RoundButton icon="back" label="Retour" onPress={() => router.back()} />
         <Empty icon="search" text="Ce haut fait n'est plus dans Dehors." action="Voir les hauts faits" onAction={() => router.dismissTo("/hauts-faits")} />
       </View>
@@ -169,17 +169,17 @@ export default function Fiche() {
     ? "Dans ta collection depuis le " + new Date(S.unlocked[a.id].at).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) + "."
     : a.gps || a.id.startsWith("ville:") || a.id.startsWith("pays:")
       ? g.auto === "on" ? "Va sur place : il se débloque tout seul quand tu arrives, même si Dehors est fermée." : "Va sur place et appuie sur « Je suis là » : ton téléphone valide le haut fait."
-      : a.phone ? "Ton téléphone le détecte tout seul quand tu y es."
+      : a.phone ? "Le moment venu, appuie sur « Je suis là » : ton téléphone fait le reste."
         : ytN ? "Relie ta chaîne YouTube : ce palier se débloque tout seul dès qu'elle a " + fmt(ytN) + " abonnés. Il compte alors au classement."
-          : isDaily ? (honorLeft
-            ? "C'est le défi du jour ! Quand c'est fait, prends ta photo : elle reste sur ton téléphone, en souvenir. Ça compte pour ton rang, pas au classement."
-            : "C'est le défi du jour, mais tu as déjà validé " + HONOR_PER_DAY + " hauts faits sur l'honneur aujourd'hui. Il attendra demain.")
+          : isDaily && honorLeft ? "C'est le défi du jour ! Quand c'est fait, prends ta photo : elle reste sur ton téléphone, en souvenir. Ça compte pour ton rang, pas au classement."
           : a.honor ? (honorLeft
             ? "Sur l'honneur : quand c'est fait, valide-le ici (" + HONOR_PER_DAY + " par jour au plus). Ça compte pour ton rang, pas au classement."
             : "Tu as déjà validé " + HONOR_PER_DAY + " hauts faits sur l'honneur aujourd'hui. Celui-ci attendra demain.")
             : hidden ? "C'est un secret. Continue d'explorer."
               : steps.length ? stepsMission(steps, stepsLeft)
-                : pr ? a.desc + " : tu en es à " + pr[0] + " sur " + pr[1] + ". Il se débloque tout seul quand c'est fait." : a.desc;
+                : a.id === "coffre" ? "Ajoute ton e-mail : tu retrouves tout, même si tu changes de téléphone."
+                  // La description est juste au-dessus, et la barre dit où on en est : ici, seulement comment faire
+                  : (/^(liste|lieux):/.test(a.id) || /^Débloquer \d+ hauts faits/.test(a.desc) ? "" : "Quand tu sors, appuie sur « Je suis là ». ") + "Il se débloque tout seul quand c'est fait.";
 
   const askHonor = () => Alert.alert("Tu l'as fait ?", a.title, [{ text: "Pas encore", style: "cancel" }, { text: "Oui, c'est fait", onPress: () => honor(a.id) }]);
   const toggleShow = () => {
@@ -192,7 +192,7 @@ export default function Fiche() {
   // « Retour » et « Garder pour plus tard », posés sur la photo. VoiceOver lirait toute la page avant d'y arriver : pour lui, ils
   // passent en tête de la page
   const bar = (
-    <View pointerEvents="box-none" style={[{ flexDirection: "row", justifyContent: "space-between" }, aloud ? { paddingTop: insets.top + 8, paddingHorizontal: 16, paddingBottom: 8 } : { position: "absolute", top: insets.top + 8, left: 16, right: 16 }]}>
+    <View pointerEvents="box-none" style={[{ flexDirection: "row", justifyContent: "space-between" }, aloud ? { paddingTop: insets.top + 8, ...foot, paddingBottom: 8 } : { position: "absolute", top: insets.top + 8, left: 16 + insets.left, right: insets.right ? insets.right + 8 : 16 }]}>
       <RoundButton icon="back" label="Retour" onPress={() => router.back()} />
       {listable ? <RoundButton icon={listed ? "check" : "bookmark"} label={listed ? "Retirer de ma liste de rêves" : "Ajouter à ma liste de rêves"} onPress={() => toggleList(a)} /> : null}
     </View>
@@ -203,21 +203,22 @@ export default function Fiche() {
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + (place ? (large ? 190 : 110) : 40) }}>
         {aloud ? bar : null}
         {info?.photos.length ? (
-          <Photos photos={info.photos} w={width} h={width * 0.86} />
-        ) : coming ? <Bone w={width} h={width * 0.86 + UNDER} r={0} /> : place && !place.nowiki ? (
+          <Photos key={width} photos={info.photos} w={width} h={photoH} />
+        ) : coming ? <Bone w={width} h={photoH + UNDER} r={0} /> : place && !place.nowiki ? (
           // Pas de photo libre : une bannière à la couleur de sa catégorie, à la même place
-          <View style={{ width, height: width * 0.86 + UNDER, backgroundColor: colOf(a)[0], alignItems: "center", justifyContent: "center", paddingTop: insets.top }}>
+          <View style={{ width, height: photoH + UNDER, backgroundColor: colOf(a)[0], alignItems: "center", justifyContent: "center", paddingTop: insets.top }}>
             <Glyph name={iconKey(a)} size={120} bg={colOf(a)[0]} />
             {load.miss && info?.miss ? <MissPill load={load} text="Photos pas chargées" style={{ position: "absolute", bottom: 20 }} /> : null}
           </View>
         ) : aloud ? null : <View style={{ height: insets.top + 64 }} />}
 
-        <View style={{ paddingHorizontal: 20, paddingTop: 16, gap: 16 }}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
+        <View style={{ ...sides, paddingTop: 16, gap: 16 }}>
+          {/* Avec les plus grandes lettres, le nom passe sous la médaille et prend toute la largeur */}
+          <View style={large ? { gap: 12 } : { flexDirection: "row", alignItems: "center", gap: 14 }}>
             <Medal a={a} done={done} size={56} />
-            <View style={{ flex: 1 }}>
-              <T w="black" size={26} style={{ letterSpacing: -0.4 }} accessibilityRole="header">{hidden ? "Secret" : a.title}</T>
-              {!hidden ? <T size={14} color={C.muted} numberOfLines={large ? undefined : 2}>{a.desc}</T> : null}
+            <View style={large ? undefined : { flex: 1 }}>
+              <T w="black" size={26} side={40} style={{ letterSpacing: -0.4 }} accessibilityRole="header">{hidden ? "Secret" : a.title}</T>
+              {!hidden ? <T size={14} color={C.muted} side={40} numberOfLines={large ? undefined : 2}>{a.desc}</T> : null}
             </View>
           </View>
 
@@ -252,6 +253,7 @@ export default function Fiche() {
               </View>
             ) : null}
             {a.id.startsWith("liste:") ? <Button label="Ouvrir ma liste de rêves" icon="star" onPress={() => router.push("/liste")} /> : null}
+            {a.id === "coffre" && !done ? <Button label="Ajouter mon e-mail" icon="mail" onPress={() => router.push("/connexion")} /> : null}
             {a.honor && !done && ytN ? <Button label={youtube ? "Voir ma chaîne YouTube" : "Relier ma chaîne YouTube"} icon="play" onPress={() => router.push("/youtube")} /> : null}
             {a.honor && !done && !ytN && !isDaily ? <Button label={honorLeft ? "Je l'ai fait" : "Reviens demain"} icon="check" onPress={askHonor} disabled={!honorLeft} /> : null}
             {isDaily ? (
@@ -325,7 +327,9 @@ export default function Fiche() {
 
       {/* Avec les grandes lettres, les deux boutons s'empilent : leurs mots ne se coupent pas */}
       {place ? (
-        <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingTop: 12, paddingBottom: insets.bottom + 10, backgroundColor: C.bar, flexDirection: large ? "column-reverse" : "row", gap: 10 }}>
+        <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, ...foot, paddingTop: 4, paddingBottom: insets.bottom + 10, backgroundColor: C.bg, flexDirection: large ? "column-reverse" : "row", gap: 10 }}>
+          {/* La page s'efface avant la barre, au lieu de se deviner derrière les boutons */}
+          <Fade color={C.bg} />
           <Button kind="dark" label="Google Maps" style={large ? undefined : { flex: 1 }} onPress={() => openGmaps(place)} />
           <Button label="Itinéraire" icon="navigate" style={large ? undefined : { flex: 1.3 }} onPress={() => directions(place)} />
         </View>

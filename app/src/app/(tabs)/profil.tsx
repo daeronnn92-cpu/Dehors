@@ -8,7 +8,7 @@ import { router } from "expo-router";
 import { useState, type ReactNode } from "react";
 import { ScrollView, View } from "react-native";
 import { openCollection, openFiche, openTheme } from "@/components/rows";
-import { Later, Screen, useKeptScroll } from "@/components/screen";
+import { Later, Screen, Strip, useKeptScroll } from "@/components/screen";
 import { Bar, Card, Chip, CollectionMedal, Icon, Medal, Press, SectionHead, SetIcon, SetRow, SwitchRow, T, useLarge } from "@/components/ui";
 import { askAuto } from "@/lib/ask";
 import { autoAvailable } from "@/lib/auto";
@@ -61,7 +61,7 @@ function ThemeCard({ al }: { al: ThemeAlbum }) {
       accessibilityLabel={"Collection " + al.title + ", " + al.got + " sur " + al.items.length + (al.medal ? ", médaille " + MEDAL_OF[al.medal] : "")}>
       <Card pad={14} style={{ width: large ? 272 : 150, gap: 10 }}>
         <CollectionMedal level={al.medal} icon={al.icon} size={44} />
-        <T w="bold" size={15} numberOfLines={large ? 3 : 2} maxFontSizeMultiplier={2} style={{ minHeight: 38, lineHeight: 19 }}>{al.title}</T>
+        <T w="bold" size={15} room={large ? 244 : 122} numberOfLines={3} maxFontSizeMultiplier={2} style={{ minHeight: 38, lineHeight: 19, flexGrow: 1 }}>{al.title}</T>
         <View style={{ gap: 6 }}>
           <T size={13} color={C.muted}>{al.got} / {al.items.length}</T>
           <Bar pct={(al.got / al.items.length) * 100} height={5} />
@@ -231,7 +231,7 @@ function ProfilPage() {
               <Press key={a.id} onPress={() => openFiche(a.id)} accessibilityRole="button" style={{ width: large ? "100%" : "31%", flexGrow: 1 }}>
                 <Card pad={12} style={{ flexDirection: large ? "row" : "column", alignItems: "center", gap: large ? 14 : 8 }}>
                   <Medal a={a} on size={48} />
-                  <T w="semibold" size={13} numberOfLines={large ? 4 : 2} style={large ? { flex: 1 } : { textAlign: "center" }}>{a.title}</T>
+                  <T w="semibold" size={13} side={126} numberOfLines={large ? 4 : 2} style={large ? { flex: 1 } : { textAlign: "center" }}>{a.title}</T>
                 </Card>
               </Press>
             ))}
@@ -241,10 +241,7 @@ function ProfilPage() {
 
       {/* Tes collections : par thème (stades, merveilles, saveurs…), puis celles de tes villes */}
       <SectionHead title="Tes collections" />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0, marginHorizontal: -20 }}
-        contentContainerStyle={{ gap: 10, paddingHorizontal: 20 }}>
-        {themes.map((al) => <ThemeCard key={al.k} al={al} />)}
-      </ScrollView>
+      <Strip>{themes.map((al) => <ThemeCard key={al.k} al={al} />)}</Strip>
       {cities.length ? (
         <Card pad={4} style={{ paddingHorizontal: 16 }}>
           {shown.map((c, i) => <CityLine key={c} city={c} last={i === shown.length - 1 && cities.length <= 5} />)}

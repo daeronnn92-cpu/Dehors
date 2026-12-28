@@ -5,14 +5,14 @@
 import * as Haptics from "expo-haptics";
 import { useEffect, useState, type ReactNode } from "react";
 import { AccessibilityInfo, Animated, Easing, ScrollView, StyleSheet, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useEdges } from "@/lib/edges";
 import { still } from "@/lib/motion";
 import { C } from "@/lib/theme";
-import { Burst, Glyph } from "./ui";
+import { Burst, Fade, FADE, Glyph } from "./ui";
 
 /** icon et color : la médaille ; spoken : ce que dit VoiceOver ; footer : les boutons, qui restent en bas. */
 export function Party({ icon, color, spoken, children, footer }: { icon: string; color: string; spoken: string; children: ReactNode; footer: ReactNode }) {
-  const insets = useSafeAreaInsets();
+  const { insets, sides } = useEdges(24);
   // « Réduire les animations » : la même fête, sans mouvement
   const [calm] = useState(still);
   const [fade] = useState(() => new Animated.Value(calm ? 1 : 0));
@@ -42,7 +42,7 @@ export function Party({ icon, color, spoken, children, footer }: { icon: string;
 
   return (
     <Animated.View accessibilityViewIsModal style={[StyleSheet.absoluteFill, { backgroundColor: C.bg, opacity: fade, zIndex: 40 }]}>
-      <ScrollView alwaysBounceVertical={false} contentContainerStyle={{ flexGrow: 1, justifyContent: "center", alignItems: "center", gap: 16, paddingTop: insets.top + 20, paddingBottom: 16, paddingHorizontal: 24 }}>
+      <ScrollView alwaysBounceVertical={false} contentContainerStyle={{ flexGrow: 1, justifyContent: "center", alignItems: "center", gap: 16, paddingTop: insets.top + 20, paddingBottom: FADE, ...sides }}>
         <View style={{ width: 180, height: 180, alignItems: "center", justifyContent: "center" }}>
           <Animated.View style={{
             position: "absolute", width: 150, height: 150, borderRadius: 75, borderWidth: 3, borderColor: color,
@@ -64,7 +64,10 @@ export function Party({ icon, color, spoken, children, footer }: { icon: string;
           {children}
         </Animated.View>
       </ScrollView>
-      <Animated.View style={{ gap: 10, opacity: rise, paddingHorizontal: 24, paddingTop: 10, paddingBottom: insets.bottom + 16 }}>{footer}</Animated.View>
+      <Animated.View style={{ gap: 10, opacity: rise, ...sides, paddingTop: 10, paddingBottom: insets.bottom + 16 }}>
+        <Fade color={C.bg} />
+        {footer}
+      </Animated.View>
     </Animated.View>
   );
 }

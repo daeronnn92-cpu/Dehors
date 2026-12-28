@@ -6,8 +6,9 @@ import { useToSee } from "@/lib/report";
 import { C, F } from "@/lib/theme";
 
 export default function TabsLayout() {
-  // La carte est sombre dans les deux thèmes : au-dessus d'elle, l'heure est blanche et l'onglet garde la couleur vive du profil.
-  // Une fiche ouverte par-dessus ne change rien : on se souvient du dernier onglet.
+  // La carte est sombre dans les deux thèmes : au-dessus d'elle, l'heure est blanche. En clair, le verre de la barre y devient gris
+  // vert : aucune couleur du profil ne s'y voit, l'onglet choisi est donc noir, comme les autres (son icône pleine et sa pastille
+  // suffisent). Une fiche ouverte par-dessus ne change rien : on se souvient du dernier onglet.
   const seg = useSegments() as string[], { scheme } = useAppearance(), nav = useNavigation();
   const [onMap, setOnMap] = useState(false);
   if (seg[0] === "(tabs)" && (seg[1] === "carte") !== onMap) setOnMap(!onMap);
@@ -15,7 +16,7 @@ export default function TabsLayout() {
   useEffect(() => { nav.setOptions({ statusBarStyle: onMap || scheme === "dark" ? "light" : "dark" }); }, [nav, onMap, scheme]);
   // disableAutomaticContentInsets : nos écrans posent déjà leurs marges. Sans lui, iOS en rajoute une et le haut est vide.
   return (
-    <NativeTabs tintColor={onMap ? C.accent : C.tint} labelStyle={{ fontFamily: F.semibold, color: C.tab }} backgroundColor={C.bg}>
+    <NativeTabs tintColor={onMap && scheme === "light" ? C.ink : C.tint} labelStyle={{ fontFamily: F.semibold, color: C.tab }} backgroundColor={C.bg}>
       <NativeTabs.Trigger name="index" disableAutomaticContentInsets>
         <NativeTabs.Trigger.Label>Accueil</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: "house", selected: "house.fill" }} md="home" />

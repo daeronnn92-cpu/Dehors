@@ -50,7 +50,7 @@ describe("catalogue, statistiques et points", () => {
       load(sc);
       const ctx = tsCtx(sc);
       const want = plain(o.run(`(() => { const L = catalog(), F = facts(L); return { L: (${SER})(L, F), F, T: totals(L), R: rankInfo(totals(L).pts), sp: seasonPlusOK(), titles: allTitles() }; })()`)) as any;
-      const L = core.catalog(ctx), F = core.facts(L, ctx), T = core.totals(L, ctx);
+      const L = core.pwaCatalog(ctx), F = core.facts(L, ctx), T = core.totals(L, ctx);
       expect(ctx.seasonPlusOK, "Dehors+ " + i).toBe(want.sp);
       expect(plain(F), "facts " + i).toEqual(want.F);
       expect(tsSer(L, F), "catalog " + i).toEqual(want.L);
@@ -271,7 +271,7 @@ describe("apparence, profil public et compte", () => {
     for (let i = 0; i < 300; i++) {
       const sc = randomScenario(g);
       load(sc);
-      const ctx = tsCtx(sc), L = core.catalog(ctx), byId = core.byIdOf(L), T = core.totals(L, ctx);
+      const ctx = tsCtx(sc), L = core.pwaCatalog(ctx), byId = core.byIdOf(L), T = core.totals(L, ctx);
       ctx.state.profile.showcase = L.filter((a) => ctx.state.unlocked[a.id]).slice(0, 8).map((a) => a.id);
       o.set({ __sc: clone(ctx.state.profile.showcase) });
       const want = plain(o.run(`(() => { S.profile.showcase = __sc; const L = catalog(), b = {}; L.forEach(x => b[x.id] = x);

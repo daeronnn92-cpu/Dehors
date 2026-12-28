@@ -66,7 +66,6 @@ const ytBest = (a: Acct) => (a.yt ? a.yt.best : 0);
 /** Une notification à montrer : haut fait débloqué, récompense en attente, nouveau rang ou simple message. */
 export type Toast =
   | { kind: "unlock"; a: Achievement }
-  | { kind: "earned"; a: Achievement }
   | { kind: "rank"; title: string }
   /** Nouvelle médaille d'une collection (title : l'album, ou la ville pour toute sa collection). */
   | { kind: "medal"; level: MedalLevel; title: string; icon: string; city: string; k: string }
@@ -97,7 +96,7 @@ export interface Game {
   plus: PlusStatus;
   /** lost : le serveur ne retrouve plus ce compte (supprimé depuis un autre appareil, sans doute).
    *  trouble : quelque chose attend d'être enregistré en ligne, et deux essais de suite ont échoué. */
-  account: { key: string | null; ok: boolean; email: string | null; admin: boolean; lost: boolean; trouble: SaveTrouble | null };
+  account: { key: string | null; ok: boolean; seen: boolean; email: string | null; admin: boolean; lost: boolean; trouble: SaveTrouble | null };
   /** L'heure du dernier enregistrement en ligne (0 : inconnue). */
   savedAt: () => number;
   /** Le serveur répond : aucun échec depuis le dernier enregistrement. */
@@ -231,7 +230,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
   venuesRef.current = venues;
   const sync = useRef({ timer: null as ReturnType<typeof setTimeout> | null, retry: null as ReturnType<typeof setTimeout> | null, wait: 0, busy: false, again: false, boardJSON: "", conflicts: 0, lastUnlock: null as null | { t: string; at: number },
     /** Les échecs de suite, et la raison du dernier. */
-    fails: 0, why: null as SaveTrouble | null });
+    fails: 0, why: null as SaveTrouble | null,
+    /** Le compte a répondu depuis l'ouverture de l'app : on sait s'il est relié à un e-mail, même ajouté sur un autre téléphone. */
+    seen: false });
 
   const makeCtx = useCallback((): Ctx => {
     const now = Date.now(), p = acct.current.plus;
@@ -372,7 +373,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
     // Les tout premiers : une seule fête pour tous, au lieu d'une annonce chacun
     const debut = firstWins(S.current, events);
     if (debut.length) setFirst(debut);
-    const out: Toast[] = events.filter((e) => !debut.includes(e.a)).map((e) => (e.type === "earned" ? { kind: "earned", a: e.a } : { kind: "unlock", a: e.a }));
+    // Dehors+ n'est pas encore dans l'app : un défi premium réussi est gardé (S.earned) sans rien annoncer
+    const out: Toast[] = events.filter((e) => e.type === "unlock" && !debut.includes(e.a)).map((e) => ({ kind: "unlock", a: e.a }));
     if (unlocked.length) sync.current.lastUnlock = { t: unlocked[unlocked.length - 1].a.title, at: ctx.now };
     const L = catalog(ctx), rk = rankInfo(totals(L, ctx).pts);
     if (S.current.rankSeen != null && rk.i > S.current.rankSeen && events.length) out.push({ kind: "rank", title: rk.cur[1] });
@@ -432,7 +434,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     saveLocal();
     let r: any = null;
     try { r = await rpc("register", { p_key: acct.current.k, p_pseudo: pseudo }); } catch (e) { return { ok: false, error: "net", why: troubleOf(e) }; }
-    if (r && r.ok) { Object.assign(acct.current, { ok: true, id: r.id, rev: typeof r.rev === "number" ? r.rev : null }); saveLocal(); return { ok: true, pseudo: r.pseudo }; }
+    if (r && r.ok) { Object.assign(acct.current, { ok: true, id: r.id, rev: typeof r.rev === "number" ? r.rev : null }); sync.current.seen = true; saveLocal(); return { ok: true, pseudo: r.pseudo }; }
     if (r && r.error === "taken") {
       // Peut-être notre propre demande, arrivée sans que la réponse revienne
       try { const me = await rpc("me", { p_key: acct.current.k }); if (me) { Object.assign(acct.current, { ok: true, id: me.id, rev: null }); saveLocal(); return { ok: true, pseudo: me.pseudo }; } } catch { /* rien */ }
@@ -451,6 +453,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     if (!me) { setLost(true); return false; }
     setLost(false);
     Object.assign(a, { id: me.id, admin: !!me.admin, e: me.email || null, plus: plusFromMe(me) });
+    sync.current.seen = true;
     if ("yt" in me) a.yt = ytOf(me.yt);
     if (me.state) { merge(S.current, me.state); a.h = ""; }
     a.rev = me.rev;
@@ -495,7 +498,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     acct.current = { k, ok: true, id: me.id, rev: me.rev, h: "", e: me.email || null, admin: !!me.admin, plus: plusFromMe(me), yt: ytOf(me.yt), old };
     if (me.state) merge(S.current, me.state);
     S.current.pseudo = me.pseudo;
-    sync.current.boardJSON = "";
+    Object.assign(sync.current, { boardJSON: "", seen: true });
     reached();
     settled();
     setLost(false);
@@ -549,7 +552,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     const st = sync.current;
     if (st.timer) clearTimeout(st.timer);
     // Pas settled() : il enverrait ce qui attend, avec la clé du compte qu'on quitte
-    Object.assign(st, { timer: null, again: false, boardJSON: "", conflicts: 0, lastUnlock: null, wait: 0, fails: 0, why: null });
+    Object.assign(st, { timer: null, again: false, boardJSON: "", conflicts: 0, lastUnlock: null, wait: 0, fails: 0, why: null, seen: false });
     setTrouble(null);
     reached();
     acct.current = noAcct();
@@ -932,7 +935,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     return {
       ready, S: view, latest: () => S.current, L, byId, F, T, R: rankInfo(T.pts), boardPts: points.proven, points,
       honorLeft: Math.max(0, HONOR_PER_DAY - honorToday(L, S.current, ctx.now, yb)), ctx, venues, plus: acct.current.plus,
-      account: { key: acct.current.k, ok: acct.current.ok, email: acct.current.e, admin: acct.current.admin, lost, trouble: lost ? null : trouble }, savedAt: () => acct.current.at || 0, reachable, saveNow,
+      account: { key: acct.current.k, ok: acct.current.ok, seen: sync.current.seen, email: acct.current.e, admin: acct.current.admin, lost, trouble: lost ? null : trouble }, savedAt: () => acct.current.at || 0, reachable, saveNow,
       nearSpots, nearReady, streak: streakNow(S.current, ctx.now), remind, setReminder, auto, setAuto, locating, toasts, dropToast: () => setToasts((q) => q.slice(1)), first, endFirst: () => setFirst([]), say,
       checkinNow, honor, report, relever, youtube: acct.current.yt, ytAction,
       toggleList, addIdea, addDreams, toggleIdea, dropLine, putBack, addPack, setListName, setProfile, choosePseudo, restore, loginEmail, signOut, deleteAccount, reopen, bye, taken, linkEmail, spotsCity, spotsSearch, showSpots,

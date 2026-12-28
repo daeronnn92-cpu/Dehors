@@ -45,7 +45,7 @@ export function WhySheet() {
   if (!why) return null;
   const { icon, title, lead, rows } = WHY[why.kind];
   return (
-    <Bottom key={why.kind}>
+    <Bottom key={why.kind} footer={<Button big label="Continuer" onPress={why.next} />}>
       <View style={{ alignItems: "center", gap: 12 }}>
         <View style={{ width: 84, height: 84, borderRadius: 42, backgroundColor: C.accent, alignItems: "center", justifyContent: "center" }}>
           <Glyph name={icon} size={44} bg={C.accent} />
@@ -56,7 +56,6 @@ export function WhySheet() {
       <View style={{ gap: 18, paddingVertical: 8 }}>
         {rows.map(([i, t, s]) => <Row key={i} icon={i} text={t} sub={s} />)}
       </View>
-      <Button big label="Continuer" onPress={why.next} />
     </Bottom>
   );
 }

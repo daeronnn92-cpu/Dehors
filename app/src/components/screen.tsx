@@ -2,8 +2,8 @@
 import { router, useIsFocused } from "expo-router";
 import { createContext, startTransition, useCallback, useContext, useEffect, useRef, useState, type ComponentRef, type ReactNode } from "react";
 import { Keyboard, Platform, ScrollView, View, type ScrollViewProps } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { cover } from "@/lib/above";
+import { useEdges } from "@/lib/edges";
 import { still } from "@/lib/motion";
 import { C } from "@/lib/theme";
 import { RoundButton, T } from "./ui";
@@ -48,6 +48,17 @@ export function Later({ turn, children }: { turn: number; children: ReactNode })
   return on ? children : <View style={{ flex: 1, backgroundColor: C.bg }} />;
 }
 
+/** Une rangée qu'on fait défiler du doigt, d'un bord à l'autre de l'écran. Elle commence au même niveau que le reste de la page. */
+export function Strip({ children, gap = 10 }: { children: ReactNode; gap?: number }) {
+  const { sides } = useEdges();
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap, ...sides }}
+      style={{ flexGrow: 0, flexShrink: 0, marginLeft: -sides.paddingLeft, marginRight: -sides.paddingRight }}>
+      {children}
+    </ScrollView>
+  );
+}
+
 /** L'écran est-il encore ouvert ? On peut le refermer pendant que le serveur réfléchit : revenir en arrière à ce moment-là
  *  fermerait celui d'avant. À lire après chaque attente, avant router.back() ou router.dismissTo(). */
 export function useOpen() {
@@ -73,7 +84,7 @@ export function Head({ title, back, onBack, right }: { title?: string; back?: bo
  *  onBack : revenir à l'étape d'avant, au lieu de fermer l'écran.
  *  keep : un nom, pour retrouver sa place quand l'app se redessine. */
 export function Screen({ children, title, back, onBack, right, sheet, keep, ...rest }: ScrollViewProps & { children: ReactNode; title?: string; back?: boolean; onBack?: () => void; right?: ReactNode; sheet?: boolean; keep?: string }) {
-  const insets = useSafeAreaInsets();
+  const { insets, sides } = useEdges(20, sheet);
   const top = sheet && Platform.OS === "ios" ? 20 : insets.top + 8;
   useEffect(() => (sheet ? cover("sheet") : undefined), [sheet]); // les annonces repassent devant
   const [start, moved] = useKeptScroll(keep);
@@ -106,7 +117,7 @@ export function Screen({ children, title, back, onBack, right, sheet, keep, ...r
     <Reveal.Provider value={reveal}>
       <ScrollView ref={scroll} contentOffset={{ x: 0, y: start }} onScroll={(e) => { y.current = e.nativeEvent.contentOffset.y; moved(y.current); }} scrollEventThrottle={32}
         onLayout={(e) => { tall.current = e.nativeEvent.layout.height; }} onContentSizeChange={() => { if (goal.current) scroll.current?.scrollTo({ y: goal.current, animated: false }); }} keyboardShouldPersistTaps="handled" {...rest} style={{ flex: 1, backgroundColor: C.bg }} contentInsetAdjustmentBehavior="never"
-        contentContainerStyle={{ paddingTop: top, paddingBottom: insets.bottom + 110, paddingHorizontal: 20, gap: 16 }}>
+        contentContainerStyle={{ paddingTop: top, paddingBottom: insets.bottom + 110, gap: 16, ...sides }}>
         {back || title ? <Head title={title} back={back} onBack={onBack} right={right} /> : null}
         {children}
       </ScrollView>

@@ -18,8 +18,8 @@ function Row({ icon, title, text }: { icon: string; title: string; text: string 
         <Icon name={icon} size={20} />
       </View>
       <View style={{ flex: 1, gap: 2 }}>
-        <T w="bold" size={16}>{title}</T>
-        <T size={16} color={C.ink2} style={{ lineHeight: 22 }}>{text}</T>
+        <T w="bold" size={16} side={130}>{title}</T>
+        <T size={16} color={C.ink2} side={130} style={{ lineHeight: 22 }}>{text}</T>
       </View>
     </View>
   );
@@ -80,7 +80,7 @@ export default function Supprimer() {
           text={account.lost ? "Ils n'existent déjà plus en ligne." : ties ? "On oublie aussi " + ties + "." : "Plus personne ne les verra."} />
         {photos ? <Row icon="camera" title={photos > 1 ? "Tes " + photos + " photos souvenirs" : "Ta photo souvenir"}
           text={photos > 1 ? "Elles n'existent que sur ce téléphone." : "Elle n'existe que sur ce téléphone."} /> : null}
-        {account.admin ? <Row icon="lock" title="Tes droits d'administration" text="Ce compte gère Dehors. Sans lui, tu ne pourras plus." /> : null}
+        {account.admin ? <Row icon="lock" title="Tes droits d'administration" text="Ce compte gère Dehors : sans lui, tu ne pourras plus le faire." /> : null}
       </Card>
 
       <View style={{ gap: 12, paddingHorizontal: 4 }}>

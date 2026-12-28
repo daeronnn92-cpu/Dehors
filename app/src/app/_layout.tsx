@@ -7,6 +7,7 @@ import { Alert, AppState, Keyboard, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { FirstParty } from "@/components/first";
 import { Toasts } from "@/components/toasts";
+import { Letters } from "@/components/ui";
 import { WhySheet } from "@/components/why";
 import { GameProvider, useGame } from "@/lib/game";
 import { AppearanceProvider } from "@/lib/appearance";
@@ -55,8 +56,9 @@ const FIRST_CALM = 10 * 60000;
  *  en loin (secureWhy, dans @dehors/core). Seulement depuis un onglet, jamais par-dessus autre chose. */
 function SaveOffer() {
   const { S, account, reachable, T: tot, R, toasts, locating } = useGame();
-  // Hors ligne, le code ne pourrait pas arriver : on attend (trouble ; reachable, dès le premier échec)
-  const calm = useSegments()[0] === "(tabs)" && !!S.pseudo && account.ok && !account.email && !account.lost && !account.trouble && !toasts.length && !locating;
+  // Hors ligne, le code ne pourrait pas arriver : on attend (trouble ; reachable, dès le premier échec). seen : l'e-mail a pu être
+  // ajouté sur un autre téléphone, le serveur doit d'abord l'avoir dit
+  const calm = useSegments()[0] === "(tabs)" && !!S.pseudo && account.ok && account.seen && !account.email && !account.lost && !account.trouble && !toasts.length && !locating;
   const got = tot.got, rank = R.i;
   // Pas dans les premières minutes : on vient à peine de découvrir l'app
   const since = Math.min(...Object.values(S.unlocked).map((u) => u.at));
@@ -154,7 +156,9 @@ export default function Layout() {
           // Les gestes (glisser une ligne pour la supprimer) ont besoin de cette racine
           <GestureHandlerRootView style={{ flex: 1, backgroundColor: C.bg }}>
             <GameProvider>
-              <Themed scheme={scheme} />
+              <Letters>
+                <Themed scheme={scheme} />
+              </Letters>
             </GameProvider>
           </GestureHandlerRootView>
         );

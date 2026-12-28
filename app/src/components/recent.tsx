@@ -2,9 +2,10 @@
 // l'as eu, comment, et combien de joueurs l'ont.
 import { colOf, iconKey } from "@dehors/core";
 import { useState } from "react";
-import { ScrollView, View } from "react-native";
+import { View } from "react-native";
 import { useGame } from "@/lib/game";
 import { useRarity } from "@/lib/rarity";
+import { Strip } from "./screen";
 import { AchSheet } from "./sheet";
 import { Glyph, Press, T } from "./ui";
 
@@ -19,7 +20,7 @@ export function Recent() {
   return (
     <View style={{ gap: 10 }}>
       <T w="bold" size={16} accessibilityRole="header">Tes derniers hauts faits</T>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0, marginHorizontal: -20 }} contentContainerStyle={{ gap: 10, paddingHorizontal: 20 }}>
+      <Strip>
         {recent.map((a) => {
           const col = colOf(a)[0];
           return (
@@ -29,7 +30,7 @@ export function Recent() {
             </Press>
           );
         })}
-      </ScrollView>
+      </Strip>
       <AchSheet id={sheet} onClose={() => setSheet(null)} />
     </View>
   );

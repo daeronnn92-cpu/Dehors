@@ -5,7 +5,7 @@ import { createContext, useContext, useMemo, useRef, type ReactNode } from "reac
 import { Pressable } from "react-native";
 import Swipeable from "react-native-gesture-handler/ReanimatedSwipeable";
 import { C } from "@/lib/theme";
-import { Icon, T } from "./ui";
+import { Icon, T, useLarge } from "./ui";
 
 const Swiped = createContext<() => boolean>(() => false);
 /** Vrai pendant un glissement et juste après : le toucher qui le termine ne doit ni ouvrir ni cocher la ligne. */
@@ -13,6 +13,7 @@ export const useSwiped = () => useContext(Swiped);
 
 export function SwipeToDelete({ children, onDelete, bg = C.s1 }: { children: ReactNode; onDelete: () => void; bg?: string }) {
   const drag = useRef({ on: false, end: 0 });
+  const w = useLarge() ? 168 : 104; // la place du mot « Supprimer »
   const swiped = useMemo(() => () => drag.current.on || Date.now() - drag.current.end < 400, []);
   const start = () => { drag.current.on = true; };
   const stop = () => { drag.current = { on: false, end: Date.now() }; };
@@ -27,9 +28,9 @@ export function SwipeToDelete({ children, onDelete, bg = C.s1 }: { children: Rea
         <Pressable onPress={() => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {}); onDelete(); }}
           // Caché pour VoiceOver : la ligne elle-même a l'action « Supprimer » (accessibilityActions)
           accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
-          style={{ width: 104, backgroundColor: C.danger, alignItems: "center", justifyContent: "center", gap: 4 }}>
+          style={{ width: w, backgroundColor: C.danger, alignItems: "center", justifyContent: "center", gap: 4 }}>
           <Icon name="trash" size={22} color="#FFFFFF" stroke={2.2} />
-          <T w="semibold" size={13} color="#FFFFFF">Supprimer</T>
+          <T w="semibold" size={13} color="#FFFFFF" room={w - 12}>Supprimer</T>
         </Pressable>
       )}>
       <Swiped.Provider value={swiped}>{children}</Swiped.Provider>

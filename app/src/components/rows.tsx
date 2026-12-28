@@ -68,8 +68,8 @@ export function AchRow({ a, dist, where, last, sub, onLongPress, prog, onDelete 
       style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, borderBottomWidth: last ? 0 : 1, borderBottomColor: C.line }}>
       <Medal a={a} done={done} />
       <View style={{ flex: 1, gap: 2 }}>
-        <T w="semibold" size={16} numberOfLines={large ? undefined : 2}>{hidden ? "Secret" : a.title}</T>
-        <T size={13} color={C.muted} numberOfLines={large ? undefined : sub ? 3 : 2}>{text}</T>
+        <T w="semibold" size={16} side={124} numberOfLines={large ? undefined : 2}>{hidden ? "Secret" : a.title}</T>
+        <T size={13} color={C.muted} side={124} numberOfLines={large ? undefined : 3}>{text}</T>
         {going ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 4 }}>
             <View style={{ flex: 1 }}><Bar pct={(going[0] / going[1]) * 100} height={5} /></View>

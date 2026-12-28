@@ -72,6 +72,8 @@ export interface Achievement {
   sub: string;
   title: string;
   desc: string;
+  /** Le titre et la description de la PWA, quand l'app les écrit autrement (words.ts) : la recherche les comprend encore. */
+  alt?: string;
   tier?: number;
   pts: number;
   icon?: string;

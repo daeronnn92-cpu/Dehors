@@ -4,9 +4,9 @@ import { atCity, legendTitle, ofCity } from "@dehors/core";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Animated, PanResponder, Platform, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FullWindowOverlay } from "react-native-screens";
 import { covered, lifted } from "@/lib/above";
+import { useEdges } from "@/lib/edges";
 import { useGame, type Toast } from "@/lib/game";
 import { still } from "@/lib/motion";
 import { C, readable, scheme } from "@/lib/theme";
@@ -24,7 +24,7 @@ function wordsOf(t: Toast, dream: boolean): { head?: string; title: string; more
   if (t.kind === "legend") return { head: "Tu as tout fait " + atCity(t.city), title: legendTitle(t.city), more: "Nouveau titre, à choisir dans ton profil" };
   if (t.kind === "medal" || t.kind === "theme")
     return { head: ["", "Médaille de bronze", "Médaille d'argent", "Médaille d'or"][t.level], title: t.kind === "theme" ? t.title : t.title === t.city ? "Collection " + ofCity(t.city) : t.title + " · " + t.city };
-  return { head: t.kind === "earned" ? "Récompense Dehors+ en attente" : dream ? "Rêve réalisé !" : "Haut fait débloqué", title: t.a.title };
+  return { head: dream ? "Rêve réalisé !" : "Haut fait débloqué", title: t.a.title };
 }
 
 /** Combien de temps la montrer : assez pour la lire sans se presser. */
@@ -42,7 +42,7 @@ function follow(t: Toast) {
 
 export function Toasts() {
   const { S, toasts, dropToast } = useGame();
-  const insets = useSafeAreaInsets();
+  const { insets, sides } = useEdges(12);
   const up = lifted.useValue(), aloud = voiceOver.useValue();
   const [y] = useState(() => new Animated.Value(-160));
   // Balayer vers le haut la renvoie, comme une notification de l'iPhone
@@ -56,7 +56,7 @@ export function Toasts() {
     if (!t || !words) return;
     // iOS ne lit pas tout seul ce qui apparaît
     if (t.kind === "info") speak(words.title);
-    else speakNext([words.head, words.title, t.kind === "unlock" || t.kind === "earned" ? "plus " + t.a.pts + " points" : words.more].filter(Boolean).join(", "));
+    else speakNext([words.head, words.title, t.kind === "unlock" ? "plus " + t.a.pts + " points" : words.more].filter(Boolean).join(", "));
     const calm = still();
     y.setValue(calm ? 0 : -160);
     const anim = Animated.sequence([
@@ -72,7 +72,7 @@ export function Toasts() {
     // VoiceOver allumé : la voix l'a déjà dite. On la voit toujours, mais elle ne se lit pas et laisse passer les touchers,
     // pour ne pas prendre celui destiné au bouton qu'elle cache (« Retour »)
     <Animated.View {...swipe.panHandlers} pointerEvents={aloud ? "none" : "box-none"} accessibilityElementsHidden={aloud} accessibilityLiveRegion="polite"
-      style={{ position: "absolute", left: 12, right: 12, top: insets.top + 6, transform: [{ translateY: y }], zIndex: 50 }}>
+      style={{ position: "absolute", left: sides.paddingLeft, right: sides.paddingRight, top: insets.top + 6, transform: [{ translateY: y }], zIndex: 50 }}>
       <Press onPress={() => { dropToast(); follow(t); }} haptic={false}
         style={{ backgroundColor: C.s2, borderRadius: 22, padding: 14, flexDirection: "row", alignItems: "center", gap: 12, shadowColor: "#000", shadowOpacity: 0.6, shadowRadius: 20, shadowOffset: { width: 0, height: 10 } }}>
         <ToastBody t={t} words={words} />
@@ -88,13 +88,13 @@ function ToastBody({ t, words }: { t: Toast; words: ReturnType<typeof wordsOf> }
   const large = useLarge(), lines = large ? 4 : 1; // avec les grandes lettres, un titre passe à la ligne au lieu d'être coupé
   if (t.kind === "info")
     return (<><Icon name={t.error ? "alert" : "compass"} color={t.error ? C.err : C.tint} /><T w="medium" size={15} style={{ flex: 1, lineHeight: 21 }}>{words.title}</T></>);
-  const pts = t.kind === "unlock" || t.kind === "earned" ? <T w="bold" size={15} color={C.tint}>+{t.a.pts}</T> : null;
+  const pts = t.kind === "unlock" ? <T w="bold" size={15} color={C.tint}>+{t.a.pts}</T> : null;
   return (
     <>
       {t.kind === "rank" ? (
         <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: C.lemon, alignItems: "center", justifyContent: "center" }}><Icon name="crown" color={C.on} /></View>
       ) : t.kind === "medal" || t.kind === "theme" ? <CollectionMedal level={t.level} icon={t.icon} />
-        : t.kind === "legend" ? <CollectionMedal level={3} icon="crown" legend /> : <Medal a={t.a} />}
+        : t.kind === "legend" ? <CollectionMedal level={3} icon="crown" legend /> : <Medal a={t.a} on />}
       <View style={{ flex: 1 }}>
         <T size={13} color={t.kind === "medal" || t.kind === "theme" ? medalInk(t.level) : t.kind === "legend" ? medalInk(3) : C.tint} w="semibold">{words.head}</T>
         <T w="bold" size={16} numberOfLines={lines}>{words.title}</T>

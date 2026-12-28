@@ -2,7 +2,7 @@
 // et combien de joueurs l'ont (sa rareté). Ouverte depuis « Tes derniers hauts faits », sur l'accueil.
 import { colOf, howWon, iconKey, proven, rarity, TIER_NAME, wonWhen } from "@dehors/core";
 import { useEffect, useState } from "react";
-import { Animated, Image, View } from "react-native";
+import { Animated, Image, useWindowDimensions, View } from "react-native";
 import { useGame } from "@/lib/game";
 import { souvenirUri, useSouvenirs } from "@/lib/photo";
 import { useRarity } from "@/lib/rarity";
@@ -20,8 +20,8 @@ function Info({ icon, text, sub, last }: { icon: string; text: string; sub?: str
         <Icon name={icon} size={19} color={C.tint} />
       </View>
       <View style={{ flex: 1, gap: 1 }}>
-        <T w="semibold" size={15} style={{ lineHeight: 20 }}>{text}</T>
-        {sub ? <T size={13} color={C.muted}>{sub}</T> : null}
+        <T w="semibold" size={15} side={116} style={{ lineHeight: 20 }}>{text}</T>
+        {sub ? <T size={13} color={C.muted} side={116}>{sub}</T> : null}
       </View>
     </View>
   );
@@ -40,6 +40,7 @@ export function AchSheet({ id, onClose }: { id: string | null; onClose: () => vo
   const { S, byId, ctx, youtube } = useGame();
   const souvenirs = useSouvenirs();
   const counts = useRarity(id ? [id] : []);
+  const m = useWindowDimensions().height < 750 ? 64 : 96; // la médaille : plus petite sur un petit iPhone, pour que tout tienne
   const [pop] = useState(() => new Animated.Value(0.6));
   const a = id ? byId[id] : undefined;
   const u = id ? S.unlocked[id] : undefined;
@@ -61,11 +62,11 @@ export function AchSheet({ id, onClose }: { id: string | null; onClose: () => vo
   const fiche = () => { onClose(); setTimeout(() => openFiche(a.id), 250); };
 
   return (
-    <Bottom onClose={onClose}>
+    <Bottom onClose={onClose} footer={<Button kind="dark" label="Voir la fiche" onPress={fiche} />}>
       <View style={{ alignItems: "center", gap: 10, paddingTop: 6 }}>
-        <Animated.View style={{ width: 124, height: 124, borderRadius: 62, backgroundColor: col + "2E", alignItems: "center", justifyContent: "center", transform: [{ scale: pop }] }}>
-          <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: col, alignItems: "center", justifyContent: "center" }}>
-            <Glyph name={iconKey(a)} size={50} bg={col} />
+        <Animated.View style={{ width: m * 1.3, height: m * 1.3, borderRadius: m, backgroundColor: col + "2E", alignItems: "center", justifyContent: "center", transform: [{ scale: pop }] }}>
+          <View style={{ width: m, height: m, borderRadius: m / 2, backgroundColor: col, alignItems: "center", justifyContent: "center" }}>
+            <Glyph name={iconKey(a)} size={m * 0.52} bg={col} />
           </View>
         </Animated.View>
         <T w="black" size={26} style={{ textAlign: "center", letterSpacing: -0.4, lineHeight: 30 }} accessibilityRole="header">{a.title}</T>
@@ -85,8 +86,6 @@ export function AchSheet({ id, onClose }: { id: string | null; onClose: () => vo
       </View>
 
       {photo ? <Image source={{ uri: photo }} style={{ width: "100%", height: 200, borderRadius: 22, backgroundColor: C.s2 }} resizeMode="cover" accessibilityLabel="Ta photo du défi" /> : null}
-
-      <Button kind="dark" label="Voir la fiche" onPress={fiche} />
     </Bottom>
   );
 }

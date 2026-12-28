@@ -67,19 +67,28 @@ export function fmtDist(d: number): string {
   return d < 1 ? Math.max(50, Math.round(d * 20) * 50) + " m" : d < 10 ? d.toFixed(1).replace(".", ",") + " km" : fmt(Math.round(d)) + " km";
 }
 
-/** Les coupures du français : un « ? », un « : », un guillemet, une unité (5 km) ou une heure (16 h 25) ne passe jamais seul à la
- *  ligne, ni le petit mot après un trait d'union (« Écris-le », « moment-là », « est-ce »), ni la fin de « e-mail » : un U+2060,
- *  invisible, les retient. */
+/** Les coupures du français : un « ? », un « : », un guillemet, une unité (5 km), une heure (16 h 25) ou un total (3 sur 7) ne
+ *  passe jamais seul à la ligne, ni le petit mot après un trait d'union (« Écris-le », « moment-là », « est-ce »), ni la fin de
+ *  « e-mail » : un U+2060, invisible, les retient. Et l'apostrophe prend sa forme de livre (« l’app »), comme partout sur l'iPhone. */
 export const glue = (s: string): string =>
-  s.replace(/ (?=[?!:;»%€])/g, "\u00a0").replace(/« /g, "«\u00a0").replace(/(\d) (?=(?:h|min|s|m|km|ha|pts?|°C|ans?)(?![a-zà-ÿ]))/g, "$1\u00a0").replace(/(\d\u00a0h) (?=\d\d(?!\d))/g, "$1\u00a0")
+  s.replace(/ (?=[?!:;»%€])/g, "\u00a0").replace(/« /g, "«\u00a0").replace(/(\d) (?=(?:h|min|s|m|km|ha|pts?|°C|ans?)(?![a-zà-ÿ]))/g, "$1\u00a0").replace(/(\d\u00a0h) (?=\d\d(?!\d))/g, "$1\u00a0").replace(/(^|\s)sur (?=\d)/g, "$1sur\u00a0")
     .replace(/([a-zà-ÿ])-(?=(?:les?|la|moi|toi|lui|nous|vous|leur|en|y|ce|ci|là|je|tu|ils?|elles?|on)(?:[\s,;:!?»)…]|\.?$|\.\s))/gi, "$1-\u2060")
-    .replace(/(^|[^a-zà-ÿ])(e)-(?=mails?(?:[\s,;:!?»)…]|\.?$|\.\s))/gi, "$1$2-\u2060");
+    .replace(/(^|[^a-zà-ÿ])(e)-(?=mails?(?:[\s,;:!?»)…]|\.?$|\.\s))/gi, "$1$2-\u2060")
+    .replace(/([a-zà-ÿœ])'(?=[a-zà-ÿœ\d«])(?!\S*@)/gi, "$1’");
 
 /** Le même texte, dit par VoiceOver : nos raccourcis en toutes lettres (« 3 / 7 » : 3 sur 7, « +25 pts » : 25 points), une virgule
  *  à la place du point du milieu, et sans le caractère invisible de glue. */
 export const spoken = (s: string): string =>
   s.replace(/\u2060/g, "").replace(/(\d)[ \u00a0]?\/[ \u00a0]?(?=\d)/g, "$1 sur ").replace(/\+(?=\d[\d \u00a0\u202f]*pts?(?![a-zà-ÿ]))/g, "")
     .replace(/(\d[ \u00a0\u202f]?)pt(s?)(?![a-zà-ÿ])/g, "$1point$2").replace(/ · /g, ", ");
+
+/** La largeur d'une lettre de la police de l'app (Onest, la plus grasse), pour une taille de 1 : par familles, arrondie vers le haut. */
+const letter = (c: string): number =>
+  c === "\u2060" ? 0 : "iîïjlI'’.,:;!|·()".includes(c) ? 0.34 : "frt1-/*\u00a0\u202f".includes(c) ? 0.53 : "mwMWœæŒÆ@%—…".includes(c) ? 1.02 : c > "\u2030" ? 1.4 : c === c.toLowerCase() ? 0.67 : 0.79;
+/** La largeur du plus long morceau d'un texte que rien ne coupe (un mot, ou « faire ? » avec son espace insécable), pour des
+ *  lettres de taille 1. Avec les plus grandes lettres de l'iPhone, l'app s'en sert pour ne jamais couper un mot au milieu. */
+export const widest = (s: string): number =>
+  glue(s).replace(/-(?![\u2060\d])/g, "- ").split(/[ \n]+/).reduce((n, x) => Math.max(n, [...x].reduce((m, c) => m + letter(c), 0)), 0);
 
 /** Un nombre tiré d'un texte (FNV-1a) : le même sur tous les téléphones. */
 export function draw(s: string): number {

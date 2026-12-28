@@ -21,8 +21,8 @@ function Place({ p, a, onOpen, onDone }: { p: ReportedPlace; a?: Achievement; on
       <Press onPress={a ? onOpen : undefined} disabled={!a} accessibilityRole="button" accessibilityHint="Ouvre sa fiche" style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
         {a ? <Medal a={a} size={44} /> : null}
         <View style={{ flex: 1, gap: 1 }}>
-          <T w="bold" size={17}>{a ? a.title : p.target}</T>
-          <T size={13} color={C.muted}>{(n > 1 ? fmt(n) + " joueurs · " : "") + wonWhen(last, Math.max(last, ctx.now))}</T>
+          <T w="bold" size={17} side={158}>{a ? a.title : p.target}</T>
+          <T size={13} color={C.muted} side={158}>{(n > 1 ? fmt(n) + " joueurs · " : "") + wonWhen(last, Math.max(last, ctx.now))}</T>
         </View>
         {a ? <Icon name="chevron" size={18} color={C.faint} /> : null}
       </Press>

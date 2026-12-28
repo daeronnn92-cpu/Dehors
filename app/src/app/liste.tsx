@@ -11,7 +11,7 @@ import { AchRow } from "@/components/rows";
 import { Screen } from "@/components/screen";
 import { SwipeToDelete, useSwiped } from "@/components/swipe";
 import { Undo, useGone } from "@/components/undo";
-import { Bar, Button, Card, Glyph, Icon, Press, RoundButton, SectionHead, T } from "@/components/ui";
+import { Bar, Button, Card, Glyph, Icon, Press, RoundButton, SectionHead, T, useLarge } from "@/components/ui";
 import { inputStyle } from "@/components/signin";
 import { useGame } from "@/lib/game";
 import { C } from "@/lib/theme";
@@ -27,10 +27,10 @@ function IdeaRow({ x, last, onToggle, onDelete }: { x: ListItem; last: boolean; 
     <Press onPress={() => { if (!swiped()) onToggle(); }} accessibilityRole="button" {...valued(x.done ? "fait" : "à faire")} accessibilityHint={x.done ? "Le décoche" : "Le coche"}
       accessibilityActions={[{ name: "delete", label: "Supprimer" }]} onAccessibilityAction={(e) => { if (e.nativeEvent.actionName === "delete") onDelete(); }}
       style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 14, borderBottomWidth: last ? 0 : 1, borderBottomColor: C.line }}>
-      <View style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 2, borderColor: x.done ? C.accent : C.s3, backgroundColor: x.done ? C.lemon : "transparent", alignItems: "center", justifyContent: "center" }}>
+      <View style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 2, borderColor: x.done ? C.mark : C.off, backgroundColor: x.done ? C.lemon : "transparent", alignItems: "center", justifyContent: "center" }}>
         {x.done ? <Icon name="check" color={C.on} stroke={3} size={20} /> : null}
       </View>
-      <T w="semibold" size={16} style={{ flex: 1, textDecorationLine: x.done ? "line-through" : "none" }} color={x.done ? C.muted : C.ink}>{x.t}</T>
+      <T w="semibold" size={16} side={124} style={{ flex: 1, textDecorationLine: x.done ? "line-through" : "none" }} color={x.done ? C.muted : C.ink}>{x.t}</T>
     </Press>
   );
 }
@@ -42,6 +42,7 @@ export default function Liste() {
   const [name, setName] = useState("");
   // Le rêve qu'on vient de cocher : l'écran fait la fête
   const [party, setParty] = useState<string | null>(null);
+  const large = useLarge();
   const st = listStats(S, byId);
   const items = (S.list || []).filter((x) => (x.id ? byId[x.id] : x.t));
   const todo = items.filter((x) => (x.id ? !S.unlocked[x.id] : !x.done));
@@ -85,13 +86,13 @@ export default function Liste() {
 
         {st.total ? (
           <Card style={{ gap: 10 }}>
-            <T w="semibold" size={15}>{st.done} sur {st.total} déjà faits</T>
+            <T w="semibold" size={15}>{st.done} {st.done > 1 ? "rêves réalisés" : "rêve réalisé"} sur {st.total}</T>
             <Bar pct={(st.done / st.total) * 100} />
           </Card>
         ) : null}
 
         <View style={{ flexDirection: "row", gap: 10 }}>
-          <TextInput value={idea} onChangeText={setIdea} onSubmitEditing={add} maxLength={80} returnKeyType="done" placeholder="Un rêve : voir une aurore boréale…"
+          <TextInput value={idea} onChangeText={setIdea} onSubmitEditing={add} maxLength={80} returnKeyType="done" placeholder="Un rêve : une aurore boréale…"
             placeholderTextColor={C.faint} style={[inputStyle, { flex: 1, fontSize: 15 }]} accessibilityLabel="Ajouter un rêve" />
           <Press onPress={add} accessibilityRole="button" accessibilityLabel="Ajouter ce rêve" style={{ width: 54, height: 54, borderRadius: 16, backgroundColor: C.accent, alignItems: "center", justifyContent: "center" }}>
             <Icon name="plus" color={C.on} stroke={2.6} />
@@ -107,13 +108,13 @@ export default function Liste() {
           const n = p.ids.filter((id) => byId[id]).length, inL = p.ids.filter((id) => S.list.some((x) => x.id === id)).length;
           const pc = (CAT_COL[PACK_CAT[p.ic]] || CAT_COL.defis)[0];
           return (
-            <Card key={p.k} style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+            <Card key={p.k} style={large ? { alignItems: "flex-start", gap: 12 } : { flexDirection: "row", alignItems: "center", gap: 12 }}>
               <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: pc, alignItems: "center", justifyContent: "center" }}>
                 <Glyph name={p.ic} size={24} bg={pc} />
               </View>
-              <View accessible style={{ flex: 1 }}>
+              <View accessible style={large ? undefined : { flex: 1 }}>
                 <T w="bold" size={15}>{p.t}</T>
-                <T size={13} color={C.muted} numberOfLines={2}>{p.d}</T>
+                <T size={13} color={C.muted}>{p.d}</T>
               </View>
               {inL >= n ? <View accessible accessibilityLabel="Déjà dans ta liste"><Icon name="check" color={C.tint} /></View> : (
                 <Press onPress={() => { const k = addPack(p.k); say(k ? k + " idées ajoutées à ta liste." : "Ta liste est pleine.", !k); }} hitSlop={6} accessibilityRole="button" accessibilityLabel={"Ajouter le pack " + p.t}

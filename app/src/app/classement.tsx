@@ -4,12 +4,12 @@
 import { RANKS, fmt } from "@dehors/core";
 import { useEffect, useState } from "react";
 import { FlatList, RefreshControl, View, type ViewStyle } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Empty, Failed, Partly } from "@/components/empty";
 import { SkelBoard } from "@/components/skeleton";
 import { Head } from "@/components/screen";
 import { Card, T, useLarge } from "@/components/ui";
 import { keptBoard, loadBoard, rpc, type BoardRow } from "@/lib/api";
+import { useEdges } from "@/lib/edges";
 import { useGame } from "@/lib/game";
 import { useLoad } from "@/lib/load";
 import { C } from "@/lib/theme";
@@ -18,7 +18,7 @@ const rankOf = (p: number) => { let r = RANKS[0][1]; RANKS.forEach((x) => { if (
 
 export default function Classement() {
   const { S, boardPts, points } = useGame();
-  const insets = useSafeAreaInsets(), large = useLarge();
+  const { insets, sides } = useEdges(), large = useLarge();
   const line: ViewStyle = { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", alignItems: "baseline", columnGap: 12 };
   const [rows, setRows] = useState<BoardRow[] | null>(null);
   const [mine, setMine] = useState<{ pos: number; total: number } | null>(null);
@@ -40,8 +40,8 @@ export default function Classement() {
       <FlatList
         data={rows || []}
         keyExtractor={(r) => r.id}
-        contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 30, paddingHorizontal: 20, gap: 8 }}
-        refreshControl={<RefreshControl refreshing={pull} onRefresh={onPull} tintColor={C.accent} progressViewOffset={insets.top} />}
+        contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 30, ...sides, gap: 8 }}
+        refreshControl={<RefreshControl refreshing={pull} onRefresh={onPull} tintColor={C.mark} progressViewOffset={insets.top} />}
         ListHeaderComponent={
           <View style={{ gap: 14, marginBottom: 8 }}>
             <Head back title="Classement" />
@@ -53,7 +53,7 @@ export default function Classement() {
             {mine ? (
               <Card accessible style={line}>
                 <T w="semibold" size={15}>Ta place</T>
-                <T w="bold" size={15} color={C.tint}>{mine.pos}e sur {fmt(mine.total)}</T>
+                <T w="bold" size={15} color={C.tint}>{mine.pos + (mine.pos === 1 ? "re" : "e")} sur {fmt(mine.total)}</T>
               </Card>
             ) : null}
             {rows ? (load.miss ? <Partly load={load} text="Pas de réponse : c'est le dernier classement vu." /> : null) : load.miss ? <Failed load={load} /> : <SkelBoard />}
@@ -61,7 +61,7 @@ export default function Classement() {
           </View>
         }
         renderItem={({ item: r, index }) => {
-          const me = r.pseudo === S.pseudo, pts = <T w="bold" size={15}>{fmt(r.points)}<T size={13} color={C.muted}> pts</T></T>;
+          const me = r.pseudo === S.pseudo, pts = <T w="bold" size={15}>{fmt(r.points)}</T>; // « points » est dit une fois, en haut
           const who = (
             <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
               <T w="bold" size={15} color={index < 3 ? C.tint : C.muted} style={{ minWidth: 26, textAlign: "center" }}>{index + 1}</T>
@@ -71,12 +71,12 @@ export default function Classement() {
             </View>
           );
           return (
-            <View style={[{ gap: 12, padding: 12, borderRadius: 18, backgroundColor: me ? C.s2 : C.s1, borderWidth: me ? 1 : 0, borderColor: C.accent }, large ? null : { flexDirection: "row", alignItems: "center" }]}
+            <View style={[{ gap: 12, padding: 12, borderRadius: 18, backgroundColor: me ? C.s2 : C.s1, borderWidth: me ? 1.5 : 0, borderColor: C.mark }, large ? null : { flexDirection: "row", alignItems: "center" }]}
               accessible accessibilityLabel={"Place " + (index + 1) + ", " + r.pseudo + (me ? ", toi" : "") + ", " + fmt(r.points) + " points"}>
               {who}
               <View style={large ? null : { flex: 1 }}>
                 <T w="semibold" size={16} numberOfLines={1}>{r.pseudo}{r.plus ? <T w="bold" size={13} color={C.tint}>  +</T> : null}</T>
-                <T size={13} color={C.muted} numberOfLines={large ? undefined : 1}>{r.title || (r.rank != null && RANKS[r.rank] ? RANKS[r.rank][1] : rankOf(r.points))} · {r.count} {r.count > 1 ? "hauts faits" : "haut fait"}</T>
+                <T size={13} color={C.muted} numberOfLines={large ? undefined : 2}>{r.title || (r.rank != null && RANKS[r.rank] ? RANKS[r.rank][1] : rankOf(r.points))} · {r.count} {r.count > 1 ? "hauts faits" : "haut fait"}</T>
                 {large ? pts : null}
               </View>
               {large ? null : pts}

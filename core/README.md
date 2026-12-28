@@ -10,14 +10,15 @@ C'est un portage fidèle de `dehors-site/index.html` : mêmes identifiants, mêm
 |---|---|
 | `src/data/game.json` | Les données, **générées** depuis la PWA (ne pas modifier à la main) |
 | `src/data/index.ts` | Les mêmes données, typées, avec les spécialités locales ajoutées au catalogue sur l'honneur |
-| `src/catalog.ts` | La liste de tous les hauts faits (`catalog`) |
+| `src/catalog.ts` | La liste de tous les hauts faits (`catalog`), avec les textes de l'app ; `pwaCatalog` garde ceux du site |
+| `src/words.ts` | Les textes que l'app écrit autrement que le site (`WORDS`, `reword`) : jamais les identifiants ni les points, testé dans `test/words.test.ts` |
 | `src/facts.ts` | Statistiques du joueur, points, rang (`facts`, `totals`, `rankInfo`), et les totaux montrés au joueur, saisons passées comprises (`lifetimeTotals`) |
 | `src/progress.ts` | Déblocage en chaîne (`unlock`, `cascade`, récompenses Dehors+ en attente) |
 | `src/checkin.ts` | « Je suis là » et défis du téléphone (`checkin`, `phoneChecks`, `sunMoon`, `sky`) |
 | `src/where.ts` | Quand on ne sait pas (bien) où est le joueur : ce qui manque et quoi faire (`missOf`, `vagueMiss`), et quand arrêter de chercher (`goodFix`) |
 | `src/arrive.ts` | Validation automatique : les lieux à surveiller, ce qu'une arrivée débloque (`watchRegions`, `arrivalAt`, `replayArrivals`), et les lieux visités sans réseau (`lateSpots`) |
 | `src/state.ts` | Progression : création, lecture, fusion entre appareils, Ma liste. Dans l'app, le dernier geste gagne sur l'autre téléphone (`listDrop`, `listPutBack`, `listTick`, `listRename`, `setLook`), testé dans `test/phones.test.ts` avec des centaines de parties à plusieurs téléphones |
-| `src/util.ts` | Petits outils : distances, dates, nombres à la française, des textes que le serveur sait toujours lire (`cutText` coupe sans casser un emoji, `cleanAll` nettoie) et les espaces insécables du français (`glue`), testés dans `test/text.test.ts` |
+| `src/util.ts` | Petits outils : distances, dates, nombres à la française, des textes que le serveur sait toujours lire (`cutText` coupe sans casser un emoji, `cleanAll` nettoie) et les coupures du français (`glue`), testés dans `test/text.test.ts` ; la largeur du plus long mot (`widest`), pour qu'il rapetisse au lieu de se couper |
 | `src/universe.ts` | Univers d'une ville ou d'un pays, lieux à découvrir autour de toi, hauts faits faciles autour de toi (`easyAround`, testé dans `test/easy.test.ts`) |
 | `src/spots.ts` | Incontournables (Wikidata) venus du serveur |
 | `src/account.ts` | Dehors+, titres, couleurs et avatars |

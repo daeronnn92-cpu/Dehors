@@ -7,7 +7,7 @@ import { AccessibilityInfo, Keyboard, ScrollView, TextInput, View } from "react-
 import { still } from "@/lib/motion";
 import { C } from "@/lib/theme";
 import { inputStyle } from "./signin";
-import { Button, Press, T } from "./ui";
+import { Button, FADE, Foot, Press, T } from "./ui";
 
 const tell = (t: string) => { if (t) AccessibilityInfo.announceForAccessibility(t); };
 
@@ -59,15 +59,15 @@ export function PseudoStep({ lead, taken = "", choose }: { lead: string; taken?:
   return (
     <>
       {/* Calé en haut : le champ ne bouge pas quand les variantes arrivent */}
-      <ScrollView ref={list} contentContainerStyle={{ gap: 14, paddingVertical: 12 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
+      <ScrollView ref={list} contentContainerStyle={{ gap: 14, paddingTop: 12 }} contentInset={{ bottom: FADE }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
         onContentSizeChange={() => { if (n) list.current?.scrollToEnd({ animated: false }); }}>
         <T w="black" size={30} style={{ letterSpacing: -0.6, lineHeight: 34 }} accessibilityRole="header">Comment on t&apos;appelle ?</T>
         <T size={16} color={C.muted} style={{ lineHeight: 22 }}>{lead}</T>
         <TextInput value={v} onChangeText={type} onSubmitEditing={(e) => go(e.nativeEvent.text)} submitBehavior="submit" returnKeyType="go" autoFocus
           autoCapitalize="words" autoCorrect={false} maxLength={PSEUDO_MAX} placeholder="Par exemple : Marco" placeholderTextColor={C.faint}
-          accessibilityLabel="Ton pseudo" accessibilityHint="Tout le monde le verra : évite ton nom de famille" style={inputStyle} />
+          accessibilityLabel="Ton pseudo" accessibilityHint="Il sera public : évite ton nom de famille" style={inputStyle} />
         {/* Une seule ligne d'aide, toujours à la même place : le conseil, ou ce qui gêne */}
-        <T size={15} color={issue ? C.err : C.muted} style={{ lineHeight: 21 }}>{issue || "Tout le monde le verra : évite ton nom de famille."}</T>
+        <T size={15} color={issue ? C.err : C.muted} style={{ lineHeight: 21 }}>{issue || "Il sera public : évite ton nom de famille."}</T>
         {ideas.length ? (
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
             {ideas.map((t) => (
@@ -79,7 +79,7 @@ export function PseudoStep({ lead, taken = "", choose }: { lead: string; taken?:
           </View>
         ) : null}
       </ScrollView>
-      <Button label={busy ? "Un instant…" : "C'est parti"} big onPress={() => go()} busy={busy} />
+      <Foot><Button label={busy ? "Un instant…" : "C'est parti"} big onPress={() => go()} busy={busy} /></Foot>
     </>
   );
 }

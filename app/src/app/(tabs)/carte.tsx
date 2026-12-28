@@ -3,15 +3,15 @@
 import { CITIES, SITES, colOf, fmtDist, km, missOf, nearby, normTxt, placeFit, placeOf, type Achievement, type Spot } from "@dehors/core";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, FlatList, Keyboard, ScrollView, useWindowDimensions, View } from "react-native";
+import { ActivityIndicator, FlatList, Keyboard, ScrollView, View } from "react-native";
 import MapView, { Marker, type Region } from "@/components/map";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Partly } from "@/components/empty";
 import { openFiche } from "@/components/rows";
 import { Later } from "@/components/screen";
-import { BAR_H, DOCK, Dock, SearchField, useKeyboard } from "@/components/search";
+import { BAR_H, Dock, SearchField, useDock, useKeyboard } from "@/components/search";
 import { Button, Card, Chip, Icon, Medal, Press, RoundButton, T, useLarge } from "@/components/ui";
 import { tellMiss } from "@/lib/ask";
+import { useEdges } from "@/lib/edges";
 import { useGame } from "@/lib/game";
 import { useLoad } from "@/lib/load";
 import { still } from "@/lib/motion";
@@ -34,8 +34,7 @@ export default function Carte() {
 function CartePage() {
   const { S, byId, nearSpots, venues, spotsSearch, showSpots, say } = useGame();
   const access = useAccess();
-  const insets = useSafeAreaInsets(), aloud = voiceOver.useValue(), large = useLarge();
-  const { height } = useWindowDimensions();
+  const { insets, height } = useEdges(), dock = useDock(), aloud = voiceOver.useValue(), large = useLarge();
   const kb = useKeyboard();
   const map = useRef<MapView>(null);
   const [typing, setTyping] = useState(false);
@@ -139,12 +138,12 @@ function CartePage() {
   };
 
   // Hauteur des résultats : la place entre les filtres et la barre de recherche (au-dessus du clavier s'il est ouvert)
-  const listMax = Math.max(150, Math.min(380, height - (insets.top + 8 + 36 + 12) - (kb.h ? kb.h + 10 : insets.bottom + DOCK) - BAR_H - 20));
+  const listMax = Math.max(150, Math.min(380, height - (insets.top + 8 + 36 + 12) - (kb.h ? kb.h + 10 : dock) - BAR_H - 20));
 
   // Les filtres, tout en haut. VoiceOver suit l'ordre de l'écran : pour lui, ils sont au-dessus de la carte, pas posés dessus,
   // sinon il lirait tous les lieux avant d'y arriver
   const filters = (
-    <View key="filtres" pointerEvents="box-none" style={aloud ? { paddingTop: insets.top + 8, paddingBottom: 8 } : { position: "absolute", top: insets.top + 8, left: 0, right: 0 }}>
+    <View key="filtres" pointerEvents="box-none" style={aloud ? { paddingTop: insets.top + 8, paddingBottom: 8, paddingRight: insets.right } : { position: "absolute", top: insets.top + 8, left: 0, right: insets.right }}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }}>
         {FILTERS.map(([k, l]) => <Chip key={k} label={l} on={filter === k} onPress={() => { setFilter(k); setSel(null); }} />)}
       </ScrollView>
@@ -158,7 +157,7 @@ function CartePage() {
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       {aloud ? filters : null}
       <View key="carte" style={{ flex: 1 }} onTouchStart={() => { waiting.current = false; }}>
-      <MapView ref={map} style={{ flex: 1 }} initialRegion={initial} userInterfaceStyle="dark" showsUserLocation={access === "ok" || access === "coarse"} showsCompass={false}
+      <MapView ref={map} style={{ flex: 1 }} initialRegion={initial} userInterfaceStyle="dark" tintColor={C.accent} showsUserLocation={access === "ok" || access === "coarse"} showsCompass={false}
         showsPointsOfInterests={false} onPress={(e) => { Keyboard.dismiss(); if (e.nativeEvent.action !== "marker-press") setSel(null); }}>
         {pins.map((p) => {
           const got = !!S.unlocked[p.a.id], city = p.a.id.startsWith("ville:");
@@ -167,7 +166,7 @@ function CartePage() {
             <Marker key={p.a.id} coordinate={{ latitude: p.lat, longitude: p.lng }} tracksViewChanges={false} onPress={() => pick(p, city ? 0.25 : 0.03)}
               // Le nom que lit VoiceOver. Sinon rien : il ouvrirait une bulle à chaque toucher
               title={aloud ? p.a.title + (got ? ", débloqué" : "") : undefined} anchor={{ x: 0.5, y: 0.5 }}>
-              <View style={{ width: size + 6, height: size + 6, borderRadius: (size + 6) / 2, backgroundColor: on ? C.ink : "rgba(0,0,0,0.55)", alignItems: "center", justifyContent: "center" }}>
+              <View style={{ width: size + 6, height: size + 6, borderRadius: (size + 6) / 2, backgroundColor: on ? "#FFFFFF" : "rgba(0,0,0,0.55)", alignItems: "center", justifyContent: "center" }}>
                 <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: got ? C.lemon : colOf(p.a)[0], alignItems: "center", justifyContent: "center" }}>
                   {got && !city ? <Icon name="check" size={13} color={C.on} stroke={3} /> : null}
                 </View>
@@ -183,7 +182,7 @@ function CartePage() {
       {sel ? (
         /* La fiche rapide du lieu touché, à la place de la recherche */
         <Dock>
-          <View style={{ paddingHorizontal: 12 }}>
+          <View>
             <Card style={{ gap: 14, backgroundColor: C.float }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
                 <Medal a={sel.a} done={done} size={48} />
@@ -205,7 +204,7 @@ function CartePage() {
       ) : (
         /* La recherche, en bas : les résultats s'ouvrent au-dessus */
         <Dock>
-          <View style={{ paddingHorizontal: 12, gap: 10 }}>
+          <View style={{ gap: 10 }}>
             {normTxt(q).length >= 2 ? (
               <Card pad={4} style={{ maxHeight: listMax, paddingHorizontal: 12, backgroundColor: C.float }}>
                 <FlatList keyboardShouldPersistTaps="handled" data={results} keyExtractor={(p) => p.a.id}

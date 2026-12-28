@@ -3,14 +3,15 @@
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from "react";
 import { Animated, Easing, Keyboard, Platform, TextInput, View, type StyleProp, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useEdges } from "@/lib/edges";
 import { C, F } from "@/lib/theme";
 import { Icon, Press } from "./ui";
 
-/** Hauteur, au-dessus de la zone sûre du bas, qui laisse passer la barre d'onglets. */
-export const DOCK = 64;
+/** La place à laisser sous un bloc posé en bas de l'écran : celle de la barre d'onglets. L'iPhone pliant la met sur le côté : il
+ *  ne reste que celle de « Plans » et de ses mentions légales, qu'Apple demande de laisser visibles. */
+export const useDock = () => { const { bottom, right } = useSafeAreaInsets(); return bottom + (right ? 30 : 64); };
 /** Hauteur de la barre de recherche. */
 export const BAR_H = 52;
-/** Fond des éléments qui flottent sur la carte ou la liste. */
 
 /** La hauteur du clavier (0 quand il est fermé) et la durée de son animation. */
 export function useKeyboard() {
@@ -26,16 +27,16 @@ export function useKeyboard() {
 
 /** Un bloc posé en bas de l'écran, juste au-dessus de la barre d'onglets, qui remonte avec le clavier. */
 export function Dock({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
-  const insets = useSafeAreaInsets();
+  const { sides } = useEdges(12);
   const { h, d } = useKeyboard();
-  const base = insets.bottom + DOCK;
+  const base = useDock();
   const [y] = useState(() => new Animated.Value(0));
   useEffect(() => {
     // La courbe du clavier d'iOS, pour monter en même temps que lui
     Animated.timing(y, { toValue: h ? -Math.max(0, h + 10 - base) : 0, duration: d, easing: Easing.bezier(0.17, 0.59, 0.4, 0.77), useNativeDriver: true }).start();
   }, [h, d, base, y]);
   return (
-    <Animated.View pointerEvents="box-none" style={[{ position: "absolute", left: 0, right: 0, bottom: base, transform: [{ translateY: y }] }, style]}>
+    <Animated.View pointerEvents="box-none" style={[{ position: "absolute", left: 0, right: 0, bottom: base, ...sides, transform: [{ translateY: y }] }, style]}>
       {children}
     </Animated.View>
   );
@@ -62,7 +63,7 @@ export function SearchField({ value, onChangeText, placeholder, label, onFocus, 
   }, [wake]);
   return (
     <View style={[{ flexDirection: "row", alignItems: "center", gap: 10, paddingRight: 8 }, inline
-      ? { height: 50, borderRadius: 16, backgroundColor: C.s2, paddingLeft: 14, borderWidth: 1.5, borderColor: focus ? C.accent : C.line2 }
+      ? { height: 50, borderRadius: 16, backgroundColor: C.s2, paddingLeft: 14, borderWidth: 1.5, borderColor: focus ? C.mark : C.line2 }
       : { height: BAR_H, borderRadius: BAR_H / 2, backgroundColor: C.float, paddingLeft: 16, borderWidth: 1, borderColor: C.line2,
         shadowColor: "#000", shadowOpacity: 0.45, shadowRadius: 16, shadowOffset: { width: 0, height: 6 } }, style]}>
       <Icon name="search" size={20} color={inline ? C.tint : C.muted} />
