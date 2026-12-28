@@ -2,12 +2,13 @@
 // même : le prochain coucher de soleil avec ses heures, un défi d'ici et le lieu le plus proche.
 import type { Outing } from "@dehors/core";
 import { router } from "expo-router";
+import { Empty } from "@/components/empty";
 import { AchRow } from "@/components/rows";
 import { Screen } from "@/components/screen";
-import { Button, Card, T } from "@/components/ui";
+import { Button, Card } from "@/components/ui";
 import { onFoot, skyWords, useAround } from "@/lib/around";
 import { useGame } from "@/lib/game";
-import { C } from "@/lib/theme";
+import { noPlace, useAccess } from "@/lib/where";
 
 /** Un lieu et le temps pour y aller ; un moment du ciel et ses heures (« Je suis là » le prouvera) ; ou un défi sur l'honneur. */
 function Idea({ x, last }: { x: Outing; last: boolean }) {
@@ -20,16 +21,18 @@ function Idea({ x, last }: { x: Outing; last: boolean }) {
 }
 
 export default function Autour() {
-  const items = useAround();
+  const items = useAround(), access = useAccess();
   return (
     <Screen back title="Autour de toi">
       {items && items.length ? (
         <Card pad={6} style={{ paddingHorizontal: 14 }}>
           {items.map((x, i) => <Idea key={x.a.id} x={x} last={i === items.length - 1} />)}
         </Card>
-      ) : (
-        <Card><T size={16} color={C.ink2} style={{ lineHeight: 23 }}>Appuie sur « Je suis là », sur l&apos;accueil : on te montre ce qu&apos;il y a à faire tout près.</T></Card>
-      )}
+      ) : noPlace(access) ? (
+        <Empty icon="pin" text="Sans ta position, Dehors ne sait pas ce qu'il y a près de toi. Cherche plutôt ta ville." action="Chercher ma ville" actionIcon="search"
+          onAction={() => router.dismissTo({ pathname: "/hauts-faits", params: { find: String(Date.now()) } })} />
+      ) : items ? <Empty icon="check" text="Tu as tout fait par ici. Bravo ! Va voir un peu plus loin." />
+        : <Empty icon="pin" text="Touche « Je suis là » sur l'accueil, et tout ce qu'il y a près de toi vient ici." action="Aller à l'accueil" onAction={() => router.dismissTo("/")} />}
       <Button kind="dark" label="Voir la carte" icon="map" onPress={() => router.dismissTo("/carte")} />
     </Screen>
   );

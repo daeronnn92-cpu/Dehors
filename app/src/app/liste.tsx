@@ -6,6 +6,7 @@ import { CAT_COL, LIST_PACKS, dreamsTitle, listStats, type GoneItem, type ListIt
 import { useState } from "react";
 import { AccessibilityInfo, Share, TextInput, View } from "react-native";
 import { DreamParty } from "@/components/dream";
+import { Empty } from "@/components/empty";
 import { AchRow } from "@/components/rows";
 import { Screen } from "@/components/screen";
 import { SwipeToDelete, useSwiped } from "@/components/swipe";
@@ -77,9 +78,9 @@ export default function Liste() {
               onSubmitEditing={() => { setListName(name); setNaming(false); }} style={[inputStyle, { flex: 1 }]} accessibilityLabel="Nom de ta liste" />
             <Button label="OK" onPress={() => { setListName(name); setNaming(false); }} />
           </View>
-        ) : (
+        ) : items.length || S.listName ? (
           <Press onPress={() => { setName(S.listName); setNaming(true); }} hitSlop={14} accessibilityRole="button"><T w="semibold" size={14} color={C.tint}>Renommer ma liste</T></Press>
-        )}
+        ) : null}
 
         {st.total ? (
           <Card style={{ gap: 10 }}>
@@ -97,7 +98,7 @@ export default function Liste() {
         </View>
 
         {todo.length ? <Card pad={0} style={{ overflow: "hidden" }}>{todo.map(row)}</Card> : null}
-        {!items.length ? <T size={16} color={C.muted} style={{ lineHeight: 23 }}>Qu&apos;est-ce que tu rêves de faire ? Écris-le, même si ça te semble loin. Tu peux aussi garder un lieu depuis sa fiche, ou piocher dans un pack. Tu cocheras chaque ligne le jour où tu l&apos;auras fait.</T> : null}
+        {!items.length ? <Empty icon="star" text="Qu'est-ce que tu rêves de faire ? Écris-le, même si ça te semble loin." /> : null}
         {done.length ? (<><SectionHead title="Déjà fait" /><Card pad={0} style={{ overflow: "hidden" }}>{done.map(row)}</Card></>) : null}
 
         <SectionHead title="Packs d'idées" />

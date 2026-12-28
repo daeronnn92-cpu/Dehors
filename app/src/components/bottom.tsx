@@ -2,6 +2,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Animated, Easing, Modal, Pressable, ScrollView, useWindowDimensions, View } from "react-native";
 import { initialWindowMetrics, useSafeAreaInsets } from "react-native-safe-area-context";
+import { cover } from "@/lib/above";
 import { still } from "@/lib/motion";
 import { holdOffer } from "@/lib/offer";
 import { C } from "@/lib/theme";
@@ -14,6 +15,7 @@ export function Bottom({ onClose, children }: { onClose?: () => void; children: 
   const { height } = useWindowDimensions();
   const [y] = useState(() => new Animated.Value(still() ? 0 : 700));
   useEffect(() => holdOffer(), []); // rien d'autre ne s'ouvre par-dessus
+  useEffect(() => cover("card"), []); // sauf l'annonce du moment
   useEffect(() => {
     if (!still()) Animated.timing(y, { toValue: 0, duration: 320, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
   }, [y]);

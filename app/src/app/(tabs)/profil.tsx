@@ -5,7 +5,7 @@ import {
   type ThemeAlbum,
 } from "@dehors/core";
 import { router } from "expo-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { ScrollView, Switch, View } from "react-native";
 import { openCollection, openFiche, openTheme } from "@/components/rows";
 import { Screen, useKeptScroll } from "@/components/screen";
@@ -13,6 +13,7 @@ import { Bar, Card, Chip, CollectionMedal, Icon, Medal, Press, SectionHead, SetI
 import { askAuto } from "@/lib/ask";
 import { autoAvailable } from "@/lib/auto";
 import { subsLabel, useGame } from "@/lib/game";
+import { useLoad } from "@/lib/load";
 import { useSouvenirs } from "@/lib/photo";
 import { reminderAvailable } from "@/lib/reminder";
 import { useToSee } from "@/lib/report";
@@ -26,19 +27,19 @@ import { useAccess } from "@/lib/where";
 function CityLine({ city, last }: { city: string; last?: boolean }) {
   const { S, byId, spotsCity } = useGame();
   const [spots, setSpots] = useState<Spot[] | null>(null);
-  useEffect(() => { spotsCity(city).then(setSpots); }, [city]); // eslint-disable-line react-hooks/exhaustive-deps
+  const load = useLoad(async () => { const r = await spotsCity(city); if (r.sure) setSpots(r.list); return r.sure; }, city);
   const c = cityByName(city);
   const col = c && spots ? cityCollection(c, spots, byId, S) : null;
   const legend = legends(S).some((x) => x.city === city);
   return (
     <Press onPress={() => openCollection(city)} accessibilityRole="button"
-      accessibilityLabel={"Collection " + ofCity(city) + (col ? ", " + col.all.got + " sur " + col.all.items.length : "") + (legend ? ", Légende" : "")}
+      accessibilityLabel={"Collection " + ofCity(city) + (col ? ", " + col.all.got + " sur " + col.all.items.length : load.miss ? ", hors ligne" : "") + (legend ? ", Légende" : "")}
       style={{ flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 12, borderBottomWidth: last ? 0 : 1, borderBottomColor: C.line }}>
       <CollectionMedal level={col ? col.all.medal : 0} icon="city" legend={legend} size={42} />
       <View style={{ flex: 1, gap: 6 }}>
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
           <T w="semibold" size={16} numberOfLines={1} style={{ flex: 1 }}>{city}</T>
-          <T size={13} color={C.muted}>{col ? col.all.got + " / " + col.all.items.length : "…"}</T>
+          {!col && load.miss ? <Icon name="cloudoff" size={16} color={C.muted} /> : <T size={13} color={C.muted}>{col ? col.all.got + " / " + col.all.items.length : "…"}</T>}
         </View>
         <Bar pct={col && col.all.items.length ? (col.all.got / col.all.items.length) * 100 : 0} height={5} />
       </View>

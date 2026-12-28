@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ComponentRef, type ReactNode } from "react";
 import { Keyboard, Platform, ScrollView, View, type ScrollViewProps } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { cover } from "@/lib/above";
 import { still } from "@/lib/motion";
 import { C } from "@/lib/theme";
 import { RoundButton, T } from "./ui";
@@ -42,6 +43,18 @@ export function useOpen() {
   return open;
 }
 
+/** Le haut d'une page : retour, titre, bouton. À part pour les pages qui sont une longue liste (classement, souvenirs).
+ *  Avec de très grandes lettres, un titre d'un seul mot rapetisse au lieu de se couper au milieu. */
+export function Head({ title, back, onBack, right }: { title?: string; back?: boolean; onBack?: () => void; right?: ReactNode }) {
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44 }}>
+      {back ? <RoundButton icon="back" label="Retour" onPress={onBack || (() => router.back())} /> : null}
+      {title ? <T w="black" size={back ? 22 : 32} style={{ flex: 1, letterSpacing: -0.5 }} accessibilityRole="header" numberOfLines={title.includes(" ") ? 2 : 1} adjustsFontSizeToFit minimumFontScale={0.6}>{title}</T> : <View style={{ flex: 1 }} />}
+      {right}
+    </View>
+  );
+}
+
 /** Un bouton répond au premier toucher, même quand le clavier est ouvert.
  *  sheet : l'écran s'ouvre en feuille, sous l'heure de l'iPhone. Il n'a donc pas de marge à lui laisser en haut.
  *  onBack : revenir à l'étape d'avant, au lieu de fermer l'écran.
@@ -49,6 +62,7 @@ export function useOpen() {
 export function Screen({ children, title, back, onBack, right, sheet, keep, ...rest }: ScrollViewProps & { children: ReactNode; title?: string; back?: boolean; onBack?: () => void; right?: ReactNode; sheet?: boolean; keep?: string }) {
   const insets = useSafeAreaInsets();
   const top = sheet && Platform.OS === "ios" ? 20 : insets.top + 8;
+  useEffect(() => (sheet ? cover("sheet") : undefined), [sheet]); // les annonces repassent devant
   const [start, moved] = useKeptScroll(keep);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null), y = useRef(start);
   // Sa place, à redonner tant que l'écran n'a pas toute sa hauteur : la marge des onglets arrive après coup
@@ -75,19 +89,12 @@ export function Screen({ children, title, back, onBack, right, sheet, keep, ...r
       if (to > y.current) scroll.current?.scrollTo({ y: to, animated: !still() });
     }, () => {});
   }, [insets.bottom, insets.top, sheet]);
-  // Avec de très grandes lettres, un titre d'un seul mot rapetisse au lieu de se couper au milieu
   return (
     <Reveal.Provider value={reveal}>
       <ScrollView ref={scroll} contentOffset={{ x: 0, y: start }} onScroll={(e) => { y.current = e.nativeEvent.contentOffset.y; moved(y.current); }} scrollEventThrottle={32}
         onLayout={(e) => { tall.current = e.nativeEvent.layout.height; }} onContentSizeChange={() => { if (goal.current) scroll.current?.scrollTo({ y: goal.current, animated: false }); }} keyboardShouldPersistTaps="handled" {...rest} style={{ flex: 1, backgroundColor: C.bg }} contentInsetAdjustmentBehavior="never"
         contentContainerStyle={{ paddingTop: top, paddingBottom: insets.bottom + 110, paddingHorizontal: 20, gap: 16 }}>
-        {back || title ? (
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44 }}>
-            {back ? <RoundButton icon="back" label="Retour" onPress={onBack || (() => router.back())} /> : null}
-            {title ? <T w="black" size={back ? 22 : 32} style={{ flex: 1, letterSpacing: -0.5 }} accessibilityRole="header" numberOfLines={title.includes(" ") ? 2 : 1} adjustsFontSizeToFit minimumFontScale={0.6}>{title}</T> : <View style={{ flex: 1 }} />}
-            {right}
-          </View>
-        ) : null}
+        {back || title ? <Head title={title} back={back} onBack={onBack} right={right} /> : null}
         {children}
       </ScrollView>
     </Reveal.Provider>

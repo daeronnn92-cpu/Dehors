@@ -127,20 +127,22 @@ export function countLine(c: DailyCount | null, done: boolean): string {
 
 /**
  * La photo du défi : appareil photo, vérification, souvenir, puis le haut fait. step dit où on en est,
- * fail donne la phrase à afficher si ça ne passe pas.
+ * fail donne la phrase à afficher si ça ne passe pas ; blocked : ça se règle dans les Réglages de l'iPhone.
  */
 export function useRelever(day: string, onWin?: (n?: number) => void) {
   const { relever } = useGame();
   const [step, setStep] = useState<"" | "photo" | "check">("");
   const [fail, setFail] = useState("");
+  const [blocked, setBlocked] = useState(false);
   const go = async (a: Achievement) => {
     if (step) return;
     setFail("");
+    setBlocked(false);
     setStep("photo");
     try {
       const shot = await takePhoto(() => setStep("check"));
       if (!shot.ok) {
-        if (shot.why !== "cancel") { setFail(SHOT_FAIL[shot.why]); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {}); }
+        if (shot.why !== "cancel") { setFail(SHOT_FAIL[shot.why]); setBlocked(shot.why === "denied"); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {}); }
         return;
       }
       await keepSouvenir(day, a.id, shot);
@@ -156,5 +158,5 @@ export function useRelever(day: string, onWin?: (n?: number) => void) {
       setStep("");
     }
   };
-  return { go, step, fail };
+  return { go, step, fail, blocked };
 }

@@ -2,16 +2,18 @@
 // ou une collection par thème (Stades de légende, Saveurs de France…). Les choses à faire d'abord, de la plus proche
 // à la plus lointaine. Tout faire dans une ville donne le titre « Légende de… ».
 import {
-  cityByName, cityCollection, km, legendTitle, legends, localCities, nextMedal, placeOf, themeCollection, type Achievement, type Album, type Spot,
+  cityByName, cityCollection, km, legendTitle, legends, localCities, nextMedal, ofCity, placeOf, themeCollection, type Achievement, type Album, type Spot,
 } from "@dehors/core";
-import { useLocalSearchParams } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { router, useLocalSearchParams } from "expo-router";
+import { useMemo, useState } from "react";
 import { ScrollView, View } from "react-native";
+import { Empty, Failed } from "@/components/empty";
 import { AchRow, HandHint } from "@/components/rows";
 import { Screen } from "@/components/screen";
 import { SkelCollection } from "@/components/skeleton";
 import { Bar, Card, Chip, CollectionMedal, SectionHead, T } from "@/components/ui";
 import { useGame } from "@/lib/game";
+import { useLoad } from "@/lib/load";
 import { C } from "@/lib/theme";
 
 const MEDAL_OF = ["", "de bronze", "d'argent", "d'or"];
@@ -36,15 +38,20 @@ export default function Collection() {
   const c = theme ? null : cityByName(city || "");
   const [spots, setSpots] = useState<Spot[] | null>(null);
   const [sel, setSel] = useState(k || "tout");
-  useEffect(() => {
-    if (!c) return;
-    spotsCity(c[0]).then((r) => { setSpots(r); showSpots(r); });
-  }, [c?.[0]]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Pas de réseau, et une ville jamais vue : il manque des lieux. On montre ce que le téléphone connaît, sans total ni
+  // médaille (ils seraient faux), et le reste vient quand le réseau revient
+  const [part, setPart] = useState(false);
+  const load = useLoad(async () => {
+    if (!c) return true;
+    const r = await spotsCity(c[0]);
+    setSpots(r.list); setPart(!r.sure); showSpots(r.list);
+    return r.sure;
+  }, c?.[0]);
   const col = useMemo(() => (c && spots ? cityCollection(c, spots, byId, S) : null), [c, spots, byId, S]);
   const th = theme ? themeCollection(theme, byId, S) : null;
 
-  if (theme && !th) return <Screen back title="Collection"><T size={16} color={C.muted}>Cette collection n&apos;existe pas encore dans ta version de Dehors.</T></Screen>;
-  if (!theme && !c) return <Screen back title="Collection"><T size={16} color={C.muted}>Cette ville n&apos;est pas encore dans Dehors.</T></Screen>;
+  if (theme && !th) return <Screen back title="Collection"><Empty icon="star" text="Mets Dehors à jour pour voir cette collection." /></Screen>;
+  if (!theme && !c) return <Screen back title="Collection"><Empty icon="city" text="Cette ville n'est pas encore dans Dehors." action="Voir la carte" actionIcon="map" onAction={() => router.dismissTo("/carte")} /></Screen>;
   const legend = !!c && legends(S).some((x) => x.city === c[0]);
   const album: Album | null = th || (col ? (sel === "tout" ? col.all : col.albums.find((a) => a.k === sel) || col.all) : null);
   const whole = !th && album?.k === "tout";
@@ -65,8 +72,9 @@ export default function Collection() {
 
   return (
     <Screen back title={th ? th.title : c![0]}>
-      {!album || (!th && !col) ? <SkelCollection /> : (
+      {!album || (!th && !col) ? (load.miss ? <Failed load={load} /> : <SkelCollection />) : (
         <>
+          {part && !th ? <Failed load={load} text={"Pas de réponse : il manque les lieux " + ofCity(c![0]) + ". Vérifie ton réseau et réessaie."} /> : (
           <Card style={{ gap: 12 }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
               <CollectionMedal level={album.medal} icon={whole ? "city" : album.icon} legend={whole && legend} size={60} />
@@ -80,8 +88,9 @@ export default function Collection() {
             <Bar pct={(album.got / album.items.length) * 100} />
             <T size={14} color={C.ink2} style={{ lineHeight: 20 }}>{nextLine(album, c ? c[0] : null, legend)}</T>
           </Card>
+          )}
 
-          {col && col.albums.length ? (
+          {col && col.albums.length && !part ? (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0, marginHorizontal: -20 }}
               contentContainerStyle={{ gap: 8, paddingHorizontal: 20 }}>
               {[col.all, ...col.albums].map((al) => (

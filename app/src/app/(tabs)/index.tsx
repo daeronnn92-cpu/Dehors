@@ -9,6 +9,7 @@ import { router } from "expo-router";
 import * as Haptics from "expo-haptics";
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from "react";
 import { AccessibilityInfo, Animated, Image, View } from "react-native";
+import { SettingsLink } from "@/components/empty";
 import { FirstStep } from "@/components/first";
 import { Recent } from "@/components/recent";
 import { openFiche } from "@/components/rows";
@@ -16,7 +17,7 @@ import { Screen, useReveal } from "@/components/screen";
 import { SkelDaily } from "@/components/skeleton";
 import { Bar, Burst, Button, Card, Glyph, Icon, Press, T, useLarge } from "@/components/ui";
 import { onFoot, teaser, useAround } from "@/lib/around";
-import { askAuto, openSettings } from "@/lib/ask";
+import { askAuto } from "@/lib/ask";
 import { autoAvailable } from "@/lib/auto";
 import { countLine, REROLLS, useDaily, useDailyCount, useRelever } from "@/lib/daily";
 import { useGame } from "@/lib/game";
@@ -71,11 +72,7 @@ function Here({ onPress, reply }: { onPress: () => void; reply: Reply | null }) 
       {shown ? (
         <View ref={box}>
           <T size={15} color={C.ink2} style={{ lineHeight: 22 }}>{shown.text}</T>
-          {shown.settings ? (
-            <Press onPress={openSettings} accessibilityRole="button" style={{ minHeight: 44, justifyContent: "center", alignSelf: "flex-start" }}>
-              <T w="semibold" size={15} color={C.tint}>Ouvrir les Réglages</T>
-            </Press>
-          ) : null}
+          {shown.settings ? <SettingsLink /> : null}
         </View>
       ) : <Under />}
     </View>
@@ -109,7 +106,7 @@ function DailyBlock({ first }: { first: boolean }) {
       Animated.spring(pop, { toValue: 1, friction: 4, tension: 160, useNativeDriver: true }),
     ]).start();
   };
-  const { go, step, fail } = useRelever(day, (n) => { if (typeof n === "number") bump(n); party(); });
+  const { go, step, fail, blocked } = useRelever(day, (n) => { if (typeof n === "number") bump(n); party(); });
   const spot = a && isPlace ? placeOf(a, venues) : null;
   const answer = (r: Reply & { of?: string }) => { setReply(r); AccessibilityInfo.announceForAccessibility(r.text); };
   // « Je suis là » : valide la ville et les lieux ; si le défi du jour est un lieu, dit aussi combien il reste
@@ -207,7 +204,7 @@ function DailyBlock({ first }: { first: boolean }) {
                 <Icon name="share" size={20} stroke={2.2} />
               </Press>
             </View>
-            {fail && !isPlace ? <T size={14} color={C.err} style={{ lineHeight: 20 }}>{fail}</T> : null}
+            {fail && !isPlace ? <View><T size={15} color={C.err} style={{ lineHeight: 21 }}>{fail}</T>{blocked ? <SettingsLink /> : null}</View> : null}
           </>
         )}
       </Card>

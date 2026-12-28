@@ -4,7 +4,8 @@ import { canReport, missOf, reportReady, reportWhys, REPORT_NOTE } from "@dehors
 import * as Haptics from "expo-haptics";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { AccessibilityInfo, Linking, TextInput, View } from "react-native";
+import { AccessibilityInfo, TextInput, View } from "react-native";
+import { SettingsLink } from "@/components/empty";
 import { AboveKeyboard, Screen, useOpen } from "@/components/screen";
 import { inputStyle } from "@/components/signin";
 import { Button, Card, Icon, Press, SetIcon, T } from "@/components/ui";
@@ -41,10 +42,8 @@ export default function Signaler() {
       return AccessibilityInfo.announceForAccessibility(m);
     }
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-    // Les annonces passent sous cette feuille : la refermer d'abord, si ce n'est pas déjà fait
-    const shut = open.current;
-    if (shut) router.back();
-    setTimeout(() => say(why === "danger" ? "Merci. N'y va pas : aucun haut fait ne vaut un risque." : r === "ok" ? "Merci ! On va regarder ce lieu." : "Merci ! Ça partira tout seul dès que tu auras du réseau."), shut ? 450 : 0);
+    if (open.current) router.back();
+    say(why === "danger" ? "Merci. N'y va pas : aucun haut fait ne vaut un risque." : r === "ok" ? "Merci ! On va regarder ce lieu." : "Merci ! Ça partira tout seul dès que tu auras du réseau.");
   };
 
   return (
@@ -70,11 +69,7 @@ export default function Signaler() {
           {miss ? (
             <Card style={{ gap: 6 }}>
               <T size={15} color={C.ink2} style={{ lineHeight: 21 }}>{miss.text}</T>
-              {miss.settings ? (
-                <Press onPress={() => { Linking.openSettings().catch(() => {}); }} accessibilityRole="button" style={{ minHeight: 44, justifyContent: "center" }}>
-                  <T w="semibold" size={15} color={C.tint}>Ouvrir les Réglages</T>
-                </Press>
-              ) : null}
+              {miss.settings ? <SettingsLink /> : null}
             </Card>
           ) : null}
           <AboveKeyboard>

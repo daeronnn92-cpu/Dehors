@@ -6,7 +6,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Crypto from "expo-crypto";
 import * as Haptics from "expo-haptics";
-import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useEffectEvent, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
 import { AppState } from "react-native";
 import {
   HONOR_PER_DAY, LIST_PACKS, NO_PLUS, STORAGE_KEY, boardPoints, byIdOf, cascade, catalog, dayKey, checkin as coreCheckin, cityAt, cityByName, cityCollection, earnLegend,
@@ -15,6 +15,7 @@ import {
   type Facts, type GameEvent, type GoneItem, type ListItem, type MedalLevel, type Miss, type PlusStatus, type PointsBreakdown, type RankInfo, type Spot, type State, type Streak, type Totals, type Venue,
 } from "@dehors/core";
 import { edge, loadVenues, noNetwork, rpc, type NetError } from "./api";
+import { tellNotif } from "./ask";
 import { inTime } from "./async";
 import { autoAvailable, clearArrivals, disableAuto, enableAuto, loadAuto, onArrival, takeArrivals, watchAround, type AutoPref } from "./auto";
 import { forgetAll } from "./forget";
@@ -22,11 +23,12 @@ import { forgetAsk } from "./offer";
 import { clearSouvenirs } from "./photo";
 import { clearReminders, enableReminder, disableReminder, loadRemindPref, syncReminder, type RemindPref } from "./reminder";
 import { clearReports, flushReports, sendReport } from "./report";
-import { spotsAround, spotsHere, spotsLoad } from "./spots";
+import { spotsAround, spotsHere, spotsOfCity } from "./spots";
 import { clearWaiting, keepWaiting, takeWaiting } from "./waiting";
 import { allow, findMe, noPlace, readAccess, useAccess } from "./where";
 
 const ACCT_KEY = "dehors_acct";
+const REMIND_ON = "C'est noté : à 19 h, je te proposerai une sortie pour garder ta série.";
 
 /** La chaîne YouTube reliée au compte, vérifiée par le serveur. best : le record d'abonnés vérifié (un palier atteint reste acquis). */
 export interface YtInfo { title: string; subs: number; best: number; at: string; checked: string | null }
@@ -175,8 +177,10 @@ export interface Game {
   bye: string;
   /** Relie le compte à l'adresse de la session Auth (jeton). "other" : elle est déjà reliée au compte de `pseudo`. */
   linkEmail: (token: string) => Promise<{ ok: boolean; error?: string; email?: string; pseudo?: string }>;
-  spotsCity: (city: string) => Promise<Spot[]>;
-  spotsSearch: (q: string) => Promise<Spot[]>;
+  /** sure à false : pas de réseau, et une ville jamais vue. Il manque des lieux. */
+  spotsCity: (city: string) => Promise<{ list: Spot[]; sure: boolean }>;
+  /** null : pas de réponse. */
+  spotsSearch: (q: string) => Promise<Spot[] | null>;
   /** Rend des incontournables consultables (fiche, carte) sans les compter dans le pourcentage. */
   showSpots: (list: Spot[]) => void;
   publicMe: () => ReturnType<typeof publicProfile>;
@@ -680,7 +684,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     // Le serveur traîne ou le réseau manque : ce que le téléphone connaît déjà, puis la vraie liste si elle arrive
     spotsHere(last.lat, last.lng, 4000).then(({ list, sure }) => { show(list); if (!sure) spotsAround(last.lat, last.lng).then((r) => { if (r.length) show(r); }); });
     const lc = lastCity(S.current);
-    if (lc && !cityMem.current[lc]) spotsLoad("c:" + lc, "spots_city", { p_city: lc }).then((r) => rememberCity(lc, r));
+    if (lc && !cityMem.current[lc]) spotsOfCity(lc).then((r) => rememberCity(lc, r.list));
     return () => { live = false; };
   }, [ready, version]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -742,12 +746,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
       const here = cityAt(c.latitude, c.longitude);
       const [{ list, sure }, cs, blank, access] = await Promise.all([
         spotsHere(c.latitude, c.longitude),
-        here ? inTime(spotsLoad("c:" + here[0], "spots_city", { p_city: here[0] }), 5000) : null,
+        here ? inTime(spotsOfCity(here[0]), 5000) : null,
         S.current.unlocked["tel:zoneblanche"] ? false : noNetwork(),
         readAccess(),
       ]);
       if (S.current !== who) return null; // déconnecté pendant la recherche de position
-      if (here && cs) rememberCity(here[0], cs);
+      if (here && cs) rememberCity(here[0], cs.list);
       const ctx = makeCtx(), wide = roomy(c), coarse = noPlace(access);
       const res = coreCheckin(ctx, wide, { nearSpots: list, online: !blank });
       setNearSpots(list);
@@ -883,21 +887,35 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const setListName = useCallback((n: string) => { listRename(S.current, n, Date.now()); commit(); }, [commit]);
   const setProfile = useCallback((patch: Partial<State["profile"]>) => { setLook(S.current, patch, Date.now()); commit(); }, [commit]);
   const spotsCity = useCallback(
-    (city: string) => spotsLoad("c:" + city, "spots_city", { p_city: city }).then((r) => { rememberCity(city, r); return r; }),
+    (city: string) => spotsOfCity(city).then((r) => { rememberCity(city, r.list); return r; }),
     [rememberCity]
   );
+  const asking = useRef(false);
   const setReminder = useCallback(async (on: boolean) => {
     if (!on) { await disableReminder(); setRemind("off"); return false; }
-    const ok = await enableReminder();
-    setRemind(ok ? "on" : "off");
-    say(ok ? "C'est noté : à 19 h, je te proposerai une sortie pour garder ta série." : "Autorise les notifications dans les Réglages de ton iPhone pour recevoir le rappel.", !ok);
-    return ok;
+    asking.current = true;
+    const r = await enableReminder().finally(() => { asking.current = false; });
+    setRemind(r === "on" ? "on" : "off");
+    if (r === "blocked") tellNotif(); else say(r === "on" ? REMIND_ON : "Pas de souci. Tu peux l'activer plus tard, dans ton profil.");
+    return r === "on";
   }, [say]);
+  // Les notifications s'autorisent ou se coupent dans les Réglages de l'iPhone : au retour, le rappel suit
+  const seeRemind = useEffectEvent(async () => {
+    const p = await loadRemindPref();
+    if (asking.current || p === remind) return;
+    setRemind(p);
+    if (p === "on") say(REMIND_ON);
+  });
+  useEffect(() => {
+    if (!ready) return;
+    const sub = AppState.addEventListener("change", (st) => { if (st === "active") seeRemind(); });
+    return () => sub.remove();
+  }, [ready]);
   const spotsSearch = useCallback(async (q: string) => {
     const last = S.current.checkins[S.current.checkins.length - 1];
     const args = spotsSearchArgs(q, last);
     if (!args) return [];
-    try { const rows = await rpc<unknown[]>("spots_search", args); return (Array.isArray(rows) ? rows : []).map(spotFrom).filter(Boolean) as Spot[]; } catch { return []; }
+    try { const rows = await rpc<unknown[]>("spots_search", args); return (Array.isArray(rows) ? rows : []).map(spotFrom).filter(Boolean) as Spot[]; } catch { return null; }
   }, []);
 
   const showSpots = useCallback((list: Spot[]) => {

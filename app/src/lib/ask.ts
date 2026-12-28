@@ -18,6 +18,9 @@ export function tellMiss(why: MissWhy) {
   tell("Dehors ne sait pas où tu es", m.text, m.settings);
 }
 
+/** Les notifications ont été refusées plus tôt : le rappel de 19 h ne peut pas partir. */
+export const tellNotif = () => tell("Autorise les notifications", "Dans les Réglages de Dehors, touche Notifications, puis autorise-les. Ton rappel s'activera tout seul.");
+
 /** Active la validation automatique, depuis l'accueil ou le profil. */
 export async function askAuto(setAuto: (on: boolean) => Promise<boolean>, say: (text: string) => void): Promise<void> {
   const a = await readAccess();

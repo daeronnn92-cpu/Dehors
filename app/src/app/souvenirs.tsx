@@ -4,8 +4,10 @@ import { colOf, iconKey } from "@dehors/core";
 import { router } from "expo-router";
 import { FlatList, Image, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Empty } from "@/components/empty";
 import { openFiche } from "@/components/rows";
-import { Glyph, Press, RoundButton, T } from "@/components/ui";
+import { Head } from "@/components/screen";
+import { Glyph, Press, T } from "@/components/ui";
 import { useGame } from "@/lib/game";
 import { souvenirUri, useSouvenirs } from "@/lib/photo";
 import { C } from "@/lib/theme";
@@ -30,18 +32,16 @@ export default function Souvenirs() {
         contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 30, paddingHorizontal: 20, gap: 16 }}
         ListHeaderComponent={
           <View style={{ gap: 12, marginBottom: 4 }}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-              <RoundButton icon="back" label="Retour" onPress={() => router.back()} />
-              <T w="black" size={24} accessibilityRole="header">Tes souvenirs</T>
-            </View>
-            <T size={16} color={C.muted} style={{ lineHeight: 23 }}>
-              {list.length
-                ? list.length + (list.length > 1 ? " défis relevés" : " défi relevé") + ", en photo. Regarde tout ce que tu as déjà fait."
-                : "Relève le défi du jour depuis l'accueil : ta photo viendra se ranger ici."}
-            </T>
-            <T size={13} color={C.faint}>Tes photos restent sur ton téléphone.</T>
+            <Head back title="Tes souvenirs" />
+            {list.length ? (
+              <>
+                <T size={16} color={C.muted} style={{ lineHeight: 23 }}>{list.length + (list.length > 1 ? " défis relevés" : " défi relevé") + ", en photo. Regarde tout ce que tu as déjà fait."}</T>
+                <T size={13} color={C.faint}>Tes photos restent sur ton téléphone.</T>
+              </>
+            ) : null}
           </View>
         }
+        ListEmptyComponent={<Empty icon="camera" text="Relève un défi du jour en photo : elle se rangera ici, rien que pour toi." action="Voir le défi du jour" actionIcon="target" onAction={() => router.dismissTo("/")} />}
         renderItem={({ item: s }) => {
           const a = byId[s.id], uri = souvenirUri(s), col = colOf(a)[0];
           return (

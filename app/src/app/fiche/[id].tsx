@@ -4,17 +4,19 @@ import {
   type Achievement, type MedalLevel, type Spot,
 } from "@dehors/core";
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
-import { Alert, Linking, ScrollView, useWindowDimensions, View } from "react-native";
+import { useMemo, useState } from "react";
+import { Alert, ScrollView, useWindowDimensions, View } from "react-native";
 import MapView, { Marker } from "@/components/map";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Empty, MissPill, Partly, SettingsLink } from "@/components/empty";
 import { AchRow, openCollection, openTheme } from "@/components/rows";
 import { Bar, Button, Card, CollectionMedal, Glyph, Icon, Medal, Press, RoundButton, SectionHead, T, useLarge } from "@/components/ui";
 import { Photos, UNDER } from "@/components/photos";
 import { Bone, SkelText } from "@/components/skeleton";
 import { useDaily, useRelever } from "@/lib/daily";
 import { useGame } from "@/lib/game";
-import { directions, openGmaps } from "@/lib/nav";
+import { useLoad } from "@/lib/load";
+import { directions, openGmaps, openLink } from "@/lib/nav";
 import { useRarity } from "@/lib/rarity";
 import { useReported } from "@/lib/report";
 import { C } from "@/lib/theme";
@@ -95,17 +97,30 @@ export default function Fiche() {
   const [cityAll, setCityAll] = useState<Spot[] | null>(null);
   const home = universeFor(a || ({ id: "" } as Achievement), venues);
 
-  useEffect(() => { if (place && !place.nowiki) placeInfo(place).then(setInfo); }, [place?.key]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    if (!home || !cityByName(home)) return;
-    spotsCity(home).then((r) => { const top = r.slice(0, 8); setCitySpots(top); setCityAll(r); showSpots(top); });
-  }, [home]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Les photos et le résumé, et les lieux de la ville. Sans réseau : un seul « Réessayer », à la place des photos ; pas de
+  // collection tant qu'il manque des lieux, son compte serait faux
+  const load = useLoad(async () => {
+    const wiki = async () => {
+      if (!place || place.nowiki) return true;
+      const r = await placeInfo(place);
+      setInfo(r);
+      return !r.miss;
+    };
+    const city = async () => {
+      if (!home || !cityByName(home)) return true;
+      const { list, sure } = await spotsCity(home), top = list.slice(0, 8);
+      setCitySpots(top); setCityAll(sure ? list : null); showSpots(top);
+      return sure;
+    };
+    const [a1, a2] = await Promise.all([wiki(), city()]);
+    return a1 && a2;
+  }, (place?.key || "") + "|" + (home || ""));
 
   if (!a) {
     return (
       <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: insets.top + 8, paddingHorizontal: 20, gap: 20 }}>
         <RoundButton icon="back" label="Retour" onPress={() => router.back()} />
-        <T size={16} color={C.muted}>Ce haut fait n’est plus disponible.</T>
+        <Empty icon="search" text="Ce haut fait n'est plus dans Dehors." action="Voir les hauts faits" onAction={() => router.dismissTo("/hauts-faits")} />
       </View>
     );
   }
@@ -182,6 +197,7 @@ export default function Fiche() {
           // Pas de photo libre : une bannière à la couleur de sa catégorie, à la même place
           <View style={{ width, height: width * 0.86 + UNDER, backgroundColor: colOf(a)[0], alignItems: "center", justifyContent: "center", paddingTop: insets.top }}>
             <Glyph name={iconKey(a)} size={120} bg={colOf(a)[0]} />
+            {load.miss && info?.miss ? <MissPill load={load} text="Photos pas chargées" style={{ position: "absolute", bottom: 20 }} /> : null}
           </View>
         ) : <View style={{ height: insets.top + 64 }} />}
 
@@ -231,7 +247,7 @@ export default function Fiche() {
               <Button label={shoot.step === "photo" ? "Ouverture de l'appareil photo…" : shoot.step === "check" ? "Je regarde ta photo…" : done ? "Relever le défi du jour en photo" : honorLeft ? "C'est fait ? Prends ta photo" : "Reviens demain"}
                 icon="camera" onPress={() => shoot.go(a)} busy={!!shoot.step} disabled={!done && !honorLeft} />
             ) : null}
-            {isDaily && shoot.fail ? <T size={14} color={C.err} style={{ lineHeight: 20 }}>{shoot.fail}</T> : null}
+            {isDaily && shoot.fail ? <View><T size={15} color={C.err} style={{ lineHeight: 21 }}>{shoot.fail}</T>{shoot.blocked ? <SettingsLink /> : null}</View> : null}
             {done ? <Button kind="dark" label={onShow ? "Retirer de la vitrine" : "Mettre en vitrine"} icon="star" onPress={toggleShow} /> : null}
             {listable ? <Button kind="dark" label={listed ? "Dans ta liste de rêves" : "Ajouter à ma liste de rêves"} icon={listed ? "check" : "bookmark"} onPress={() => toggleList(a)} /> : null}
           </Card>
@@ -258,12 +274,13 @@ export default function Fiche() {
           ))}
 
           {coming ? <View style={{ gap: 12 }}><SectionHead title="À savoir" /><SkelText /></View> : null}
+          {load.miss && info?.miss && !info.text && info.photos.length ? <View style={{ gap: 8 }}><SectionHead title="À savoir" /><Partly load={load} text="Pas de réponse de Wikipédia." /></View> : null}
           {info?.text ? (
             <View style={{ gap: 8 }}>
               <SectionHead title="À savoir" />
               <T size={15} color={C.ink2} style={{ lineHeight: 22 }} numberOfLines={9}>{info.text}</T>
               {info.url ? (
-                <Press haptic={false} onPress={() => Linking.openURL(info.url)}>
+                <Press haptic={false} onPress={() => openLink(info.url)}>
                   <T size={13} color={C.muted}>Source : Wikipédia{info.lang === "en" ? " (en anglais)" : ""}, licence CC BY-SA · Lire la suite</T>
                 </Press>
               ) : null}

@@ -6,11 +6,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, FlatList, Keyboard, ScrollView, useWindowDimensions, View } from "react-native";
 import MapView, { Marker, type Region } from "@/components/map";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Partly } from "@/components/empty";
 import { openFiche } from "@/components/rows";
 import { BAR_H, DOCK, Dock, SearchField, useKeyboard } from "@/components/search";
 import { Button, Card, Chip, Icon, Medal, Press, RoundButton, T } from "@/components/ui";
 import { tellMiss } from "@/lib/ask";
 import { useGame } from "@/lib/game";
+import { useLoad } from "@/lib/load";
 import { directions } from "@/lib/nav";
 import { C } from "@/lib/theme";
 import { allow, aroundMe, useAccess } from "@/lib/where";
@@ -33,7 +35,9 @@ export default function Carte() {
   const [filter, setFilter] = useState<Filter>("tout");
   const [sel, setSel] = useState<Pin | null>(null);
   const [q, setQ] = useState("");
-  const [found, setFound] = useState<Spot[]>([]);
+  // La dernière réponse du serveur, et les mots demandés. rows : null quand il n'a pas répondu
+  const [net, setNet] = useState<{ q: string; rows: Spot[] | null }>({ q: "", rows: [] });
+  const [word, setWord] = useState("");
   const last = S.checkins[S.checkins.length - 1];
 
   // Centrée sur toi. Hors des villes connues, assez large pour montrer les deux lieux à débloquer les plus proches : une carte
@@ -74,12 +78,26 @@ export default function Carte() {
       SITES.map((x) => ({ a: byId["site:" + x[0]], lat: x[3], lng: x[4] })),
     ).filter((p, i, arr) => p.a && normTxt(p.a.title).includes(n) && arr.findIndex((o) => o.a.id === p.a.id) === i).slice(0, 6);
   }, [q, pins, byId]);
+  const online = normTxt(q).length >= 3;
   useEffect(() => {
-    if (normTxt(q).length < 3) return;
-    const t = setTimeout(() => spotsSearch(q).then((r) => { setFound(r.slice(0, 8)); showSpots(r.slice(0, 8)); }), 350);
+    const t = setTimeout(() => setWord(online ? q : ""), 350);
     return () => clearTimeout(t);
-  }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
-  const results: Pin[] = local.concat((normTxt(q).length >= 3 ? found : []).filter((s) => !local.some((p) => p.a.id === "spot:" + s.qid)).map((s) => ({ a: byId["spot:" + s.qid], lat: s.lat, lng: s.lng })).filter((p) => p.a));
+  }, [q, online]);
+  const asked = useRef("");
+  const load = useLoad(async () => {
+    asked.current = word;
+    if (!word) return true;
+    const r = await spotsSearch(word), rows = r && r.slice(0, 8);
+    if (asked.current !== word) return true; // une réponse en retard ne remplace pas celle d'après
+    setNet({ q: word, rows });
+    if (rows) showSpots(rows);
+    return !!r;
+  }, word);
+  // Après un échec, le message reste pendant qu'on tape : il ne clignote pas à chaque lettre
+  const noNet = online && load.miss, waitNet = online && !noNet && net.q !== q;
+  // En attendant la réponse, on garde ceux d'avant qui vont encore avec ce qui est tapé
+  const rows = (online && net.rows) || [], fit = net.q === q ? rows : rows.filter((s) => normTxt(s.name).includes(normTxt(q)));
+  const results: Pin[] = local.concat(fit.filter((s) => !local.some((p) => p.a.id === "spot:" + s.qid)).map((s) => ({ a: byId["spot:" + s.qid], lat: s.lat, lng: s.lng })).filter((p) => p.a));
 
   const pick = (p: Pin, zoom = 0.03) => {
     Keyboard.dismiss();
@@ -172,7 +190,10 @@ export default function Carte() {
             {normTxt(q).length >= 2 ? (
               <Card pad={4} style={{ maxHeight: listMax, paddingHorizontal: 12, backgroundColor: C.float }}>
                 <FlatList keyboardShouldPersistTaps="handled" data={results} keyExtractor={(p) => p.a.id}
-                  ListEmptyComponent={<T size={14} color={C.muted} style={{ padding: 12 }}>Rien trouvé pour l’instant…</T>}
+                  ListEmptyComponent={noNet ? undefined : waitNet ? (
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 14 }}><ActivityIndicator color={C.muted} /><T size={15} color={C.muted}>Je cherche…</T></View>
+                  ) : <T size={15} color={C.ink2} style={{ paddingVertical: 14, lineHeight: 21 }}>{online ? "Rien trouvé. Vérifie l'orthographe, ou essaie le nom d'une ville." : "Encore une lettre…"}</T>}
+                  ListFooterComponent={noNet ? <Partly load={load} text={results.length ? "Pas de réponse : il manque peut-être des lieux." : "Pas de réponse. Vérifie ton réseau et réessaie."} style={{ backgroundColor: "transparent", paddingLeft: 0 }} /> : undefined}
                   renderItem={({ item, index }) => (
                     <Press onPress={() => pick(item, item.a.id.startsWith("ville:") ? 0.25 : 0.03)} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10, borderTopWidth: index ? 1 : 0, borderTopColor: C.line }}>
                       <Medal a={item.a} size={34} done={!!S.unlocked[item.a.id]} />

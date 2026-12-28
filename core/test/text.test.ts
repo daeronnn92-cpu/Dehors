@@ -62,7 +62,7 @@ describe("les textes que le serveur sait lire", () => {
 });
 
 describe("les espaces insécables", () => {
-  const show = (s: string) => core.glue(s).replace(/\u00a0/g, "~");
+  const show = (s: string) => core.glue(s).replace(/\u00a0/g, "~").replace(/\u2060/g, "");
   it("la ponctuation et les guillemets restent avec leur mot", () => {
     expect(show("Comment on t'appelle ?")).toBe("Comment on t'appelle~?");
     expect(show("« Je suis là » : vas-y !")).toBe("«~Je suis là~»~: vas-y~!");
@@ -74,6 +74,12 @@ describe("les espaces insécables", () => {
     expect(show("5 hauts faits, 3 minutes, 2 mois, 4 semaines, 7 kilomètres, 6 antilopes")).toBe("5 hauts faits, 3 minutes, 2 mois, 4 semaines, 7 kilomètres, 6 antilopes");
   });
   it("ne change rien d'autre", () => {
-    ["", "Dehors", "https://dehors-sandy.vercel.app", "4 / 5", "16:9", "ABCD-EFGH"].forEach((s) => expect(core.glue(s)).toBe(s));
+    ["", "Dehors", "https://dehors-sandy.vercel.app", "4 / 5", "16:9", "ABCD-EFGH", "Aix-en-Provence", "marie-la@exemple.fr", "e-mail@exemple.fr", "https://mise-en.fr"].forEach((s) => expect(core.glue(s)).toBe(s));
+    // Le petit mot après un trait d'union reste avec le premier
+    const stuck = (s: string) => core.glue(s).replace(/\u2060/g, "|");
+    expect(stuck("Écris-le, même si ça te semble loin.")).toBe("Écris-|le, même si ça te semble loin.");
+    expect(stuck("Garde-le. Est-ce que ce moment-là compte")).toBe("Garde-|le. Est-|ce que ce moment-|là compte");
+    expect(stuck("Touche-en un. Saint-Tropez, peut-être")).toBe("Touche-|en un. Saint-Tropez, peut-être");
+    expect(stuck("E-mail relié. Tu n'as plus accès à ton e-mail. Les e-mails, l'e-mail")).toBe("E-|mail relié. Tu n'as plus accès à ton e-|mail. Les e-|mails, l'e-|mail");
   });
 });

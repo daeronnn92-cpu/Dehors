@@ -5,7 +5,8 @@ import { wonWhen } from "@dehors/core";
 import { router } from "expo-router";
 import * as Haptics from "expo-haptics";
 import { useEffect, useState } from "react";
-import { AccessibilityInfo, Alert, Linking, View } from "react-native";
+import { AccessibilityInfo, Alert, View } from "react-native";
+import { SettingsLink } from "@/components/empty";
 import { Screen } from "@/components/screen";
 import { Button, Card, Icon, Press, SetIcon, SetRow, T, useLarge } from "@/components/ui";
 import { CONTACT, writeUs } from "@/lib/contact";
@@ -40,7 +41,7 @@ function Line({ icon, off, title, text, one }: { icon: string; off?: string; tit
   );
 }
 
-/** L'état de la sauvegarde en ligne. Les annonces du haut passent sous cette feuille : ici, tout se dit sur place. */
+/** L'état de la sauvegarde en ligne. Tout se dit sur place, à côté du bouton : une annonce disparaîtrait trop vite. */
 function Online() {
   const { S, account, savedAt, saveNow, ctx } = useGame();
   const [busy, setBusy] = useState(false);
@@ -64,13 +65,9 @@ function Online() {
     <>
       <Line icon={bad ? "alert" : "cloudoff"} off={bad ? C.err : C.ink} title={w.title} text={when && "Dernier envoi : " + when} />
       <T size={16} color={C.ink2} style={{ lineHeight: 23 }}>{w.text}</T>
-      <Button label={busy ? "Un instant…" : "Réessayer"} onPress={retry} busy={busy} />
+      <Button label={busy ? "Un instant…" : "Réessayer"} icon="again" onPress={retry} busy={busy} />
       {miss ? <T size={16} color={C.err} style={{ lineHeight: 22 }}>{w.again}</T> : null}
-      {miss && trouble === "net" ? (
-        <Press onPress={() => { Linking.openSettings().catch(() => {}); }} accessibilityRole="button" style={{ minHeight: 44, alignItems: "center", justifyContent: "center" }}>
-          <T w="semibold" size={16} color={C.tint}>Ouvrir les Réglages</T>
-        </Press>
-      ) : null}
+      {miss && trouble === "net" ? <SettingsLink center /> : null}
       {miss && bad && CONTACT ? (
         <Press onPress={() => writeUs(S.pseudo, "Sauvegarde en panne")} accessibilityRole="button" style={{ minHeight: 44, alignItems: "center", justifyContent: "center" }}>
           <T w="semibold" size={16} color={C.tint}>Nous écrire</T>
@@ -133,7 +130,7 @@ export default function Compte() {
       ) : account.ok || account.trouble ? (
         <Card style={{ gap: 14 }}><Online /></Card>
       ) : (
-        <Card><T size={16} color={C.ink2} style={{ lineHeight: 23 }}>Ton compte se crée tout seul dès que tu as du réseau.</T></Card>
+        <Card><Line icon="cloud" title="On crée ton compte" text="Il est prêt dès que tu as du réseau." /></Card>
       )}
 
       {account.lost || !account.ok ? null : account.email ? (

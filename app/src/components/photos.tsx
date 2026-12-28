@@ -1,7 +1,8 @@
 // Les photos d'un lieu, qu'on fait défiler du doigt. Aucun texte ne le dit : les petites barres le suggèrent, et celle de la
 // photo affichée s'allume en suivant le doigt. Sous les barres, l'auteur et la licence de cette photo-là.
 import { useState } from "react";
-import { Animated, Linking, View } from "react-native";
+import { Animated, View } from "react-native";
+import { openLink } from "@/lib/nav";
 import { C } from "@/lib/theme";
 import type { PlaceInfo } from "@/lib/wiki";
 import { FadePhoto } from "./skeleton";
@@ -20,9 +21,7 @@ export function Photos({ photos, w, h }: { photos: PlaceInfo["photos"]; w: numbe
       <Animated.ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} scrollEventThrottle={16}
         onScroll={Animated.event([{ nativeEvent: { contentOffset: { x } } }], { useNativeDriver: true, listener: (e: { nativeEvent: { contentOffset: { x: number } } }) => setAt(Math.round(e.nativeEvent.contentOffset.x / w)) })}>
         {photos.map((q, i) => (
-          <View key={q.src} accessible accessibilityRole="image" accessibilityLabel={n > 1 ? "Photo " + (i + 1) + " sur " + n : "Photo"}>
-            <FadePhoto uri={q.src} w={w} h={h} />
-          </View>
+          <FadePhoto key={q.src} uri={q.src} w={w} h={h} label={n > 1 ? "Photo " + (i + 1) + " sur " + n : "Photo"} />
         ))}
       </Animated.ScrollView>
       {n > 1 ? (
@@ -34,7 +33,7 @@ export function Photos({ photos, w, h }: { photos: PlaceInfo["photos"]; w: numbe
           ))}
         </View>
       ) : null}
-      <Press haptic={false} onPress={() => Linking.openURL(p.page)} hitSlop={{ bottom: 10 }} style={{ paddingHorizontal: 20, paddingTop: n > 1 ? 6 : 10 }}>
+      <Press haptic={false} onPress={() => openLink(p.page)} hitSlop={{ bottom: 10 }} style={{ paddingHorizontal: 20, paddingTop: n > 1 ? 6 : 10 }}>
         {/* Un nom trop long se coupe au milieu : la licence se lit toujours */}
         <T size={13} color={C.faint} numberOfLines={large ? 3 : 1} ellipsizeMode="middle" maxFontSizeMultiplier={2}>Photo : {p.by || "Wikimedia Commons"}{p.lic ? " · " + p.lic : ""}</T>
       </Press>

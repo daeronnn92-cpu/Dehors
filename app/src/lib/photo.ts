@@ -16,7 +16,7 @@ export type Shot = { ok: true; uri: string; w: number; h: number } | { ok: false
 
 /** Ce que voit le joueur quand la photo ne passe pas. */
 export const SHOT_FAIL: Record<Exclude<ShotFail, "cancel">, string> = {
-  denied: "Pour relever le défi, Dehors a besoin de l'appareil photo. Autorise-le dans les Réglages de ton iPhone, puis réessaie.",
+  denied: "Dehors n'a pas accès à l'appareil photo. Dans ses Réglages, active « Appareil photo », puis réessaie.",
   dark: "Ta photo est toute noire. Retire ton doigt de l'objectif ou va à la lumière, puis reprends-la.",
   flat: "On ne voit rien sur ta photo. Montre ton défi : le lieu, ce que tu as fait, ou toi en train de le faire.",
   error: "La photo n'a pas pu être prise. Réessaie.",

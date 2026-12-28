@@ -4,15 +4,18 @@
 import { YT_SUBS, fmt } from "@dehors/core";
 import * as Linking from "expo-linking";
 import * as WebBrowser from "expo-web-browser";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { Alert, Platform, Share, TextInput, View } from "react-native";
+import { Failed } from "@/components/empty";
 import { AchRow } from "@/components/rows";
-import { Screen } from "@/components/screen";
+import { Screen, useReveal } from "@/components/screen";
 import { SkelText } from "@/components/skeleton";
 import { Button, Card, Icon, SectionHead, T } from "@/components/ui";
 import { inputStyle } from "@/components/signin";
 import { useGame, type YtAction, type YtPending } from "@/lib/game";
+import { useLoad } from "@/lib/load";
 import { C } from "@/lib/theme";
+import { speak } from "@/lib/voice";
 
 const ERRORS: Record<string, string> = {
   channel: "Colle le lien de ta chaîne (youtube.com/@…) ou ton @pseudo YouTube.",
@@ -42,6 +45,13 @@ const one = (v: unknown) => String((Array.isArray(v) ? v[0] : v) ?? "");
 // La connexion avec Google revient dans l'app (dehors://, ou exp:// avec Expo Go) : pas sur le web
 const GOOGLE = Platform.OS !== "web";
 
+/** La réponse à un bouton, juste sous sa carte. L'écran défile s'il le faut, et VoiceOver la lit. */
+function Said({ text, bad }: { text: string; bad: boolean }) {
+  const reveal = useReveal(), box = useRef<ComponentRef<typeof View>>(null);
+  useEffect(() => { reveal(box.current); speak(text); }, [text, reveal]);
+  return <View ref={box}><T size={16} color={bad ? C.err : C.tint} style={{ lineHeight: 23 }}>{text}</T></View>;
+}
+
 export default function YouTube() {
   const { youtube, ytAction, byId } = useGame();
   const [pending, setPending] = useState<YtPending | null>(null);
@@ -53,10 +63,13 @@ export default function YouTube() {
   const [other, setOther] = useState(false);
   const [byCode, setByCode] = useState(!GOOGLE);
 
-  // Une vérification commencée plus tôt : on retrouve son code
-  useEffect(() => {
-    ytAction("state").then((r) => { if (r.ok) setPending(r.pending || null); }).finally(() => setLoading(false));
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Une vérification commencée plus tôt : on retrouve son code. Sans réponse, on ne propose pas de tout recommencer
+  const load = useLoad(async () => {
+    const r = await ytAction("state");
+    if (r.ok) setPending(r.pending || null);
+    setLoading(false);
+    return r.ok || (r.error !== "net" && r.error !== "account");
+  });
 
   const run = async (action: YtAction, extra?: Record<string, string>) => {
     setBusy(true); setErr(""); setNews("");
@@ -115,12 +128,12 @@ export default function YouTube() {
   const best = youtube ? youtube.best : 0;
   const tiers = Object.entries(YT_SUBS).sort((p, q) => p[1] - q[1])
     .map(([k, n]) => ({ a: byId["honneur:createurs:" + k], n })).filter((x) => !!x.a);
-  const askChannel = !loading && !pending && (!youtube || other);
+  const askChannel = !loading && !load.miss && !pending && (!youtube || other);
   const link = (url: string) => () => { WebBrowser.openBrowserAsync(url).catch(() => {}); };
 
   return (
     <Screen back title="Ta chaîne YouTube">
-      {loading ? <Card><SkelText /></Card> : null}
+      {load.miss ? <Failed load={load} /> : loading ? <Card><SkelText /></Card> : null}
 
       {youtube ? (
         <Card style={{ gap: 12 }}>
@@ -173,8 +186,7 @@ export default function YouTube() {
         </Card>
       ) : null}
 
-      {err ? <T size={14} color={C.err} style={{ lineHeight: 20 }}>{err}</T> : null}
-      {news ? <T size={14} color={C.tint} style={{ lineHeight: 20 }}>{news}</T> : null}
+      {err || news ? <Said text={err || news} bad={!!err} /> : null}
 
       {tiers.length ? (
         <View>

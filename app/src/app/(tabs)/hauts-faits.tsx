@@ -7,6 +7,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useMemo, useRef, useState } from "react";
 import { ScrollView, SectionList, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Empty } from "@/components/empty";
 import { AchRow, HandHint, openFiche } from "@/components/rows";
 import { SearchField, useKeyboard } from "@/components/search";
 import { Bar, Button, Card, Chip, Glyph, Icon, Medal, Press, T } from "@/components/ui";
@@ -224,11 +225,8 @@ export default function HautsFaits() {
           </Press>
         ) : null)}
         ListEmptyComponent={
-          <Card style={{ marginTop: 16 }}>
-            <T size={15} color={C.muted} style={{ textAlign: "center" }}>
-              {filt === "obtenus" ? "Rien de débloqué ici pour l’instant. Jette un œil à « À faire »." : "Tout est débloqué ici. Bravo !"}
-            </T>
-          </Card>
+          filt === "obtenus" ? <Empty icon="trophy" text="Ton premier haut fait d'ici t'attend." action="Voir ce qu'il y a à faire" onAction={() => setFilt("afaire")} />
+            : <Empty icon="check" text="Tout est débloqué ici. Bravo !" />
         } />
     );
   } else {

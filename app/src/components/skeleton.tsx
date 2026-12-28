@@ -3,7 +3,9 @@
 // « Réduire les animations » est activé sur l'iPhone.
 import { useEffect, useState } from "react";
 import { AccessibilityInfo, Animated, Easing, Image, View, type DimensionValue, type StyleProp, type ViewStyle } from "react-native";
+import { MissPill } from "@/components/empty";
 import { Card } from "@/components/ui";
+import { useLoad } from "@/lib/load";
 import { C } from "@/lib/theme";
 
 const beat = new Animated.Value(1);
@@ -108,17 +110,30 @@ export function SkelText({ n = 4 }: { n?: number }) {
   return <Wait style={{ gap: 10 }}>{Array.from({ length: n }, (_, i) => <Bone key={i} w={i === n - 1 ? "55%" : i % 2 ? "94%" : "100%"} h={13} />)}</Wait>;
 }
 
-/** Une photo qui se pose en fondu sur son bloc. */
-export function FadePhoto({ uri, w, h }: { uri: string; w: number; h: number }) {
+/** Une photo qui se pose en fondu sur son bloc. Si elle ne vient pas, il le dit et la redemande. */
+export function FadePhoto({ uri, w, h, label }: { uri: string; w: number; h: number; label: string }) {
   const [on, setOn] = useState(false);
+  const [lost, setLost] = useState(false), [times, setTimes] = useState(0);
   const [op] = useState(() => new Animated.Value(0));
   const show = () => { setOn(true); Animated.timing(op, { toValue: 1, duration: 220, useNativeDriver: true }).start(); };
+  if (lost) return <LostPhoto uri={uri} w={w} h={h} dead={times > 3} onBack={() => setLost(false)} />;
   return (
-    <View style={{ width: w, height: h, backgroundColor: C.s1 }}>
+    <View accessible accessibilityRole="image" accessibilityLabel={label} style={{ width: w, height: h, backgroundColor: C.s1 }}>
       {on ? null : <Bone w={w} h={h} r={0} style={{ position: "absolute" }} />}
       <Animated.View style={{ opacity: op }}>
-        <Image source={{ uri }} style={{ width: w, height: h }} onLoad={show} onError={() => setOn(true)} accessibilityIgnoresInvertColors />
+        <Image source={{ uri }} style={{ width: w, height: h }} onLoad={show} onError={() => { setLost(true); setTimes((n) => n + 1); }} accessibilityIgnoresInvertColors />
       </Animated.View>
+    </View>
+  );
+}
+
+/** On la redemande tout de suite une fois, en silence ; si ça ne suffit pas, le bouton apparaît. dead : elle arrive, mais ne
+ *  s'affiche jamais (fichier abîmé) ; on arrête de la redemander en boucle. */
+function LostPhoto({ uri, w, h, dead, onBack }: { uri: string; w: number; h: number; dead: boolean; onBack: () => void }) {
+  const load = useLoad(async () => { if (dead) return false; await Image.prefetch(uri); onBack(); return true; }, uri);
+  return (
+    <View style={{ width: w, height: h, backgroundColor: C.s1, alignItems: "center", justifyContent: "center" }}>
+      {load.miss ? <MissPill load={load} text="Photo pas chargée" /> : <Bone w={w} h={h} r={0} />}
     </View>
   );
 }

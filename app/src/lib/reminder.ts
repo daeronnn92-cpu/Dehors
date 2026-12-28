@@ -11,22 +11,27 @@ LogBox.ignoreLogs(["`expo-notifications` functionality is not fully supported in
 const KEY = "dehors_rappel";
 const ID = "dehors-serie";
 
-/** "on" ou "off" une fois que le joueur a choisi, null tant qu'il n'a rien dit. */
+/** "on" ou "off" une fois que le joueur a choisi, null tant qu'il n'a rien dit. "off" aussi quand les notifications de
+ *  Dehors sont coupées dans les Réglages : l'interrupteur ne promet pas un rappel qui ne viendra pas. */
 export type RemindPref = "on" | "off" | null;
 export const reminderAvailable = true;
 
 export async function loadRemindPref(): Promise<RemindPref> {
   const v = await AsyncStorage.getItem(KEY).catch(() => null);
-  return v === "on" || v === "off" ? v : null;
+  if (v !== "on") return v === "off" ? v : null;
+  const p = await Notifications.getPermissionsAsync().catch(() => null);
+  return !p || p.status === "granted" ? "on" : "off";
 }
 
-/** Demande l'autorisation à l'iPhone, puis active le rappel. Renvoie false si elle est refusée. */
-export async function enableReminder(): Promise<boolean> {
+/** Demande l'autorisation à l'iPhone, puis active le rappel. refused : on vient de dire non. blocked : refusé plus tôt,
+ *  l'iPhone ne redemande pas ; ça se règle dans les Réglages, et le rappel s'active alors tout seul au retour. */
+export async function enableReminder(): Promise<"on" | "refused" | "blocked"> {
   let p = await Notifications.getPermissionsAsync();
-  if (p.status !== "granted" && p.canAskAgain) p = await Notifications.requestPermissionsAsync();
+  const ask = p.status !== "granted" && p.canAskAgain;
+  if (ask) p = await Notifications.requestPermissionsAsync();
   const ok = p.status === "granted";
-  await AsyncStorage.setItem(KEY, ok ? "on" : "off").catch(() => {});
-  return ok;
+  await AsyncStorage.setItem(KEY, ok || !ask ? "on" : "off").catch(() => {});
+  return ok ? "on" : ask ? "refused" : "blocked";
 }
 
 export async function disableReminder(): Promise<void> {

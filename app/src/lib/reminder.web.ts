@@ -7,8 +7,8 @@ export const reminderAvailable = false;
 export async function loadRemindPref(): Promise<RemindPref> {
   return null;
 }
-export async function enableReminder(): Promise<boolean> {
-  return false;
+export async function enableReminder(): Promise<"on" | "refused" | "blocked"> {
+  return "refused";
 }
 export async function disableReminder(): Promise<void> {}
 export async function syncReminder(_S: State, _now: number, _pref: RemindPref): Promise<void> {}

@@ -6,7 +6,7 @@ import { useEffect } from "react";
 import { Alert, AppState, Keyboard, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { FirstParty } from "@/components/first";
-import { Toasts } from "@/components/rows";
+import { Toasts } from "@/components/toasts";
 import { WhySheet } from "@/components/why";
 import { GameProvider, useGame } from "@/lib/game";
 import { AppearanceProvider } from "@/lib/appearance";
@@ -16,6 +16,9 @@ import { applyScheme, C, type Scheme } from "@/lib/theme";
 import Welcome from "@/components/welcome";
 
 SplashScreen.preventAutoHideAsync();
+
+/** Un écran qui s'arrête sur une erreur : expo-router montre celui-ci à la place. */
+export { Oops as ErrorBoundary } from "@/components/oops";
 
 /** Le thème de la navigation, d'après la palette en place dans C. */
 const navTheme = (s: Scheme) => {

@@ -1,6 +1,9 @@
-// Ouvrir l'itinéraire ou Google Maps vers un lieu.
+// Sortir de l'app : l'itinéraire ou Google Maps vers un lieu, une page web.
 import { gmapsUrl, type Place } from "@dehors/core";
-import { Linking, Platform } from "react-native";
+import { Alert, Linking, Platform } from "react-native";
+
+/** Ouvre une adresse. Si l'iPhone n'y arrive pas, il le dit : un bouton qui ne fait rien laisse croire à une panne. */
+export const openLink = (url: string) => { Linking.openURL(url).catch(() => Alert.alert("Ça ne s'ouvre pas", "Vérifie ton réseau et réessaie.")); };
 
 /** Itinéraire dans Plans (iPhone) ou Google Maps (Android). */
 export function directions(p: Place) {
@@ -8,7 +11,7 @@ export function directions(p: Place) {
   const url = Platform.OS === "ios"
     ? "https://maps.apple.com/?daddr=" + ll + "&q=" + encodeURIComponent(p.name)
     : "https://www.google.com/maps/dir/?api=1&destination=" + ll;
-  Linking.openURL(url).catch(() => {});
+  openLink(url);
 }
 
-export const openGmaps = (p: Place) => Linking.openURL(gmapsUrl(p)).catch(() => {});
+export const openGmaps = (p: Place) => openLink(gmapsUrl(p));

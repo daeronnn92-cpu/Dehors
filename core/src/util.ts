@@ -67,9 +67,13 @@ export function fmtDist(d: number): string {
   return d < 1 ? Math.max(50, Math.round(d * 20) * 50) + " m" : d < 10 ? d.toFixed(1).replace(".", ",") + " km" : fmt(Math.round(d)) + " km";
 }
 
-/** Les espaces insécables du français : un « ? », un « : », un guillemet, une unité (5 km) ou une heure (16 h 25) ne se coupe jamais. */
+/** Les coupures du français : un « ? », un « : », un guillemet, une unité (5 km) ou une heure (16 h 25) ne passe jamais seul à la
+ *  ligne, ni le petit mot après un trait d'union (« Écris-le », « moment-là », « est-ce »), ni la fin de « e-mail » : un U+2060,
+ *  invisible, les retient. */
 export const glue = (s: string): string =>
-  s.replace(/ (?=[?!:;»%€])/g, "\u00a0").replace(/« /g, "«\u00a0").replace(/(\d) (?=(?:h|min|s|m|km|ha|pts?|°C|ans?)(?![a-zà-ÿ]))/g, "$1\u00a0").replace(/(\d\u00a0h) (?=\d\d(?!\d))/g, "$1\u00a0");
+  s.replace(/ (?=[?!:;»%€])/g, "\u00a0").replace(/« /g, "«\u00a0").replace(/(\d) (?=(?:h|min|s|m|km|ha|pts?|°C|ans?)(?![a-zà-ÿ]))/g, "$1\u00a0").replace(/(\d\u00a0h) (?=\d\d(?!\d))/g, "$1\u00a0")
+    .replace(/([a-zà-ÿ])-(?=(?:les?|la|moi|toi|lui|nous|vous|leur|en|y|ce|ci|là|je|tu|ils?|elles?|on)(?:[\s,;:!?»)…]|\.?$|\.\s))/gi, "$1-\u2060")
+    .replace(/(^|[^a-zà-ÿ])(e)-(?=mails?(?:[\s,;:!?»)…]|\.?$|\.\s))/gi, "$1$2-\u2060");
 
 /** Un nombre tiré d'un texte (FNV-1a) : le même sur tous les téléphones. */
 export function draw(s: string): number {

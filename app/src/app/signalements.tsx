@@ -1,14 +1,15 @@
 // Les signalements des joueurs, pour les administrateurs : les lieux à regarder, les dangereux d'abord, sans savoir qui les
 // signale. Le serveur ne répond rien aux autres comptes. Toucher un lieu ouvre sa fiche ; « C'est réglé » le retire.
 import { countWhys, fmt, spotAch, spotFrom, whyOf, wonWhen, type Achievement, type ReportedPlace } from "@dehors/core";
-import { useEffect, useState } from "react";
 import { AccessibilityInfo, View } from "react-native";
+import { Empty, Failed, Partly } from "@/components/empty";
 import { openFiche } from "@/components/rows";
 import { Screen } from "@/components/screen";
 import { SkelRows } from "@/components/skeleton";
 import { Undo, useGone } from "@/components/undo";
 import { Button, Card, Icon, Medal, Press, T } from "@/components/ui";
 import { useGame } from "@/lib/game";
+import { useLoad } from "@/lib/load";
 import { loadToSee, settlePlace, useToSee } from "@/lib/report";
 import { C } from "@/lib/theme";
 
@@ -44,16 +45,8 @@ function Place({ p, a, onOpen, onDone }: { p: ReportedPlace; a?: Achievement; on
 export default function Signalements() {
   const { account, byId, showSpots, say } = useGame();
   const list = useToSee(), key = account.admin ? account.key : null;
-  const [fail, setFail] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const load = useLoad(async () => !key || loadToSee(key), key || "");
   const [gone, setGone] = useGone<ReportedPlace>();
-  useEffect(() => { if (key) loadToSee(key).then((ok) => setFail(!ok)); }, [key]);
-  const retry = async () => {
-    setBusy(true);
-    const ok = await loadToSee(key);
-    setBusy(false);
-    setFail(!ok);
-  };
 
   const spot = (p: ReportedPlace) => spotFrom(p.spot);
   const ach = (p: ReportedPlace) => { const s = spot(p); return byId[p.target] || (s ? spotAch(s) : undefined); };
@@ -68,21 +61,14 @@ export default function Signalements() {
     <View style={{ flex: 1 }}>
       <Screen back title="Signalements">
         {!key ? <T size={16} color={C.muted}>Cet écran est réservé à l&apos;équipe de Dehors.</T>
-          : !list ? (fail ? (
-            <Card style={{ gap: 12 }}>
-              <T size={16} color={C.ink2} style={{ lineHeight: 23 }}>Pas de réponse. Vérifie ton réseau et réessaie.</T>
-              <Button label={busy ? "Un instant…" : "Réessayer"} onPress={retry} busy={busy} />
-            </Card>
-          ) : <SkelRows n={4} />)
-            : list.length ? list.map((p) => <Place key={p.target} p={p} a={ach(p)} onOpen={() => open(p)} onDone={() => settle(p, true)} />)
-              : (
-                <View style={{ alignItems: "center", gap: 14, paddingVertical: 48 }}>
-                  <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: C.s2, alignItems: "center", justifyContent: "center" }}>
-                    <Icon name="check" size={30} color={C.tint} stroke={2.6} />
-                  </View>
-                  <T size={16} color={C.muted} style={{ textAlign: "center" }}>Rien à regarder pour l&apos;instant.</T>
-                </View>
-              )}
+          : !list?.length && load.miss ? <Failed load={load} /> : !list ? <SkelRows n={4} />
+            : list.length ? (
+              <>
+                {load.miss ? <Partly load={load} text="Pas de réponse : c'est la dernière liste vue." /> : null}
+                {list.map((p) => <Place key={p.target} p={p} a={ach(p)} onOpen={() => open(p)} onDone={() => settle(p, true)} />)}
+              </>
+            )
+              : <Empty icon="check" text="Rien à regarder pour l'instant." />}
       </Screen>
       {gone ? <Undo text={"Réglé : " + (ach(gone)?.title || gone.target)} onPress={() => settle(gone, false)} /> : null}
     </View>

@@ -1,19 +1,13 @@
-// Une ligne de haut fait (médaille, titre, détail, points) et les notifications de déblocage.
-import { atCity, fmtDist, legendTitle, ofCity, ytNeed, type Achievement } from "@dehors/core";
+// Une ligne de haut fait (médaille, titre, détail, points), et de quoi ouvrir une fiche ou une collection.
+import { fmtDist, ytNeed, type Achievement } from "@dehors/core";
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
-import { useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, Animated, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useGame, type Toast } from "@/lib/game";
-import { still } from "@/lib/motion";
-import { C, readable, scheme } from "@/lib/theme";
-
+import { useRef, useState } from "react";
+import { View } from "react-native";
+import { useGame } from "@/lib/game";
+import { C } from "@/lib/theme";
 import { useSwiped } from "./swipe";
-import { Bar, CollectionMedal, Icon, MEDAL_COLORS, Medal, Press, T, useLarge } from "./ui";
-
-/** Le bronze, l'argent et l'or en texte : assombris sur fond clair pour se lire. */
-const medalInk = (l: number) => (scheme === "light" ? readable(MEDAL_COLORS[l], C.s2) : MEDAL_COLORS[l]);
+import { Bar, Icon, Medal, Press, T, useLarge } from "./ui";
 
 export const openFiche = (id: string) => router.push({ pathname: "/fiche/[id]", params: { id } });
 /** La collection d'une ville, ouverte sur un album (k) ou sur tout. */
@@ -92,77 +86,5 @@ export function HandHint() {
       <Icon name="hand" size={17} color={C.muted} />
       <T size={14} color={C.muted} style={{ flex: 1 }}>Sur l&apos;honneur : appui long pour valider</T>
     </View>
-  );
-}
-
-/** Les notifications, une à la fois, en haut de l'écran. */
-export function Toasts() {
-  const { toasts, dropToast } = useGame();
-  const insets = useSafeAreaInsets();
-  const [y] = useState(() => new Animated.Value(-160));
-  const t = toasts[0];
-  useEffect(() => {
-    if (!t) return;
-    if (t.kind === "info") AccessibilityInfo.announceForAccessibility(t.text); // iOS ne lit pas tout seul ce qui apparaît
-    const calm = still();
-    y.setValue(calm ? 0 : -160);
-    const anim = Animated.sequence([
-      Animated.spring(y, { toValue: 0, useNativeDriver: true, speed: 14, bounciness: 8 }),
-      Animated.delay(t.kind === "legend" ? 3800 : t.kind === "info" || t.kind === "medal" || t.kind === "theme" ? 2600 : 2200),
-      Animated.timing(y, { toValue: -160, duration: calm ? 0 : 220, useNativeDriver: true }),
-    ]);
-    anim.start(({ finished }) => { if (finished) dropToast(); });
-    return () => anim.stop();
-  }, [t]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!t) return null;
-  return (
-    <Animated.View pointerEvents="box-none" accessibilityLiveRegion="polite"
-      style={{ position: "absolute", left: 12, right: 12, top: insets.top + 6, transform: [{ translateY: y }], zIndex: 50 }}>
-      <Press onPress={() => {
-        dropToast();
-        if (t.kind === "theme") openTheme(t.k);
-        else if (t.kind === "medal" || t.kind === "legend") openCollection(t.city, t.kind === "medal" ? t.k : undefined);
-      }} haptic={false}
-        style={{ backgroundColor: C.s2, borderRadius: 22, padding: 14, flexDirection: "row", alignItems: "center", gap: 12, shadowColor: "#000", shadowOpacity: 0.6, shadowRadius: 20, shadowOffset: { width: 0, height: 10 } }}>
-        <ToastBody t={t} />
-      </Press>
-    </Animated.View>
-  );
-}
-
-function ToastBody({ t }: { t: Toast }) {
-  const { S } = useGame();
-  const large = useLarge(), lines = large ? 4 : 1; // avec les grandes lettres, un titre passe à la ligne au lieu d'être coupé
-  if (t.kind === "info")
-    return (<><Icon name={t.error ? "alert" : "compass"} color={t.error ? C.err : C.tint} /><T w="medium" size={14} style={{ flex: 1 }}>{t.text}</T></>);
-  if (t.kind === "rank")
-    return (<><View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: C.lemon, alignItems: "center", justifyContent: "center" }}><Icon name="crown" color={C.on} /></View>
-      <View style={{ flex: 1 }}><T size={13} color={C.tint} w="semibold">Nouveau rang</T><T w="bold" size={17}>{t.title}</T></View></>);
-  if (t.kind === "medal" || t.kind === "theme")
-    return (<><CollectionMedal level={t.level} icon={t.icon} />
-      <View style={{ flex: 1 }}>
-        <T size={13} color={medalInk(t.level)} w="semibold">{["", "Médaille de bronze", "Médaille d'argent", "Médaille d'or"][t.level]}</T>
-        <T w="bold" size={16} numberOfLines={lines}>{t.kind === "theme" ? t.title : t.title === t.city ? "Collection " + ofCity(t.city) : t.title + " · " + t.city}</T>
-      </View></>);
-  if (t.kind === "legend")
-    return (<><CollectionMedal level={3} icon="crown" legend />
-      <View style={{ flex: 1 }}>
-        <T size={13} color={medalInk(3)} w="semibold">{"Tu as tout fait " + atCity(t.city)}</T>
-        <T w="bold" size={16} numberOfLines={lines}>{legendTitle(t.city)}</T>
-        <T size={13} color={C.muted}>Nouveau titre, à choisir dans ton profil</T>
-      </View></>);
-  const a = t.a;
-  // Un haut fait qui était dans ta liste de rêves : c'est un rêve réalisé
-  const dream = t.kind === "unlock" && (S.list || []).some((x) => x.id === a.id);
-  return (
-    <>
-      <Medal a={a} />
-      <View style={{ flex: 1 }}>
-        <T size={13} color={C.tint} w="semibold">{t.kind === "earned" ? "Récompense Dehors+ en attente" : dream ? "Rêve réalisé !" : "Haut fait débloqué"}</T>
-        <T w="bold" size={16} numberOfLines={lines}>{a.title}</T>
-        {large ? <T w="bold" size={15} color={C.tint}>+{a.pts}</T> : null}
-      </View>
-      {large ? null : <T w="bold" size={15} color={C.tint}>+{a.pts}</T>}
-    </>
   );
 }

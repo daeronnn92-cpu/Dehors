@@ -21,7 +21,7 @@ function cacheReady(): Promise<void> {
   return loading;
 }
 
-export async function spotsLoad(k: string, fn: string, args: Record<string, unknown>): Promise<Spot[]> {
+async function spotsLoad(k: string, fn: string, args: Record<string, unknown>): Promise<Spot[]> {
   await cacheReady();
   const c = spotCache[k], ttl = c && c.rows.length ? 7 * 864e5 : 6 * 36e5, fresh1 = c && c.at > SPOTS_SINCE && Date.now() - c.at < ttl;
   if (c) kept(k);
@@ -53,6 +53,13 @@ async function askSpots(k: string, fn: string, args: Record<string, unknown>): P
       spotMem[k] = rows.map(spotFrom).filter(Boolean) as Spot[];
     }
   } catch { /* hors ligne : on garde ce qu'on a */ }
+}
+
+const cityKey = (city: string) => "c:" + city;
+/** Les incontournables d'une ville. sure : c'est bien sa liste ; sinon (jamais vue, et pas de réseau), il en manque. */
+export async function spotsOfCity(city: string): Promise<{ list: Spot[]; sure: boolean }> {
+  const k = cityKey(city), list = await spotsLoad(k, "spots_city", { p_city: city }), c = spotCache[k];
+  return { list, sure: !!c && c.at > SPOTS_SINCE };
 }
 
 /** Les incontournables autour d'une position (arrondie à 1 km environ avant l'envoi). */
