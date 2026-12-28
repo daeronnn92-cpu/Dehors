@@ -11,7 +11,7 @@ export interface Dream { id: string; label: string; emoji: string }
 
 export const DREAMS: Dream[] = [
   { id: "honneur:nature:aurore", label: "Aurore boréale", emoji: "🌌" },
-  { id: "honneur:social:solo", label: "Partir en solo", emoji: "🎒" },
+  { id: "honneur:social:voyage_amis", label: "Voyage entre amis", emoji: "🎒" },
   { id: "honneur:sport:marathon", label: "Un marathon", emoji: "🏃" },
   { id: "honneur:culture:langue", label: "Une autre langue", emoji: "🗣️" },
   { id: "ville:New York", label: "New York", emoji: "🗽" },

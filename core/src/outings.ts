@@ -14,7 +14,7 @@ export const OUTING_KM = 15;
 
 /** Ce qui se fait dehors, partout et toute l'année, sans réserver ni rien acheter. */
 export const ANYWHERE = [
-  "nature:foret", "nature:oiseaux", "nature:ramassage", "nature:frontale", "sport:rando", "sport:velo", "sport:10000pas", "sport:5km",
+  "nature:foret", "nature:oiseaux", "nature:ramassage", "social:embarque", "sport:rando", "sport:velo", "sport:10000pas", "sport:5km",
   "food:marche", "food:ferme", "social:voisin", "defis:chemin", "defis:micro",
 ].map((k) => "honneur:" + k);
 

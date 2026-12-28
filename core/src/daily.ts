@@ -15,13 +15,14 @@ const SKIP_ANY = [
   "pluie", "neige", "lever", "soleil", "matin", "festival", "nouvel_an", "nuit", "journal", "gratitude", "sucre", "digital", "transport", "train",
   "voyage_amis", "roadtrip", "billet", "livre", "10livres", "10restos", "salle30", "bivouac", "camping", "lac", "rafting", "luge", "patinoire",
 ];
-/** Ce qui demande un endroit, une saison, un voyage ou beaucoup d'argent, ou ce qu'on ne décide pas seul (te faire un ami, tes parents). */
+/** Ce qui demande un endroit, une saison, un voyage ou beaucoup d'argent, ce qu'on ne décide pas seul (te faire un ami, tes parents),
+ *  ou ce qu'on ne propose pas à tout le monde un jour d'hiver : l'eau, la nuit (safe.ts). */
 const SKIP_IDS = [
-  "sport:froid", "sport:baignade", "sport:surf", "sport:ski", "sport:snow", "sport:kite", "sport:plongee", "sport:parapente", "sport:via",
+  "sport:froid", "sport:baignade", "sport:kayak", "sport:surf", "sport:ski", "sport:snow", "sport:kite", "sport:plongee", "sport:parapente", "sport:via",
   "sport:sommet", "sport:golf", "sport:tournoi",
   "food:streetfood", "food:truffe", "food:bouchon", "food:crepe", "food:vin", "food:cueillette", "food:barbecue",
   "culture:unesco", "culture:expo", "culture:culture_g", "culture:plein_air",
-  "nature:etoiles", "nature:ocean", "nature:ile", "nature:cascade", "nature:arbre",
+  "nature:etoiles", "nature:frontale", "nature:ocean", "nature:ile", "nature:cascade", "nature:arbre",
   "social:don", "social:benevolat", "social:rencontre", "social:ami", "social:parents",
   "mental:sommeil", "mental:eau", "mental:spa",
   "defis:couchsurfing", "defis:passeport", "defis:avion",

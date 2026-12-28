@@ -12,6 +12,7 @@ C'est un portage fidèle de `dehors-site/index.html` : mêmes identifiants, mêm
 | `src/data/index.ts` | Les mêmes données, typées, avec les spécialités locales ajoutées au catalogue sur l'honneur |
 | `src/catalog.ts` | La liste de tous les hauts faits (`catalog`), avec les textes de l'app ; `pwaCatalog` garde ceux du site |
 | `src/words.ts` | Les textes que l'app écrit autrement que le site (`WORDS`, `reword`) : jamais les identifiants ni les points, testé dans `test/words.test.ts` |
+| `src/safe.ts` | Ce que l'app ne propose pas, pour que personne ne se mette en danger, mineurs compris (`GONE`, `keepSafe`) : un défi déjà gagné reste, testé dans `test/safe.test.ts` |
 | `src/facts.ts` | Statistiques du joueur, points, rang (`facts`, `totals`, `rankInfo`), et les totaux montrés au joueur, saisons passées comprises (`lifetimeTotals`) |
 | `src/progress.ts` | Déblocage en chaîne (`unlock`, `cascade`, récompenses Dehors+ en attente) |
 | `src/checkin.ts` | « Je suis là » et défis du téléphone (`checkin`, `phoneChecks`, `sunMoon`, `sky`) |

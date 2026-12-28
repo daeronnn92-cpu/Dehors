@@ -2,7 +2,7 @@
 // et les packs d'idées. On avance une ligne après l'autre, même vers ce qui semble inaccessible. Ouverte depuis
 // l'onglet Hauts faits. Glisser une ligne vers la gauche la supprime. Cocher un rêve écrit avec tes mots lance le
 // moment « Rêve réalisé » (components/dream.tsx).
-import { CAT_COL, LIST_PACKS, dreamsTitle, listStats, type GoneItem, type ListItem } from "@dehors/core";
+import { CAT_COL, LIST_PACKS, dreamsTitle, listStats, packIds, type GoneItem, type ListItem } from "@dehors/core";
 import { useState } from "react";
 import { AccessibilityInfo, Share, TextInput, View } from "react-native";
 import { DreamParty } from "@/components/dream";
@@ -105,7 +105,7 @@ export default function Liste() {
 
         <SectionHead title="Packs d'idées" />
         {LIST_PACKS.map((p) => {
-          const n = p.ids.filter((id) => byId[id]).length, inL = p.ids.filter((id) => S.list.some((x) => x.id === id)).length;
+          const ids = packIds(p).filter((id) => byId[id]), n = ids.length, inL = ids.filter((id) => S.list.some((x) => x.id === id)).length;
           const pc = (CAT_COL[PACK_CAT[p.ic]] || CAT_COL.defis)[0];
           return (
             <Card key={p.k} style={large ? { alignItems: "flex-start", gap: 12 } : { flexDirection: "row", alignItems: "center", gap: 12 }}>

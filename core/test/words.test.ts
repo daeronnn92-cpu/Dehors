@@ -13,10 +13,10 @@ all.forEach(({ app }) => app.forEach((a) => { if (!/^(ville|pays):/.test(a.id)) 
 const list = [...each.values()];
 
 describe("textes de l'app", () => {
-  it("rien d'autre que les mots ne change : identifiants, points, paliers, ordre", () => {
+  it("rien d'autre que les mots ne change : identifiants, points, paliers, ordre (sans les défis retirés, voir safe.test.ts)", () => {
     all.forEach(({ pwa, app }) => {
       const bare = (L: core.Achievement[]) => L.map((a) => [a.id, a.cat, a.sub, a.pts, a.tier, a.icon, !!a.honor, !!a.hidden, a.crit]);
-      expect(bare(app)).toEqual(bare(pwa));
+      expect(bare(app)).toEqual(bare(pwa.filter((a) => !core.GONE.has(core.wordKey(a.id)))));
     });
   });
 

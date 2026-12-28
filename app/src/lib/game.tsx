@@ -10,7 +10,7 @@ import { createContext, useCallback, useContext, useEffect, useEffectEvent, useM
 import { AppState } from "react-native";
 import {
   HONOR_PER_DAY, LIST_PACKS, NO_PLUS, STORAGE_KEY, boardPoints, byIdOf, cascade, catalog, dayKey, checkin as coreCheckin, cityAt, cityByName, cityCollection, earnLegend,
-  facts, firstWins, fresh, hashStr, honorToday, isKey, lastCity, lateSpots, lifetimeTotals, listAdd, listAddText, listDrop, listPutBack, listRename, listTick, loadState, merge, missOf, newKey, plusFromMe, pointsBreakdown, publicProfile, rankInfo, replayArrivals, reportNote, roomy,
+  facts, firstWins, fresh, hashStr, honorToday, isKey, lastCity, lateSpots, lifetimeTotals, listAdd, listAddText, listDrop, listPutBack, listRename, listTick, loadState, merge, missOf, newKey, packIds, plusFromMe, pointsBreakdown, publicProfile, rankInfo, replayArrivals, reportNote, roomy,
   seasonPlusOK, serverState, setLook, spotAch, spotFrom, spotsSearchArgs, streakNow, themeMedalsWon, totals, unlock, vagueMiss, ytEarned, ytNeed, type Achievement, type Ctx,
   type Facts, type GameEvent, type GoneItem, type ListItem, type MedalLevel, type Miss, type PlusStatus, type PointsBreakdown, type RankInfo, type Spot, type State, type Streak, type Totals, type Venue,
 } from "@dehors/core";
@@ -883,7 +883,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     const ctx = makeCtx(), byId = byIdOf(catalog(ctx)), pack = LIST_PACKS.find((p) => p.k === k);
     if (!pack) return 0;
     let n = 0;
-    pack.ids.forEach((id) => { if (byId[id] && listAdd(S.current, byId[id], ctx.now)) n++; });
+    packIds(pack).forEach((id) => { if (byId[id] && listAdd(S.current, byId[id], ctx.now)) n++; });
     if (n) commit();
     return n;
   }, [makeCtx, commit]);
