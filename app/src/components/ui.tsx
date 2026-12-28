@@ -1,11 +1,12 @@
 // Les briques visuelles de Dehors : texte, icônes, médailles, cartes, boutons, barre de progression.
-import { colOf, glue, iconKey, iconSvg, ICONS, type Achievement } from "@dehors/core";
+import { colOf, glue, iconKey, iconSvg, ICONS, spoken, type Achievement } from "@dehors/core";
 import * as Haptics from "expo-haptics";
-import { Children, useEffect, useState, type ReactNode } from "react";
-import { ActivityIndicator, Animated, Easing, Pressable, StyleSheet, Text, View, useWindowDimensions, type PressableProps, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from "react-native";
+import { Children, isValidElement, useEffect, useState, type ReactNode } from "react";
+import { ActivityIndicator, Animated, Easing, Pressable, StyleSheet, Switch, Text, View, useWindowDimensions, type PressableProps, type StyleProp, type TextProps, type TextStyle, type ViewProps, type ViewStyle } from "react-native";
 import { SvgXml } from "react-native-svg";
 import { still } from "@/lib/motion";
 import { C, F, R } from "@/lib/theme";
+import { working } from "@/lib/voice";
 
 /* ---------- Texte ---------- */
 type Weight = keyof typeof F;
@@ -16,12 +17,20 @@ function french(x: ReactNode): ReactNode {
   const parts = x.filter((p) => p != null && typeof p !== "boolean");
   return parts.every((p) => typeof p !== "object") ? glue(parts.join("")) : Children.map(x, (p) => (typeof p === "string" ? glue(p) : p));
 }
+/** Tout ce qu'un T affiche, bout à bout, même écrit dans deux T l'un dans l'autre (« 1 340 » et « pts »). */
+function plain(x: ReactNode): string {
+  if (typeof x === "string" || typeof x === "number") return String(x);
+  if (Array.isArray(x)) return x.map(plain).join("");
+  return isValidElement<{ children?: ReactNode }>(x) ? plain(x.props.children) : "";
+}
 export function T({ w = "regular", size = 15, color = C.ink, style, children, ...rest }: TextProps & { w?: Weight; size?: number; color?: string }) {
-  // Avec les grandes lettres de l'iPhone, un titre s'arrête vers 56 points, comme ceux d'iOS, et un petit titre en gras vers 40 :
-  // au-delà, ses mots se coupent en deux. Le texte, lui, grandit sans limite.
-  const max = size >= 20 ? Math.max(1.2, 56 / size) : w === "regular" || w === "medium" ? undefined : 40 / size;
+  // Avec les grandes lettres de l'iPhone, un titre s'arrête vers 56 points, un petit titre en gras vers 40 et le texte vers 50,
+  // comme ceux d'iOS : au-delà, les mots se coupent en deux.
+  const max = size >= 20 ? Math.max(1.2, 56 / size) : (w === "regular" || w === "medium" ? 50 : 40) / size;
+  // VoiceOver lit nos raccourcis en toutes lettres (« 3 sur 7 », « 25 points »)
+  const text = plain(children), aloud = spoken(text);
   return (
-    <Text maxFontSizeMultiplier={max} {...rest} style={[{ fontFamily: F[w], fontSize: size, color }, style as StyleProp<TextStyle>]}>
+    <Text maxFontSizeMultiplier={max} accessibilityLabel={aloud !== text || glue(text).includes("\u2060") ? aloud : undefined} {...rest} style={[{ fontFamily: F[w], fontSize: size, color }, style as StyleProp<TextStyle>]}>
       {french(children)}
     </Text>
   );
@@ -114,8 +123,8 @@ export function CollectionMedal({ level, icon, size = 44, legend }: { level: num
 }
 
 /* ---------- Cartes, boutons ---------- */
-export function Card({ children, style, pad = 16 }: { children: ReactNode; style?: StyleProp<ViewStyle>; pad?: number }) {
-  return <View style={[{ backgroundColor: C.s1, borderRadius: R.card, padding: pad }, style]}>{children}</View>;
+export function Card({ children, style, pad = 16, ...rest }: ViewProps & { pad?: number }) {
+  return <View {...rest} style={[{ backgroundColor: C.s1, borderRadius: R.card, padding: pad }, style]}>{children}</View>;
 }
 
 /** Bouton qui s'enfonce légèrement sous le doigt, avec un petit retour haptique. */
@@ -137,13 +146,14 @@ export function Button({ label, icon, onPress, kind = "primary", style, disabled
   label: string; icon?: string; onPress?: () => void; kind?: "primary" | "dark" | "danger"; style?: StyleProp<ViewStyle>; disabled?: boolean; busy?: boolean; big?: boolean; color?: string;
 }) {
   const danger = kind === "danger", light = kind === "primary" || !!color, ink = danger ? "#FFFFFF" : light ? C.on : C.ink;
-  // Avec de grandes lettres (réglage de l'iPhone), le texte passe sur deux lignes au lieu d'être coupé
-  const large = useWindowDimensions().fontScale > 1.3;
+  // Avec de grandes lettres (réglage de l'iPhone), le texte passe à la ligne au lieu d'être coupé ; un mot seul (« Itinéraire »)
+  // rapetisse
+  const large = useWindowDimensions().fontScale > 1.3, word = !label.includes(" ");
   return (
-    <Press accessibilityRole="button" accessibilityState={{ disabled: disabled || busy, busy }} disabled={disabled || busy} onPress={onPress}
+    <Press accessibilityRole="button" accessibilityState={{ disabled: disabled || busy }} {...working(busy)} disabled={disabled || busy} onPress={onPress}
       style={[{ minHeight: big ? 64 : 50, paddingVertical: large ? 8 : 0, borderRadius: big ? 20 : 16, backgroundColor: danger ? C.danger : color || (kind === "primary" ? C.accent : C.s2), flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, paddingHorizontal: 16, opacity: disabled ? 0.5 : 1 }, style]}>
       {busy ? <ActivityIndicator color={ink} /> : icon ? <Icon name={icon} size={big ? 22 : 20} color={ink} stroke={2.2} /> : null}
-      <T w="bold" size={big ? 18 : 15} color={ink} numberOfLines={large ? 2 : 1} adjustsFontSizeToFit minimumFontScale={0.85} style={{ flexShrink: 1, textAlign: "center" }}>{label}</T>
+      <T w="bold" size={big ? 18 : 15} color={ink} numberOfLines={large && !word ? 3 : 1} adjustsFontSizeToFit minimumFontScale={large && word ? 0.6 : 0.85} style={{ flexShrink: 1, textAlign: "center" }}>{label}</T>
     </Press>
   );
 }
@@ -165,9 +175,9 @@ export function SetRow({ icon, label, detail, onPress, last }: { icon: string; l
       <SetIcon name={icon} />
       {large ? (
         <View style={{ flex: 1 }}>
-          {/* Un mot seul (« Signalements ») rapetisse au lieu de se couper */}
+          {/* Un mot seul (« Signalements », une adresse e-mail) rapetisse au lieu de se couper */}
           <T w="semibold" size={16} numberOfLines={label.includes(" ") ? undefined : 1} adjustsFontSizeToFit={!label.includes(" ")} minimumFontScale={0.6}>{label}</T>
-          {detail ? <T size={14} color={C.muted}>{detail}</T> : null}
+          {detail ? <T size={14} color={C.muted} numberOfLines={detail.includes(" ") ? undefined : 1} adjustsFontSizeToFit={!detail.includes(" ")} minimumFontScale={0.4}>{detail}</T> : null}
         </View>
       ) : (
         <>
@@ -178,6 +188,28 @@ export function SetRow({ icon, label, detail, onPress, last }: { icon: string; l
       )}
       <Icon name="chevron" size={18} color={C.faint} />
     </Press>
+  );
+}
+
+/** Un réglage qu'on allume ou qu'on éteint. VoiceOver le lit d'un bloc : son nom, son état, puis ce qu'il fait. */
+export function SwitchRow({ icon, label, detail, value, onChange }: { icon: string; label: string; detail: string; value: boolean; onChange: (v: boolean) => void }) {
+  const large = useLarge();
+  const toggle = (
+    <Switch value={value} onValueChange={onChange} accessibilityLabel={label} accessibilityHint={detail}
+      trackColor={{ true: C.accent, false: C.s3 }} thumbColor="#FFFFFF" ios_backgroundColor={C.s3} style={{ alignSelf: large ? "flex-start" : "center" }} />
+  );
+  return (
+    <View style={{ flexDirection: "row", alignItems: large ? "flex-start" : "center", gap: 14, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: C.line }}>
+      <SetIcon name={icon} />
+      <View style={{ flex: 1, gap: large ? 12 : 0 }}>
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <T w="semibold" size={16}>{label}</T>
+          <T size={13} color={C.muted}>{detail}</T>
+        </View>
+        {large ? toggle : null}
+      </View>
+      {large ? null : toggle}
+    </View>
   );
 }
 

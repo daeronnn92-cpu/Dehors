@@ -5,7 +5,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { AccessibilityInfo } from "react-native";
 import { Screen, useOpen } from "@/components/screen";
-import { SignIn, useSignIn } from "@/components/signin";
+import { SignIn, useSignIn, WithMail } from "@/components/signin";
 import { Button, Card, Press, T } from "@/components/ui";
 import { rpc } from "@/lib/api";
 import { useGame } from "@/lib/game";
@@ -78,7 +78,7 @@ export default function Connexion() {
       <Screen back sheet title="Ta progression">
         <Card style={{ gap: 10 }}>
           <T w="bold" size={19}>C&apos;est déjà enregistré</T>
-          <T size={16} color={C.ink2} style={{ lineHeight: 23 }}>Ton compte est relié à {account.email}.</T>
+          <WithMail before="Ton compte est relié à" mail={account.email} />
         </Card>
       </Screen>
     );

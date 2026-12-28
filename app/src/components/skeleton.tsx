@@ -35,7 +35,7 @@ export function Bone({ w = "100%", h = 14, r = 7, style }: { w?: DimensionValue;
 
 /** Ce que VoiceOver lit à la place des blocs. */
 function Wait({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
-  return <View accessible accessibilityLabel="Chargement" accessibilityState={{ busy: true }} style={style}>{children}</View>;
+  return <View accessible accessibilityLabel="Chargement" style={style}>{children}</View>;
 }
 
 const WIDTHS: DimensionValue[] = ["62%", "48%", "70%", "54%", "66%", "44%"];

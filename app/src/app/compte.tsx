@@ -34,7 +34,8 @@ function Line({ icon, off, title, text, one }: { icon: string; off?: string; tit
     <View accessible style={large ? { gap: 10 } : { flexDirection: "row", alignItems: "center", gap: 14 }}>
       <SetIcon name={icon} off={off} />
       <View style={{ flex: large ? undefined : 1, gap: 2 }}>
-        <T w="bold" size={17} numberOfLines={one && !large ? 1 : undefined}>{title}</T>
+        {/* Une adresse e-mail reste sur une ligne : trop longue, elle rapetisse */}
+        <T w="bold" size={17} numberOfLines={one ? 1 : undefined} adjustsFontSizeToFit={one} minimumFontScale={large ? 0.4 : 0.8}>{title}</T>
         {text ? <T size={15} color={C.muted}>{text}</T> : null}
       </View>
     </View>

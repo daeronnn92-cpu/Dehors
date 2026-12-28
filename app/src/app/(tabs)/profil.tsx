@@ -6,10 +6,10 @@ import {
 } from "@dehors/core";
 import { router } from "expo-router";
 import { useState, type ReactNode } from "react";
-import { ScrollView, Switch, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { openCollection, openFiche, openTheme } from "@/components/rows";
-import { Screen, useKeptScroll } from "@/components/screen";
-import { Bar, Card, Chip, CollectionMedal, Icon, Medal, Press, SectionHead, SetIcon, SetRow, T } from "@/components/ui";
+import { Later, Screen, useKeptScroll } from "@/components/screen";
+import { Bar, Card, Chip, CollectionMedal, Icon, Medal, Press, SectionHead, SetIcon, SetRow, SwitchRow, T, useLarge } from "@/components/ui";
 import { askAuto } from "@/lib/ask";
 import { autoAvailable } from "@/lib/auto";
 import { subsLabel, useGame } from "@/lib/game";
@@ -21,6 +21,7 @@ import { invite } from "@/lib/share";
 import { useAppearance, type Mode } from "@/lib/appearance";
 import { store } from "@/lib/store";
 import { C } from "@/lib/theme";
+import { asPicked } from "@/lib/voice";
 import { useAccess } from "@/lib/where";
 
 /** Une ville visitée : sa médaille (ou la couronne de sa Légende) et où en est sa collection. */
@@ -30,15 +31,15 @@ function CityLine({ city, last }: { city: string; last?: boolean }) {
   const load = useLoad(async () => { const r = await spotsCity(city); if (r.sure) setSpots(r.list); return r.sure; }, city);
   const c = cityByName(city);
   const col = c && spots ? cityCollection(c, spots, byId, S) : null;
-  const legend = legends(S).some((x) => x.city === city);
+  const legend = legends(S).some((x) => x.city === city), large = useLarge();
   return (
     <Press onPress={() => openCollection(city)} accessibilityRole="button"
       accessibilityLabel={"Collection " + ofCity(city) + (col ? ", " + col.all.got + " sur " + col.all.items.length : load.miss ? ", hors ligne" : "") + (legend ? ", Légende" : "")}
       style={{ flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 12, borderBottomWidth: last ? 0 : 1, borderBottomColor: C.line }}>
       <CollectionMedal level={col ? col.all.medal : 0} icon="city" legend={legend} size={42} />
       <View style={{ flex: 1, gap: 6 }}>
-        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
-          <T w="semibold" size={16} numberOfLines={1} style={{ flex: 1 }}>{city}</T>
+        <View style={large ? null : { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
+          <T w="semibold" size={16} numberOfLines={large ? 3 : 1} style={large ? null : { flex: 1 }}>{city}</T>
           {!col && load.miss ? <Icon name="cloudoff" size={16} color={C.muted} /> : <T size={13} color={C.muted}>{col ? col.all.got + " / " + col.all.items.length : "…"}</T>}
         </View>
         <Bar pct={col && col.all.items.length ? (col.all.got / col.all.items.length) * 100 : 0} height={5} />
@@ -54,12 +55,13 @@ const BONUS = "#C8B8F6";
 
 /** Une collection par thème, en carte : sa médaille, son nom et où elle en est. */
 function ThemeCard({ al }: { al: ThemeAlbum }) {
+  const large = useLarge();
   return (
     <Press onPress={() => openTheme(al.k)} accessibilityRole="button"
       accessibilityLabel={"Collection " + al.title + ", " + al.got + " sur " + al.items.length + (al.medal ? ", médaille " + MEDAL_OF[al.medal] : "")}>
-      <Card pad={14} style={{ width: 150, gap: 10 }}>
+      <Card pad={14} style={{ width: large ? 272 : 150, gap: 10 }}>
         <CollectionMedal level={al.medal} icon={al.icon} size={44} />
-        <T w="bold" size={15} numberOfLines={2} style={{ minHeight: 38, lineHeight: 19 }}>{al.title}</T>
+        <T w="bold" size={15} numberOfLines={large ? 3 : 2} maxFontSizeMultiplier={2} style={{ minHeight: 38, lineHeight: 19 }}>{al.title}</T>
         <View style={{ gap: 6 }}>
           <T size={13} color={C.muted}>{al.got} / {al.items.length}</T>
           <Bar pct={(al.got / al.items.length) * 100} height={5} />
@@ -76,18 +78,20 @@ function PointsCard({ b }: { b: PointsBreakdown }) {
     { k: "h", icon: "hand", col: C.honor, v: b.honor, label: "Sur l'honneur", sub: b.daily.n ? "dont " + b.daily.n + (b.daily.n > 1 ? " défis" : " défi") + " du jour" : "ta parole suffit" },
     { k: "b", icon: "spark", col: BONUS, v: b.other, label: "Bonus", sub: "liste, secrets, saison" },
   ].filter((p) => p.v > 0);
+  // Trois colonnes ; l'une sous l'autre avec les plus grandes lettres
+  const large = useLarge(), lines = large ? undefined : 1;
   return (
     <Card style={{ gap: 16 }}>
       <T w="bold" size={17} accessibilityRole="header">D&apos;où viennent tes points</T>
-      <View style={{ flexDirection: "row", gap: 6 }}>
+      <View style={large ? { gap: 22 } : { flexDirection: "row", gap: 6 }}>
         {parts.map((p) => (
-          <View key={p.k} style={{ flex: 1, alignItems: "center", gap: 4 }} accessible accessibilityLabel={p.label + " : " + fmt(p.v) + " points, " + p.sub}>
+          <View key={p.k} style={large ? { gap: 2 } : { flex: 1, alignItems: "center", gap: 4 }} accessible accessibilityLabel={p.label + " : " + fmt(p.v) + " points, " + p.sub}>
             <View style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: p.col, alignItems: "center", justifyContent: "center", marginBottom: 4 }}>
               <Icon name={p.icon} size={27} color={C.on} stroke={2.2} />
             </View>
             <T w="black" size={23} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{fmt(p.v)}</T>
-            <T w="semibold" size={14} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>{p.label}</T>
-            <T size={13} color={C.muted} numberOfLines={2} style={{ textAlign: "center", lineHeight: 16 }}>{p.sub}</T>
+            <T w="semibold" size={14} numberOfLines={lines} adjustsFontSizeToFit={!large} minimumFontScale={0.85}>{p.label}</T>
+            <T size={13} color={C.muted} numberOfLines={large ? undefined : 2} style={large ? null : { textAlign: "center", lineHeight: 16 }}>{p.sub}</T>
           </View>
         ))}
       </View>
@@ -100,7 +104,7 @@ function PointsCard({ b }: { b: PointsBreakdown }) {
 
 /** Apparence : Auto (comme le téléphone), Clair ou Sombre. */
 function Appearance() {
-  const { mode, setMode } = useAppearance();
+  const { mode, setMode } = useAppearance(), large = useLarge();
   const opts: [Mode, string][] = [["auto", "Auto"], ["light", "Clair"], ["dark", "Sombre"]];
   return (
     <View style={{ paddingVertical: 12, gap: 10, borderBottomWidth: 1, borderBottomColor: C.line }}>
@@ -111,10 +115,10 @@ function Appearance() {
           <T size={13} color={C.muted}>{mode === "auto" ? "Comme ton téléphone" : mode === "light" ? "Toujours claire" : "Toujours sombre"}</T>
         </View>
       </View>
-      <View accessibilityRole="radiogroup" style={{ flexDirection: "row", backgroundColor: C.s2, borderRadius: 14, padding: 4 }}>
+      <View style={{ flexDirection: large ? "column" : "row", backgroundColor: C.s2, borderRadius: 14, padding: 4 }}>
         {opts.map(([k, l]) => (
-          <Press key={k} onPress={() => { if (k !== mode) setMode(k); }} accessibilityRole="radio" accessibilityState={{ selected: mode === k }}
-            style={{ flex: 1, minHeight: 44, borderRadius: 11, alignItems: "center", justifyContent: "center", backgroundColor: mode === k ? C.ink : "transparent" }}>
+          <Press key={k} onPress={() => { if (k !== mode) setMode(k); }} {...asPicked(mode === k)}
+            style={{ flex: large ? undefined : 1, minHeight: 44, paddingVertical: large ? 6 : 0, borderRadius: 11, alignItems: "center", justifyContent: "center", backgroundColor: mode === k ? C.ink : "transparent" }}>
             <T w="semibold" size={14} color={mode === k ? C.bg : C.muted}>{l}</T>
           </Press>
         ))}
@@ -139,9 +143,13 @@ function Choices({ name, children }: { name: string; children: ReactNode }) {
 }
 
 export default function Profil() {
+  return <Later turn={3}><ProfilPage /></Later>;
+}
+
+function ProfilPage() {
   const { S, T: tot, R, F, byId, plus, ctx, publicMe, setProfile, remind, setReminder, auto, setAuto, say, boardPts, points, youtube, account } = useGame();
   const access = useAccess();
-  const edit = editing.useValue();
+  const edit = editing.useValue(), large = useLarge();
   const [allCities, setAllCities] = useState(false);
   const toSee = useToSee(); // administrateurs : les lieux signalés à regarder
   const me = publicMe();
@@ -161,7 +169,8 @@ export default function Profil() {
 
   return (
     <Screen title="Profil" keep="profil" right={<Press onPress={() => editing.set(!edit)} hitSlop={14} accessibilityRole="button"><T w="semibold" size={15} color={C.tint}>{edit ? "Terminé" : "Modifier"}</T></Press>}>
-      <View style={{ alignItems: "center", gap: 8, paddingVertical: 6 }}>
+      <View accessible accessibilityRole="header" style={{ alignItems: "center", gap: 8, paddingVertical: 6 }}
+        accessibilityLabel={[S.pseudo, me.title, "rang " + R.cur[1], R.nxt ? "encore " + fmt(R.nxt[0] - tot.pts) + " points pour devenir " + R.nxt[1] : "le plus haut"].filter(Boolean).join(", ")}>
         <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: me.color, alignItems: "center", justifyContent: "center" }}>
           <T size={50}>{me.avatar}</T>
         </View>
@@ -203,11 +212,11 @@ export default function Profil() {
       ) : null}
 
       {/* Tes chiffres : centrés et sur une seule ligne (« hauts faits » passait à la ligne, calé à gauche) */}
-      <View style={{ flexDirection: "row", gap: 8 }}>
+      <View style={{ flexDirection: "row", flexWrap: large ? "wrap" : "nowrap", gap: 8 }}>
         {[[fmt(tot.pts), "points"], [String(tot.got), "hauts faits"], [String(F.cities), F.cities > 1 ? "villes" : "ville"], [String(F.countries), "pays"]].map(([v, l]) => (
-          <Card key={l} pad={0} style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: 2, paddingVertical: 12, paddingHorizontal: 4 }}>
+          <Card key={l} accessible accessibilityLabel={v + " " + l} pad={0} style={{ ...(large ? { width: "48%", flexGrow: 1 } : { flex: 1 }), alignItems: "center", justifyContent: "center", gap: 2, paddingVertical: 12, paddingHorizontal: 4 }}>
             <T w="bold" size={20} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ alignSelf: "stretch", textAlign: "center" }}>{v}</T>
-            <T size={13} color={C.muted} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ alignSelf: "stretch", textAlign: "center" }}>{l}</T>
+            <T size={13} color={C.muted} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={large ? 0.5 : 0.8} style={{ alignSelf: "stretch", textAlign: "center" }}>{l}</T>
           </Card>
         ))}
       </View>
@@ -219,10 +228,10 @@ export default function Profil() {
           <SectionHead title="Vitrine" />
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
             {vitrine.map((a) => (
-              <Press key={a.id} onPress={() => openFiche(a.id)} style={{ width: "31%", flexGrow: 1 }}>
-                <Card pad={12} style={{ alignItems: "center", gap: 8 }}>
+              <Press key={a.id} onPress={() => openFiche(a.id)} accessibilityRole="button" style={{ width: large ? "100%" : "31%", flexGrow: 1 }}>
+                <Card pad={12} style={{ flexDirection: large ? "row" : "column", alignItems: "center", gap: large ? 14 : 8 }}>
                   <Medal a={a} on size={48} />
-                  <T w="semibold" size={13} numberOfLines={2} style={{ textAlign: "center" }}>{a.title}</T>
+                  <T w="semibold" size={13} numberOfLines={large ? 4 : 2} style={large ? { flex: 1 } : { textAlign: "center" }}>{a.title}</T>
                 </Card>
               </Press>
             ))}
@@ -257,26 +266,11 @@ export default function Profil() {
       <Card pad={4} style={{ paddingHorizontal: 16 }}>
         <Appearance />
         {autoAvailable ? (
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: C.line }}>
-            <SetIcon name="pin" />
-            <View style={{ flex: 1 }}>
-              <T w="semibold" size={16}>Validation automatique</T>
-              <T size={13} color={C.muted}>{auto === "on" && access === "coarse" ? "Il manque « Position exacte » : active-la dans les Réglages" : "Tes hauts faits se débloquent quand tu arrives, même app fermée"}</T>
-            </View>
-            <Switch value={auto === "on"} onValueChange={(v) => { if (v) askAuto(setAuto, say); else setAuto(false); }} accessibilityLabel="Validation automatique"
-              trackColor={{ true: C.accent, false: C.s3 }} thumbColor="#FFFFFF" ios_backgroundColor={C.s3} style={{ alignSelf: "center" }} />
-          </View>
+          <SwitchRow icon="pin" label="Validation automatique" value={auto === "on"} onChange={(v) => { if (v) askAuto(setAuto, say); else setAuto(false); }}
+            detail={auto === "on" && access === "coarse" ? "Il manque « Position exacte » : active-la dans les Réglages" : "Tes hauts faits se débloquent quand tu arrives, même app fermée"} />
         ) : null}
         {reminderAvailable ? (
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: C.line }}>
-            <SetIcon name="bell" />
-            <View style={{ flex: 1 }}>
-              <T w="semibold" size={16}>Rappel du soir</T>
-              <T size={13} color={C.muted}>À 19 h, une sortie pour garder ta série</T>
-            </View>
-            <Switch value={remind === "on"} onValueChange={(v) => { setReminder(v); }} accessibilityLabel="Rappel du soir"
-              trackColor={{ true: C.accent, false: C.s3 }} thumbColor="#FFFFFF" ios_backgroundColor={C.s3} style={{ alignSelf: "center" }} />
-          </View>
+          <SwitchRow icon="bell" label="Rappel du soir" detail="À 19 h, une sortie pour garder ta série" value={remind === "on"} onChange={(v) => { setReminder(v); }} />
         ) : null}
         <SetRow icon="user" label="Ton compte" detail={account.lost ? "À reconnecter" : account.trouble ? { net: "Hors ligne", server: "En attente", refused: "Sauvegarde en panne" }[account.trouble] : account.email || "Ajoute ton e-mail"} onPress={() => router.push("/compte")} />
         {account.admin ? <SetRow icon="flag" label="Signalements" detail={toSee ? (toSee.length ? toSee.length + " à voir" : "Aucun") : ""} onPress={() => router.push("/signalements")} /> : null}

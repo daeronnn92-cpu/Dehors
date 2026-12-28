@@ -16,6 +16,7 @@ import { applyScheme, C, type Scheme } from "@/lib/theme";
 import Welcome from "@/components/welcome";
 
 SplashScreen.preventAutoHideAsync();
+SplashScreen.setOptions({ fade: true, duration: 220 });
 
 /** Un écran qui s'arrête sur une erreur : expo-router montre celui-ci à la place. */
 export { Oops as ErrorBoundary } from "@/components/oops";
@@ -107,6 +108,7 @@ function Root({ scheme }: { scheme: Scheme }) {
         <Stack.Screen name="supprimer" options={{ presentation: "modal" }} />
         <Stack.Screen name="signaler" options={{ presentation: "modal" }} />
       </Stack>
+      <Curtain />
       {(!S.pseudo || bye) && !first.length ? <Welcome /> : null}
       <FirstParty />
       <LostAccount />
@@ -131,9 +133,13 @@ function Themed({ scheme }: { scheme: Scheme }) {
   );
 }
 
-/** Retire l'écran de démarrage une fois l'app dessinée. */
-function Splash() {
-  useEffect(() => { SplashScreen.hideAsync(); }, []);
+/** Retire l'écran de démarrage quand la page est dessinée, pas avant : on passe de la médaille à l'accueil, sans page vide entre
+ *  les deux. (Si un écran s'arrête sur une erreur, c'est oops.tsx qui le retire.) */
+function Curtain() {
+  useEffect(() => {
+    const f = requestAnimationFrame(() => { SplashScreen.hideAsync().catch(() => {}); });
+    return () => cancelAnimationFrame(f);
+  }, []);
   return null;
 }
 
@@ -147,7 +153,6 @@ export default function Layout() {
         return (
           // Les gestes (glisser une ligne pour la supprimer) ont besoin de cette racine
           <GestureHandlerRootView style={{ flex: 1, backgroundColor: C.bg }}>
-            <Splash />
             <GameProvider>
               <Themed scheme={scheme} />
             </GameProvider>

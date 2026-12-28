@@ -161,3 +161,34 @@ describe("achSearch : toutes les régions, les continents et les catégories", (
     expect(ids(search("rencontres"))).toContain("honneur:social:inconnu");
   });
 });
+
+describe("placeFit", () => {
+  // Les villes et les lieux mythiques, rangés comme sur la carte
+  const names = core.CITIES.map((c) => c[0] as string).concat(core.SITES.map((x) => x[1] as string));
+  const find = (q: string) => { const fit = core.placeFit(q); return names.filter((x) => fit(x) >= 0).sort((a, b) => fit(a) - fit(b)); };
+
+  it("met d'abord ce qui commence par ce qu'on tape", () => {
+    expect(find("mar").slice(0, 3)).toEqual(["Marseille", "Marrakech", "Marbella"]);
+    expect(find("mar").indexOf("Saint-Marin")).toBeLessThan(find("mar").indexOf("Butte Montmartre"));
+    expect(find("ni")[0]).toBe("Nice");
+  });
+  it("se passe des tirets, des accents et des apostrophes, dans les deux sens", () => {
+    expect(find("saint malo")).toEqual(["Saint-Malo"]);
+    expect(find("Saint-Malo")).toEqual(["Saint-Malo"]);
+    expect(find("aix en prov")).toEqual(["Aix-en-Provence"]);
+    expect(find("mont saint")[0]).toBe("Le Mont-Saint-Michel");
+    expect(find("nimes")).toEqual(["Nîmes"]);
+    expect(find("tete d’or")).toEqual(["Parc de la Tête d'Or"]);
+    expect(find("saint denis la reunion")).toEqual(["Saint-Denis (La Réunion)"]);
+    expect(core.placeFit("sacre coeur")("Basilique du Sacré-Cœur")).toBe(1);
+    expect(core.placeFit("tromso")("Tromsø")).toBe(0);
+  });
+  it("trouve chaque lieu par son nom, avec ou sans tiret", () => {
+    for (const x of names) { expect(find(x)[0]).toBe(x); expect(core.placeFit(x.replace(/[^\p{L}\p{N}]+/gu, " "))(x), x).toBe(0); }
+  });
+  it("ne trouve rien pour rien", () => {
+    expect(find("")).toEqual([]);
+    expect(find("  ")).toEqual([]);
+    expect(find("zzz")).toEqual([]);
+  });
+});

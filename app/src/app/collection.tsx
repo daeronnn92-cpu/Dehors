@@ -75,7 +75,7 @@ export default function Collection() {
       {!album || (!th && !col) ? (load.miss ? <Failed load={load} /> : <SkelCollection />) : (
         <>
           {part && !th ? <Failed load={load} text={"Pas de réponse : il manque les lieux " + ofCity(c![0]) + ". Vérifie ton réseau et réessaie."} /> : (
-          <Card style={{ gap: 12 }}>
+          <Card accessible style={{ gap: 12 }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
               <CollectionMedal level={album.medal} icon={whole ? "city" : album.icon} legend={whole && legend} size={60} />
               <View style={{ flex: 1, gap: 2 }}>

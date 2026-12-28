@@ -12,6 +12,7 @@ import { Button, Card, Icon, Press, SetIcon, T } from "@/components/ui";
 import { useGame } from "@/lib/game";
 import { useReported } from "@/lib/report";
 import { C } from "@/lib/theme";
+import { asPicked } from "@/lib/voice";
 import { useAccess } from "@/lib/where";
 
 export default function Signaler() {
@@ -52,11 +53,11 @@ export default function Signaler() {
         <>
           <T size={16} color={C.muted} numberOfLines={2}>{a.title}</T>
           <Card pad={4} style={{ paddingHorizontal: 16 }}>
-            <View accessibilityRole="radiogroup">
+            <View>
               {whys.map((w, i) => {
                 const on = w.k === why;
                 return (
-                  <Press key={w.k} onPress={() => { setWhy(w.k); setErr(""); }} accessibilityRole="radio" accessibilityState={{ checked: on }}
+                  <Press key={w.k} onPress={() => { setWhy(w.k); setErr(""); }} {...asPicked(on)}
                     style={{ minHeight: 54, paddingVertical: 8, flexDirection: "row", alignItems: "center", gap: 14, borderBottomWidth: i === whys.length - 1 ? 0 : 1, borderBottomColor: C.line }}>
                     <SetIcon name={w.icon} off={on ? undefined : C.muted} />
                     <T w="semibold" size={16} style={{ flex: 1 }}>{w.label}</T>
@@ -74,7 +75,7 @@ export default function Signaler() {
           ) : null}
           <AboveKeyboard>
           <TextInput value={note} onChangeText={setNote} maxLength={REPORT_NOTE} multiline placeholder={why === "autre" ? "Dis-nous en quelques mots" : "Un détail à ajouter ?"} placeholderTextColor={C.faint}
-            accessibilityLabel={why === "autre" ? "Dis-nous en quelques mots" : "Un détail, si tu veux"} style={[inputStyle, { height: undefined, minHeight: 92, paddingTop: 14, paddingBottom: 14, textAlignVertical: "top" }]} />
+            accessibilityLabel={note ? "Ton message" : undefined} style={[inputStyle, { height: undefined, minHeight: 92, paddingTop: 14, paddingBottom: 14, textAlignVertical: "top" }]} />
           <Button big label={busy ? "Un instant…" : "Envoyer"} onPress={send} busy={busy} disabled={!busy && !reportReady(why, note)} />
           {err ? <T size={16} color={C.err} style={{ lineHeight: 22 }}>{err}</T> : null}
           </AboveKeyboard>

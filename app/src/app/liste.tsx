@@ -15,6 +15,7 @@ import { Bar, Button, Card, Glyph, Icon, Press, RoundButton, SectionHead, T } fr
 import { inputStyle } from "@/components/signin";
 import { useGame } from "@/lib/game";
 import { C } from "@/lib/theme";
+import { valued } from "@/lib/voice";
 
 // Couleur de l'icône de chaque pack, comme dans la PWA (pa.ic est un nom d'icône, pas un emoji)
 const PACK_CAT: Record<string, string> = { star: "defis", globe: "voyage", flag: "voyage", bowl: "food", moon: "secrets" };
@@ -23,7 +24,7 @@ const PACK_CAT: Record<string, string> = { star: "defis", globe: "voyage", flag:
 function IdeaRow({ x, last, onToggle, onDelete }: { x: ListItem; last: boolean; onToggle: () => void; onDelete: () => void }) {
   const swiped = useSwiped();
   return (
-    <Press onPress={() => { if (!swiped()) onToggle(); }} accessibilityRole="checkbox" accessibilityState={{ checked: !!x.done }}
+    <Press onPress={() => { if (!swiped()) onToggle(); }} accessibilityRole="button" {...valued(x.done ? "fait" : "à faire")} accessibilityHint={x.done ? "Le décoche" : "Le coche"}
       accessibilityActions={[{ name: "delete", label: "Supprimer" }]} onAccessibilityAction={(e) => { if (e.nativeEvent.actionName === "delete") onDelete(); }}
       style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 14, borderBottomWidth: last ? 0 : 1, borderBottomColor: C.line }}>
       <View style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 2, borderColor: x.done ? C.accent : C.s3, backgroundColor: x.done ? C.lemon : "transparent", alignItems: "center", justifyContent: "center" }}>
@@ -92,7 +93,7 @@ export default function Liste() {
         <View style={{ flexDirection: "row", gap: 10 }}>
           <TextInput value={idea} onChangeText={setIdea} onSubmitEditing={add} maxLength={80} returnKeyType="done" placeholder="Un rêve : voir une aurore boréale…"
             placeholderTextColor={C.faint} style={[inputStyle, { flex: 1, fontSize: 15 }]} accessibilityLabel="Ajouter un rêve" />
-          <Press onPress={add} accessibilityLabel="Ajouter" style={{ width: 54, height: 54, borderRadius: 16, backgroundColor: C.accent, alignItems: "center", justifyContent: "center" }}>
+          <Press onPress={add} accessibilityRole="button" accessibilityLabel="Ajouter ce rêve" style={{ width: 54, height: 54, borderRadius: 16, backgroundColor: C.accent, alignItems: "center", justifyContent: "center" }}>
             <Icon name="plus" color={C.on} stroke={2.6} />
           </Press>
         </View>
@@ -110,12 +111,12 @@ export default function Liste() {
               <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: pc, alignItems: "center", justifyContent: "center" }}>
                 <Glyph name={p.ic} size={24} bg={pc} />
               </View>
-              <View style={{ flex: 1 }}>
+              <View accessible style={{ flex: 1 }}>
                 <T w="bold" size={15}>{p.t}</T>
                 <T size={13} color={C.muted} numberOfLines={2}>{p.d}</T>
               </View>
-              {inL >= n ? <Icon name="check" color={C.tint} /> : (
-                <Press onPress={() => { const k = addPack(p.k); say(k ? k + " idées ajoutées à ta liste." : "Ta liste est pleine.", !k); }} hitSlop={6} accessibilityLabel={"Ajouter le pack " + p.t}
+              {inL >= n ? <View accessible accessibilityLabel="Déjà dans ta liste"><Icon name="check" color={C.tint} /></View> : (
+                <Press onPress={() => { const k = addPack(p.k); say(k ? k + " idées ajoutées à ta liste." : "Ta liste est pleine.", !k); }} hitSlop={6} accessibilityRole="button" accessibilityLabel={"Ajouter le pack " + p.t}
                   style={{ minHeight: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: C.s2, justifyContent: "center" }}>
                   <T w="semibold" size={13}>Ajouter</T>
                 </Press>

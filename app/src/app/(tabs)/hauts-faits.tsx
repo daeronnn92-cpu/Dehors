@@ -4,15 +4,17 @@
 // Appui long sur un haut fait « sur l'honneur » pour le valider.
 import { achSearch, almostDone, CAT_COL, CAT_ICON, CATS, daysLeft, dreamsTitle, fmt, listStats, seasonInfo, SEASON_SVG, ytNeed, type Achievement } from "@dehors/core";
 import { router, useLocalSearchParams } from "expo-router";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ScrollView, SectionList, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Empty } from "@/components/empty";
 import { AchRow, HandHint, openFiche } from "@/components/rows";
+import { Later } from "@/components/screen";
 import { SearchField, useKeyboard } from "@/components/search";
-import { Bar, Button, Card, Chip, Glyph, Icon, Medal, Press, T } from "@/components/ui";
+import { Bar, Button, Card, Chip, Glyph, Icon, Medal, Press, T, useLarge } from "@/components/ui";
 import { useGame } from "@/lib/game";
 import { C } from "@/lib/theme";
+import { asPicked, speakNext, voiceOver } from "@/lib/voice";
 
 type Filt = "tous" | "afaire" | "obtenus";
 const FILTS: [Filt, string][] = [["tous", "Tous"], ["afaire", "À faire"], ["obtenus", "Débloqués"]];
@@ -30,14 +32,61 @@ const seasonOf = (t: string) => (t === "ete" ? "d’été" : t === "automne" ? "
 interface Group { key: string; title: string; col: [string, string]; icon: string; data: Achievement[] }
 interface Sub { key: string; title: string; got: number; total: number; data: Achievement[] }
 
+/** Une tuile de la grille : son nom, son icône et son compte. Avec les plus grandes lettres, elle prend toute la largeur. */
+function Tile({ label, count, icon, mark = C.on, bg, ink, soft, line, w, voice, onPress }: {
+  label: string; count: string; icon: string; mark?: string; bg: string; ink: string; soft: string; line?: string; w: number; voice: string; onPress: () => void;
+}) {
+  const large = useLarge(), word = !label.includes(" ");
+  const box = { borderRadius: 30, backgroundColor: bg, borderWidth: line ? 1.5 : 0, borderColor: line };
+  if (large)
+    return (
+      <Press onPress={onPress} accessibilityRole="button" accessibilityLabel={voice} style={{ ...box, width: "100%", padding: 18, flexDirection: "row", alignItems: "center", gap: 16 }}>
+        <Glyph name={icon} size={46} color={mark} bg={bg} />
+        <View style={{ flex: 1, gap: 2 }}>
+          {/* Un mot seul (« Rencontres ») rapetisse au lieu de se couper */}
+          <T w="semibold" size={17} color={ink} numberOfLines={word ? 1 : 4} adjustsFontSizeToFit={word} minimumFontScale={0.6}>{label}</T>
+          <T w="bold" size={13} color={soft}>{count}</T>
+        </View>
+      </Press>
+    );
+  return (
+    <Press onPress={onPress} accessibilityRole="button" accessibilityLabel={voice}
+      style={{ ...box, width: w, height: Math.max(132, w * 0.9), paddingTop: 16, paddingHorizontal: 16, paddingBottom: 18, justifyContent: "space-between" }}>
+      <T w="semibold" size={17} color={ink} numberOfLines={2}>{label}</T>
+      <Glyph name={icon} size={48} color={mark} bg={bg} />
+      <T w="bold" size={13} color={soft} style={{ position: "absolute", right: 16, bottom: 18 }}>{count}</T>
+    </Press>
+  );
+}
+
+/** Le nom d'une sous-catégorie et son compte, lus ensemble par VoiceOver. */
+function SubHead({ title, count, voice, top, icon, col }: { title: string; count: string; voice: string; top: number; icon?: string; col?: string }) {
+  const large = useLarge();
+  return (
+    <View accessible accessibilityRole="header" accessibilityLabel={title + ", " + voice}
+      style={{ paddingTop: top, paddingBottom: 10, ...(large && !icon ? { gap: 2 } : { flexDirection: "row", alignItems: icon ? "center" : "baseline", gap: 10 }) }}>
+      {icon && col ? (
+        <View style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: col, alignItems: "center", justifyContent: "center" }}><Glyph name={icon} size={20} bg={col} /></View>
+      ) : null}
+      {/* « Grands accomplissements » : le mot le plus long doit tenir sur la ligne */}
+      <T w="bold" size={17} maxFontSizeMultiplier={icon ? 1.8 : 2.1} style={large && !icon ? undefined : { flex: 1 }} numberOfLines={large ? undefined : 1}>{title}</T>
+      <T size={13} color={C.muted} maxFontSizeMultiplier={icon ? 2.3 : 2.8}>{count}</T>
+    </View>
+  );
+}
+
 /** Des recherches qui donnent toujours quelque chose, quand un mot ne donne rien. */
 const IDEAS = ["bowling", "musée", "Normandie", "courir", "pique-nique", "karaoké", "Italie", "plage"];
 
 export default function HautsFaits() {
+  return <Later turn={2}><HautsFaitsPage /></Later>;
+}
+
+function HautsFaitsPage() {
   const { L, F: facts, S, T: tot, ctx, byId, honor, addIdea, say } = useGame();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const kb = useKeyboard();
+  const kb = useKeyboard(), large = useLarge();
   const params = useLocalSearchParams<{ cat?: string; k?: string; find?: string }>();
   const [cat, setCat] = useState<string | null>(params.cat || null);
   const [q, setQ] = useState("");
@@ -129,15 +178,23 @@ export default function HautsFaits() {
     </View>
   );
 
+  // Combien on en a, ou combien la recherche en trouve. Avec les plus grandes lettres, sans la fin : cette ligne ne défile pas
+  const nf = found?.length || 0, many = nf > 1;
+  const count = !found ? fmt(tot.got) + " sur " + fmt(tot.total) + " débloqués" : nf ? fmt(nf) + (many ? " hauts faits" : " haut fait") + " pour « " + q.trim() + " »" : "Aucun résultat";
+  const short = !found ? fmt(tot.got) + " sur " + fmt(tot.total) : nf ? fmt(nf) + (many ? " résultats" : " résultat") : count;
+  // VoiceOver ne voit pas la liste changer pendant la frappe : on le lui dit quand elle se pose
+  useEffect(() => {
+    if (!found || !voiceOver.get()) return;
+    const t = setTimeout(() => speakNext(count), 900);
+    return () => clearTimeout(t);
+  }, [found, count]);
+
   // Le haut de la page, qui ne bouge pas : le titre et la recherche (le champ reste le même quand les résultats remplacent les tuiles)
   const header = (
     <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 20, paddingBottom: 10, gap: 12, backgroundColor: C.bg }}>
       <View style={{ gap: 4 }}>
         <T w="black" size={32} style={{ letterSpacing: -0.5 }} accessibilityRole="header">Hauts faits</T>
-        <T size={14} color={C.muted} numberOfLines={1}>
-          {found ? (found.length ? fmt(found.length) + " haut" + (found.length > 1 ? "s" : "") + " fait" + (found.length > 1 ? "s" : "") + " pour « " + q.trim() + " »" : "Aucun résultat")
-            : fmt(tot.got) + " sur " + fmt(tot.total) + " débloqués"}
-        </T>
+        <T size={14} color={C.muted} numberOfLines={1} accessibilityLabel={count}>{large ? short : count}</T>
       </View>
       <SearchField inline value={q} onChangeText={onQ} placeholder="Courir, musée, Lyon…" label="Chercher un haut fait" wake={lastFind} />
     </View>
@@ -153,15 +210,7 @@ export default function HautsFaits() {
       <SectionList ref={results} sections={groups} keyExtractor={(a) => a.id} stickySectionHeadersEnabled={false}
         keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" initialNumToRender={14}
         contentContainerStyle={{ paddingTop: 2, paddingHorizontal: 20, paddingBottom: pb }}
-        renderSectionHeader={({ section }) => (
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingTop: 18, paddingBottom: 10 }}>
-            <View style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: section.col[0], alignItems: "center", justifyContent: "center" }}>
-              <Glyph name={section.icon} size={20} bg={section.col[0]} />
-            </View>
-            <T w="bold" size={17} style={{ flex: 1 }} numberOfLines={1} accessibilityRole="header">{section.title}</T>
-            <T size={13} color={C.muted}>{section.data.length}</T>
-          </View>
-        )}
+        renderSectionHeader={({ section }) => <SubHead title={section.title} count={fmt(section.data.length)} voice={fmt(section.data.length)} top={18} icon={section.icon} col={section.col[0]} />}
         renderItem={({ item, index, section }) => row(item, index === 0, index === section.data.length - 1)}
         ListEmptyComponent={
           <Card style={{ marginTop: 10, gap: 14 }}>
@@ -190,20 +239,22 @@ export default function HautsFaits() {
               <T w="semibold" size={15}>Hauts faits</T>
             </Press>
             <View style={{ borderRadius: 30, paddingTop: 20, paddingHorizontal: 22, paddingBottom: 22, backgroundColor: view.col[0], gap: 2 }}>
-              <T w="black" size={30} color={C.on} style={{ paddingRight: 70, letterSpacing: -0.4 }} accessibilityRole="header">{view.label}</T>
-              <T size={15} color={INK2} style={{ paddingRight: 70 }}>
+              {/* L'icône est à droite du titre ; au-dessus avec les plus grandes lettres, pour lui laisser toute la largeur */}
+              <View style={large ? { marginBottom: 8 } : { position: "absolute", right: 20, top: 20 }}><Glyph name={view.icon} size={56} bg={view.col[0]} /></View>
+              <T w="black" size={30} color={C.on} style={{ paddingRight: large ? 0 : 70, letterSpacing: -0.4 }} accessibilityRole="header"
+                numberOfLines={large && !view.label.includes(" ") ? 1 : undefined} adjustsFontSizeToFit={large && !view.label.includes(" ")} minimumFontScale={0.6}>{view.label}</T>
+              <T size={15} color={INK2} style={{ paddingRight: large ? 0 : 70 }}>
                 {view.isS ? "Encore " + daysLeft(si, ctx.now) + " · " + view.got + " sur " + view.total : fmt(view.got) + " sur " + fmt(view.total) + " débloqués"}
               </T>
               <View style={{ marginTop: 14 }}>
                 <Bar pct={view.total ? (view.got / view.total) * 100 : 0} track="rgba(0,0,0,0.14)" fill={C.on} />
               </View>
-              <View style={{ position: "absolute", right: 20, top: 20 }}><Glyph name={view.icon} size={56} bg={view.col[0]} /></View>
             </View>
             {view.isS ? <T size={14} color={C.muted} style={{ lineHeight: 20 }}>Ces défis disparaissent à la fin de la saison. Ceux que tu obtiens restent dans ta collection.</T> : null}
-            <View accessibilityRole="tablist" style={{ flexDirection: "row", backgroundColor: C.s1, borderRadius: 16, padding: 4 }}>
+            <View style={{ flexDirection: large ? "column" : "row", backgroundColor: C.s1, borderRadius: 16, padding: 4 }}>
               {FILTS.map(([k, l]) => (
-                <Press key={k} onPress={() => setFilt(k)} accessibilityRole="tab" accessibilityState={{ selected: filt === k }}
-                  style={{ flex: 1, minHeight: 44, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: filt === k ? C.ink : "transparent" }}>
+                <Press key={k} onPress={() => setFilt(k)} {...asPicked(filt === k)}
+                  style={{ flex: large ? undefined : 1, minHeight: 44, paddingVertical: large ? 6 : 0, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: filt === k ? C.ink : "transparent" }}>
                   <T w="semibold" size={14.5} color={filt === k ? C.bg : C.muted}>{l}</T>
                 </Press>
               ))}
@@ -211,17 +262,12 @@ export default function HautsFaits() {
             {view.hand ? <HandHint /> : null}
           </View>
         }
-        renderSectionHeader={({ section }) => (
-          <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", paddingTop: 24, paddingBottom: 10 }}>
-            <T w="bold" size={17} style={{ flex: 1 }} numberOfLines={1} accessibilityRole="header">{section.title}</T>
-            <T size={13} color={C.muted}>{fmt(section.got)} / {fmt(section.total)}</T>
-          </View>
-        )}
+        renderSectionHeader={({ section }) => <SubHead title={section.title} count={fmt(section.got) + " / " + fmt(section.total)} voice={fmt(section.got) + " sur " + fmt(section.total)} top={24} />}
         renderItem={({ item, index, section }) => row(item, index === 0, index === section.data.length - 1)}
         renderSectionFooter={({ section }) => (section.total > LIM ? (
           <Press onPress={() => setOpen((o) => ({ ...o, [section.key]: !o[section.key] }))} accessibilityRole="button"
-            style={{ marginTop: 8, minHeight: 46, borderRadius: 16, backgroundColor: C.s1, alignItems: "center", justifyContent: "center" }}>
-            <T w="semibold" size={14.5} color={C.muted}>{open[section.key] ? "Réduire" : "Voir les " + fmt(section.total - LIM) + " autres"}</T>
+            style={{ marginTop: 8, minHeight: 46, paddingHorizontal: 14, paddingVertical: large ? 8 : 0, borderRadius: 16, backgroundColor: C.s1, alignItems: "center", justifyContent: "center" }}>
+            <T w="semibold" size={14.5} color={C.muted} style={{ textAlign: "center" }}>{open[section.key] ? "Réduire" : "Voir les " + fmt(section.total - LIM) + " autres"}</T>
           </Press>
         ) : null)}
         ListEmptyComponent={
@@ -240,9 +286,9 @@ export default function HautsFaits() {
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 20 }}>
               {almost.map(({ a, c, m }) => (
                 <Press key={a.id} onPress={() => openFiche(a.id)} accessibilityRole="button" accessibilityLabel={a.title + ", " + fmt(c) + " sur " + fmt(m)}
-                  style={{ width: 150, backgroundColor: C.s1, borderRadius: 22, padding: 14, gap: 9 }}>
+                  style={{ width: large ? 272 : 150, backgroundColor: C.s1, borderRadius: 22, padding: 14, gap: 9 }}>
                   <Medal a={a} />
-                  <T w="semibold" size={14.5} numberOfLines={2} style={{ minHeight: 38 }}>{a.title}</T>
+                  <T w="semibold" size={14.5} numberOfLines={large ? 3 : 2} maxFontSizeMultiplier={2} style={{ minHeight: 38 }}>{a.title}</T>
                   <Bar pct={(c / m) * 100} height={5} />
                   <T w="bold" size={13} color={C.tint}>{m - c <= 3 ? "Plus que " + fmt(m - c) : fmt(c) + " / " + fmt(m)}</T>
                 </Press>
@@ -251,35 +297,24 @@ export default function HautsFaits() {
           </View>
         ) : null}
         {season.n ? (
-          <Press onPress={() => openCat("saison")} accessibilityRole="button" accessibilityLabel={"Défis " + seasonOf(si.type) + ", " + season.got + " sur " + season.n}
+          <Press onPress={() => openCat("saison")} accessibilityRole="button" accessibilityLabel={"Défis " + seasonOf(si.type) + ", " + season.got + " sur " + season.n + ", encore " + daysLeft(si, ctx.now)}
             style={{ flexDirection: "row", alignItems: "center", gap: 14, borderRadius: 28, paddingVertical: 18, paddingLeft: 20, paddingRight: 16, backgroundColor: sc[0] }}>
             <Glyph name={SEASON_SVG[si.type] || "leaf"} size={38} bg={sc[0]} />
             <View style={{ flex: 1, gap: 1 }}>
               <T w="black" size={18} color={C.on}>Défis {seasonOf(si.type)}</T>
               <T size={14} color={INK2}>Encore {daysLeft(si, ctx.now)} · {season.got} sur {season.n}</T>
             </View>
-            <Icon name="chevron" size={22} color={C.on} stroke={2.4} />
+            {large ? null : <Icon name="chevron" size={22} color={C.on} stroke={2.4} />}
           </Press>
         ) : null}
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
           {/* Ta liste de rêves, en premier : ce que toi, tu as envie de faire */}
-          <Press onPress={() => router.push("/liste")} accessibilityRole="button"
-            accessibilityLabel={dreamsTitle(S) + (dreams.total ? ", " + dreams.done + " sur " + dreams.total + " faits" : ", vide pour l'instant")}
-            style={{ width: tileW, height: Math.max(132, tileW * 0.9), borderRadius: 30, paddingTop: 16, paddingHorizontal: 16, paddingBottom: 18, backgroundColor: C.s1, borderWidth: 1.5, borderColor: C.accent, justifyContent: "space-between" }}>
-            <T w="semibold" size={17} numberOfLines={2}>{dreamsTitle(S)}</T>
-            <Glyph name="star" size={48} color={C.tint} bg={C.s1} />
-            <T w="bold" size={13} color={C.muted} style={{ position: "absolute", right: 16, bottom: 18 }}>{dreams.total ? dreams.done + "/" + dreams.total : "Écris-en un"}</T>
-          </Press>
+          <Tile label={dreamsTitle(S)} count={dreams.total ? dreams.done + "/" + dreams.total : "Écris-en un"} icon="star" mark={C.tint} bg={C.s1} ink={C.ink} soft={C.muted} line={C.accent} w={tileW}
+            voice={dreamsTitle(S) + (dreams.total ? ", " + dreams.done + " sur " + dreams.total : ", vide pour l'instant")} onPress={() => router.push("/liste")} />
           {tiles.map((c) => {
             const col = CAT_COL[c.id] || CAT_COL.secrets;
-            return (
-              <Press key={c.id} onPress={() => openCat(c.id)} accessibilityRole="button" accessibilityLabel={c.label + ", " + c.got + " sur " + c.n}
-                style={{ width: tileW, height: Math.max(132, tileW * 0.9), borderRadius: 30, paddingTop: 16, paddingHorizontal: 16, paddingBottom: 18, backgroundColor: col[0], justifyContent: "space-between" }}>
-                <T w="semibold" size={17} color={C.on} numberOfLines={2}>{c.label}</T>
-                <Glyph name={CAT_ICON[c.id] || "trophy"} size={48} bg={col[0]} />
-                <T w="bold" size={13} color={INK2} style={{ position: "absolute", right: 16, bottom: 18 }}>{fmt(c.got)}/{fmt(c.n)}</T>
-              </Press>
-            );
+            return <Tile key={c.id} label={c.label} count={fmt(c.got) + "/" + fmt(c.n)} icon={CAT_ICON[c.id] || "trophy"} bg={col[0]} ink={C.on} soft={INK2} w={tileW}
+              voice={c.label + ", " + c.got + " sur " + c.n} onPress={() => openCat(c.id)} />;
           })}
         </View>
       </ScrollView>

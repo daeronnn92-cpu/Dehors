@@ -1,5 +1,5 @@
 // Une ligne de haut fait (médaille, titre, détail, points), et de quoi ouvrir une fiche ou une collection.
-import { fmtDist, ytNeed, type Achievement } from "@dehors/core";
+import { fmt, fmtDist, spoken, ytNeed, type Achievement } from "@dehors/core";
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
 import { useRef, useState } from "react";
@@ -44,6 +44,12 @@ export function AchRow({ a, dist, where, last, sub, onLongPress, prog, onDelete 
     setOk(false);
     onLongPress?.();
   };
+  const text = sub ?? (hidden ? "Continue d'explorer pour le découvrir" : steps ? a.desc + " : " + steps : a.desc);
+  const going = prog && !done && !hidden ? prog : null;
+  // VoiceOver : de quoi choisir vite, puis le détail. L'appui long et le glissement deviennent des actions
+  const label = [hidden ? "Secret" : a.title, done ? "débloqué" : "", a.pts + " points", byHand ? "sur l'honneur" : "", where || (dist != null ? "à " + fmtDist(dist) : ""),
+    going ? fmt(going[0]) + " sur " + fmt(going[1]) : "", spoken(text)].filter(Boolean).join(", ");
+  const actions = [byHand ? { name: "honor", label: "Valider sur l'honneur" } : null, onDelete ? { name: "delete", label: "Supprimer" } : null].filter((x) => x !== null);
   // La distance et les points : à droite, ou sous le texte avec les plus grandes lettres
   const large = useLarge();
   const side = (
@@ -57,19 +63,17 @@ export function AchRow({ a, dist, where, last, sub, onLongPress, prog, onDelete 
   );
   return (
     <Press onPress={() => { if (!swiped()) openFiche(a.id); }} onLongPress={onLongPress ? hold : undefined} onPressOut={lift} delayLongPress={450} accessibilityRole="button"
-      accessibilityActions={onDelete ? [{ name: "delete", label: "Supprimer" }] : undefined}
-      onAccessibilityAction={onDelete ? (e) => { if (e.nativeEvent.actionName === "delete") onDelete(); } : undefined}
-      accessibilityHint={byHand ? "Appui long pour valider sur l'honneur" : undefined}
-      accessibilityLabel={(hidden ? "Secret" : a.title) + (done ? ", débloqué" : "") + ", " + a.pts + " points" + (byHand ? ", sur l'honneur" : "") + (where ? ", " + where : dist != null ? ", à " + fmtDist(dist) : "")}
+      accessibilityLabel={label} accessibilityActions={actions.length ? actions : undefined}
+      onAccessibilityAction={(e) => { if (e.nativeEvent.actionName === "delete") onDelete?.(); else if (e.nativeEvent.actionName === "honor") onLongPress?.(); }}
       style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, borderBottomWidth: last ? 0 : 1, borderBottomColor: C.line }}>
       <Medal a={a} done={done} />
       <View style={{ flex: 1, gap: 2 }}>
         <T w="semibold" size={16} numberOfLines={large ? undefined : 2}>{hidden ? "Secret" : a.title}</T>
-        <T size={13} color={C.muted} numberOfLines={large ? undefined : sub ? 3 : 2}>{sub ?? (hidden ? "Continue d'explorer pour le découvrir" : steps ? a.desc + " : " + steps : a.desc)}</T>
-        {prog && !done && !hidden ? (
+        <T size={13} color={C.muted} numberOfLines={large ? undefined : sub ? 3 : 2}>{text}</T>
+        {going ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 4 }}>
-            <View style={{ flex: 1 }}><Bar pct={(prog[0] / prog[1]) * 100} height={5} /></View>
-            <T size={13} color={C.muted} w="semibold">{prog[0]} / {prog[1]}</T>
+            <View style={{ flex: 1 }}><Bar pct={(going[0] / going[1]) * 100} height={5} /></View>
+            <T size={13} color={C.muted} w="semibold">{fmt(going[0])} / {fmt(going[1])}</T>
           </View>
         ) : null}
         {large ? side : null}
@@ -82,7 +86,7 @@ export function AchRow({ a, dist, where, last, sub, onLongPress, prog, onDelete 
 /** Ce que veut dire la main dans une liste, et le geste qui va plus vite : dit une fois, pas à chaque ligne. */
 export function HandHint() {
   return (
-    <View accessible style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+    <View accessible accessibilityLabel="Sur l'honneur : pour valider, choisis l'action « Valider sur l'honneur » sur un défi" style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
       <Icon name="hand" size={17} color={C.muted} />
       <T size={14} color={C.muted} style={{ flex: 1 }}>Sur l&apos;honneur : appui long pour valider</T>
     </View>

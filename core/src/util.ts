@@ -75,6 +75,12 @@ export const glue = (s: string): string =>
     .replace(/([a-zà-ÿ])-(?=(?:les?|la|moi|toi|lui|nous|vous|leur|en|y|ce|ci|là|je|tu|ils?|elles?|on)(?:[\s,;:!?»)…]|\.?$|\.\s))/gi, "$1-\u2060")
     .replace(/(^|[^a-zà-ÿ])(e)-(?=mails?(?:[\s,;:!?»)…]|\.?$|\.\s))/gi, "$1$2-\u2060");
 
+/** Le même texte, dit par VoiceOver : nos raccourcis en toutes lettres (« 3 / 7 » : 3 sur 7, « +25 pts » : 25 points), une virgule
+ *  à la place du point du milieu, et sans le caractère invisible de glue. */
+export const spoken = (s: string): string =>
+  s.replace(/\u2060/g, "").replace(/(\d)[ \u00a0]?\/[ \u00a0]?(?=\d)/g, "$1 sur ").replace(/\+(?=\d[\d \u00a0\u202f]*pts?(?![a-zà-ÿ]))/g, "")
+    .replace(/(\d[ \u00a0\u202f]?)pt(s?)(?![a-zà-ÿ])/g, "$1point$2").replace(/ · /g, ", ");
+
 /** Un nombre tiré d'un texte (FNV-1a) : le même sur tous les téléphones. */
 export function draw(s: string): number {
   let h = 2166136261;

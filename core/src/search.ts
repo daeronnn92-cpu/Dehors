@@ -205,3 +205,17 @@ export function achSearch(L: Achievement[], visible: (a: Achievement) => boolean
     return list.slice(0, max);
   };
 }
+
+// Comme sur le serveur (private.norm) : sans accents, et tout ce qui n'est ni lettre ni chiffre devient une espace
+const LETTERS: Record<string, string> = { œ: "oe", æ: "ae", ø: "o", ł: "l", ß: "ss", đ: "d", ı: "i" };
+const flat = (t: string) => normTxt(t).replace(/[œæøłßđı]/g, (c) => LETTERS[c]).replace(/[^a-z0-9]+/g, " ").trim();
+
+/** Un lieu cherché par son nom, sur la carte. 0 : le nom commence par ce qu'on tape, 1 : un de ses mots, 2 : c'est au milieu d'un
+ *  mot, -1 : rien à voir. « mar » donne Marseille avant Montmartre, et « saint malo » trouve Saint-Malo sans son tiret. */
+export function placeFit(q: string): (name: string) => number {
+  const n = flat(q);
+  return (name) => {
+    const t = n ? flat(name) : "";
+    return !t.includes(n) || !n ? -1 : t.startsWith(n) ? 0 : (" " + t).includes(" " + n) ? 1 : 2;
+  };
+}

@@ -20,6 +20,7 @@ import { directions, openGmaps, openLink } from "@/lib/nav";
 import { useRarity } from "@/lib/rarity";
 import { useReported } from "@/lib/report";
 import { C } from "@/lib/theme";
+import { voiceOver } from "@/lib/voice";
 import { keptInfo, placeInfo, type PlaceInfo } from "@/lib/wiki";
 
 function Tag({ label, lemon }: { label: string; lemon?: boolean }) {
@@ -82,7 +83,7 @@ export default function Fiche() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const g = useGame();
   const { S, L, byId, ctx, venues, honor, honorLeft, youtube, toggleList, setProfile, spotsCity, showSpots } = g;
-  const insets = useSafeAreaInsets(), large = useLarge();
+  const insets = useSafeAreaInsets(), large = useLarge(), aloud = voiceOver.useValue();
   const { width } = useWindowDimensions();
   const a: Achievement | undefined = byId[id || ""];
   // Le défi du jour se relève en photo, ici comme sur l'accueil
@@ -188,9 +189,19 @@ export default function Fiche() {
     else setProfile({ showcase: cur.concat(a.id) });
   };
 
+  // « Retour » et « Garder pour plus tard », posés sur la photo. VoiceOver lirait toute la page avant d'y arriver : pour lui, ils
+  // passent en tête de la page
+  const bar = (
+    <View pointerEvents="box-none" style={[{ flexDirection: "row", justifyContent: "space-between" }, aloud ? { paddingTop: insets.top + 8, paddingHorizontal: 16, paddingBottom: 8 } : { position: "absolute", top: insets.top + 8, left: 16, right: 16 }]}>
+      <RoundButton icon="back" label="Retour" onPress={() => router.back()} />
+      {listable ? <RoundButton icon={listed ? "check" : "bookmark"} label={listed ? "Retirer de ma liste de rêves" : "Ajouter à ma liste de rêves"} onPress={() => toggleList(a)} /> : null}
+    </View>
+  );
+
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + (place ? (large ? 190 : 110) : 40) }}>
+        {aloud ? bar : null}
         {info?.photos.length ? (
           <Photos photos={info.photos} w={width} h={width * 0.86} />
         ) : coming ? <Bone w={width} h={width * 0.86 + UNDER} r={0} /> : place && !place.nowiki ? (
@@ -199,7 +210,7 @@ export default function Fiche() {
             <Glyph name={iconKey(a)} size={120} bg={colOf(a)[0]} />
             {load.miss && info?.miss ? <MissPill load={load} text="Photos pas chargées" style={{ position: "absolute", bottom: 20 }} /> : null}
           </View>
-        ) : <View style={{ height: insets.top + 64 }} />}
+        ) : aloud ? null : <View style={{ height: insets.top + 64 }} />}
 
         <View style={{ paddingHorizontal: 20, paddingTop: 16, gap: 16 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
@@ -210,7 +221,7 @@ export default function Fiche() {
             </View>
           </View>
 
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+          <View accessible style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
             <Tag label={done ? "Fait" : "+" + a.pts + " pts"} lemon={!done} />
             {a.tier ? <Tag label={TIER_NAME[a.tier]} /> : null}
             {cat ? <Tag label={cat.label} /> : null}
@@ -222,7 +233,7 @@ export default function Fiche() {
           <Card style={{ gap: 12 }}>
             <View style={{ flexDirection: "row", gap: 10, alignItems: "center" }}>
               <Icon name={done ? "check" : "target"} color={C.tint} size={20} />
-              <T w="bold" size={16}>{done ? "Réussi" : "Ta mission"}</T>
+              <T w="bold" size={16} accessibilityRole="header">{done ? "Réussi" : "Ta mission"}</T>
             </View>
             <T size={16} color={C.ink2} style={{ lineHeight: 23 }}>{mission}</T>
             {pr && pr[1] > 1 ? (
@@ -280,7 +291,7 @@ export default function Fiche() {
               <SectionHead title="À savoir" />
               <T size={15} color={C.ink2} style={{ lineHeight: 22 }} numberOfLines={9}>{info.text}</T>
               {info.url ? (
-                <Press haptic={false} onPress={() => openLink(info.url)}>
+                <Press haptic={false} onPress={() => openLink(info.url)} accessibilityRole="link">
                   <T size={13} color={C.muted}>Source : Wikipédia{info.lang === "en" ? " (en anglais)" : ""}, licence CC BY-SA · Lire la suite</T>
                 </Press>
               ) : null}
@@ -289,7 +300,8 @@ export default function Fiche() {
 
           {place ? (
             <View>
-            <View style={{ borderRadius: 24, overflow: "hidden", height: 180 }}>
+            {/* Une image pour les yeux : VoiceOver a « Itinéraire » et « Google Maps », en bas */}
+            <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ borderRadius: 24, overflow: "hidden", height: 180 }}>
               <MapView style={{ flex: 1 }} userInterfaceStyle="dark" scrollEnabled={false} zoomEnabled={false} rotateEnabled={false} pitchEnabled={false}
                 initialRegion={{ latitude: place.lat, longitude: place.lng, latitudeDelta: [0.01, 0.01, 0.04, 0.3][place.zoom], longitudeDelta: [0.01, 0.01, 0.04, 0.3][place.zoom] }}
                 onPress={() => openGmaps(place)}>
@@ -309,10 +321,7 @@ export default function Fiche() {
         </View>
       </ScrollView>
 
-      <View style={{ position: "absolute", top: insets.top + 8, left: 16, right: 16, flexDirection: "row", justifyContent: "space-between" }} pointerEvents="box-none">
-        <RoundButton icon="back" label="Retour" onPress={() => router.back()} />
-        {listable ? <RoundButton icon={listed ? "check" : "bookmark"} label={listed ? "Retirer de ma liste de rêves" : "Ajouter à ma liste de rêves"} onPress={() => toggleList(a)} /> : null}
-      </View>
+      {aloud ? null : bar}
 
       {/* Avec les grandes lettres, les deux boutons s'empilent : leurs mots ne se coupent pas */}
       {place ? (

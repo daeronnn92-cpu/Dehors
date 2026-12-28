@@ -83,3 +83,21 @@ describe("les espaces insécables", () => {
     expect(stuck("E-mail relié. Tu n'as plus accès à ton e-mail. Les e-mails, l'e-mail")).toBe("E-|mail relié. Tu n'as plus accès à ton e-|mail. Les e-|mails, l'e-|mail");
   });
 });
+
+describe("ce que dit VoiceOver", () => {
+  it("nos raccourcis en toutes lettres", () => {
+    expect(core.spoken("0 / 23")).toBe("0 sur 23");
+    expect(core.spoken("Tout · 2/15")).toBe("Tout, 2 sur 15");
+    expect(core.spoken("+25 pts")).toBe("25 points");
+    expect(core.spoken("160 / 250 pts")).toBe("160 sur 250 points");
+    expect(core.spoken("Encore 90 pts pour devenir Randonneur")).toBe("Encore 90 points pour devenir Randonneur");
+    expect(core.spoken("+" + core.fmt(1340) + "\u00a0pts, 1 pt")).toBe(core.fmt(1340) + "\u00a0points, 1 point");
+    expect(core.spoken("Photo : Zoé · CC BY-SA 4.0")).toBe("Photo : Zoé, CC BY-SA 4.0");
+  });
+  it("sans le caractère invisible", () => {
+    ["Écris-le", "ton e-mail", "« Est-ce loin ? »"].forEach((t) => expect(core.spoken(core.glue(t)).replace(/\u00a0/g, " ")).toBe(t));
+  });
+  it("ne change rien d'autre", () => {
+    ["", "Dehors", "Hiver 2026-27", "16 h 07", "à 2,4 km", "12 % des joueurs", "250 km/h", "Dehors+", "https://dehors-sandy.vercel.app/a/b", "3 ptérodactyles", "« Je suis là »"].forEach((t) => expect(core.spoken(t)).toBe(t));
+  });
+});

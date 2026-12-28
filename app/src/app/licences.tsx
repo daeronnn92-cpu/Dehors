@@ -6,6 +6,7 @@ import { Screen } from "@/components/screen";
 import { Card, Icon, Press, SectionHead, T } from "@/components/ui";
 import data from "@/data/licences.json";
 import { C } from "@/lib/theme";
+import { valued } from "@/lib/voice";
 
 export default function Licences() {
   const [open, setOpen] = useState("");
@@ -26,7 +27,7 @@ export default function Licences() {
           const on = open === x.l;
           return (
             <View key={x.l} style={{ borderBottomWidth: i === data.texts.length - 1 ? 0 : 1, borderBottomColor: C.line }}>
-              <Press onPress={() => setOpen(on ? "" : x.l)} accessibilityRole="button" accessibilityState={{ expanded: on }} style={{ minHeight: 52, flexDirection: "row", alignItems: "center", gap: 12 }}>
+              <Press onPress={() => setOpen(on ? "" : x.l)} accessibilityRole="button" {...valued(on ? "ouvert" : "fermé")} style={{ minHeight: 52, flexDirection: "row", alignItems: "center", gap: 12 }}>
                 <T w="semibold" size={16} style={{ flex: 1 }}>{x.l}</T>
                 <View style={{ transform: [{ rotate: on ? "90deg" : "0deg" }] }}><Icon name="chevron" size={18} color={C.faint} /></View>
               </Press>

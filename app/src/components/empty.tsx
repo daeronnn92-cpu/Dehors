@@ -6,6 +6,7 @@ import { ActivityIndicator, View, type StyleProp, type ViewStyle } from "react-n
 import { openSettings } from "@/lib/ask";
 import type { Load } from "@/lib/load";
 import { C } from "@/lib/theme";
+import { working } from "@/lib/voice";
 import { Button, Card, Icon, Press, T, useLarge } from "./ui";
 
 /** Un rond avec son icône, une phrase courte, et un bouton si l'on peut y faire quelque chose. */
@@ -54,7 +55,7 @@ export function Partly({ load, text, style }: { load: Load; text: string; style?
     <View style={[{ backgroundColor: C.s1, borderRadius: 16, paddingLeft: 14, paddingRight: large ? 14 : 2, paddingTop: large ? 12 : 0 }, large ? null : { flexDirection: "row", alignItems: "center", gap: 10 }, style]}>
       {large ? null : <Icon name="cloudoff" size={19} color={C.muted} />}
       <T size={14} color={C.ink2} style={{ flex: large ? undefined : 1, lineHeight: 20, paddingVertical: large ? 0 : 10 }}>{text}</T>
-      <Press onPress={load.retry} disabled={load.busy} accessibilityRole="button" accessibilityState={{ busy: load.busy, disabled: load.busy }}
+      <Press onPress={load.retry} disabled={load.busy} accessibilityRole="button" accessibilityState={{ disabled: load.busy }} {...working(load.busy)}
         style={{ minHeight: 44, paddingHorizontal: large ? 0 : 12, justifyContent: "center", alignSelf: large ? "flex-start" : undefined }}>
         {/* La roue prend la place du mot, sans rien faire bouger */}
         <T w="bold" size={15} color={C.tint} style={{ opacity: load.busy ? 0 : 1 }}>Réessayer</T>
@@ -67,7 +68,7 @@ export function Partly({ load, text, style }: { load: Load; text: string; style?
 /** À la place d'une photo qui n'est pas venue. Un toucher la redemande. */
 export function MissPill({ load, text, style }: { load: Load; text: string; style?: StyleProp<ViewStyle> }) {
   return (
-    <Press onPress={load.retry} disabled={load.busy} accessibilityRole="button" accessibilityLabel={text + ". Réessayer"} accessibilityState={{ busy: load.busy, disabled: load.busy }}
+    <Press onPress={load.retry} disabled={load.busy} accessibilityRole="button" accessibilityLabel={text + ". Réessayer"} accessibilityState={{ disabled: load.busy }} {...working(load.busy)}
       style={[{ minHeight: 44, maxWidth: "88%", borderRadius: 22, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: C.on, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9 }, style]}>
       {load.busy ? <ActivityIndicator color="#FFFFFF" size="small" /> : <Icon name="cloudoff" size={18} color="#FFFFFF" />}
       <T size={14} color="#FFFFFF" maxFontSizeMultiplier={1.8} style={{ flexShrink: 1 }}>{text} · <T w="bold" size={14} color="#FFFFFF" maxFontSizeMultiplier={1.8}>Réessayer</T></T>

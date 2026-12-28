@@ -6,7 +6,8 @@ import { AccessibilityInfo, ActivityIndicator, TextInput, View } from "react-nat
 import { SvgXml } from "react-native-svg";
 import { authErr, checkCode, closeSession, isEmail, lastSent, sendCode, useGoogle, WAIT, withGoogle, type Session } from "@/lib/signin";
 import { C, F, scheme } from "@/lib/theme";
-import { Button, Press, T } from "./ui";
+import { working } from "@/lib/voice";
+import { Button, Press, T, useLarge } from "./ui";
 
 /** Le style des champs où l'on écrit. Les couleurs sont relues à chaque affichage (get) : elles changent avec le thème. */
 export const inputStyle = {
@@ -14,6 +15,21 @@ export const inputStyle = {
   get backgroundColor() { return C.s2; },
   get color() { return C.ink; },
 };
+
+/** Une phrase qui cite une adresse e-mail. Avec les plus grandes lettres, l'adresse prend sa ligne, et rapetisse au lieu de se
+ *  couper en deux. */
+export function WithMail({ before, mail, after, size = 16 }: { before: string; mail: string; after?: string; size?: number }) {
+  const large = useLarge(), text = { lineHeight: Math.round(size * 1.43) };
+  if (large)
+    return (
+      <View accessible style={{ gap: 4 }}>
+        <T size={size} color={C.ink2}>{before}</T>
+        <T w="bold" size={size} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.4}>{mail}</T>
+        {after ? <T size={size} color={C.ink2}>{after}</T> : null}
+      </View>
+    );
+  return <T size={size} color={C.ink2} style={text}>{before} <T w="bold" size={size}>{mail}</T>.{after ? " " + after : ""}</T>;
+}
 
 /** Ce qui peut arriver une fois connecté, en mots simples. Le reste vient de l'écran, déjà écrit. */
 const AFTER: Record<string, string> = {
@@ -118,7 +134,7 @@ const G = '<svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 
 function GoogleButton({ onPress, busy, disabled, big }: { onPress: () => void; busy: boolean; disabled: boolean; big?: boolean }) {
   const dark = scheme === "dark", ink = dark ? "#E3E3E3" : "#1F1F1F";
   return (
-    <Press onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityState={{ disabled, busy }}
+    <Press onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityState={{ disabled }} {...working(busy)}
       style={{ minHeight: big ? 64 : 50, borderRadius: big ? 20 : 16, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 12,
         backgroundColor: dark ? "#131314" : "#FFFFFF", borderWidth: 1, borderColor: dark ? "#8E918F" : "#747775" }}>
       {busy ? <ActivityIndicator color={ink} /> : <SvgXml xml={G} width={20} height={20} />}
@@ -167,9 +183,7 @@ export function SignIn({ s, autoFocus, big }: { s: ReturnType<typeof useSignIn>;
 
   return (
     <View key="code" style={{ gap: 12 }}>
-      <T size={16} color={C.ink2} style={{ lineHeight: 23 }}>
-        {s.sent.again ? "Nouveau code envoyé à " : "Code envoyé à "}<T w="bold" size={16}>{s.sent.to}</T>. Il arrive en moins d&apos;une minute, parfois dans les indésirables.
-      </T>
+      <WithMail before={s.sent.again ? "Nouveau code envoyé à" : "Code envoyé à"} mail={s.sent.to} after="Il arrive en moins d'une minute, parfois dans les indésirables." />
       {/* L'iPhone propose le code reçu dans Mail juste au-dessus du clavier. Pas de letterSpacing ici : iOS réutilise ses
           champs, et le suivant (le pseudo) garderait les lettres écartées. */}
       <TextInput value={s.code} onChangeText={s.setCode} autoFocus placeholder="– – – – – –" placeholderTextColor={C.faint} maxFontSizeMultiplier={1.5}

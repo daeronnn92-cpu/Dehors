@@ -1,6 +1,6 @@
 // Le cadre d'un écran : fond noir, défilement, marges et titre.
-import { router } from "expo-router";
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ComponentRef, type ReactNode } from "react";
+import { router, useIsFocused } from "expo-router";
+import { createContext, startTransition, useCallback, useContext, useEffect, useRef, useState, type ComponentRef, type ReactNode } from "react";
 import { Keyboard, Platform, ScrollView, View, type ScrollViewProps } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { cover } from "@/lib/above";
@@ -33,6 +33,19 @@ const places: Record<string, number> = {};
 export function useKeptScroll(name?: string) {
   const [start] = useState(() => (name && places[name]) || 0);
   return [start, (v: number) => { if (name) places[name] = v; }] as const;
+}
+
+/** Un onglet pas encore ouvert attend, pour se dessiner, que celui qu'on regarde soit à l'écran. Chacun son tour (turn : 1, 2,
+ *  3), sans bruit : l'app s'ouvre plus vite, et changer de couleur aussi. Touché avant son tour, il se dessine tout de suite. */
+export function Later({ turn, children }: { turn: number; children: ReactNode }) {
+  const here = useIsFocused(), [on, setOn] = useState(here);
+  if (here && !on) setOn(true);
+  useEffect(() => {
+    if (on) return;
+    const t = setTimeout(() => startTransition(() => setOn(true)), 250 + turn * 250);
+    return () => clearTimeout(t);
+  }, [on, turn]);
+  return on ? children : <View style={{ flex: 1, backgroundColor: C.bg }} />;
 }
 
 /** L'écran est-il encore ouvert ? On peut le refermer pendant que le serveur réfléchit : revenir en arrière à ce moment-là

@@ -46,12 +46,12 @@ export default function Classement() {
           <View style={{ gap: 14, marginBottom: 8 }}>
             <Head back title="Classement" />
             <T size={15} color={C.muted} style={{ lineHeight: 21 }}>Seuls les points prouvés comptent ici : par GPS, par ton téléphone ou ta chaîne YouTube.</T>
-            <Card style={line}>
+            <Card accessible style={line}>
               <T w="semibold" size={15}>Tes points prouvés</T>
               <T size={14} color={C.muted}><T w="bold" size={15} color={C.tint}>{fmt(boardPts)}</T> sur {fmt(points.total)}</T>
             </Card>
             {mine ? (
-              <Card style={line}>
+              <Card accessible style={line}>
                 <T w="semibold" size={15}>Ta place</T>
                 <T w="bold" size={15} color={C.tint}>{mine.pos}e sur {fmt(mine.total)}</T>
               </Card>
@@ -72,7 +72,7 @@ export default function Classement() {
           );
           return (
             <View style={[{ gap: 12, padding: 12, borderRadius: 18, backgroundColor: me ? C.s2 : C.s1, borderWidth: me ? 1 : 0, borderColor: C.accent }, large ? null : { flexDirection: "row", alignItems: "center" }]}
-              accessible accessibilityLabel={"Place " + (index + 1) + ", " + r.pseudo + ", " + r.points + " points"}>
+              accessible accessibilityLabel={"Place " + (index + 1) + ", " + r.pseudo + (me ? ", toi" : "") + ", " + fmt(r.points) + " points"}>
               {who}
               <View style={large ? null : { flex: 1 }}>
                 <T w="semibold" size={16} numberOfLines={1}>{r.pseudo}{r.plus ? <T w="bold" size={13} color={C.tint}>  +</T> : null}</T>

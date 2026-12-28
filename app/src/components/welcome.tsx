@@ -11,9 +11,10 @@ import { useGame } from "@/lib/game";
 import { still } from "@/lib/motion";
 import { closeSession, useGoogle } from "@/lib/signin";
 import { C } from "@/lib/theme";
+import { asPicked } from "@/lib/voice";
 import { PseudoStep } from "./pseudo";
 import { useKeyboard } from "./search";
-import { inputStyle, SignIn, useSignIn } from "./signin";
+import { inputStyle, SignIn, useSignIn, WithMail } from "./signin";
 import { Button, Card, Glyph, Icon, Press, RoundButton, T, useLarge } from "./ui";
 
 /** login : se connecter ; none : l'adresse n'a pas encore de compte ; code : le code de récupération. */
@@ -198,7 +199,7 @@ export default function Welcome() {
         <Top onBack={otherMail} />
         <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "center", gap: 14, paddingVertical: 12 }} showsVerticalScrollIndicator={false}>
           <T w="black" size={30} style={big} accessibilityRole="header">Pas encore de compte ici</T>
-          <T size={17} color={C.ink2} style={{ lineHeight: 24 }}>Aucun compte Dehors n&apos;est relié à <T w="bold" size={17}>{mail}</T>. Crée le tien : il ne manque qu&apos;un pseudo.</T>
+          <WithMail size={17} before="Aucun compte Dehors n'est relié à" mail={mail} after="Crée le tien : il ne manque qu'un pseudo." />
         </ScrollView>
         <Button label="Créer mon compte" big onPress={() => goTo("dreams")} />
         <Button kind="dark" label="Essayer une autre adresse" big style={{ marginTop: 10 }} onPress={otherMail} />
@@ -218,7 +219,7 @@ export default function Welcome() {
             {DREAMS.map((d) => {
               const on = picked.includes(d.id);
               return (
-                <Press key={d.id} onPress={() => pick(d.id)} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={d.label} hitSlop={{ top: 2, bottom: 2 }}
+                <Press key={d.id} onPress={() => pick(d.id)} {...asPicked(on)} accessibilityLabel={d.label} hitSlop={{ top: 2, bottom: 2 }}
                   style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 40, paddingHorizontal: 12, borderRadius: 20, backgroundColor: on ? C.lemon : C.s2 }}>
                   <T size={16}>{d.emoji}</T>
                   <T w="semibold" size={14} color={on ? C.on : C.ink}>{d.label}</T>

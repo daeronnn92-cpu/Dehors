@@ -69,7 +69,9 @@ export function Toasts() {
   }, [t]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!t || !words) return null;
   const card = (
-    <Animated.View {...swipe.panHandlers} pointerEvents="box-none" accessibilityLiveRegion="polite"
+    // VoiceOver allumé : la voix l'a déjà dite. On la voit toujours, mais elle ne se lit pas et laisse passer les touchers,
+    // pour ne pas prendre celui destiné au bouton qu'elle cache (« Retour »)
+    <Animated.View {...swipe.panHandlers} pointerEvents={aloud ? "none" : "box-none"} accessibilityElementsHidden={aloud} accessibilityLiveRegion="polite"
       style={{ position: "absolute", left: 12, right: 12, top: insets.top + 6, transform: [{ translateY: y }], zIndex: 50 }}>
       <Press onPress={() => { dropToast(); follow(t); }} haptic={false}
         style={{ backgroundColor: C.s2, borderRadius: 22, padding: 14, flexDirection: "row", alignItems: "center", gap: 12, shadowColor: "#000", shadowOpacity: 0.6, shadowRadius: 20, shadowOffset: { width: 0, height: 10 } }}>

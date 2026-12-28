@@ -10,7 +10,11 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "app.dehors",
-      "buildNumber": "19"
+      "buildNumber": "20",
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "fr",
+        "CFBundleLocalizations": ["fr"]
+      }
     },
     "android": {
       "adaptiveIcon": {

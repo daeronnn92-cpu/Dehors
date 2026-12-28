@@ -33,7 +33,7 @@ export function Photos({ photos, w, h }: { photos: PlaceInfo["photos"]; w: numbe
           ))}
         </View>
       ) : null}
-      <Press haptic={false} onPress={() => openLink(p.page)} hitSlop={{ bottom: 10 }} style={{ paddingHorizontal: 20, paddingTop: n > 1 ? 6 : 10 }}>
+      <Press haptic={false} onPress={() => openLink(p.page)} accessibilityRole="link" hitSlop={{ bottom: 10 }} style={{ paddingHorizontal: 20, paddingTop: n > 1 ? 6 : 10 }}>
         {/* Un nom trop long se coupe au milieu : la licence se lit toujours */}
         <T size={13} color={C.faint} numberOfLines={large ? 3 : 1} ellipsizeMode="middle" maxFontSizeMultiplier={2}>Photo : {p.by || "Wikimedia Commons"}{p.lic ? " · " + p.lic : ""}</T>
       </Press>
