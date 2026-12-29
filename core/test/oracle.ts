@@ -12,7 +12,7 @@ const FUNCS = [
   "km", "dayKey", "fmt", "slug", "normTxt", "capFirst", "ago", "fmtDist", "rankInfo", "fresh", "load",
   "spotFrom", "spotRow", "spotDesc", "spotAch", "rememberSpot", "knownSpot", "spotIcon", "nearKey", "CITY_COUNTRY",
   "sunMoon", "phoneChecks", "listKey", "inList", "listTitle", "listAdd", "listRemove", "listAddText", "listItemDone", "listStats",
-  "seasonInfo", "seasonFromKey", "seasonAdj", "saisonDe", "daysLeft", "catalog", "facts", "totals", "unlock", "cascade",
+  "seasonInfo", "seasonFromKey", "seasonAdj", "saisonDe", "daysLeft", "catalog", "catalogBrut", "REVU", "facts", "totals", "unlock", "cascade",
   "checkin", "locating", "cityByName", "nearestCity", "lastCity", "universe", "universeFor", "nearby",
   "merge", "placeOf", "gmapsUrl", "colOf", "iconKey", "myPublicProfile", "serverState", "normKey", "fmtKey", "hashStr", "pseudoError", "PSEUDO_RE", "isPlus", "seasonPlusOK", "allTitles", "titleOf", "settleEarned", "earnedNow", "secretsLeft", "safeColor", "safeAvatar",
   "SEASON_SELF", "COUNTS_ALL", "HONOR_PER_DAY", "ytNeed", "proven", "boardPts", "honorToday",

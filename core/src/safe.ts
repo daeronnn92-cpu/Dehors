@@ -23,5 +23,5 @@ export const GONE = new Set([
 export const keepSafe = (L: Achievement[], S: State): Achievement[] => L.filter((a) => !GONE.has(wordKey(a.id)) || !!S.unlocked[a.id]);
 
 /** Dans « 100 choses à faire dans sa vie », ce qui prend la place des défis retirés : toujours cent idées. */
-const INSTEAD: Record<string, string> = { "honneur:defis:autostop": "honneur:defis:roadtrip", "honneur:defis:nuit": "honneur:nature:lagon" };
+export const INSTEAD: Record<string, string> = { "honneur:defis:autostop": "honneur:defis:roadtrip", "honneur:defis:nuit": "honneur:nature:lagon" };
 export const packIds = (p: ListPack): string[] => p.ids.map((id) => INSTEAD[id] || id);

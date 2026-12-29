@@ -43,13 +43,24 @@ describe("données", () => {
 });
 
 describe("catalogue, statistiques et points", () => {
+  it("le site montre les mêmes défis et les mêmes textes que l'app", () => {
+    const g = rng(29);
+    for (let i = 0; i < 60; i++) {
+      const sc = randomScenario(g);
+      load(sc);
+      const row = (x: any[]) => (/^(liste|site|lieu):/.test(x[0]) ? [x[0], x[3]] : x);
+      const site = plain(o.run(`catalog().map((a) => [a.id, a.title, a.desc, a.pts])`)) as any[];
+      expect(site.map(row), "site " + i).toEqual(core.catalog(tsCtx(sc)).map((a) => row([a.id, a.title, a.desc, a.pts])));
+    }
+  });
+
   it("300 joueurs : mêmes hauts faits, mêmes statistiques, mêmes points, même rang", () => {
     const g = rng(1);
     for (let i = 0; i < 300; i++) {
       const sc = randomScenario(g);
       load(sc);
       const ctx = tsCtx(sc);
-      const want = plain(o.run(`(() => { const L = catalog(), F = facts(L); return { L: (${SER})(L, F), F, T: totals(L), R: rankInfo(totals(L).pts), sp: seasonPlusOK(), titles: allTitles() }; })()`)) as any;
+      const want = plain(o.run(`(() => { const L = catalogBrut(), F = facts(L); return { L: (${SER})(L, F), F, T: totals(L), R: rankInfo(totals(L).pts), sp: seasonPlusOK(), titles: allTitles() }; })()`)) as any;
       const L = core.pwaCatalog(ctx), F = core.facts(L, ctx), T = core.totals(L, ctx);
       expect(ctx.seasonPlusOK, "Dehors+ " + i).toBe(want.sp);
       expect(plain(F), "facts " + i).toEqual(want.F);
@@ -275,7 +286,7 @@ describe("apparence, profil public et compte", () => {
       const ctx = tsCtx(sc), L = core.pwaCatalog(ctx), byId = core.byIdOf(L), T = core.totals(L, ctx);
       ctx.state.profile.showcase = L.filter((a) => ctx.state.unlocked[a.id]).slice(0, 8).map((a) => a.id);
       o.set({ __sc: clone(ctx.state.profile.showcase) });
-      const want = plain(o.run(`(() => { S.profile.showcase = __sc; const L = catalog(), b = {}; L.forEach(x => b[x.id] = x);
+      const want = plain(o.run(`(() => { S.profile.showcase = __sc; const L = catalogBrut(), b = {}; L.forEach(x => b[x.id] = x);
         return { look: L.map(a => [a.id, iconKey(a), colOf(a)]), pp: myPublicProfile(L, totals(L), b), st: serverState() }; })()`)) as any;
       expect(L.map((a) => [a.id, core.iconKey(a), core.colOf(a)]), "icônes " + i).toEqual(want.look);
       expect(core.publicProfile(ctx.state, T, byId, sc.plus, sc.now, sc.plusOn), "profil " + i).toEqual(want.pp);
