@@ -7,7 +7,7 @@
 --  pousser quelqu'un à entrer là où c'est interdit, à marcher sur une
 --  voie, à grimper un sommet d'alpiniste ou à nager vers un point.
 --
---  344 lieux de plus dans private.spot_hide, relus un par un : fiches
+--  390 lieux de plus dans private.spot_hide, relus un par un : fiches
 --  Wikipédia entières, zones et chemins d'OpenStreetMap, sites officiels.
 --  Ils restent cachés, construction après construction (spots_memoire,
 --  appelée par spots_finish, cache tout ce qui est dans spot_hide).
@@ -26,7 +26,7 @@ alter table private.spot_hide add constraint spot_hide_why_check check (why in (
   'interdit au public', 'dangereux', 'dans l''eau ou dans un port', 'route ou voie ferrée', 'chez quelqu''un', 'école', 'pas pour tous les âges'));
 
 insert into private.spot_hide (qid, why, name) values
-  -- Bases, prisons, sièges, îles et réserves où l'on n'a pas le droit d'entrer (80)
+  -- Bases, prisons, sièges, îles et réserves où l'on n'a pas le droit d'entrer (86)
   ('Q2875760', 'interdit au public', 'Aérodrome d''Amiens - Glisy'),
   ('Q619654', 'interdit au public', 'Aérodrome de Besançon-La Vèze'),
   ('Q86473', 'interdit au public', 'Aéroport Atatürk d''Istanbul'),
@@ -42,6 +42,7 @@ insert into private.spot_hide (qid, why, name) values
   ('Q1170117', 'interdit au public', 'Base aérienne d''Emmen (Lucerne)'),
   ('Q2242841', 'interdit au public', 'Base aérienne de Tengah (Singapour)'),
   ('Q2886654', 'interdit au public', 'Base sous-marine de Brest'),
+  ('Q1051302', 'interdit au public', 'Catshuis (La Haye)'),
   ('Q2931224', 'interdit au public', 'CEA Grenoble'),
   ('Q19902246', 'interdit au public', 'Centrale hydroélectrique de Les Escaldes (Andorre-la-Vieille)'),
   ('Q2944718', 'interdit au public', 'Centrale thermique du Havre (Le Havre)'),
@@ -52,6 +53,7 @@ insert into private.spot_hide (qid, why, name) values
   ('Q1207693', 'interdit au public', 'Dhoonidhoo (Maldives (Malé))'),
   ('Q6679988', 'interdit au public', 'Domaine de Frogmore (Windsor)'),
   ('Q2089016', 'interdit au public', 'Domaine royal de Dusit (Bangkok)'),
+  ('Q665917', 'interdit au public', 'Domus Sanctae Marthae (Rome)'),
   ('Q1342321', 'interdit au public', 'Engey (Reykjavik)'),
   ('Q901751', 'interdit au public', 'European synchrotron radiation facility (Grenoble)'),
   ('Q4027076', 'interdit au public', 'Feydhoofinolhu (Maldives (Malé))'),
@@ -74,6 +76,7 @@ insert into private.spot_hide (qid, why, name) values
   ('Q55831685', 'interdit au public', 'Jardins du Quirinal (Rome)'),
   ('Q15933492', 'interdit au public', 'Jingming Garden (Pékin)'),
   ('Q1702534', 'interdit au public', 'Joint European Torus (Oxford)'),
+  ('Q16508466', 'interdit au public', 'La Bonne Maison (Lyon)'),
   ('Q430634', 'interdit au public', 'La Consulaire (Brest)'),
   ('Q334761', 'interdit au public', 'Lac Ülemiste (Tallinn)'),
   ('Q1813844', 'interdit au public', 'Lundey (Reykjavik)'),
@@ -95,19 +98,22 @@ insert into private.spot_hide (qid, why, name) values
   ('Q1073751', 'interdit au public', 'Pharmacie du Vatican (Rome)'),
   ('Q3658347', 'interdit au public', 'Prison des Capucins (Saint-Marin)'),
   ('Q3521274', 'interdit au public', 'Pulau Brani (Singapour)'),
+  ('Q740691', 'interdit au public', 'Pyramide à tranches (Le Caire)'),
   ('Q26232311', 'interdit au public', 'Réserve naturelle de la forêt alluviale de Háros-sziget (Budapest)'),
   ('Q20830816', 'interdit au public', 'Samina Kraftwerk (Vaduz)'),
   ('Q61666875', 'interdit au public', 'Santa Monica degli Agostiniani (Rome)'),
   ('Q12800833', 'interdit au public', 'Siège de l''OTAN (Bruxelles)'),
   ('Q16040906', 'interdit au public', 'Terminal méthanier de Loon-Plage (Dunkerque)'),
   ('Q7825689', 'interdit au public', 'Torfeno Branishte (Sofia)'),
+  ('Q3995542', 'interdit au public', 'Tour Calamosca (Cagliari)'),
+  ('Q1027627', 'interdit au public', 'Tourah (Le Caire)'),
   ('Q7830302', 'interdit au public', 'Towra Point Nature Reserve (Sydney)'),
   ('Q18600648', 'interdit au public', 'Umm an-Nar Culture (Abou Dhabi)'),
   ('Q1693844', 'interdit au public', 'Vatican City Heliport (Rome)'),
   ('Q2748948', 'interdit au public', 'Villegagnon (Rio de Janeiro)'),
   ('Q689419', 'interdit au public', 'Zell am See airfield'),
   ('Q197889', 'interdit au public', 'Zhongnanhai (Pékin)'),
-  -- Sommets réservés aux alpinistes, éboulements, gouffres, gaz, terrain miné, marée (57)
+  -- Sommets réservés aux alpinistes, éboulements, gouffres, gaz, terrain miné, marée (67)
   ('Q404669', 'dangereux', 'Aiguille de Blaitière (Chamonix)'),
   ('Q404688', 'dangereux', 'Aiguille des Grands Charmoz (Chamonix)'),
   ('Q2827893', 'dangereux', 'Aiguille du Fou (Chamonix)'),
@@ -126,7 +132,10 @@ insert into private.spot_hide (qid, why, name) values
   ('Q1374', 'dangereux', 'Cervin (Zermatt)'),
   ('Q3010567', 'dangereux', 'Cézembre (Saint-Malo)'),
   ('Q3023323', 'dangereux', 'Dent du Requin (Chamonix)'),
+  ('Q917040', 'dangereux', 'Devil''s Peak (Le Cap)'),
   ('Q877602', 'dangereux', 'Frau Hitt (Innsbruck)'),
+  ('Q1483351', 'dangereux', 'Fürstensteig (Vaduz)'),
+  ('Q4134274', 'dangereux', 'Gafleispitz (Vaduz)'),
   ('Q204258', 'dangereux', 'Glacier de Zinal (Zermatt)'),
   ('Q2604627', 'dangereux', 'Glacier de Zmutt (Zermatt)'),
   ('Q549647', 'dangereux', 'Glacier des Bossons (Chamonix)'),
@@ -135,11 +144,16 @@ insert into private.spot_hide (qid, why, name) values
   ('Q924853', 'dangereux', 'Grotte du Chien (Naples)'),
   ('Q4497169', 'dangereux', 'Helwangspitz (Vaduz)'),
   ('Q1620179', 'dangereux', 'Hirlatzhöhle (Hallstatt)'),
+  ('Q1272654', 'dangereux', 'Istočni Stari Grad (Sarajevo)'),
   ('Q1746692', 'dangereux', 'Kleiner Solstein (Innsbruck)'),
+  ('Q1718867', 'dangereux', 'Lion''s Head (Le Cap)'),
   ('Q21819983', 'dangereux', 'Litledalsvatnet (Geiranger)'),
   ('Q34842698', 'dangereux', 'Ljosurfossen (Geiranger)'),
   ('Q459154', 'dangereux', 'Mettelhorn (Zermatt)'),
+  ('Q643934', 'dangereux', 'Mokattam (Le Caire)'),
   ('Q734448', 'dangereux', 'Mont Durand (Zermatt)'),
+  ('Q929453', 'dangereux', 'Monts Lattari (Positano)'),
+  ('Q1664252', 'dangereux', 'Nordkette (Innsbruck)'),
   ('Q30490', 'dangereux', 'Ober Gabelhorn (Zermatt)'),
   ('Q644946', 'dangereux', 'Oberrothorn (Zermatt)'),
   ('Q3389482', 'dangereux', 'Piz Albana (Saint-Moritz)'),
@@ -148,11 +162,13 @@ insert into private.spot_hide (qid, why, name) values
   ('Q10352615', 'dangereux', 'Plage de Joatinga (Rio de Janeiro)'),
   ('Q98163326', 'dangereux', 'Plage du Tilleul (Étretat)'),
   ('Q25161949', 'dangereux', 'Plage Rouge (Santorin)'),
+  ('Q21864850', 'dangereux', 'Plassen (Hallstatt)'),
   ('Q666384', 'dangereux', 'Pointe du Mountet (Zermatt)'),
   ('Q3411269', 'dangereux', 'Pyramide de Falicon (Nice)'),
   ('Q1546323', 'dangereux', 'Refuge des Cosmiques (Chamonix)'),
   ('Q573703', 'dangereux', 'Säuling (Füssen)'),
   ('Q673900', 'dangereux', 'Schalihorn (Zermatt)'),
+  ('Q3435229', 'dangereux', 'Skakavac Waterfall (Sarajevo)'),
   ('Q676736', 'dangereux', 'Stockhorn (Zermatt)'),
   ('Q11250124', 'dangereux', 'Storskredfjellet (Geiranger)'),
   ('Q18091', 'dangereux', 'Streif (Kitzbühel)'),
@@ -165,9 +181,10 @@ insert into private.spot_hide (qid, why, name) values
   ('Q871994', 'dangereux', 'Vordere Brandjochspitze (Innsbruck)'),
   ('Q383875', 'dangereux', 'Wellenkuppe (Zermatt)'),
   ('Q15128', 'dangereux', 'Zinalrothorn (Zermatt)'),
-  -- Le point est au milieu de l'eau ou dans un port fermé : impossible d'y aller à pied (95)
+  -- Le point est au milieu de l'eau ou dans un port fermé : impossible d'y aller à pied (102)
   ('Q1829445', 'dans l''eau ou dans un port', 'Accord de Saint-Sébastien'),
   ('Q21693344', 'dans l''eau ou dans un port', 'Agios Georgios (Mykonos)'),
+  ('Q60773860', 'dans l''eau ou dans un port', 'Al Safliya Island (Doha)'),
   ('Q3230745', 'dans l''eau ou dans un port', 'Alicante Bay'),
   ('Q1275406', 'dans l''eau ou dans un port', 'Arc volcanique sud-égéen (Santorin)'),
   ('Q757549', 'dans l''eau ou dans un port', 'Atoll des Maldives'),
@@ -178,14 +195,17 @@ insert into private.spot_hide (qid, why, name) values
   ('Q2032658', 'dans l''eau ou dans un port', 'Baie de la Concha (Saint-Sébastien)'),
   ('Q531909', 'dans l''eau ou dans un port', 'Baie de la Table (Le Cap)'),
   ('Q1046045', 'dans l''eau ou dans un port', 'Baie de Piran'),
+  ('Q4118682', 'dans l''eau ou dans un port', 'Baie de Yof (Dakar)'),
   ('Q803714', 'dans l''eau ou dans un port', 'Baie des Anges (Nice)'),
   ('Q26224768', 'dans l''eau ou dans un port', 'Banjol island (Rovinj)'),
   ('Q22082213', 'dans l''eau ou dans un port', 'Bataille navale de Pietracorbara (Bastia)'),
   ('Q2706854', 'dans l''eau ou dans un port', 'Beulakerwijde (Giethoorn)'),
+  ('Q3442666', 'dans l''eau ou dans un port', 'Borovac, Hvar'),
   ('Q894682', 'dans l''eau ou dans un port', 'Botany Bay (Sydney)'),
   ('Q4569708', 'dans l''eau ou dans un port', 'Byfjorden (Bergen)'),
   ('Q23091694', 'dans l''eau ou dans un port', 'Canal de Vridi (Abidjan)'),
   ('Q3661974', 'dans l''eau ou dans un port', 'Casse di colmata (Venise)'),
+  ('Q25159992', 'dans l''eau ou dans un port', 'Chalikiopoulou Lagoon (Corfou)'),
   ('Q1150969', 'dans l''eau ou dans un port', 'Côte d''Émeraude (Saint-Malo)'),
   ('Q117086872', 'dans l''eau ou dans un port', 'Demetrios II (Paphos)'),
   ('Q732132', 'dans l''eau ou dans un port', 'Détroit de Johor (Singapour)'),
@@ -217,9 +237,11 @@ insert into private.spot_hide (qid, why, name) values
   ('Q18660207', 'dans l''eau ou dans un port', 'Kotisaari (Rovaniemi)'),
   ('Q3215574', 'dans l''eau ou dans un port', 'Lac de Villeneuve-de-la-Raho (Perpignan)'),
   ('Q6505833', 'dans l''eau ou dans un port', 'Lazarétta (La Canée)'),
+  ('Q456564', 'dans l''eau ou dans un port', 'Llandudno (Le Cap)'),
   ('Q31424', 'dans l''eau ou dans un port', 'Llobregat (Barcelone)'),
   ('Q16894327', 'dans l''eau ou dans un port', 'Lough Mahon (Cork)'),
   ('Q40129', 'dans l''eau ou dans un port', 'Marina Bay (Singapour)'),
+  ('Q1039374', 'dans l''eau ou dans un port', 'Marsamxett Harbour (La Valette)'),
   ('Q1777793', 'dans l''eau ou dans un port', 'ORP Kujawiak (La Valette)'),
   ('Q1419053', 'dans l''eau ou dans un port', 'Paléa Kaméni (Santorin)'),
   ('Q1208763', 'dans l''eau ou dans un port', 'Parc éolien de Middelgrunden (Copenhague)'),
@@ -252,6 +274,7 @@ insert into private.spot_hide (qid, why, name) values
   ('Q1801976', 'dans l''eau ou dans un port', 'Skerjafjörður (Reykjavik)'),
   ('Q324830', 'dans l''eau ou dans un port', 'SMS Regensburg (Lorient)'),
   ('Q1618172', 'dans l''eau ou dans un port', 'SS Hilda (Saint-Malo)'),
+  ('Q1557921', 'dans l''eau ou dans un port', 'Stade Galolhu Rasmee Dhandu (Maldives (Malé))'),
   ('Q12642917', 'dans l''eau ou dans un port', 'Sturag (Rovinj)'),
   ('Q928900', 'dans l''eau ou dans un port', 'The Universe (Dubaï)'),
   ('Q270844', 'dans l''eau ou dans un port', 'The World (Dubaï)'),
@@ -261,7 +284,7 @@ insert into private.spot_hide (qid, why, name) values
   ('Q7348622', 'dans l''eau ou dans un port', 'Veliki Galijaš (Belgrade)'),
   ('Q29976844', 'dans l''eau ou dans un port', 'Veliko Blato (Belgrade)'),
   ('Q155643', 'dans l''eau ou dans un port', 'Victoria Harbour (Hong Kong)'),
-  -- Autoroutes, tunnels, lignes et triages : on n'y marche pas (60)
+  -- Autoroutes, tunnels, lignes et triages : on n'y marche pas (61)
   ('Q155810', 'route ou voie ferrée', 'Automobil-Verkehrs- und Übungs-Straße GmbH (Berlin)'),
   ('Q429447', 'route ou voie ferrée', 'Autoroute A2 (Bucarest)'),
   ('Q789277', 'route ou voie ferrée', 'Autoroute d''Alicante'),
@@ -317,25 +340,32 @@ insert into private.spot_hide (qid, why, name) values
   ('Q3542141', 'route ou voie ferrée', 'Tunnel de Glion (Montreux)'),
   ('Q828688', 'route ou voie ferrée', 'Tunnel de Tromsøysund'),
   ('Q9090913', 'route ou voie ferrée', 'Tunnel des deux Valires (Andorre-la-Vieille)'),
+  ('Q2301859', 'route ou voie ferrée', 'Tunnel du Sonnenberg (Lucerne)'),
   ('Q5411040', 'route ou voie ferrée', 'Tunnel Eurasia (Istanbul)'),
   ('Q3556519', 'route ou voie ferrée', 'Viaduc Charlemagne (Dinant)'),
   ('Q688086', 'route ou voie ferrée', 'Viaduc de Chillon (Montreux)'),
   ('Q84709324', 'route ou voie ferrée', 'Viaduc Gênes-Saint-Georges'),
   ('Q2118911', 'route ou voie ferrée', 'Vrmac Tunnel (Kotor)'),
-  -- Des maisons habitées et des jardins privés (17)
+  -- Des maisons habitées et des jardins privés (23)
   ('Q2824191', 'chez quelqu''un', 'Adelaide Cottage (Windsor)'),
+  ('Q874856', 'chez quelqu''un', 'Château d''Anif (Salzbourg)'),
   ('Q896884', 'chez quelqu''un', 'Château de Bullachberg (Füssen)'),
+  ('Q5574523', 'chez quelqu''un', 'Château de Haga (Stockholm)'),
   ('Q2968000', 'chez quelqu''un', 'Château Thorenc (Cannes)'),
   ('Q2968014', 'chez quelqu''un', 'Château Vallombrosa (Cannes)'),
   ('Q136474', 'chez quelqu''un', 'Fisher Island (Miami)'),
+  ('Q26411279', 'chez quelqu''un', 'Frogmore Cottage (Windsor)'),
   ('Q564578', 'chez quelqu''un', 'Frogmore House (Windsor)'),
   ('Q5596664', 'chez quelqu''un', 'Granton Garden (Édimbourg)'),
+  ('Q325460', 'chez quelqu''un', 'Heliotrop (Fribourg-en-Brisgau)'),
   ('Q292348', 'chez quelqu''un', 'Île de Peilz (Montreux)'),
   ('Q3231880', 'chez quelqu''un', 'Jardin botanique des Cèdres (Nice)'),
   ('Q28040428', 'chez quelqu''un', 'Jardin botanique privé L''Hardy-Denonain (Saint-Tropez)'),
   ('Q10306251', 'chez quelqu''un', 'Jardin de la Quinta de Santa Clara (Lisbonne)'),
   ('Q3763870', 'chez quelqu''un', 'Jardin Torrigiani (Florence)'),
   ('Q787790', 'chez quelqu''un', 'Lunettes de Trois-Châtels et de Tousey (Besançon)'),
+  ('Q1393676', 'chez quelqu''un', 'Schloss Fischhorn (Zell am See)'),
+  ('Q14912597', 'chez quelqu''un', 'Schloss Grub (Hallstatt)'),
   ('Q3558508', 'chez quelqu''un', 'Villa Cyrnos (Menton)'),
   ('Q3558528', 'chez quelqu''un', 'Villa Eupalinos (Lausanne)'),
   ('Q1495042', 'chez quelqu''un', 'Villa La Léopolda (Nice)'),
@@ -358,13 +388,29 @@ insert into private.spot_hide (qid, why, name) values
   ('Q3976', 'pas pour tous les âges', 'Reeperbahn (Hambourg)'),
   ('Q37411608', 'pas pour tous les âges', 'Torture Museum San Marino (Saint-Marin)'),
   ('Q1859550', 'pas pour tous les âges', 'Yoshiwara (Tokyo)'),
-  -- Camps, massacres, attentats : même règle que dans 09 (19)
+  -- De grands quartiers sans rien à voir, où un visiteur n'a aucune raison d'aller seul (14)
+  ('Q2084300', 'faux lieu', 'Brownsville (Miami)'),
+  ('Q1328458', 'faux lieu', 'Ciudadela (Buenos Aires)'),
+  ('Q1405193', 'faux lieu', 'Constitución (Buenos Aires)'),
+  ('Q601787', 'faux lieu', 'Florence-Graham (Los Angeles)'),
+  ('Q2464131', 'faux lieu', 'Gladeview (Miami)'),
+  ('Q741771', 'faux lieu', 'Iztapalapa (Mexico)'),
+  ('Q1551721', 'faux lieu', 'Lennox (Los Angeles)'),
+  ('Q3237805', 'faux lieu', 'Liberty City (Miami)'),
+  ('Q210307', 'faux lieu', 'Nezahualcóyotl (Mexico)'),
+  ('Q2368129', 'faux lieu', 'Pinewood (Miami)'),
+  ('Q731094', 'faux lieu', 'Villa Lugano (Buenos Aires)'),
+  ('Q2428840', 'faux lieu', 'West Little River (Miami)'),
+  ('Q1898611', 'faux lieu', 'Westmont (Los Angeles)'),
+  ('Q1988038', 'faux lieu', 'Westview (Miami)'),
+  -- Camps, massacres, attentats : même règle que dans 09 (21)
   ('Q810700', 'lieu de mémoire', 'Bataclan (Paris)'),
   ('Q833213', 'lieu de mémoire', 'Bois du souvenir (Madrid)'),
   ('Q2945010', 'lieu de mémoire', 'Centre culturel islamique de Québec'),
   ('Q8343401', 'lieu de mémoire', 'Cimetière San Rafael (Malaga)'),
   ('Q2984272', 'lieu de mémoire', 'Colonie agricole et pénitentiaire de Mettray (Tours)'),
   ('Q926884', 'lieu de mémoire', 'Daksa (Dubrovnik)'),
+  ('Q473806', 'lieu de mémoire', 'Deutsches Stadion (Nuremberg)'),
   ('Q329091', 'lieu de mémoire', 'Forêt de Biķernieki (Riga)'),
   ('Q51411', 'lieu de mémoire', 'Homomonument (Amsterdam)'),
   ('Q20711958', 'lieu de mémoire', 'Jungle de Calais'),
@@ -375,9 +421,18 @@ insert into private.spot_hide (qid, why, name) values
   ('Q6815684', 'lieu de mémoire', 'Parc de la Mémoire de Buenos Aires'),
   ('Q3403985', 'lieu de mémoire', 'Prison de Serkadji (Alger)'),
   ('Q819439', 'lieu de mémoire', 'Reichsparteitagsgelände (Nuremberg)'),
+  ('Q242803', 'lieu de mémoire', 'Sanctuaire Yasukuni (Tokyo)'),
   ('Q3045471', 'lieu de mémoire', 'Sniper Alley (Sarajevo)'),
   ('Q16740086', 'lieu de mémoire', 'Stardust Memorial Park (Dublin)'),
   ('Q1195633', 'lieu de mémoire', 'Villa Sésini (Alger)')
 on conflict (qid) do update set why = excluded.why, name = excluded.name;
+
+-- Trois îlots de Saint-Malo qu'on n'atteint qu'à marée basse : ils se débloquent
+-- depuis la plage et les remparts, sans traverser (à refaire après une construction)
+update public.spots s set radius = v.r from (values
+  ('Q3113539', 500),  -- Grand Bé, depuis la plage de Bon-Secours
+  ('Q3078373', 800),  -- Fort du Petit Bé, depuis la plage de Bon-Secours
+  ('Q3077962', 400)   -- Fort National, depuis la plage de l'Éventail
+) v(qid, r) where s.qid = v.qid;
 
 select private.spots_finish();

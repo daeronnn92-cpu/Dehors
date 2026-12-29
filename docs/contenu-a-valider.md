@@ -6,14 +6,15 @@ Tout à la fin, tu trouveras ce qui est déjà retiré, avec ton accord, parce q
 
 | | Combien |
 |---|---|
-| À retirer | 406 |
+| À retirer | 405 |
 | À ajouter en France | 603 |
-| À ajouter ailleurs dans le monde | 1 024 |
-| À remettre, à un endroit sûr | 36 |
-| Distances à corriger | 41 |
-| Déjà retirés | 344 |
+| À ajouter ailleurs dans le monde | 1 022 |
+| À remettre, à un endroit sûr | 43 |
+| Distances à corriger | 39 |
+| Points à déplacer | 2 |
+| Déjà retirés | 390 |
 
-## À retirer (406)
+## À retirer (405)
 
 Personne ne perd ce qui est déjà gagné : un lieu retiré ne se propose plus, c’est tout.
 
@@ -243,12 +244,11 @@ Personne ne perd ce qui est déjà gagné : un lieu retiré ne se propose plus, 
 - **Bari** (6) : Brigata Bari · Cittadella · Francesco Crispi · Marconi · Quintino Sella · Tesoro
 - **Monaco** : Monte-Carlo-Country-Club
 
-### Jamais construits (6)
+### Pas construits, ou pas encore (5)
 
 - **Doha** : Dubai Towers Doha
 - **Dubaï** (2) : Burj al Alam · Dubai City Tower
 - **Liverpool** : Stanley Park Stadium
-- **Nuremberg** : Deutsches Stadion
 - **Valence** : Nou Mestalla
 
 ## À ajouter en France (603)
@@ -318,15 +318,15 @@ Personne ne perd ce qui est déjà gagné : un lieu retiré ne se propose plus, 
 - **Vannes** (4) : Château-Gaillard · Halles des Lices · Presqu’île de Conleau · Promenade de la Rabine
 - **Versailles** (10) : Belvédère · Église Notre-Dame de Versailles · Galerie des Carrosses · Marché Notre-Dame · Musée Lambinet · Pavillon frais · Pavillon français · Temple de l’Amour · Théâtre de la Reine · Théâtre Montansier
 
-## À ajouter ailleurs dans le monde (1 024)
+## À ajouter ailleurs dans le monde (1 022)
 
 ### Albanie (1)
 
 - **Tirana** : Château de Petrelë
 
-### Allemagne (80)
+### Allemagne (79)
 
-- **Berlin** (31) : An der Alten Försterei · Bebelplatz · Cathédrale allemande de Berlin · Château de Schönhausen · Citadelle de Spandau · Deutsche Oper Berlin · East Side Gallery · Église de Friedrichswerder · Église du Souvenir de Berlin · Église Saint-Nicolas · Fontaine de Neptune (Berlin) · Forum Humboldt · Französischer Dom · Friedrichstadt-Palast · Friedrichstraße · Hackesche Höfe · Horloge universelle Urania · Hôtel Adlon · Karl-Marx Allee · Konzerthaus de Berlin · Mémorial soviétique de Tiergarten · Mosquée de Berlin · Musée allemand des techniques de Berlin · Musée historique allemand · Neue Nationalgalerie · Oberbaumbrücke · Opéra comique de Berlin · Palais du Reichstag · Philharmonie de Berlin · Sony-Center · Tour radio de Berlin
+- **Berlin** (30) : An der Alten Försterei · Bebelplatz · Cathédrale allemande de Berlin · Château de Schönhausen · Citadelle de Spandau · Deutsche Oper Berlin · East Side Gallery · Église de Friedrichswerder · Église du Souvenir de Berlin · Église Saint-Nicolas · Fontaine de Neptune (Berlin) · Forum Humboldt · Französischer Dom · Friedrichstadt-Palast · Friedrichstraße · Hackesche Höfe · Horloge universelle Urania · Hôtel Adlon · Karl-Marx Allee · Konzerthaus de Berlin · Mosquée de Berlin · Musée allemand des techniques de Berlin · Musée historique allemand · Neue Nationalgalerie · Oberbaumbrücke · Opéra comique de Berlin · Palais du Reichstag · Philharmonie de Berlin · Sony-Center · Tour radio de Berlin
 - **Cologne** (5) : Église Saint-André de Cologne · Église Saint-Séverin de Cologne · Église Sainte-Cécile de Cologne · Église Sainte-Marie de Lyskirchen · St. Georg
 - **Dresde** (8) : Château d’Albrechtsberg · Dresdner Schwebebahn · Église Sainte-Croix de Dresde · Frauenkirche · Funiculaire de Dresde · Musée allemand de l’hygiène · Theaterplatz · Yenidze
 - **Francfort** (2) : Liebieghaus Skulpturensammlung · Old St. Nicholas church
@@ -580,10 +580,10 @@ Personne ne perd ce qui est déjà gagné : un lieu retiré ne se propose plus, 
 - **Zermatt** : Petit Cervin
 - **Zurich** (7) : Église Saint-Pierre · Fraumünster · Hallenstadion · Lindenhof · Musée Rietberg · Wasserkirche · Zürichberg
 
-### Tchéquie (34)
+### Tchéquie (33)
 
 - **Karlovy Vary** : Grandhotel Pupp
-- **Prague** (33) : Chapelle de Bethléem · Couvent Sainte-Agnès · Église du Sacré-Cœur-de-Jésus · Église Notre-Dame-des-Neiges de Prague · Église Saint-Jacques-le-Majeur de Prague · Église Saint-Sauveur de Prague · Enfant Jésus de Prague · Funiculaire de Petřín · Head of Franz Kafka · Île Kampa · Lobkowicz Palace · Maison à la Vierge noire · Maison municipale · Mémorial national de Vítkov · Métronome · Musée Franz-Kafka · Musée national de Prague · Musée national des techniques de Prague · Nové Město · Observatoire Štefánik · Old Town Bridge Tower · Palais des foires et expositions de Prague · Palais Schwarzenberg · Pavillon de l’étoile · Statue équestre de saint Venceslas · Synagogue Klaus · Tour Daliborka · Tours du pont de la Petite Ville · U Fleků · Villa Bertramka · Villa Müller · Vyšehrad · Zoo de Prague
+- **Prague** (32) : Chapelle de Bethléem · Couvent Sainte-Agnès · Église du Sacré-Cœur-de-Jésus · Église Notre-Dame-des-Neiges de Prague · Église Saint-Jacques-le-Majeur de Prague · Église Saint-Sauveur de Prague · Enfant Jésus de Prague · Funiculaire de Petřín · Head of Franz Kafka · Île Kampa · Lobkowicz Palace · Maison à la Vierge noire · Maison municipale · Mémorial national de Vítkov · Métronome · Musée Franz-Kafka · Musée national de Prague · Musée national des techniques de Prague · Nové Město · Observatoire Štefánik · Old Town Bridge Tower · Palais des foires et expositions de Prague · Palais Schwarzenberg · Pavillon de l’étoile · Statue équestre de saint Venceslas · Synagogue Klaus · Tour Daliborka · Tours du pont de la Petite Ville · Villa Bertramka · Villa Müller · Vyšehrad · Zoo de Prague
 
 ### Thaïlande (2)
 
@@ -597,7 +597,7 @@ Personne ne perd ce qui est déjà gagné : un lieu retiré ne se propose plus, 
 
 - **Istanbul** (34) : Balat · Colonne de Constantin · Colonne serpentine · Église Saint-Antoine-de-Padoue d’Istanbul · Église Saint-Georges d’Istanbul · Forteresse de Yedikule · Grand bazar d’Istanbul · Haydarpasa · Monastère du Christ Pantépoptès · Mosquée Arap · Mosquée Bodrum · Mosquée de Camlica · Mosquée de la Sultane validé Pertevniyal · Mosquée Dolmabahçe · Mosquée du sultan Selim Ier · Mosquée Eyüp Sultan · Mosquée Fenari Isa · Mosquée Kalenderhane · Mosquée Koca Mustafa Pacha · Mosquée Nuruosmaniye · Mosquée Yeni Valide · Mosquée Yıldız Hamidiye · Musée d’art moderne d’Istanbul · Musée de l’innocence · Musée des Arts turcs et islamiques · Musée Pera · Obélisque de Théodose · Palais du Porphyrogénète · Phanar · Sainte-Sophie · Sinan Erdem Dome · Sirkeci · Sublime Porte · Tünel
 
-## À remettre, à un endroit sûr (36)
+## À remettre, à un endroit sûr (43)
 
 Ces lieux sont beaux, mais leur point était dans l’eau, sur une route ou en haut d’une paroi. Je les remettrais là où tout le monde peut aller.
 
@@ -609,11 +609,13 @@ Ces lieux sont beaux, mais leur point était dans l’eau, sur une route ou en h
 - **Baie de la Concha** : depuis la promenade de la Concha
 - **Baie de la Table** : depuis la plage de Bloubergstrand
 - **Baie de Piran** : depuis la jetée de Portorož
+- **Baie de Yof** : depuis le quartier de Yoff
 - **Baie des Anges** : depuis la pointe de Rauba Capeu
 - **Bay Bridge** : depuis le parc Rincon
 - **Botany Bay** : depuis la plage de Brighton-Le-Sands
 - **Byfjorden** : depuis le parc de Nordnes
 - **Cervin** : depuis le pont de l’église, à Zermatt
+- **Chalikiopoulou Lagoon** : depuis la plage de Kanoni
 - **Doha Bay** : depuis la corniche
 - **East River** : depuis le Brooklyn Bridge Park
 - **Gjiri i Sarandes** : depuis la promenade de Saranda
@@ -625,7 +627,11 @@ Ces lieux sont beaux, mais leur point était dans l’eau, sur une route ou en h
 - **Îles des Cyclopes** : depuis le port d’Aci Trezza
 - **Îles Infernales** : depuis la marina de Palmižana
 - **Lac de Villeneuve-de-la-Raho** : depuis la plage du lac
-- **Marina Bay** : depuis la promenade de Marina Bay
+- **Llandudno** : depuis la plage de Llandudno
+- **Marina Bay** : depuis le Merlion Park
+- **Marsamxett Harbour** : depuis le jardin Hastings, à La Valette
+- **Mokattam** : depuis la corniche du Mokattam
+- **Nordkette** : depuis la station de la Seegrube, en téléphérique
 - **Phare du Bout du Monde** : depuis la pointe des Minimes
 - **Pont d’Aquitaine** : depuis le parc de l’Ermitage, à Lormont
 - **Pont du 25-Avril** : depuis les docks de Santo Amaro
@@ -636,9 +642,10 @@ Ces lieux sont beaux, mais leur point était dans l’eau, sur une route ou en h
 - **Port Jackson** : depuis la pointe de Mrs Macquarie
 - **Rade de Brest** : depuis le cours Dajot
 - **Ria Formosa** : depuis le parc de Quinta de Marim
+- **Stade Galolhu Rasmee Dhandu** : depuis le vrai stade, à Malé
 - **Victoria Harbour** : depuis l’avenue des Stars
 
-## Distances à corriger (41)
+## Distances à corriger (39)
 
 Ces lieux se débloquent de trop loin : leur surface était notée dans la mauvaise unité.
 
@@ -663,7 +670,6 @@ Ces lieux se débloquent de trop loin : leur surface était notée dans la mauva
 - **Parc Édouard VII**, Lisbonne : 2 500 m aujourd’hui, 300 m demain
 - **Parque Silva Porto**, Lisbonne : 1 312 m aujourd’hui, 300 m demain
 - **Jardin botanique de l’Université de Ljubljana**, Ljubljana : 798 m aujourd’hui, 300 m demain
-- **La Bonne Maison**, Lyon : 614 m aujourd’hui, 300 m demain
 - **Cap Girão**, Madère (Funchal) : 2 500 m aujourd’hui, 520 m demain
 - **Serre de la Madone**, Menton : 1 693 m aujourd’hui, 300 m demain
 - **Jardin botanique de Brooklyn**, New York : 2 500 m aujourd’hui, 300 m demain
@@ -678,41 +684,51 @@ Ces lieux se débloquent de trop loin : leur surface était notée dans la mauva
 - **Villa Doria Pamphilj**, Rome : 2 500 m aujourd’hui, 760 m demain
 - **Lac de Champfèr**, Saint-Moritz : 2 500 m aujourd’hui, 400 m demain
 - **Alamo Square**, San Francisco : 668 m aujourd’hui, 300 m demain
-- **Skakavac Waterfall**, Sarajevo : 2 184 m aujourd’hui, 400 m demain
 - **Jardins de Hama-rikyū**, Tokyo : 2 500 m aujourd’hui, 300 m demain
 - **Parc de Reynerie**, Toulouse : 1 027 m aujourd’hui, 300 m demain
 - **Parc Praga**, Varsovie : 2 500 m aujourd’hui, 300 m demain
 - **Parc Południowy**, Wrocław : 2 500 m aujourd’hui, 300 m demain
 
-## Déjà retirés (344)
+## Points à déplacer (2)
+
+Leur point est loin de l’entrée : personne ne les débloque aujourd’hui.
+
+- **Arashiyama**, Kyoto : au pont Togetsukyo
+- **Parc de Molentargius**, Cagliari : à l’accueil du parc
+
+## Déjà retirés (390)
 
 Retirés avec ton accord dans la nuit du 28 au 29 décembre 2026. Un lieu peut toujours revenir : dis-moi son nom.
 
-### Dangereux (57)
+### Dangereux (67)
 
 - **Chamonix** (12) : Aiguille de Blaitière · Aiguille des Grands Charmoz · Aiguille du Fou · Aiguille du Grépon · Aiguille du Peigne · Aiguille du Plan · Aiguilles de Chamonix · Aiguilles Rouges · Dent du Requin · Glacier des Bossons · Refuge des Cosmiques · Vallée Blanche
 - **Étretat** : Plage du Tilleul
 - **Fort-de-France** : Cascade Didier
 - **Füssen** : Säuling
 - **Geiranger** (5) : Blåhornet · Litledalsvatnet · Ljosurfossen · Storskredfjellet · Sætertverrfjellet
-- **Hallstatt** : Hirlatzhöhle
-- **Innsbruck** (3) : Frau Hitt · Kleiner Solstein · Vordere Brandjochspitze
+- **Hallstatt** (2) : Hirlatzhöhle · Plassen
+- **Innsbruck** (4) : Frau Hitt · Kleiner Solstein · Nordkette · Vordere Brandjochspitze
 - **Kitzbühel** : Streif
+- **Le Caire** : Mokattam
+- **Le Cap** (2) : Devil’s Peak · Lion’s Head
 - **Le Mont-Saint-Michel** : Tombelaine
 - **Marseille** : Grotte Cosquer
 - **Naples** : Grotte du Chien
 - **Nice** : Pyramide de Falicon
 - **Palerme** : Grotte de l’Addaura
 - **Papeete** : Vallée de la Fautaua
+- **Positano** : Monts Lattari
 - **Rio de Janeiro** : Plage de Joatinga
 - **Saint-Denis (La Réunion)** (2) : Bassin du Diable · Cascade du Chaudron
 - **Saint-Malo** : Cézembre
 - **Saint-Moritz** (3) : Piz Albana · Piz Rosatsch · Piz Surlej
 - **Santorin** : Plage Rouge
-- **Vaduz** : Helwangspitz
+- **Sarajevo** (2) : Istočni Stari Grad · Skakavac Waterfall
+- **Vaduz** (3) : Fürstensteig · Gafleispitz · Helwangspitz
 - **Zermatt** (17) : Alpes pennines · Blanc de Moming · Breithorn · Cervin · Glacier de Zinal · Glacier de Zmutt · Mettelhorn · Mont Durand · Ober Gabelhorn · Oberrothorn · Pointe du Mountet · Schalihorn · Stockhorn · Tête du Breuil · Trifthorn · Wellenkuppe · Zinalrothorn
 
-### Dans l’eau ou dans un port (95)
+### Dans l’eau ou dans un port (102)
 
 - **Abidjan** (2) : Canal de Vridi · Port autonome d’Abidjan
 - **Abou Dhabi** : Port Zayed
@@ -734,9 +750,10 @@ Retirés avec ton accord dans la nuit du 28 au 29 décembre 2026. Un lieu peut t
 - **Cascais** : Thermopylae
 - **Catane** : Îles des Cyclopes
 - **Copenhague** : Parc éolien de Middelgrunden
+- **Corfou** : Chalikiopoulou Lagoon
 - **Cork** : Lough Mahon
-- **Dakar** : Port autonome de Dakar
-- **Doha** : Doha Bay
+- **Dakar** (2) : Baie de Yof · Port autonome de Dakar
+- **Doha** (2) : Al Safliya Island · Doha Bay
 - **Dubaï** (2) : The Universe · The World
 - **Dublin** (2) : Baie de Dublin · Port de Dublin
 - **Faro** (2) : Île de Barreta · Ria Formosa
@@ -745,15 +762,15 @@ Retirés avec ton accord dans la nuit du 28 au 29 décembre 2026. Un lieu peut t
 - **Gdańsk** : Port de Gdansk
 - **Giethoorn** : Beulakerwijde
 - **Hong Kong** (2) : IMO 5287902 · Victoria Harbour
-- **Hvar** (3) : Gališnik · Îles Infernales · Pokonji Dol
+- **Hvar** (4) : Borovac, Hvar · Gališnik · Îles Infernales · Pokonji Dol
 - **La Canée** : Lazarétta
 - **La Rochelle** (2) : Phare du Bout du Monde · Port maritime de La Rochelle
-- **La Valette** (3) : HMS Jersey · HMS Maori · ORP Kujawiak
-- **Le Cap** : Baie de la Table
+- **La Valette** (4) : HMS Jersey · HMS Maori · Marsamxett Harbour · ORP Kujawiak
+- **Le Cap** (2) : Baie de la Table · Llandudno
 - **Le Havre** (3) : German torpedo boat Falke · Port du Havre · USST 488
 - **Liège** : Port autonome de Liège
 - **Lorient** (3) : Île Saint-Michel · Isère · SMS Regensburg
-- **Maldives (Malé)** : Atoll des Maldives
+- **Maldives (Malé)** (2) : Atoll des Maldives · Stade Galolhu Rasmee Dhandu
 - **Mykonos** : Agios Georgios
 - **New York** : East River
 - **Nice** : Baie des Anges
@@ -780,7 +797,7 @@ Retirés avec ton accord dans la nuit du 28 au 29 décembre 2026. Un lieu peut t
 - **Valence** : Port de Valence
 - **Venise** : Casse di colmata
 
-### Routes, tunnels et voies ferrées (60)
+### Routes, tunnels et voies ferrées (61)
 
 - **Alicante** (4) : Autoroute d’Alicante · Autoroute espagnole A-70 · Autoroute espagnole A-79 · Route nationale espagnole N-330
 - **Amiens** : Ligne de Longueau à Boulogne-Ville
@@ -812,6 +829,7 @@ Retirés avec ton accord dans la nuit du 28 au 29 décembre 2026. Un lieu peut t
 - **Le Mans** : Ligne droite des Hunaudières
 - **Leipzig** : City-Tunnel Leipzig
 - **Lisbonne** (2) : Pont du 25-Avril · Pont Vasco da Gama
+- **Lucerne** : Tunnel du Sonnenberg
 - **Luxembourg** : Route nationale 6
 - **Maldives (Malé)** : Pont Thilamalé
 - **Montreux** (2) : Tunnel de Glion · Viaduc de Chillon
@@ -831,7 +849,7 @@ Retirés avec ton accord dans la nuit du 28 au 29 décembre 2026. Un lieu peut t
 - **Tromsø** : Tunnel de Tromsøysund
 - **Zell am See** : Schmitten Tunnel
 
-### Interdits au public (80)
+### Interdits au public (86)
 
 - **Abou Dhabi** (2) : Forces françaises aux Émirats arabes unis · Umm an-Nar Culture
 - **Alger** (2) : Palais d’El Mouradia · Penon d’Alger
@@ -845,6 +863,7 @@ Retirés avec ton accord dans la nuit du 28 au 29 décembre 2026. Un lieu peut t
 - **Bruxelles** (3) : Château de Laeken · Observatoire royal de Belgique · Siège de l’OTAN
 - **Budapest** : Réserve naturelle de la forêt alluviale de Háros-sziget
 - **Caen** : Grand accélérateur national d’ions lourds
+- **Cagliari** : Tour Calamosca
 - **Chartres** : Base aérienne 122 Chartres-Champhol
 - **Doha** : Aéroport international de Doha
 - **Dunkerque** (2) : Grand port maritime de Dunkerque · Terminal méthanier de Loon-Plage
@@ -853,9 +872,12 @@ Retirés avec ton accord dans la nuit du 28 au 29 décembre 2026. Un lieu peut t
 - **Hambourg** (2) : Aéroport de Hambourg-Finkenwerder · Islamisches Zentrum Hamburg
 - **Hong Kong** : Parc et village de vacances de Lei Yue Mun
 - **Istanbul** : Aéroport Atatürk d’Istanbul
+- **La Haye** : Catshuis
 - **Las Vegas** : Nellis Air Force Base
+- **Le Caire** (2) : Pyramide à tranches · Tourah
 - **Le Havre** : Centrale thermique du Havre
 - **Lucerne** : Base aérienne d’Emmen
+- **Lyon** : La Bonne Maison
 - **Madrid** (3) : Mont du Pardo · Palais de la Moncloa · Palais de la Zarzuela
 - **Maldives (Malé)** (4) : Dhoonidhoo · Feydhoofinolhu · Funadhoo · Gulhi Falhu
 - **Marseille** (2) : Grand port maritime de Marseille · Île Maïre
@@ -864,7 +886,7 @@ Retirés avec ton accord dans la nuit du 28 au 29 décembre 2026. Un lieu peut t
 - **Pékin** (2) : Jingming Garden · Zhongnanhai
 - **Reykjavik** (3) : Akurey · Engey · Lundey
 - **Rio de Janeiro** : Villegagnon
-- **Rome** (6) : Appartements pontificaux · Archives apostoliques du Vatican · Jardins du Quirinal · Pharmacie du Vatican · Santa Monica degli Agostiniani · Vatican City Heliport
+- **Rome** (7) : Appartements pontificaux · Archives apostoliques du Vatican · Domus Sanctae Marthae · Jardins du Quirinal · Pharmacie du Vatican · Santa Monica degli Agostiniani · Vatican City Heliport
 - **Saint-Malo** : Fort de la Conchée
 - **Saint-Marin** : Prison des Capucins
 - **Singapour** (3) : Base aérienne de Tengah · Paya Lebar Air Base · Pulau Brani
@@ -879,14 +901,16 @@ Retirés avec ton accord dans la nuit du 28 au 29 décembre 2026. Un lieu peut t
 - **Windsor** (4) : Cimetière royal de Frogmore · Domaine de Frogmore · Home Park · Mausolée royal de Frogmore
 - **Zell am See** : Zell am See airfield
 
-### Chez quelqu’un (17)
+### Chez quelqu’un (23)
 
 - **Besançon** : Lunettes de Trois-Châtels et de Tousey
 - **Cannes** (2) : Château Thorenc · Château Vallombrosa
 - **Capri** : Villa Malaparte
 - **Édimbourg** : Granton Garden
 - **Florence** : Jardin Torrigiani
+- **Fribourg-en-Brisgau** : Heliotrop
 - **Füssen** : Château de Bullachberg
+- **Hallstatt** : Schloss Grub
 - **Lausanne** : Villa Eupalinos
 - **Lisbonne** : Jardin de la Quinta de Santa Clara
 - **Menton** : Villa Cyrnos
@@ -894,7 +918,10 @@ Retirés avec ton accord dans la nuit du 28 au 29 décembre 2026. Un lieu peut t
 - **Montreux** : Île de Peilz
 - **Nice** (2) : Jardin botanique des Cèdres · Villa La Léopolda
 - **Saint-Tropez** : Jardin botanique privé L’Hardy-Denonain
-- **Windsor** (2) : Adelaide Cottage · Frogmore House
+- **Salzbourg** : Château d’Anif
+- **Stockholm** : Château de Haga
+- **Windsor** (3) : Adelaide Cottage · Frogmore Cottage · Frogmore House
+- **Zell am See** : Schloss Fischhorn
 
 ### Écoles (5)
 
@@ -918,7 +945,14 @@ Retirés avec ton accord dans la nuit du 28 au 29 décembre 2026. Un lieu peut t
 - **Tarragone** : La Savinosa
 - **Tokyo** : Yoshiwara
 
-### Lieux de mémoire (19)
+### Quartiers sans rien à voir, où l’on ne va pas seul (14)
+
+- **Buenos Aires** (3) : Ciudadela · Constitución · Villa Lugano
+- **Los Angeles** (3) : Florence-Graham · Lennox · Westmont
+- **Mexico** (2) : Iztapalapa · Nezahualcóyotl
+- **Miami** (6) : Brownsville · Gladeview · Liberty City · Pinewood · West Little River · Westview
+
+### Lieux de mémoire (21)
 
 - **Alger** (2) : Prison de Serkadji · Villa Sésini
 - **Amsterdam** : Homomonument
@@ -930,9 +964,10 @@ Retirés avec ton accord dans la nuit du 28 au 29 décembre 2026. Un lieu peut t
 - **La Canée** : Mémorial Fallschirmjäger
 - **Madrid** : Bois du souvenir
 - **Malaga** : Cimetière San Rafael
-- **Nuremberg** : Reichsparteitagsgelände
+- **Nuremberg** (2) : Deutsches Stadion · Reichsparteitagsgelände
 - **Paris** : Bataclan
 - **Québec** : Centre culturel islamique de Québec
 - **Riga** : Forêt de Biķernieki
 - **Sarajevo** (3) : Marché municipal Markale · Parc commémoratif de Vraca · Sniper Alley
+- **Tokyo** : Sanctuaire Yasukuni
 - **Tours** : Colonie agricole et pénitentiaire de Mettray

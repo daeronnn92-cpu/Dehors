@@ -1,10 +1,10 @@
 {
- "lire": "Rien de ceci n'est appliqué : voir contenu-a-valider.md. retirer : raison → identifiants ; ajouter : [identifiant, ville, nom, lat, lng, type Wikidata, éditions de Wikipédia, protégé, article fr, article en] ; remettre : [identifiant caché, nom, lat, lng du point sûr, où] ; distances : [identifiant, nouveau rayon en m]",
+ "lire": "Rien de ceci n'est appliqué : voir contenu-a-valider.md. retirer : raison → identifiants ; ajouter : [identifiant, ville, nom, lat, lng, type Wikidata, éditions de Wikipédia, protégé, article fr, article en] ; remettre : [identifiant caché, nom, lat, lng du point sûr, où] ; distances : [identifiant, nouveau rayon en m] ; deplacer : [identifiant, lat, lng, où]",
  "retirer": {
   "faux lieu": ["Q3408448","Q603125","Q665037","Q113468884","Q736199","Q113469230","Q1183068","Q1365454","Q1365079","Q252806","Q1365860","Q219133","Q46082","Q254994","Q1537518","Q876808","Q869467","Q2256822","Q876199","Q1274109","Q1363923","Q492235","Q202768","Q368014","Q21993438","Q1365030","Q871082","Q936952","Q389943","Q583576","Q1365606","Q869506","Q1365283","Q620438","Q1364855","Q3028528","Q2006673","Q1230651","Q1423027","Q581448","Q876311","Q866927","Q1365826","Q259933","Q1365792","Q869379","Q1364786","Q2165775","Q1364218","Q1346500","Q1365624","Q1789652","Q869573","Q1364732","Q2656880","Q620000","Q1365873","Q1578529","Q16997745","Q64935","Q40741","Q872659","Q5382066","Q1142571","Q10967759","Q12545","Q12526","Q12661","Q12549","Q2506843","Q20019904","Q12559","Q12584","Q1141000","Q1425000","Q12808","Q3391010","Q1557778","Q12912930","Q12626","Q2162607","Q93368","Q90870","Q81949","Q742117","Q1673256","Q23782150","Q12804","Q12689","Q23782068","Q1134273","Q3178088","Q1116","Q90895","Q91045","Q1127","Q156789","Q660732","Q660628","Q666343","Q159736","Q54939","Q95028","Q909420","Q2652989","Q1510035","Q466039","Q688715","Q521869","Q2068091","Q263386","Q1526538","Q2037988","Q770576","Q509078","Q755165","Q755173","Q845827","Q1784863","Q755177","Q755168","Q763524","Q649078","Q3408871","Q3408877","Q3408891","Q1611786","Q966104","Q2066372","Q255486","Q4667612","Q656150","Q2826806","Q3375019","Q806484","Q2385925","Q1116489","Q535716","Q93366","Q2355185","Q2602877","Q11698156","Q944042","Q803684","Q918717","Q2046431","Q12752","Q2997038","Q1030024","Q792090","Q804037","Q616008","Q427518","Q16244","Q16275","Q16314","Q16161","Q16137","Q2523630","Q16206","Q16202","Q25619881","Q655092","Q8177","Q8195","Q278582","Q672475","Q592910","Q1670385","Q678742","Q608373","Q660612","Q1114","Q90948","Q91427","Q605208","Q3177901","Q757240","Q1164890","Q715974","Q2353353","Q205926","Q1800666","Q9876461","Q188061","Q2728790","Q2739810","Q190773","Q3924541","Q1274468","Q2735662","Q5300523","Q1435268","Q8665","Q140589687","Q892894","Q3324136","Q1614584","Q1899063","Q122987701","Q259397","Q768264","Q945030","Q3500966","Q202253","Q1089625","Q10601978","Q1972132","Q2070605","Q755221","Q59087","Q91540","Q23670","Q309063","Q483852","Q1129603","Q291740","Q6296418","Q2747189","Q317364","Q2467248","Q4891129","Q708661","Q584017","Q699486","Q628929","Q156515","Q30613085","Q1109305","Q94947","Q751398","Q1893619","Q1516510","Q28858492","Q98104169","Q60851537","Q500067","Q2268427","Q903790","Q7553673","Q11821309","Q16009376","Q2500572","Q3425485","Q1664317","Q331024","Q1378040","Q1377705","Q1566394","Q19746","Q1092656","Q862034","Q1142255","Q593887","Q1726129","Q1518827","Q740574","Q246111","Q676553","Q655107","Q639118","Q311801","Q1636999","Q2367019","Q1574420","Q22976638","Q3128445","Q2629503","Q1160682","Q593273","Q488491","Q1184183","Q2665914","Q1575320","Q209610","Q316653","Q324178","Q682926","Q835529","Q685899","Q1585377","Q623200","Q636938","Q2396053","Q1861343","Q1285499","Q387611","Q1349315","Q4370215","Q1361597","Q1991288","Q1991225","Q1991697","Q214086","Q308891","Q1249481","Q900636","Q1546666","Q2215414","Q915954","Q1142118","Q1423078","Q1546645","Q921803","Q3152021","Q1667757","Q3266959","Q2255542","Q2044761","Q185800","Q1629368","Q571207","Q516346","Q1328440","Q6742812","Q661834","Q581755","Q755341","Q558524","Q2922440","Q2415561","Q2991402","Q1134173","Q151653","Q606415","Q364882","Q742963","Q1049680","Q1198475","Q3327928","Q1702884","Q1136385","Q215254","Q275639","Q212214","Q178611","Q2423957","Q3541329","Q21693163","Q3333294","Q963514","Q2820373","Q3825778"],
   "disparu ou fermé": ["Q2254603","Q3162628","Q5278","Q3388433","Q2212738","Q2799182","Q15629501","Q584792","Q2968022","Q3329549","Q2062903","Q616379","Q174062","Q1267646","Q13572749","Q3053256","Q635084","Q3330202","Q3114740","Q3364227","Q1939953","Q1706629","Q2291941","Q676074","Q2448476","Q849232","Q2118029","Q544356","Q3339246","Q5310637","Q2264191","Q3446217","Q18125307","Q8033549","Q1929180","Q5118408","Q82994","Q37685","Q3825994","Q462236","Q25306223","Q3655367","Q8061217","Q20901813","Q107159719","Q6916897"],
   "petite gare sans intérêt": ["Q3970041","Q3969120","Q3969653","Q3970626","Q3969422","Q3971109","Q3126243"],
-  "jamais construit": ["Q1207442","Q738685","Q910485","Q899201","Q1138274","Q473806"]
+  "jamais construit": ["Q1207442","Q738685","Q910485","Q899201","Q1138274"]
  },
  "ajouter": [
   ["Q12506","Istanbul","Sainte-Sophie",41.00833,28.98,"mosquée",152,1,"Sainte-Sophie (Constantinople)",""],
@@ -338,7 +338,6 @@
   ["Q1373728","Barcelone","Observatoire Fabra",41.41841,2.12405,"observatoire astronomique",23,1,"Observatoire Fabra",""],
   ["Q238528","Berlin","Mosquée de Berlin",52.4875,13.31167,"mosquée",23,1,"Mosquée de Berlin-Wilmersdorf",""],
   ["Q565670","Berlin","Friedrichstadt-Palast",52.52393,13.3881,"théâtre",23,1,"Friedrichstadt-Palast",""],
-  ["Q32660126","Berlin","Mémorial soviétique de Tiergarten",52.5166,13.37193,"cimetière",23,1,"Mémorial soviétique de Tiergarten",""],
   ["Q1881679","Bruxelles","Hôtel Tassel",50.82778,4.36203,"hôtel",23,1,"Hôtel Tassel",""],
   ["Q956501","Cambridge","Pembroke College",52.2017,0.1192,"bâtiment universitaire",23,1,"Pembroke College (Cambridge)",""],
   ["Q637237","Florence","Musée archéologique national de Florence",43.77622,11.26225,"musée",23,1,"Musée archéologique national (Florence)",""],
@@ -1260,7 +1259,6 @@
   ["Q2659575","Genève","Broken Chair",46.2226,6.139,"sculpture",16,0,"Broken Chair",""],
   ["Q220045","Helsinki","Korkeasaari Zoo",60.175,24.98417,"parc zoologique",16,0,"Parc zoologique de Korkeasaari",""],
   ["Q4306202","Prague","Musée Franz-Kafka",50.08806,14.41056,"musée",16,0,"Musée Franz-Kafka",""],
-  ["Q1581385","Prague","U Fleků",50.0788,14.4172,"brasserie",16,0,"U Fleků",""],
   ["Q782187","Rome","Via Giulia",41.89417,12.47007,"rue",16,0,"Via Giulia",""],
   ["Q1435809","Rome","Fontana dell'Acqua Paola",41.88875,12.46417,"fontaine",16,0,"Fontana dell'Acqua Paola",""],
   ["Q2741891","Tirana","Château de Petrelë",41.255,19.854,"château fort",16,0,"Château de Petrelë",""],
@@ -1521,7 +1519,7 @@
   ["Q8417","Lyon","Île Barbe",45.7979,4.8335,"île fluviale",7,0,"Île Barbe",""],
   ["Q3389982","Nice","Place Masséna",43.6973,7.27014,"place",7,0,"Place Masséna",""],
   ["Q3330734","Nice","Musée national du Sport",43.70639,7.1925,"musée",7,0,"Musée national du Sport",""],
-  ["Q1760862","Saint-Tropez","Pampelonne",43.22794,6.66853,"plage de sable",7,0,"Pampelonne (plage)",""],
+  ["Q1760862","Saint-Tropez","Pampelonne",43.22818,6.6623,"plage de sable",7,0,"Pampelonne (plage)",""],
   ["Q3329245","Versailles","Musée Lambinet",48.80876,2.1301,"musée d'art",7,0,"Musée Lambinet",""],
   ["Q3546662","Brest","Téléphérique de Brest",48.38611,-4.49333,"téléphérique urbain",6,0,"Téléphérique de Brest",""],
   ["Q3329089","Clermont-Ferrand","Musée Bargoin",45.77396,3.08729,"musée archéologique",6,0,"Musée Bargoin",""],
@@ -1585,7 +1583,7 @@
   ["Q3374933","Lyon","Pentes de la Croix-Rousse",45.7706,4.83156,"quartier",3,0,"Pentes de la Croix-Rousse",""],
   ["Q3001343","Marseille","Cours Julien",43.29455,5.38282,"cours",3,0,"Cours Julien",""],
   ["Q166827","Marseille","Les Goudes",43.21611,5.34583,"quartier administratif de Marseille",3,0,"Les Goudes",""],
-  ["Q2933600","Marseille","Calanque de Morgiou",43.20889,5.44917,"calanque",3,0,"Calanque de Morgiou",""],
+  ["Q2933600","Marseille","Calanque de Morgiou",43.21271,5.44377,"calanque",3,0,"Calanque de Morgiou",""],
   ["Q2933606","Marseille","Calanque de Sugiton",43.21056,5.45556,"calanque",3,0,"Calanque de Sugiton",""],
   ["Q2933592","Marseille","Calanque de Callelongue",43.21167,5.35222,"port",3,0,"Calanque de Callelongue",""],
   ["Q12949581","Marseille","Malmousque",43.28254,5.34804,"quartier administratif de Marseille",3,0,"Malmousque",""],
@@ -1652,7 +1650,7 @@
   ["Q233737","Pont Vasco da Gama",38.78204,-9.09248,"le parc du Tage"],
   ["Q1374","Cervin",46.01891,7.74806,"le pont de l'église, à Zermatt"],
   ["Q155643","Victoria Harbour",22.29415,114.17579,"l'avenue des Stars"],
-  ["Q40129","Marina Bay",null,null,"la promenade de Marina Bay"],
+  ["Q40129","Marina Bay",1.28696,103.85446,"le Merlion Park"],
   ["Q2032658","Baie de la Concha",43.31741,-1.98617,"la promenade de la Concha"],
   ["Q54504","Port Jackson",-33.85971,151.22257,"la pointe de Mrs Macquarie"],
   ["Q894682","Botany Bay",-33.95568,151.15958,"la plage de Brighton-Le-Sands"],
@@ -1671,7 +1669,14 @@
   ["Q1046045","Baie de Piran",45.51314,13.59341,"la jetée de Portorož"],
   ["Q22002842","Gjiri i Sarandes",39.87522,20.00653,"la promenade de Saranda"],
   ["Q747992","Grotte Cosquer",43.29707,5.36207,"Cosquer Méditerranée, sa réplique"],
-  ["Q662529","Port d'Anvers",51.24059,4.40735,"la maison du port"]
+  ["Q662529","Port d'Anvers",51.24059,4.40735,"la maison du port"],
+  ["Q1039374","Marsamxett Harbour",35.89805,14.50808,"le jardin Hastings, à La Valette"],
+  ["Q643934","Mokattam",30.01612,31.27571,"la corniche du Mokattam"],
+  ["Q456564","Llandudno",-34.00812,18.34126,"la plage de Llandudno"],
+  ["Q4118682","Baie de Yof",14.76036,-17.46815,"le quartier de Yoff"],
+  ["Q1664252","Nordkette",47.307,11.3795,"la station de la Seegrube, en téléphérique"],
+  ["Q1557921","Stade Galolhu Rasmee Dhandu",4.17397,73.513,"le vrai stade, à Malé"],
+  ["Q25159992","Chalikiopoulou Lagoon",39.59126,19.91936,"la plage de Kanoni"]
  ],
  "distances": [
   ["Q3363826",300],
@@ -1698,7 +1703,6 @@
   ["Q10345494",300],
   ["Q3363922",300],
   ["Q3034795",300],
-  ["Q16508466",300],
   ["Q10306314",300],
   ["Q257473",300],
   ["Q3346918",300],
@@ -1713,7 +1717,10 @@
   ["Q175404",530],
   ["Q695596",400],
   ["Q956772",750],
-  ["Q3435229",400],
   ["Q3118633",400]
+ ],
+ "deplacer": [
+  ["Q2859566",35.01287,135.67776,"au pont Togetsukyo"],
+  ["Q3895666",39.20513,9.14676,"à l’accueil du parc"]
  ]
 }
