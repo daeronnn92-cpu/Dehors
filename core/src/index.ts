@@ -33,3 +33,4 @@ export * from "./pseudo";
 export * from "./first";
 export * from "./outings";
 export * from "./report";
+export * from "./thin";

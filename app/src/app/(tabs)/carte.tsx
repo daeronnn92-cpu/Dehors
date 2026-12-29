@@ -1,6 +1,6 @@
 // La vraie carte : lieux mythiques, villes et incontournables. Les filtres sont tout en haut ;
 // la recherche est en bas, à portée de pouce (elle remonte avec le clavier, la croix le referme), avec une fiche rapide à la place quand on touche un lieu.
-import { CITIES, SITES, colOf, fmtDist, km, missOf, nearby, normTxt, placeFit, placeOf, type Achievement, type Spot } from "@dehors/core";
+import { CITIES, SITES, colOf, fmtDist, km, missOf, nearby, normTxt, placeFit, placeOf, thin, type Achievement, type Spot } from "@dehors/core";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, FlatList, Keyboard, ScrollView, View } from "react-native";
@@ -57,13 +57,16 @@ function CartePage() {
   const [initial] = useState(around);
   // « Réduire les animations » : la carte arrive d'un coup, sans survol
   const go = (r: Region, ms = 450) => map.current?.animateToRegion(r, still() ? 0 : ms);
-  // Prête avant le premier « Je suis là », elle montre la France : elle vient sur toi quand tu l'ouvres, sauf si tu l'as déjà touchée
-  const waiting = useRef(!last);
+  // Dessinée avant de savoir où tu es, elle montre la France, ou la ville d'où tu viens : elle te rejoint quand tu l'ouvres (ou
+  // si tu bouges de plus de 5 km pendant que tu la regardes), jamais pendant que tu la fais glisser vers ailleurs
+  const from = useRef(last), touched = useRef(false);
   useFocusEffect(useCallback(() => {
-    if (!last || !waiting.current) return;
-    waiting.current = false;
-    go(around(), 900);
+    if (!last || touched.current || (from.current && km(from.current.lat, from.current.lng, last.lat, last.lng) < 5)) return;
+    // Une carte qui n'est pas encore à l'écran ne bouge pas : lui laisser le temps d'y arriver
+    const t = setTimeout(() => { if (!touched.current) { from.current = last; go(around(), 900); } }, 150);
+    return () => clearTimeout(t);
   }, [last])); // eslint-disable-line react-hooks/exhaustive-deps
+  useFocusEffect(useCallback(() => () => { touched.current = false; }, []));
 
   const pins = useMemo(() => {
     const out: Pin[] = [];
@@ -76,6 +79,17 @@ function CartePage() {
     if (filter === "tout" || filter === "villes" || filter === "afaire") CITIES.forEach((c) => add(byId["ville:" + c[0]], c[2], c[3]));
     return filter === "afaire" ? out.filter((p) => !S.unlocked[p.a.id]) : out;
   }, [byId, filter, S, nearSpots]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Sans fouillis : le lieu choisi, ceux que tu as gagnés, puis les plus connus ; les autres apparaissent quand on zoome. De
+  // loin, les villes passent avant leurs lieux
+  const [look, setLook] = useState(initial);
+  const [box, setBox] = useState({ w: 400, h: 850 });
+  const shown = useMemo(() => {
+    const wide = look.longitudeDelta > 1, id = sel?.a.id;
+    const order = (p: Pin) => (p.a.id === id ? -1 : (S.unlocked[p.a.id] ? 0 : 2) + (p.a.id.startsWith("ville:") === wide ? 0 : 1));
+    const L = pins.map((p) => ({ p, n: order(p) })).sort((a, b) => a.n - b.n).map((x) => x.p);
+    return thin(sel && !L.some((p) => p.a.id === id) ? [sel, ...L] : L, look, box.w, box.h, 30);
+  }, [pins, sel, look, box, S]);
 
   // Recherche : villes et lieux mythiques sur le téléphone, incontournables sur le serveur
   const local = useMemo(() => {
@@ -114,7 +128,7 @@ function CartePage() {
     setQ("");
     setSel(p);
     if (voiceOver.get()) speakNext(p.a.title + ". Sa fiche est en bas de l'écran.");
-    waiting.current = false;
+    touched.current = true;
     // Le lieu reste au-dessus de sa fiche, plus haute avec les plus grandes lettres
     go({ latitude: p.lat - zoom * (large ? 0.4 : 0.18), longitude: p.lng, latitudeDelta: zoom, longitudeDelta: zoom });
   };
@@ -130,7 +144,7 @@ function CartePage() {
       if (why) return tellMiss(why);
       const c = await aroundMe();
       if (!c) return say(missOf("none").text, true);
-      waiting.current = false;
+      touched.current = true;
       go({ latitude: c.latitude, longitude: c.longitude, latitudeDelta: 0.05, longitudeDelta: 0.05 });
     } finally {
       setFinding(false);
@@ -156,10 +170,11 @@ function CartePage() {
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       {aloud ? filters : null}
-      <View key="carte" style={{ flex: 1 }} onTouchStart={() => { waiting.current = false; }}>
+      <View key="carte" style={{ flex: 1 }} onTouchStart={() => { touched.current = true; }}
+        onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
       <MapView ref={map} style={{ flex: 1 }} initialRegion={initial} userInterfaceStyle="dark" tintColor={C.accent} showsUserLocation={access === "ok" || access === "coarse"} showsCompass={false}
-        showsPointsOfInterests={false} onPress={(e) => { Keyboard.dismiss(); if (e.nativeEvent.action !== "marker-press") setSel(null); }}>
-        {pins.map((p) => {
+        showsPointsOfInterests={false} onRegionChangeComplete={setLook} onPress={(e) => { Keyboard.dismiss(); if (e.nativeEvent.action !== "marker-press") setSel(null); }}>
+        {shown.map((p) => {
           const got = !!S.unlocked[p.a.id], city = p.a.id.startsWith("ville:");
           const size = city ? 14 : 22, on = sel?.a.id === p.a.id;
           return (
