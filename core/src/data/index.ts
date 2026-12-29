@@ -1,6 +1,7 @@
 // Données du jeu, générées depuis la PWA par scripts/extract.mjs (ne pas modifier game.json à la main).
 // Les identifiants qui en découlent (ville:, pays:, site:, honneur:…) ne doivent jamais changer.
 import raw from "./game.json";
+import { MOVED } from "./moved";
 
 /** [nom, pays, lat, lng, rayon en km, capitale (1)] */
 export type City = [name: string, country: string, lat: number, lng: number, radiusKm: number, capital?: number];
@@ -73,10 +74,14 @@ interface GameData {
 const D = raw as unknown as GameData;
 
 export const {
-  PRICES, CITIES, FLAGS, CATS, VENUE_MILESTONES, SITES, TIER_PTS, TIER_NAME, EU, RANKS, AVATARS, COLORS, TITLES,
+  PRICES, CITIES, FLAGS, CATS, VENUE_MILESTONES, SITES: PWA_SITES, TIER_PTS, TIER_NAME, EU, RANKS, AVATARS, COLORS, TITLES,
   PLUS_COLORS, PLUS_AVATARS, PHONE, LIST_PACKS, CAT_COL, LOCAL, SEASON_NAMES, SEASON_ICONS, SEASON_AUTO, SEASON_HONOR,
   SEASON_PLUS, SEASON_PLUS_HONOR, HINTS, METAS, LONG, TAG_HONOR, SITE_WIKI, CITY_WIKI, ICONS, CAT_ICON, SEASON_SVG, SUB_ICON, YT_SUBS,
 } = D;
+
+/** Les lieux mythiques, chacun là où l'on va vraiment (moved.ts). `PWA_SITES` : les points du site, seulement pour comparer. */
+export const SITES: Site[] = PWA_SITES.map((x) => { const p = MOVED[x[0]]; return p ? [x[0], x[1], x[2], p[0], p[1], p[2], x[6], x[7], x[8]] : x; });
+export { MOVED };
 
 export const COAST = new Set(D.COAST);
 export const MOUNT = new Set(D.MOUNT);

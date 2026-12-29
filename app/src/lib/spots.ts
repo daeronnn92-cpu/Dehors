@@ -12,7 +12,7 @@ let spotCache: SpotCache = {};
 let spotMem: Record<string, Spot[]> = {};
 onForget(() => { spotCache = {}; spotMem = {}; });
 /** Ce qui a été gardé avant cette date est redemandé : le serveur a changé (lieux interdits, dangereux ou privés retirés dans la nuit du 28 au 29/12/2026). */
-const SPOTS_SINCE = Date.UTC(2026, 11, 28, 23, 30);
+const SPOTS_SINCE = Date.UTC(2026, 11, 29, 6, 0);
 
 let loading: Promise<void> | null = null;
 /** Relit le cache du téléphone, une seule fois. */

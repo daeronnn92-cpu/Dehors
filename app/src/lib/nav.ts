@@ -7,7 +7,7 @@ export const openLink = (url: string) => { Linking.openURL(url).catch(() => Aler
 
 /** Itinéraire dans Plans (iPhone) ou Google Maps (Android). */
 export function directions(p: Place) {
-  const ll = p.lat + "," + p.lng;
+  const ll = (p.go || [p.lat, p.lng]).join(",");
   const url = Platform.OS === "ios"
     ? "https://maps.apple.com/?daddr=" + ll + "&q=" + encodeURIComponent(p.name)
     : "https://www.google.com/maps/dir/?api=1&destination=" + ll;

@@ -1,7 +1,7 @@
 // Résumé Wikipédia et photos Wikimedia Commons d'un lieu, comme la PWA.
 // Le texte reste du texte brut (jamais de HTML) et chaque photo garde son auteur et sa licence.
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import type { Place } from "@dehors/core";
+import { isPicture, pictureFiles, type Place } from "@dehors/core";
 import { onForget } from "./forget";
 
 export interface Photo { src: string; page: string; by: string; lic: string }
@@ -12,7 +12,11 @@ let cache: Record<string, PlaceInfo> = {};
 /** Les 40 dernières fiches vues sont gardées sur le téléphone : elles se rouvrent d'un coup, même hors ligne. */
 const WIKI_KEY = "dehors_wiki", KEEP = 40;
 onForget(() => { cache = {}; });
-const ready = AsyncStorage.getItem(WIKI_KEY).then((v) => { cache = { ...(JSON.parse(v || "{}") || {}), ...cache }; }).catch(() => {});
+const ready = AsyncStorage.getItem(WIKI_KEY).then((v) => {
+  // Une fiche gardée avec une carte ou un blason parmi ses photos se redemande
+  const old = Object.entries((JSON.parse(v || "{}") || {}) as Record<string, PlaceInfo>).filter(([, i]) => i.photos.every((p) => !p.page || isPicture(safeDecode(p.page))));
+  cache = { ...Object.fromEntries(old), ...cache };
+}).catch(() => {});
 /** Ce qu'on sait déjà d'un lieu, sans attendre. */
 export const keptInfo = (key?: string): PlaceInfo | null => (key && cache[key]) || null;
 
@@ -68,11 +72,10 @@ export async function placeInfo(p: Place): Promise<PlaceInfo> {
     const u = sum.content_urls && (sum.content_urls.mobile || sum.content_urls.desktop);
     if (u && /^https:\/\//.test(u.page || "")) out.url = u.page;
   } else ml = null;
-  // La photo de Wikidata d'abord, puis celles de l'article
-  let files: string[] = [];
-  if (p.img) files.push(safeDecode(p.img));
-  if (ml && Array.isArray(ml.items)) ml.items.forEach((it: any) => { if (it && it.type === "image" && it.showInGallery !== false && typeof it.title === "string") files.push(it.title.replace(/^[^:]+:/, "")); });
-  files = [...new Set(files.map((f) => f.replace(/_/g, " ").trim()))].filter((f) => /\.(jpe?g|png|webp)$/i.test(f)).slice(0, 6);
+  // La photo de Wikidata d'abord, puis celles de l'article, sans les cartes ni les blasons
+  const inPage: string[] = [];
+  if (ml && Array.isArray(ml.items)) ml.items.forEach((it: any) => { if (it && it.type === "image" && it.showInGallery !== false && typeof it.title === "string") inPage.push(it.title.replace(/^[^:]+:/, "")); });
+  const files = pictureFiles(p.img ? safeDecode(p.img) : "", inPage);
   if (files.length) {
     const j = await json(out, "https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=url%7Cextmetadata&iiurlwidth=960&iiextmetadatafilter=Artist%7CLicenseShortName&titles=" + encodeURIComponent(files.map((f) => "File:" + f).join("|")));
     const q = (j && j.query) || {}, norm = (t: unknown) => String(t || "").replace(/^[^:]+:/, "").replace(/_/g, " "), nm: Record<string, string> = {}, byT: Record<string, any> = {};

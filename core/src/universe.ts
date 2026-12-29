@@ -1,5 +1,5 @@
 // L'univers d'une ville ou d'un pays : tout ce qu'on peut y faire, et les recherches de villes.
-import { CITIES, CITY_HONOR, CITY_WIKI, COAST, MOUNT, SITES, SITE_WIKI, TAG_HONOR, type City } from "./data";
+import { CITIES, CITY_HONOR, CITY_WIKI, COAST, MOUNT, MOVED, SITES, SITE_WIKI, TAG_HONOR, type City } from "./data";
 import type { Achievement, Ctx, State, Venue } from "./types";
 import { km, normTxt } from "./util";
 
@@ -121,6 +121,8 @@ export function easyAround(L: Achievement[], byId: Record<string, Achievement>, 
 export interface Place {
   key: string; lat: number; lng: number; name: string; q: string; fr?: string; en?: string; img?: string; descr?: string;
   alt?: string; city?: boolean; nowiki?: boolean; zoom: 1 | 2 | 3;
+  /** Où mène « Itinéraire », quand l'entrée n'est pas au milieu du lieu. */
+  go?: [lat: number, lng: number];
 }
 
 export function placeOf(a: Achievement, venues: Venue[]): Place | null {
@@ -131,8 +133,8 @@ export function placeOf(a: Achievement, venues: Venue[]): Place | null {
   if (a.id.startsWith("site:")) {
     const x = SITES.find((z) => "site:" + z[0] === a.id);
     if (!x) return null;
-    const w = SITE_WIKI[x[0]] || [], c = nearestCity(x[3], x[4], 40), nm = w[1] || x[1];
-    return { key: a.id, lat: x[3], lng: x[4], name: nm, q: nm + (c ? ", " + c[0] : ""), fr: w[2] || "", en: w[3] || "", img: w[4] || "", descr: "", zoom: x[5] > 600 ? 2 : 1 };
+    const w = SITE_WIKI[x[0]] || [], c = nearestCity(x[3], x[4], 40), nm = w[1] || x[1], go = MOVED[x[0]]?.[3];
+    return { key: a.id, lat: x[3], lng: x[4], name: nm, q: nm + (c ? ", " + c[0] : ""), fr: w[2] || "", en: w[3] || "", img: w[4] || "", descr: "", zoom: x[5] > 600 ? 2 : 1, ...(go ? { go } : null) };
   }
   if (a.id.startsWith("ville:")) {
     const c = cityByName(a.id.slice(6));

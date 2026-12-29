@@ -209,7 +209,9 @@ export const WORDS: Record<string, [title: string, desc: string]> = {
   // Lieux mythiques
   "site:mucem": ["Mucem", "Traverser la passerelle du Mucem"],
   "site:montblanc": ["", "Monter à l'aiguille du Midi, face au mont Blanc"],
-  "site:fournaise": ["", "Voir le Piton de la Fournaise, par un sentier ouvert"],
+  "site:fournaise": ["", "Voir le Piton de la Fournaise depuis le pas de Bellecombe"],
+  "site:grandcanyon": ["", "Contempler le Grand Canyon depuis un belvédère"],
+  "site:merzouga": ["", "Voir les grandes dunes du Sahara, à Merzouga"],
 };
 
 /** La clé d'un haut fait dans WORDS : une saison perd son année (saison:hiver-2026:noel → saison:noel). */

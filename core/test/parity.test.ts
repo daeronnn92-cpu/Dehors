@@ -31,7 +31,7 @@ const tsEvents = (ev: core.GameEvent[]) => ev.map((e) => e.type + ":" + e.a.id);
 
 describe("données", () => {
   it("les données générées sont celles de la PWA, spécialités locales comprises", () => {
-    for (const k of ["CITIES", "SITES", "HONOR", "CITY_HONOR", "METAS", "LONG", "PHONE", "LIST_PACKS", "TITLES", "RANKS", "TIER_PTS"]) {
+    for (const k of ["CITIES", "PWA_SITES", "HONOR", "CITY_HONOR", "METAS", "LONG", "PHONE", "LIST_PACKS", "TITLES", "RANKS", "TIER_PTS"]) {
       expect((core as any)[k], k).toEqual(plain(o.run(k)));
     }
     expect([...core.COAST]).toEqual(plain([...o.run<Set<string>>("COAST")]));
@@ -213,6 +213,7 @@ describe("univers des villes et outils", () => {
       o.set({ __id: a.id });
       const wp = plain(o.run(`(() => { const a = catalog().find(x => x.id === __id); const p = placeOf(a); return p && { p, g: gmapsUrl(p) }; })()`)) as any;
       const pl = core.placeOf(a, ctx.venues);
+      if (pl) delete pl.go; // propre à l'app : où mène « Itinéraire »
       expect(pl && plain({ p: pl, g: core.gmapsUrl(pl) }), "fiche " + a.id).toEqual(wp);
       expect(core.universeFor(a, ctx.venues), a.id).toEqual(plain(o.run(`(() => { const a = catalog().find(x => x.id === __id); return universeFor(a); })()`)));
     }

@@ -6,6 +6,7 @@ import vm from "node:vm";
 import { topLevel } from "../scripts/pwa.mjs";
 // @ts-expect-error module JavaScript sans types
 import { DATA_NAMES } from "../scripts/extract.mjs";
+import { MOVED } from "../src/data/moved";
 
 const FUNCS = [
   "km", "dayKey", "fmt", "slug", "normTxt", "capFirst", "ago", "fmtDist", "rankInfo", "fresh", "load",
@@ -56,11 +57,18 @@ export interface Oracle {
   set(vars: Record<string, unknown>): void;
 }
 
-/** Un bac à sable neuf avec le code de la PWA chargé. */
+/**
+ * Un bac à sable neuf avec le code de la PWA chargé. L'app place mieux quelques lieux mythiques (moved.ts) : les règles se
+ * comparent donc avec les mêmes points, et ceux de la PWA restent dans PWA_SITES.
+ */
 export function makeOracle(): Oracle {
   const ctx = vm.createContext({});
   vm.runInContext(PRELUDE, ctx);
   vm.runInContext(pwaCode(), ctx);
+  ctx.__moved = MOVED;
+  vm.runInContext(`var PWA_SITES = JSON.parse(JSON.stringify(SITES));
+    SITES.forEach((x) => { const p = __moved[x[0]]; if (p) { x[3] = p[0]; x[4] = p[1]; x[5] = p[2]; } });`, ctx);
+  delete ctx.__moved;
   return {
     ctx,
     run: (code) => vm.runInContext(code, ctx),

@@ -10,6 +10,7 @@ C'est un portage fidèle de `dehors-site/index.html` : mêmes identifiants, mêm
 |---|---|
 | `src/data/game.json` | Les données, **générées** depuis la PWA (ne pas modifier à la main) |
 | `src/data/index.ts` | Les mêmes données, typées, avec les spécialités locales ajoutées au catalogue sur l'honneur |
+| `src/data/moved.ts` | Les lieux mythiques que l'app place mieux que le site : là où l'on va vraiment, sans danger, et où mène « Itinéraire » (`MOVED`). `SITES` en tient compte, `PWA_SITES` garde les points du site. Testé dans `test/moved.test.ts` |
 | `src/catalog.ts` | La liste de tous les hauts faits (`catalog`), avec les textes de l'app ; `pwaCatalog` garde ceux du site |
 | `src/words.ts` | Les textes que l'app écrit autrement que le site (`WORDS`, `reword`) : jamais les identifiants ni les points, testé dans `test/words.test.ts` |
 | `src/safe.ts` | Ce que l'app ne propose pas, pour que personne ne se mette en danger, mineurs compris (`GONE`, `keepSafe`) : un défi déjà gagné reste, testé dans `test/safe.test.ts` |
@@ -32,6 +33,7 @@ C'est un portage fidèle de `dehors-site/index.html` : mêmes identifiants, mêm
 | `src/collections.ts` | Collections d'une ville et par thème, médailles, Légendes |
 | `src/daily.ts` | Le défi du jour, le même pour tout le monde (`dailyPick`) |
 | `src/photo.ts` | Vérification de la photo du défi du jour : ni noire ni d'une seule couleur (`decodePng`, `photoVerdict`) |
+| `src/pictures.ts` | Les photos d'une fiche : le lieu, jamais une carte, un plan, un blason ou un logo (`isPicture`, `pictureFiles`) |
 | `src/dreams.ts` | Les rêves proposés au premier lancement (`DREAMS`), et ce que dit la fête « Rêve réalisé » (`dreamSince`, `dreamGoal`, `ordinal`) |
 | `src/pseudo.ts` | Le pseudo du premier lancement : ce qui gêne, pendant la frappe (`pseudoIssue`, `pseudoCheck`), et trois variantes quand il est pris, sans jamais couper un mot (`pseudoIdeas`) |
 | `src/first.ts` | Le tout premier haut fait : qui est un nouveau joueur (`isNew`), et ce qu'on fête ensemble (`firstWins`) |
