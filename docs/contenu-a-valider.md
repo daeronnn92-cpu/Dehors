@@ -6,19 +6,19 @@ Tout à la fin, tu trouveras ce qui est déjà retiré, avec ton accord, parce q
 
 | | Combien |
 |---|---|
-| À retirer | 405 |
-| À ajouter en France | 603 |
+| À retirer | 417 |
+| À ajouter en France | 602 |
 | À ajouter ailleurs dans le monde | 1 022 |
 | À remettre, à un endroit sûr | 43 |
 | Distances à corriger | 39 |
 | Points à déplacer | 2 |
-| Déjà retirés | 390 |
+| Déjà retirés | 391 |
 
-## À retirer (405)
+## À retirer (417)
 
 Personne ne perd ce qui est déjà gagné : un lieu retiré ne se propose plus, c’est tout.
 
-### Ce n’est pas un endroit où aller (344)
+### Ce n’est pas un endroit où aller (355)
 
 - **Abidjan** (3) : Archidiocèse d’Abidjan · Département d’Abidjan · Diocèse de Yopougon
 - **Abou Dhabi** : Vicariat apostolique d’Arabie méridionale
@@ -100,7 +100,7 @@ Personne ne perd ce qui est déjà gagné : un lieu retiré ne se propose plus, 
 - **Kotor** : Province of Cattaro
 - **La Haye** (2) : Convention internationale de l’opium (un traité) · Paix de La Haye
 - **La Valette** (2) : Association des sports aquatiques de Malte · Bourse de Malte
-- **Las Vegas** : Diocèse de Las Vegas
+- **Las Vegas** (5) : Diocèse de Las Vegas · Spring Valley · Sunrise Manor · Whitney · Winchester
 - **Lausanne** (3) : District de l’Ouest lausannois · District de Lausanne · Tribunal fédéral
 - **Le Caire** (2) : Guenizah du Caire · Hémiounou (une personne)
 - **Le Havre** : Cantons du Havre
@@ -112,7 +112,7 @@ Personne ne perd ce qui est déjà gagné : un lieu retiré ne se propose plus, 
 - **Lisbonne** (2) : Estrémadure · Euronext Lisbon
 - **Liverpool** (2) : Archidiocèse de Liverpool · Sefton
 - **Ljubljana** (3) : Central Slovenia Statistical Region · Cour constitutionnelle de Slovénie · Ljubljana Basin
-- **Los Angeles** (3) : Le Prince de Bel-Air (une série) · Philadelphia (une série) · Retour vers le futur (un film)
+- **Los Angeles** (6) : Ladera Heights · Le Prince de Bel-Air (une série) · Philadelphia (une série) · Retour vers le futur (un film) · View Park-Windsor Hills · Walnut Park
 - **Lucerne** : Arrondissement électoral de Lucerne-ville
 - **Lucques** : Province de Lucques
 - **Lugano** : District de Lugano
@@ -128,7 +128,7 @@ Personne ne perd ce qui est déjà gagné : un lieu retiré ne se propose plus, 
 - **Menton** : Frontière entre la France et l’Italie
 - **Metz** : Pays messin
 - **Mexico** (3) : Diocèse de Netzahualcóyotl · Fédération du Mexique de football · Índice de Precios y Cotizaciones
-- **Miami** : Archidiocèse de Miami
+- **Miami** (4) : Archidiocèse de Miami · Coral Terrace · Glenvar Heights · Westchester
 - **Monaco** (3) : Archidiocèse de Monaco · Conseil de Gouvernement · Fondation Stávros Niárchos
 - **Montpellier** (3) : Hérault (le département) · Opéra Orchestre national Montpellier Languedoc-Roussillon · Université de Montpellier
 - **Montréal** (5) : Agglomération de Montréal · Communauté métropolitaine de Montréal · Diocèse de Saint-Jean–Longueuil · Éparchie Saint-Maron de Montréal des Maronites · Exarchat apostolique du Canada pour les fidèles syro-catholiques
@@ -165,7 +165,7 @@ Personne ne perd ce qui est déjà gagné : un lieu retiré ne se propose plus, 
 - **Saint-Malo** : Pays de Saint-Malo
 - **Saint-Sébastien** (2) : Côte basque · Donostialdea
 - **Salamanque** (2) : Diocèse de Salamanque · District judiciaire de Salamanque
-- **San Francisco** (4) : Archidiocèse de San Francisco · Cour suprême de Californie · Madame Doubtfire (un film) · Osborne 1
+- **San Francisco** (5) : Archidiocèse de San Francisco · Broadmoor · Cour suprême de Californie · Madame Doubtfire (un film) · Osborne 1
 - **Santorin** (2) : Diocèse de Santorin · District régional de Thíra
 - **Sarajevo** (4) : Fédération de football de Bosnie-Herzégovine · Ottoman Bosnia (l’ancien pays) · République de Bosnie-Herzégovine · Vrhbosna
 - **Saranda** : Chaonie (la région)
@@ -200,7 +200,7 @@ Personne ne perd ce qui est déjà gagné : un lieu retiré ne se propose plus, 
 - **Zagreb** : Ordinariat militaire de Croatie
 - **Zurich** (3) : District de Zurich · Rhétie · SIX Swiss Exchange
 
-### Disparus ou fermés pour toujours (49)
+### Disparus ou fermés pour toujours (50)
 
 - **Bangkok** (2) : Chuvit Garden · Zoo de Dusit
 - **Belgrade** : Park Bristol
@@ -213,6 +213,7 @@ Personne ne perd ce qui est déjà gagné : un lieu retiré ne se propose plus, 
 - **La Haye** : Zoo de Wassenaar
 - **La Rochelle** (2) : Château Vauclair · Musée d’Orbigny Bernon
 - **La Valette** (2) : Empire Stadium (Gzira) · Ġnien is-Sultan
+- **Las Vegas** : Sam Boyd Stadium
 - **Le Cap** : Groote Schuur Zoo
 - **Le Mans** : Stade Léon-Bollée
 - **Lisbonne** (2) : Circuit du parc de Monsanto · Palais de Ribeira
@@ -251,7 +252,7 @@ Personne ne perd ce qui est déjà gagné : un lieu retiré ne se propose plus, 
 - **Liverpool** : Stanley Park Stadium
 - **Valence** : Nou Mestalla
 
-## À ajouter en France (603)
+## À ajouter en France (602)
 
 - **Aix-en-Provence** (8) : Bibliothèque Méjanes · Église du Saint-Esprit d’Aix-en-Provence · Fondation Vasarely · Fontaine des Quatre-Dauphins · Grand Théâtre de Provence · Oppidum d’Entremont · Palais de l’archevêché d’Aix-en-Provence · Quartier Mazarin
 - **Ajaccio** : Bibliothèque Fesch
@@ -298,7 +299,7 @@ Personne ne perd ce qui est déjà gagné : un lieu retiré ne se propose plus, 
 - **Nîmes** (3) : Arènes de Nîmes · Musée du Vieux Nîmes · Temple de Diane
 - **Nouméa** (2) : Quartier de l’Anse Vata · Quartier de la Baie des Citrons
 - **Orléans** (2) : Base de loisirs de l’Île Charlemagne · Stade de la Source
-- **Paris** (209) : Arche de la Défense · Arènes de Lutèce · Avenue Foch · Ballon de Paris · Basilique Notre-Dame-des-Victoires · Basilique Saint-Denis · Basilique Sainte-Clotilde · Bassin de la Villette · Belleville · Bibliothèque de l’Arsenal · Bibliothèque Mazarine · Bibliothèque Sainte-Geneviève · Bourse de commerce de Paris · Butte-aux-Cailles · Câble 1 · Café de Flore · Café de la Paix · Café des 2 Moulins · Café Procope · Canal de l’Ourcq · Canal Saint-Denis · Canal Saint-Martin · Casino de Paris · Cathédrale américaine de Paris · Cathédrale de la Sainte-Trinité · Cathédrale grecque Saint-Étienne de Paris · Cathédrale Saint-Alexandre-Nevsky · Cathédrale Saint-Vladimir-le-Grand de Paris · Cathédrale Sainte-Geneviève-et-Saint-Maurice de Nanterre · Centre des nouvelles industries et technologies · Chapelle expiatoire · Chapelle Notre-Dame-de-la-Médaille-miraculeuse · Château de Sceaux · Château de Vincennes · Cimetière de Passy · Cimetière des Chiens · Cimetière Saint-Vincent · Cinémathèque française · Cirque d’Hiver · Cité de la musique · Cité des sciences et de l’industrie · Colonne de Juillet · Colonne Médicis · Crypte archéologique de l’île de la Cité · Dalí Paris · Église de la Sainte-Trinité de Paris · Église Notre-Dame-de-la-Croix de Ménilmontant · Église Saint-Augustin de Paris · Église Saint-Étienne-du-Mont · Église Saint-Eustache de Paris · Église Saint-Germain-l’Auxerrois · Église Saint-Gervais-Saint-Protais · Église Saint-Julien-le-Pauvre · Église Saint-Médard · Église Saint-Merri · Église Saint-Nicolas-des-Champs · Église Saint-Paul-Saint-Louis de Paris · Église Saint-Roch de Paris · Église Saint-Séverin · Église Saint-Sulpice de Paris · Église Saint-Vincent-de-Paul · Enceinte de Philippe Auguste · Flamme de la Liberté · Fondation d’entreprise Louis-Vuitton · Fontaine des Innocents · Fontaine des Quatre-Parties-du-Monde · Fontaine des Quatre-Saisons · Fontaine du Palmier · Fontaine Médicis · Fontaine Saint-Michel · Fontaine Stravinsky · Galerie de Paléontologie et d’Anatomie comparée · Galerie Vivienne · Goutte-d’Or · Grande synagogue de Paris · Hippodrome de Longchamp · Hippodrome de Vincennes · Hôtel de Crillon · Hôtel de la Marine · Hôtel de ville de Paris · Hôtel Drouot · Hôtel Lutetia · Hôtel Ritz Paris · Île aux Cygnes · Île de la Jatte · Île Seguin · Institut du monde arabe · Jardin d’acclimatation · Jeu de Paume · La Coupole · La Défense · La Rotonde · La Tour d’Argent · Le Dôme · Le Grand Rex · Le Marais · Le Train bleu · Les Deux Magots · Lipp · Maison de Balzac · Maison de la Radio et de la Musique · Maison de Victor Hugo · Maison européenne de la photographie · Maison La Roche · Manufacture nationale de Sèvres · Maxim’s · Montagne Sainte-Geneviève · Moulin de la Galette · Moulin-Rouge · Musée Bourdelle · Musée Carnavalet · Musée Cernuschi · Musée Cognacq-Jay · Musée Curie · Musée d’art et d’histoire du judaïsme · Musée de Cluny · Musée de l’Air et de l’Espace · Musée de l’Armée · Musée de l’histoire de l’immigration · Musée de l’Homme · Musée de l’Orangerie · Musée de la franc-maçonnerie · Musée de la Musique · Musée de La Poste · Musée de la Vie romantique · Musée des Arts décoratifs · Musée des Égouts de Paris · Musée des Monuments français · Musée des Plans-reliefs · Musée du quai Branly - Jacques-Chirac · Musée du vin · Musée Galliera · Musée Grévin · Musée Gustave-Moreau · Musée Jacquemart-André · Musée Maillol · Musée Marmottan Monet · Musée national de la Marine de Paris · Musée national des Arts asiatiques - Guimet · Musée national Eugène-Delacroix · Musée Pasteur · Musée Picasso · Musée Rodin · Muséum national d’histoire naturelle · Notre-Dame-de-Lorette · Obélisque de Louxor · Observatoire de Paris · Olympia · Palais Brongniart · Palais de Chaillot · Palais de justice de Paris · Palais de la Légion d’honneur · Palais de Tokyo · Palais des congrès de Paris · Palais des sports · Palais Omnisports de Paris-Bercy · Panthéon · Parc Georges-Brassens · Passage Brady · Passage des Panoramas · Passerelle Debilly · Pavillon de l’Arsenal · Petit pont Cardinal-Lustiger · Philharmonie de Paris · Piscine Molitor de Paris · Place Dauphine · Place de l’Hôtel-de-Ville · Place de la Nation · Place de la République · Place Denfert-Rochereau · Place du Châtelet · Place du Tertre · Place du Trocadéro-et-du-11-Novembre · Place Saint-Michel · Place Saint-Sulpice · Plenitude Arena · Pont d’Iéna · Pont de Bercy · Pont de la Concorde · Pont Mirabeau · Port de l’Arsenal · Porte Saint-Denis · Porte Saint-Martin · Quartiers asiatiques de Paris · Rue de la Paix · Rue de Rivoli · Rue des Rosiers · Rue du Chat-qui-Pêche · Rue du Faubourg-Saint-Honoré · Rue Mouffetard · Salle Pleyel · Square des Batignolles · Stade départemental Yves-du-Manoir · Stade Jean-Bouin · Synagogue Nazareth · Temple protestant du Marais · Théâtre de l’Atelier · Théâtre de l’Odéon · Théâtre de la Madeleine · Théâtre de la Porte-Saint-Martin · Théâtre de la Ville · Théâtre des Variétés · Théâtre du Châtelet · Théâtre du Vieux-Colombier · Théâtre Mogador · Thermes de Cluny · Tour Saint-Jacques · Vélodrome Jacques-Anquetil · Zénith Paris
+- **Paris** (208) : Arche de la Défense · Arènes de Lutèce · Avenue Foch · Ballon de Paris · Basilique Notre-Dame-des-Victoires · Basilique Saint-Denis · Basilique Sainte-Clotilde · Bassin de la Villette · Belleville · Bibliothèque de l’Arsenal · Bibliothèque Mazarine · Bibliothèque Sainte-Geneviève · Bourse de commerce de Paris · Butte-aux-Cailles · Câble 1 · Café de Flore · Café de la Paix · Café des 2 Moulins · Café Procope · Canal de l’Ourcq · Canal Saint-Denis · Canal Saint-Martin · Casino de Paris · Cathédrale américaine de Paris · Cathédrale de la Sainte-Trinité · Cathédrale grecque Saint-Étienne de Paris · Cathédrale Saint-Alexandre-Nevsky · Cathédrale Saint-Vladimir-le-Grand de Paris · Cathédrale Sainte-Geneviève-et-Saint-Maurice de Nanterre · Centre des nouvelles industries et technologies · Chapelle expiatoire · Chapelle Notre-Dame-de-la-Médaille-miraculeuse · Château de Sceaux · Château de Vincennes · Cimetière de Passy · Cimetière des Chiens · Cimetière Saint-Vincent · Cinémathèque française · Cirque d’Hiver · Cité de la musique · Cité des sciences et de l’industrie · Colonne de Juillet · Colonne Médicis · Crypte archéologique de l’île de la Cité · Dalí Paris · Église de la Sainte-Trinité de Paris · Église Notre-Dame-de-la-Croix de Ménilmontant · Église Saint-Augustin de Paris · Église Saint-Étienne-du-Mont · Église Saint-Eustache de Paris · Église Saint-Germain-l’Auxerrois · Église Saint-Gervais-Saint-Protais · Église Saint-Julien-le-Pauvre · Église Saint-Médard · Église Saint-Merri · Église Saint-Nicolas-des-Champs · Église Saint-Paul-Saint-Louis de Paris · Église Saint-Roch de Paris · Église Saint-Séverin · Église Saint-Sulpice de Paris · Église Saint-Vincent-de-Paul · Enceinte de Philippe Auguste · Flamme de la Liberté · Fondation d’entreprise Louis-Vuitton · Fontaine des Innocents · Fontaine des Quatre-Parties-du-Monde · Fontaine des Quatre-Saisons · Fontaine du Palmier · Fontaine Médicis · Fontaine Saint-Michel · Fontaine Stravinsky · Galerie de Paléontologie et d’Anatomie comparée · Galerie Vivienne · Grande synagogue de Paris · Hippodrome de Longchamp · Hippodrome de Vincennes · Hôtel de Crillon · Hôtel de la Marine · Hôtel de ville de Paris · Hôtel Drouot · Hôtel Lutetia · Hôtel Ritz Paris · Île aux Cygnes · Île de la Jatte · Île Seguin · Institut du monde arabe · Jardin d’acclimatation · Jeu de Paume · La Coupole · La Défense · La Rotonde · La Tour d’Argent · Le Dôme · Le Grand Rex · Le Marais · Le Train bleu · Les Deux Magots · Lipp · Maison de Balzac · Maison de la Radio et de la Musique · Maison de Victor Hugo · Maison européenne de la photographie · Maison La Roche · Manufacture nationale de Sèvres · Maxim’s · Montagne Sainte-Geneviève · Moulin de la Galette · Moulin-Rouge · Musée Bourdelle · Musée Carnavalet · Musée Cernuschi · Musée Cognacq-Jay · Musée Curie · Musée d’art et d’histoire du judaïsme · Musée de Cluny · Musée de l’Air et de l’Espace · Musée de l’Armée · Musée de l’histoire de l’immigration · Musée de l’Homme · Musée de l’Orangerie · Musée de la franc-maçonnerie · Musée de la Musique · Musée de La Poste · Musée de la Vie romantique · Musée des Arts décoratifs · Musée des Égouts de Paris · Musée des Monuments français · Musée des Plans-reliefs · Musée du quai Branly - Jacques-Chirac · Musée du vin · Musée Galliera · Musée Grévin · Musée Gustave-Moreau · Musée Jacquemart-André · Musée Maillol · Musée Marmottan Monet · Musée national de la Marine de Paris · Musée national des Arts asiatiques - Guimet · Musée national Eugène-Delacroix · Musée Pasteur · Musée Picasso · Musée Rodin · Muséum national d’histoire naturelle · Notre-Dame-de-Lorette · Obélisque de Louxor · Observatoire de Paris · Olympia · Palais Brongniart · Palais de Chaillot · Palais de justice de Paris · Palais de la Légion d’honneur · Palais de Tokyo · Palais des congrès de Paris · Palais des sports · Palais Omnisports de Paris-Bercy · Panthéon · Parc Georges-Brassens · Passage Brady · Passage des Panoramas · Passerelle Debilly · Pavillon de l’Arsenal · Petit pont Cardinal-Lustiger · Philharmonie de Paris · Piscine Molitor de Paris · Place Dauphine · Place de l’Hôtel-de-Ville · Place de la Nation · Place de la République · Place Denfert-Rochereau · Place du Châtelet · Place du Tertre · Place du Trocadéro-et-du-11-Novembre · Place Saint-Michel · Place Saint-Sulpice · Plenitude Arena · Pont d’Iéna · Pont de Bercy · Pont de la Concorde · Pont Mirabeau · Port de l’Arsenal · Porte Saint-Denis · Porte Saint-Martin · Quartiers asiatiques de Paris · Rue de la Paix · Rue de Rivoli · Rue des Rosiers · Rue du Chat-qui-Pêche · Rue du Faubourg-Saint-Honoré · Rue Mouffetard · Salle Pleyel · Square des Batignolles · Stade départemental Yves-du-Manoir · Stade Jean-Bouin · Synagogue Nazareth · Temple protestant du Marais · Théâtre de l’Atelier · Théâtre de l’Odéon · Théâtre de la Madeleine · Théâtre de la Porte-Saint-Martin · Théâtre de la Ville · Théâtre des Variétés · Théâtre du Châtelet · Théâtre du Vieux-Colombier · Théâtre Mogador · Thermes de Cluny · Tour Saint-Jacques · Vélodrome Jacques-Anquetil · Zénith Paris
 - **Pau** (3) : Cathédrale Notre-Dame-de-l’Assomption de Lescar · Funiculaire de Pau · Palais Beaumont
 - **Perpignan** (3) : Campo Santo · Cinéma le Castillet · Église Notre-Dame la Réal
 - **Pointe-à-Pitre** : Marché central de Pointe-à-Pitre
@@ -696,7 +697,7 @@ Leur point est loin de l’entrée : personne ne les débloque aujourd’hui.
 - **Arashiyama**, Kyoto : au pont Togetsukyo
 - **Parc de Molentargius**, Cagliari : à l’accueil du parc
 
-## Déjà retirés (390)
+## Déjà retirés (391)
 
 Retirés avec ton accord dans la nuit du 28 au 29 décembre 2026. Un lieu peut toujours revenir : dis-moi son nom.
 
@@ -728,7 +729,7 @@ Retirés avec ton accord dans la nuit du 28 au 29 décembre 2026. Un lieu peut t
 - **Vaduz** (3) : Fürstensteig · Gafleispitz · Helwangspitz
 - **Zermatt** (17) : Alpes pennines · Blanc de Moming · Breithorn · Cervin · Glacier de Zinal · Glacier de Zmutt · Mettelhorn · Mont Durand · Ober Gabelhorn · Oberrothorn · Pointe du Mountet · Schalihorn · Stockhorn · Tête du Breuil · Trifthorn · Wellenkuppe · Zinalrothorn
 
-### Dans l’eau ou dans un port (102)
+### Dans l’eau ou dans un port (103)
 
 - **Abidjan** (2) : Canal de Vridi · Port autonome d’Abidjan
 - **Abou Dhabi** : Port Zayed
@@ -761,6 +762,7 @@ Retirés avec ton accord dans la nuit du 28 au 29 décembre 2026. Un lieu peut t
 - **Gand** : Port de Gand
 - **Gdańsk** : Port de Gdansk
 - **Giethoorn** : Beulakerwijde
+- **Göteborg** : Port of Gothenburg
 - **Hong Kong** (2) : IMO 5287902 · Victoria Harbour
 - **Hvar** (4) : Borovac, Hvar · Gališnik · Îles Infernales · Pokonji Dol
 - **La Canée** : Lazarétta

@@ -7,7 +7,7 @@
 --  pousser quelqu'un à entrer là où c'est interdit, à marcher sur une
 --  voie, à grimper un sommet d'alpiniste ou à nager vers un point.
 --
---  390 lieux de plus dans private.spot_hide, relus un par un : fiches
+--  391 lieux de plus dans private.spot_hide, relus un par un : fiches
 --  Wikipédia entières, zones et chemins d'OpenStreetMap, sites officiels.
 --  Ils restent cachés, construction après construction (spots_memoire,
 --  appelée par spots_finish, cache tout ce qui est dans spot_hide).
@@ -181,7 +181,7 @@ insert into private.spot_hide (qid, why, name) values
   ('Q871994', 'dangereux', 'Vordere Brandjochspitze (Innsbruck)'),
   ('Q383875', 'dangereux', 'Wellenkuppe (Zermatt)'),
   ('Q15128', 'dangereux', 'Zinalrothorn (Zermatt)'),
-  -- Le point est au milieu de l'eau ou dans un port fermé : impossible d'y aller à pied (102)
+  -- Le point est au milieu de l'eau ou dans un port fermé : impossible d'y aller à pied (103)
   ('Q1829445', 'dans l''eau ou dans un port', 'Accord de Saint-Sébastien'),
   ('Q21693344', 'dans l''eau ou dans un port', 'Agios Georgios (Mykonos)'),
   ('Q60773860', 'dans l''eau ou dans un port', 'Al Safliya Island (Doha)'),
@@ -265,6 +265,7 @@ insert into private.spot_hide (qid, why, name) values
   ('Q1129891', 'dans l''eau ou dans un port', 'Port du Havre (Le Havre)'),
   ('Q54504', 'dans l''eau ou dans un port', 'Port Jackson (Sydney)'),
   ('Q263764', 'dans l''eau ou dans un port', 'Port maritime de La Rochelle'),
+  ('Q1796227', 'dans l''eau ou dans un port', 'Port of Gothenburg (Göteborg)'),
   ('Q3180182', 'dans l''eau ou dans un port', 'Port Zayed (Abou Dhabi)'),
   ('Q14700626', 'dans l''eau ou dans un port', 'Pulari (Rovinj)'),
   ('Q208960', 'dans l''eau ou dans un port', 'Rade de Brest'),
