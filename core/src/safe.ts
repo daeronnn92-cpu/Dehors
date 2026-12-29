@@ -13,6 +13,10 @@ export const GONE = new Set([
   "honneur:sport:froid", // une eau à moins de 15 °C
   "saison:bain", // se baigner dehors en hiver
   "honneur:social:rencontre", // rencontrer quelqu'un connu par une app
+  // Dépenser n'est pas un exploit : un ado ne peut pas, et la fierté ne s'achète pas (validé le 29/12/2026)
+  "honneur:argent:dep1k", "honneur:argent:dep5k", "honneur:argent:dep10k", "honneur:argent:dep40k", "honneur:argent:dep100k", "honneur:argent:dep1m",
+  "honneur:luxe:montre",
+  "honneur:luxe:jet", // le jet privé : très polluant
 ]);
 
 /** Le catalogue sans les défis retirés, sauf ceux que le joueur a déjà gagnés. */

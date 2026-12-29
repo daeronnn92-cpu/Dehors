@@ -1,20 +1,20 @@
-# Contenu de Dehors : la liste à valider
+# Contenu de Dehors : ce qui a changé
 
-**Rien de cette liste n’a encore changé dans le jeu.** Pour garder un lieu ou en refuser un, dis-moi simplement son nom.
+**Toute cette liste est dans le jeu depuis le 29 décembre 2026.** Pour garder un lieu ou en refuser un, dis-moi simplement son nom.
 
 Tout à la fin, tu trouveras ce qui est déjà retiré, avec ton accord, parce que c’était dangereux ou interdit.
 
 | | Combien |
 |---|---|
-| À retirer | 417 |
-| À ajouter en France | 602 |
-| À ajouter ailleurs dans le monde | 1 022 |
-| À remettre, à un endroit sûr | 43 |
-| Distances à corriger | 39 |
-| Points à déplacer | 2 |
-| Déjà retirés | 391 |
+| Retirés | 417 |
+| Ajoutés en France | 602 |
+| Ajoutés ailleurs dans le monde | 1 022 |
+| Remis, à un endroit sûr | 43 |
+| Distances corrigées | 39 |
+| Points déplacés | 2 |
+| Retirés avant, parce que dangereux ou interdits | 391 |
 
-## À retirer (417)
+## Retirés (417)
 
 Personne ne perd ce qui est déjà gagné : un lieu retiré ne se propose plus, c’est tout.
 
@@ -252,7 +252,7 @@ Personne ne perd ce qui est déjà gagné : un lieu retiré ne se propose plus, 
 - **Liverpool** : Stanley Park Stadium
 - **Valence** : Nou Mestalla
 
-## À ajouter en France (602)
+## Ajoutés en France (602)
 
 - **Aix-en-Provence** (8) : Bibliothèque Méjanes · Église du Saint-Esprit d’Aix-en-Provence · Fondation Vasarely · Fontaine des Quatre-Dauphins · Grand Théâtre de Provence · Oppidum d’Entremont · Palais de l’archevêché d’Aix-en-Provence · Quartier Mazarin
 - **Ajaccio** : Bibliothèque Fesch
@@ -319,7 +319,7 @@ Personne ne perd ce qui est déjà gagné : un lieu retiré ne se propose plus, 
 - **Vannes** (4) : Château-Gaillard · Halles des Lices · Presqu’île de Conleau · Promenade de la Rabine
 - **Versailles** (10) : Belvédère · Église Notre-Dame de Versailles · Galerie des Carrosses · Marché Notre-Dame · Musée Lambinet · Pavillon frais · Pavillon français · Temple de l’Amour · Théâtre de la Reine · Théâtre Montansier
 
-## À ajouter ailleurs dans le monde (1 022)
+## Ajoutés ailleurs dans le monde (1 022)
 
 ### Albanie (1)
 
@@ -598,7 +598,7 @@ Personne ne perd ce qui est déjà gagné : un lieu retiré ne se propose plus, 
 
 - **Istanbul** (34) : Balat · Colonne de Constantin · Colonne serpentine · Église Saint-Antoine-de-Padoue d’Istanbul · Église Saint-Georges d’Istanbul · Forteresse de Yedikule · Grand bazar d’Istanbul · Haydarpasa · Monastère du Christ Pantépoptès · Mosquée Arap · Mosquée Bodrum · Mosquée de Camlica · Mosquée de la Sultane validé Pertevniyal · Mosquée Dolmabahçe · Mosquée du sultan Selim Ier · Mosquée Eyüp Sultan · Mosquée Fenari Isa · Mosquée Kalenderhane · Mosquée Koca Mustafa Pacha · Mosquée Nuruosmaniye · Mosquée Yeni Valide · Mosquée Yıldız Hamidiye · Musée d’art moderne d’Istanbul · Musée de l’innocence · Musée des Arts turcs et islamiques · Musée Pera · Obélisque de Théodose · Palais du Porphyrogénète · Phanar · Sainte-Sophie · Sinan Erdem Dome · Sirkeci · Sublime Porte · Tünel
 
-## À remettre, à un endroit sûr (43)
+## Remis, à un endroit sûr (43)
 
 Ces lieux sont beaux, mais leur point était dans l’eau, sur une route ou en haut d’une paroi. Je les remettrais là où tout le monde peut aller.
 
@@ -646,7 +646,7 @@ Ces lieux sont beaux, mais leur point était dans l’eau, sur une route ou en h
 - **Stade Galolhu Rasmee Dhandu** : depuis le vrai stade, à Malé
 - **Victoria Harbour** : depuis l’avenue des Stars
 
-## Distances à corriger (39)
+## Distances corrigées (39)
 
 Ces lieux se débloquent de trop loin : leur surface était notée dans la mauvaise unité.
 
@@ -690,7 +690,7 @@ Ces lieux se débloquent de trop loin : leur surface était notée dans la mauva
 - **Parc Praga**, Varsovie : 2 500 m aujourd’hui, 300 m demain
 - **Parc Południowy**, Wrocław : 2 500 m aujourd’hui, 300 m demain
 
-## Points à déplacer (2)
+## Points déplacés (2)
 
 Leur point est loin de l’entrée : personne ne les débloque aujourd’hui.
 

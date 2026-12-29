@@ -82,10 +82,9 @@ export const WORDS: Record<string, [title: string, desc: string]> = {
   "honneur:argent:premier_client": ["", "Recevoir le paiement de ton premier client"],
   "honneur:argent:ca10k": ["Premiers 10 000", ""],
   "honneur:argent:ca100k": ["Cap des 100 000", ""],
-  "honneur:argent:dep1m": ["", "Dépenser 1 million d'euros en un an"],
   "honneur:carriere:entretien": ["", "Passer un entretien d'embauche"],
   "honneur:carriere:salon": ["Carnet d'adresses", "Aller à un salon professionnel"],
-  "honneur:carriere:demission": ["", "Quitter ton travail pour lancer ton projet"],
+  "honneur:carriere:demission": ["", "Lancer ton projet"],
   // Rencontres
   "honneur:social:inconnu": ["", "Discuter 5 minutes avec quelqu'un que tu croises souvent"],
   "honneur:social:ami": ["Nouvelle amitié", "Te lier d'amitié avec quelqu'un"],
